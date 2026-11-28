@@ -16524,11 +16524,15 @@ window.__labProps3={list:{},make(h3,fb3){const P=[],N=[],C=[],I=[],RK=[];let see
    WPM30.ok=true;}catch(e){}})();
  const wpCol30=(PL,t,orb)=>[PL.blade,PL.trim,PL.grip,PL.wood,PL.gem,[0.86,0.8,0.66],[[0.55,0.36,0.2],[0.24,0.38,0.7],[0.2,0.14,0.26]][t-1],orb||[0.55,0.85,1.0],[0.74,0.64,0.46],[0.42,0.42,0.46]];
  /* 持ち方：斧はふだん肩にかつぐ（腕の関節を動かして、体の網もいっしょに動く） */
- const holdPose30=(R,kind,st,mode)=>{if(kind!=="axe"||mode==="mine"||(st&&!/^(idle|walk|run|tired)$/.test(st))||!R.J[34]||R.J[34][1]<-5)return R;
-  const J=R.J.map(v=>v&&v.slice()),d5=Math.hypot(...sub(J[34],J[5])),d8=Math.hypot(...sub(J[34],J[8])),hj=d8<d5?8:5,Sh=J[hj-2],side=Math.sign(Sh[0])||1,old=J[hj].slice();
-  const H=[Sh[0]-side*0.05,Sh[1]-0.2,Sh[2]+0.2],E=[Sh[0]+side*0.1,Sh[1]-0.32,Sh[2]+0.02];J[hj-1]=E;J[hj]=H;const dl=sub(H,old);
-  for(let i=17;i<33;i++)if(J[i]&&J[i][1]>-5&&Math.hypot(...sub(J[i],old))<0.3)J[i]=[J[i][0]+dl[0],J[i][1]+dl[1],J[i][2]+dl[2]];
-  return Object.assign({},R,{J,carry:{h:H,u:nrm([side*0.18,0.9,-0.3]),side}});};
+ const holdPose30=(R,kind,st,mode)=>{if(!kind&&!R.__sh)return R;if(!R.J[8]||R.J[8][1]<-5)return R;
+  const J=R.J.map(v=>v&&v.slice()),blade=/^(sword|dagger|axe|spear|club)$/.test(kind||"");let hj=8;if(blade&&J[34]&&J[34][1]>-5){const d5=Math.hypot(...sub(J[34],J[5])),d8=Math.hypot(...sub(J[34],J[8]));hj=d8<d5?8:5;}
+  const hands=kind==="bow"?[5]:kind==="fist"?[5,8]:kind==="staff"?[8]:blade?[hj]:[];let carry=null;
+  if(kind==="axe"&&mode!=="mine"&&(!st||/^(idle|walk|run|tired)$/.test(st))){   /* 斧はふだん肩にかつぐ：腕・指・持つ所をいっしょに動かす */
+   const Sh=J[hj-2],side=Math.sign(Sh[0])||1,old=J[hj].slice(),H=[Sh[0]-side*0.05,Sh[1]-0.2,Sh[2]+0.2],E=[Sh[0]+side*0.1,Sh[1]-0.32,Sh[2]+0.02];J[hj-1]=E;J[hj]=H;const dl=sub(H,old);
+   for(let i=17;i<37;i++)if(J[i]&&J[i][1]>-5&&Math.hypot(...sub(J[i],old))<0.3)J[i]=[J[i][0]+dl[0],J[i][1]+dl[1],J[i][2]+dl[2]];carry={u:nrm([side*0.18,0.9,-0.3]),side};}
+  const palm={};for(const h of hands){const e=J[h-1],d=nrm(sub(J[h],e)),P=[J[h][0]+d[0]*0.035,J[h][1]+d[1]*0.035,J[h][2]+d[2]*0.035];palm[h]=P;   /* 手のひら */
+   for(let i=17;i<34;i++)if(J[i]&&J[i][1]>-5&&Math.hypot(...sub(J[i],J[h]))<0.25)J[i]=[P[0]+(J[i][0]-P[0])*0.4,P[1]+(J[i][1]-P[1])*0.4,P[2]+(J[i][2]-P[2])*0.4];}   /* 指を握る（手のひらへ寄せる） */
+  return Object.assign({},R,{J,carry,palm,hj});};
  function monTool(q,R,X,Y,Z,yaw,S,mode,kind,RT,st){const cy=Math.cos(yaw),sy=Math.sin(yaw),RM=rootM(RT),
    rt=p=>RM?[RM[0]*p[0]+RM[1]*p[1]+RM[2]*p[2]+RT.dx,RM[3]*p[0]+RM[4]*p[1]+RM[5]*p[2]+RT.dy,RM[6]*p[0]+RM[7]*p[1]+RM[8]*p[2]+RT.dz]:p,rn=n=>RM?[RM[0]*n[0]+RM[1]*n[1]+RM[2]*n[2],RM[3]*n[0]+RM[4]*n[1]+RM[5]*n[2],RM[6]*n[0]+RM[7]*n[1]+RM[8]*n[2]]:n,
    W=p0=>{const p=rt(p0);return[X+(p[0]*cy+p[2]*sy)*S,Y+p[1]*S,Z+(-p[0]*sy+p[2]*cy)*S];},WN=n0=>{const n=rn(n0);return[n[0]*cy+n[2]*sy,n[1],-n[0]*sy+n[2]*cy];};
@@ -16547,16 +16551,17 @@ window.__labProps3={list:{},make(h3,fb3){const P=[],N=[],C=[],I=[],RK=[];let see
   let meshed=false;
   if(WPM30.ok){
    if(/^(sword|dagger|axe|spear|club)$/.test(kind)&&R.J[35]&&R.J[35][1]>-5){let h=R.J[34],u=nrm(sub(R.J[35],R.J[34])),sd=R.J[36]||[1,0,0];
-    if(kind==="axe"&&R.carry){h=R.carry.h;u=R.carry.u;sd=[R.carry.side,0.2,0];}
+    if(kind==="axe"&&R.carry){u=R.carry.u;sd=[R.carry.side,0.2,0];}
     else if((kind==="axe"||kind==="spear")&&u[1]<-0.2){u=nrm([-u[0]*0.4,-u[1],-u[2]*0.4+0.15]);sd=[0,0,1];}   /* 下を向けて持つときは立てて持つ */
     if(kind==="spear"&&/^(windup|strike|recover)$/.test(st||"")){u=nrm([0,st==="windup"?0.35:0.08,1]);sd=[0,1,0];}   /* 槍は前へ突く */
+    if(R.palm&&R.palm[R.hj]){const gc={sword:-0.09,dagger:-0.055,axe:0,spear:0,club:-0.01}[kind]*wsc,pm=R.palm[R.hj];h=[pm[0]-u[0]*gc,pm[1]-u[1]*gc,pm[2]-u[2]*gc];}   /* 握りのまん中を手のひらに */
     const F=frame(h,u,sd);meshed=drawW(kind+(kind==="club"?1:WT),F[0],F[1],F[2],F[3],wsc);}
-   else if(kind==="staff"&&R.J[8]&&R.J[8][1]>-5){const o2c=/priest/.test(q.sp||"")?[1.0,0.86,0.45]:/ogremage/.test(q.sp||"")?[0.85,0.5,1.0]:/lich|shaman/.test(q.sp||"")?[0.55,1.0,0.6]:[0.55,0.85,1.0];const F=frame(R.J[8],nrm([0.05,1,0.18]),[1,0,0]);meshed=drawW("staff"+WT,F[0],F[1],F[2],F[3],wsc,o2c);}
-   else if(kind==="bow"&&R.J[5]&&R.J[5][1]>-5){const g=R.J[5],U=nrm([-0.12,1,0.05]),Fw=[0,0,1],Rt=nrm(crs(U,Fw));meshed=drawW("bow"+WT,g,Rt,U,Fw,1);
+   else if(kind==="staff"&&R.J[8]&&R.J[8][1]>-5){const o2c=/priest/.test(q.sp||"")?[1.0,0.86,0.45]:/ogremage/.test(q.sp||"")?[0.85,0.5,1.0]:/lich|shaman/.test(q.sp||"")?[0.55,1.0,0.6]:[0.55,0.85,1.0];const F=frame(R.palm&&R.palm[8]||R.J[8],nrm([0.05,1,0.18]),[1,0,0]);meshed=drawW("staff"+WT,F[0],F[1],F[2],F[3],wsc,o2c);}
+   else if(kind==="bow"&&R.J[5]&&R.J[5][1]>-5){const g=R.palm&&R.palm[5]||R.J[5],U=nrm([-0.12,1,0.05]),Fw=[0,0,1],Rt=nrm(crs(U,Fw));meshed=drawW("bow"+WT,g,Rt,U,Fw,1);
     if(meshed){const lz=y=>-0.3*Math.pow(Math.abs(y)/0.62,1.8),P=(y,z)=>[g[0]+U[0]*y+Fw[0]*z,g[1]+U[1]*y+Fw[1]*z,g[2]+U[2]*y+Fw[2]*z],top=P(0.62,lz(0.62)),bot=P(-0.62,lz(-0.62));let mid=P(0,lz(0.62));if(st==="bowdraw"&&R.J[8]&&R.J[8][1]>-5)mid=R.J[8];
      tube(top,mid,0.006,0.006,[0.9,0.88,0.8],4,false);tube(mid,bot,0.006,0.006,[0.9,0.88,0.8],4,false);
      if(st==="bowdraw"){const tip=[g[0],g[1]+0.02,g[2]+0.32],dv=nrm(sub(tip,mid));tube(mid,tip,0.009,0.009,[0.62,0.46,0.28],5,false);const hd=[tip[0]+dv[0]*0.09,tip[1]+dv[1]*0.09,tip[2]+dv[2]*0.09];tube(tip,hd,0.03,0.002,[0.62,0.64,0.7],6,true);}}}
-   else if(kind==="fist"){for(const j of[5,8]){const c=R.J[j],e=R.J[j-1];if(!c||c[1]<-5||!e)continue;const u=nrm(sub(c,e)),F=frame(c,u,[0,0,1]);meshed=drawW("fist"+WT,F[0],[F[3][0],F[3][1],F[3][2]],F[2],F[1],wsc)||meshed;}}
+   else if(kind==="fist"){for(const j of[5,8]){const c=R.palm&&R.palm[j]||R.J[j],e=R.J[j-1];if(!c||c[1]<-5||!e)continue;const u=nrm(sub(c,e)),F=frame(c,u,[0,0,1]);meshed=drawW("fist"+WT,F[0],[F[3][0],F[3][1],F[3][2]],F[2],F[1],wsc)||meshed;}}
   }
   if(meshed){}
   else if((kind==="sword"||kind==="dagger")&&R.J[35]&&R.J[35][1]>-5){const ks=(kind==="dagger"?0.5:0.85)*[0.8,1,1.2][WT-1];const h=R.J[34];const u=nrm(sub(R.J[35],R.J[34]));let sd=R.J[36];sd=nrm(sub(sd,[u[0]*dot(sd,u),u[1]*dot(sd,u),u[2]*dot(sd,u)]));const w=crs(u,sd);const L=(a,b,c)=>[h[0]+u[0]*a+sd[0]*b+w[0]*c,h[1]+u[1]*a+sd[1]*b+w[1]*c,h[2]+u[2]*a+sd[2]*b+w[2]*c];
