@@ -16721,8 +16721,8 @@ window.__labProps3={list:{},make(h3,fb3){const P=[],N=[],C=[],I=[],RK=[];let see
    if(bip&&sp!=="gargoyle")both((a,b,c,sg,S0,Lt,rest)=>{const up=[S0[0]*0.6,S0[1]+0.85*Lt,S0[2]+0.05*Lt],dn=[S0[0]*0.75,0.12,S0[2]+0.6*Lt];arm(a,b,c,W?L(rest,up,e):S?L(up,dn,h):L(dn,rest,e),[sg,0.3,-1]);});
    if(bip&&sp!=="gargoyle"){root.pitch=W?-0.12*e:S?-0.12+0.42*h:0.3*bk;root.dy=W?0.04*e:S?0.04-0.1*h:-0.06*bk;}
    else{root.dy=W?0.28*e:S?0.28*(1-h)-0.03*Math.sin(Math.PI*Math.min(1,k*3)):0;root.pitch=W?-0.1*e:S?0.12*h:0.12*bk;root.dz=S?0.12*h:W?0:0.12*bk;}}
-  else if(fam==="web"){   /* 糸：腹を持ち上げて前へ向け、糸を飛ばす（頭を下げる） */
-   root.pitch=W?0.5*e:S?0.5+0.08*Math.sin(Math.PI*Math.min(1,k*4)):0.5*bk;root.dy=W?0.12*e:S?0.12:0.12*bk;root.dz=W?-0.12*e:S?-0.12-0.06*Math.sin(Math.PI*Math.min(1,k*4)):-0.12*bk;}
+  else if(fam==="web"){   /* 糸：腹を持ち上げて前へ向け、糸を飛ばす（頭を下げる）。11/29 前脚が床にささったので体を高く */
+   root.pitch=W?0.5*e:S?0.5+0.08*Math.sin(Math.PI*Math.min(1,k*4)):0.5*bk;root.dy=W?0.3*e:S?0.3:0.3*bk;root.dz=W?-0.12*e:S?-0.12-0.06*Math.sin(Math.PI*Math.min(1,k*4)):-0.12*bk;}
   else if(fam==="spore"){   /* 胞子：体をふくらませて、ぷしゅっとしぼむ */
 const pf=W?1-0.1*e:S?(k<0.3?0.9+0.32*(k/0.3):1.22-0.22*Math.min(1,(k-0.3)/0.45)):1;R0=Object.assign({},R0,{puff:pf});if(sp==="rotlord")R0.sq=W?1-0.15*e:S?(k<0.3?0.85+0.4*(k/0.3):1.25-0.25*Math.min(1,(k-0.3)/0.45)):1;
    root.dy=W?-0.04*e:S?(k<0.3?0.14*(k/0.3):0.14*(1-Math.min(1,(k-0.3)/0.4))):0;root.pitch=W?-0.08*e:S?0.06:0.06*bk;}
