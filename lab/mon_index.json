@@ -142,15 +142,15 @@
  "elderdragon": {
   "file": "lite/mon_elderdragon.bin.gz",
   "fmt": "GB03",
-  "kind": "biped",
+  "kind": "pointskin",
   "scale": 6.0,
-  "bytes": 198703,
+  "bytes": 194778,
   "verts": 12000,
-  "tris": 23799,
+  "tris": 23980,
   "full": {
    "file": "mon_elderdragon.bin.gz",
-   "fmt": "GB01",
-   "bytes": 952130
+   "fmt": "GB02",
+   "bytes": 975715
   }
  },
  "emberskel": {
