@@ -16578,6 +16578,7 @@ window.__labProps3={list:{},make(h3,fb3){const P=[],N=[],C=[],I=[],RK=[];let see
    if(/^(sword|dagger|axe|spear|club)$/.test(kind)&&R.J[35]&&R.J[35][1]>-5){let h=R.J[34],u=nrm(sub(R.J[35],R.J[34])),sd=R.J[36]||[1,0,0];
     if(kind==="axe"&&R.carry){u=R.carry.u;sd=[R.carry.side,0.2,0];}
     else if(/^(sword|dagger|club)$/.test(kind)&&(!st||/^(idle|walk|run|tired)$/.test(st))&&R.hj){const sg=Math.sign(R.J[R.hj][0])||1;u=nrm([sg*0.12,-0.5,0.85]);sd=[sg,0,0];}   /* ふだんは握りが前腕と直角：刃を前下へ向けて持つ（前腕にそって下へ垂らすと、柄が手首に埋まって持っていないように見えた） */
+    else if(kind==="spear"&&(!st||/^(idle|walk|run|tired)$/.test(st))&&R.hj){const sg=Math.sign(R.J[R.hj][0])||1;u=nrm([sg*0.05,1,0.22]);sd=[0,0,1];}   /* 槍はふだん立てて持つ（腕のふりで穂先が下を向いた） */
     else if((kind==="axe"||kind==="spear")&&u[1]<-0.2){u=nrm([-u[0]*0.4,-u[1],-u[2]*0.4+0.15]);sd=[0,0,1];}   /* 下を向けて持つときは立てて持つ */
     if(kind==="spear"&&/^(windup|strike|recover)$/.test(st||"")){u=nrm([0,st==="windup"?0.35:0.08,1]);sd=[0,1,0];}   /* 槍は前へ突く */
     if(R.palm&&R.palm[R.hj]){const gc={sword:-0.14,dagger:-0.095,axe:0,spear:0,club:-0.01}[kind]*wsc,pm=R.palm[R.hj];h=[pm[0]-u[0]*gc,pm[1]-u[1]*gc,pm[2]-u[2]*gc];}   /* 握りのまん中を手のひらに */
