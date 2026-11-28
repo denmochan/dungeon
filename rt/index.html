@@ -7475,7 +7475,7 @@ document.addEventListener("click", ev => {
 { const _oc2 = openChest19; openChest19 = function (S, c) { if (c.kind !== "lvall") return _oc2(S, c); if (!S.mons.length) return _oc2(S, c);
   return { text: "👑 覚醒", sub: "Lv+3 する子を1体えらんでね", sp: null, feed: 1, awaken: true, evos: [] }; }; }
 
-const VER20 = "層130／No.350（11/25 00:49）";
+const VER20 = "層131／No.350（11/25 00:49）";
 // ================= proto20：ダンジョンを見る画面と、配置する画面を分ける =================
 // ・ダンジョン画面：洞窟を大きく。部屋をタップ → 部屋ボード（全画面）
 // ・🧭育成：育てる→稼ぐ／守るの流れで見る。卒業Lv・毎朝おまかせ
@@ -16782,12 +16782,11 @@ html.land30 .mph30{font-size:40px}
   const st2 = document.createElement("style"); st2.textContent = `.sheet20 .st30{display:flex;flex-wrap:wrap;gap:2px 8px;font-size:11px;line-height:1.35;margin-top:3px;color:#e8dcc8}.sheet20 .st30 b{color:#ffd88a;font-weight:700}.sheet20 .st30 .tr30{color:#cfe3ff}`; document.head.appendChild(st2);
 })();
 
-/* lab3d30：企画チャットの試し場（lab/index.html）の3Dの魔物を、そのまま取りこむ（本人 11/28「今ある3D取り込める？」）。
-   形は lab/lite/ から種族ごとに、出てきたときに読む。fp30 の「絵を描く所」で window.__labMonDraw を呼び、3Dがある種族は3Dで描く。
-   取りこみで変えた所：試し場用の切り替え（__R2）を外した・主についてくる試しのゴブリン（gob1.png・gob3d）は読まない */
-/* 試し場の新しい描き方を本番でも使う：壁と天井は「新・岩の塊」（__R2=2）・壁の上を内側へ丸める（__labCove）・看板なし（部屋は画面のボタンから）・水晶を3つに1つ。主についてくる試しのゴブリンは出さない */
+/* lab3d30：企画チャットの試し場（lab/index.html）の3Dの魔物・勇者を取りこんだもの。手で直さず tools/import_lab3d.py で作り直す。
+   形は lab/lite/ から種族ごとに、出てきたときに読む。fp30 の「絵を描く所」で window.__labMonDraw を呼ぶ。
+   本番側の手直し：__R2 の切り替えを外す・試しのゴブリンを読まない・遠くでも暗くしすぎない・見下ろす戦いで天井の飾りを描かない・体の計算を間引く・灯りの値を1コマ1回だけ読む */
 window.__R2 = 2; try { if (typeof CHR3DON24 !== "undefined" && !CHR3DON24) window.__no3d30 = true; } catch (e) {}   /* タイトルの「キャラ3D OFF」で、3Dの魔物・勇者も2Dの絵に戻す */
- window.__labCove = 1; window.__labNoSign = true; window.__labFewOre = true; window.__labGobOff = true;
+window.__labCove = 1; window.__labNoSign = true; window.__labFewOre = true; window.__labGobOff = true;   /* 壁の上を内側へ丸める・看板なし・水晶を3つに1つ・試しのゴブリンは出さない */
 
 /* 試し場：洞窟の飾り（丸い大岩・小石・つらら石・天井のこぶ）。ゴブリンと同じセル塗り＋輪郭線で描く */
 window.__labProps3={list:{},make(h3,fb3){const P=[],N=[],C=[],I=[],RK=[];let seed=1;
@@ -16877,7 +16876,7 @@ window.__labProps3={list:{},make(h3,fb3){const P=[],N=[],C=[],I=[],RK=[];let see
     vec3 L=vec3(0.0);for(int i=0;i<6;i++){vec3 q=LT[i]-vw;float dd=dot(q,q);float ld=dot(n,q*inversesqrt(dd+0.0001));float tl=0.15+0.85*smoothstep(-0.1,0.55,ld);L+=LC*LF[i]*tl/(1.0+0.16*dd);}   /* 灯りはなめらかに（段にすると、丸い体に白いしみができた） */
     c+=base*L*0.75;vec3 V=normalize(EYE-vw);float rim=pow(1.0-max(dot(n,V),0.0),3.0);c+=vec3(1.0,0.78,0.55)*rim*0.16;
     float sp=pow(max(dot(n,normalize(V+normalize(vec3(0.3,0.9,0.35)))),0.0),40.0);c+=step(0.5,sp)*0.28*step(0.6,base.b)*step(base.r,base.b)*step(base.b-base.r,0.18);   /* 刃のきらり（灰色の金属だけ。青い体に白いしみが出ていた） */
-    c=1.0-exp(-c*1.4);c=mix(c,vec3(0.03,0.04,0.07),smoothstep(30.0,70.0,vd));gl_FragColor=vec4(c,AL>0.001?AL:1.0);}`;   /* 本番：遠くの霧を弱く（戦いを上から見るとき、勇者が黒くつぶれていた） */
+    c=1.0-exp(-c*1.4);c=mix(c,vec3(0.03,0.04,0.07),smoothstep(30.0,70.0,vd));gl_FragColor=vec4(c,AL>0.001?AL:1.0);}`;
  function prog3(gl){const mk=(t,src)=>{const o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o;};
   const p=gl.createProgram();gl.attachShader(p,mk(gl.VERTEX_SHADER,VS3));
   gl.attachShader(p,mk(gl.FRAGMENT_SHADER,FS3));
@@ -16945,7 +16944,7 @@ window.__labProps3={list:{},make(h3,fb3){const P=[],N=[],C=[],I=[],RK=[];let see
  /* ===== ほかの魔物も同じ作り方の3Dで描く（ガイコツ・スライム…）。ファイルがある種族だけ。ない種族は今までの絵 ===== */
  const MS={};
  const baseSp=sp=>String(sp||"").replace(/\d+$/,"");
- const SHAPE30={gargoyle:"imp",jackal:"kobold",eyespider:"spider",fungus:"spider"},GHOST30=/^(ghostslime|ghost|wraitheye|sporewraith)$/;const rigOf=sp=>SHAPE30[sp]||sp;   /* 形を別の種族から借りた子は、動きもその種族のリグで */   /* 勇者の色ちがい（warrior2 など）は同じ形 */
+ const SHAPE30={jackal:"kobold",eyespider:"spider",fungus:"spider"},GHOST30=/^(ghostslime|ghost|wraitheye|sporewraith)$/;const rigOf=sp=>SHAPE30[sp]||sp;   /* 形を別の種族から借りた子は、動きもその種族のリグで */   /* 勇者の色ちがい（warrior2 など）は同じ形 */
  /* 顔の絵をなめらかに：32マスのドット絵を8倍にのばして、ふちを整える（四角いドットが3Dの中で浮いていた） */
  /* 顔の絵をなめらかに：ドット絵の色ごとに形をなめらかにのばして、いちばん強い色をとる（四角いドットが3Dの中で浮いていた。色はぼかさず、ふちだけ丸く） */
  /* 人の顔を描き直す（DQ8のような、白目・黒目・光・まぶた・眉のある目。ドットの点の目だと表情がなかった）。位置は元のドット絵と同じ */
@@ -17092,12 +17091,15 @@ window.__labProps3={list:{},make(h3,fb3){const P=[],N=[],C=[],I=[],RK=[];let see
  if(sp==="vampire"||sp==="count"){const R=rigSp24(sp,"idle",0),J2=R.J[2],F=new Float32Array(M.NV*3);   /* 吸血鬼：顔の絵（13番目のマス）を小さな頭の前に */
    for(let i=0;i<M.NV;i++){const r=M.C[i*3],gg=M.C[i*3+1],b=M.C[i*3+2];if(r<120)continue;const x=M.P0[i*3]-J2[0],y=M.P0[i*3+1]-J2[1],z=M.P0[i*3+2]-J2[2];if(Math.hypot(x,y,z)>0.27||z<0.04)continue;{const ax=Math.abs(x);if(y>0.105-0.6*Math.max(0,0.06-ax)-0.3*Math.max(0,ax-0.11))continue;}   /* 髪には影を塗らない */const nz=M.N0[i*3+2];if(nz<0.05)continue;const t=Math.max(0,Math.min(1,(nz-0.05)/0.3));F[i*3]=x/0.34+0.5;F[i*3+1]=0.5-(y+0.01)/0.44;F[i*3+2]=t*t*(3-2*t);}
    M.F=F;M.FI=12;return;}
-  if(sp==="rotlord"||sp==="fungus")return;
+  if(sp==="demon"){const R=rigSp24(sp,"idle",0),J2=R.J[2],F=new Float32Array(M.NV*3);   /* 悪魔「宵の公子」（11/28）：吸血鬼と同じ顔の絵（目もとの影と切れ長の光る目）を、青白い肌だけに貼る（白い髪は色で外す） */
+   for(let i=0;i<M.NV;i++){const r=M.C[i*3],b=M.C[i*3+2];if(r<60||b-r<14)continue;const x=M.P0[i*3]-J2[0],y=M.P0[i*3+1]-J2[1],z=M.P0[i*3+2]-J2[2];if(Math.hypot(x,y,z)>0.27||z<0.04||y>0.1)continue;const nz=M.N0[i*3+2];if(nz<0.05)continue;const t=Math.max(0,Math.min(1,(nz-0.05)/0.3));F[i*3]=x/0.34+0.5;F[i*3+1]=0.5-(y+0.01)/0.44;F[i*3+2]=t*t*(3-2*t);}
+   M.F=F;M.FI=12;return;}
+  if(sp==="rotlord"||sp==="fungus"||sp==="gargoyle"||sp==="ifrit"||sp==="salamander")return;   /* イフリート・火トカゲは目を形で作った（11/28） */
   if(sp==="myconid"){const F=new Float32Array(M.NV*3);   /* キノコ：柄の体の前に眠り顔（16番目のマス） */
    for(let i=0;i<M.NV;i++){const x=M.P0[i*3],y=M.P0[i*3+1],z=M.P0[i*3+2];if(z<0.06||y<0.2||y>0.52||Math.abs(x)>0.2||M.C[i*3]<150)continue;const nz=M.N0[i*3+2];if(nz<0.1)continue;const t=Math.max(0,Math.min(1,(nz-0.1)/0.3));F[i*3]=x/0.34+0.5;F[i*3+1]=0.5-(y-0.36)/0.34;F[i*3+2]=t*t*(3-2*t);}
    M.F=F;M.FI=15;return;}   /* キノコは眠り顔を形で作った・菌糸の巣は蜘蛛の目を形で */
    /* 腐海の主は仮面の穴と光る目を形で作った（スライムの笑顔は貼らない） */
-  if(sp==="underlord"){const R=rigSp24(sp,"idle",0),J2=R.J[2],F=new Float32Array(M.NV*3);   /* 冥王：左は赤く光る切れ長の目、右はガイコツの目のくぼみ（15番目のマス） */
+  if(sp==="underlord"||sp==="maou"){const R=rigSp24(sp,"idle",0),J2=R.J[2],F=new Float32Array(M.NV*3);   /* 冥王：左は赤く光る切れ長の目、右はガイコツの目のくぼみ（15番目のマス） */
    for(let i=0;i<M.NV;i++){const r=M.C[i*3];if(r<150)continue;const x=M.P0[i*3]-J2[0],y=M.P0[i*3+1]-J2[1],z=M.P0[i*3+2]-J2[2];if(Math.hypot(x,y,z)>0.27||z<0.04||y>0.12)continue;const nz=M.N0[i*3+2];if(nz<0.05)continue;const t=Math.max(0,Math.min(1,(nz-0.05)/0.3));F[i*3]=x/0.36+0.5;F[i*3+1]=0.5-(y+0.01)/0.44;F[i*3+2]=t*t*(3-2*t);}
    M.F=F;M.FI=14;return;}
   if(sp==="knight")return;   /* 騎士はかぶとで顔をかくす（顔の絵は貼らない） */
@@ -17143,7 +17145,6 @@ function drawSkin(o,M,X,Y,Z,yaw,S,R,R0,slime,hideW,RT){const {gl,PB,PM,EYE,VP}=o
   if(!M.g){const NV=M.NV,g={pb:gl.createBuffer(),nb:gl.createBuffer(),cb:gl.createBuffer(),ib:gl.createBuffer(),pos:new Float32Array(NV*3),nor:new Float32Array(NV*3)};const col=new Float32Array(NV*3);for(let i=0;i<NV*3;i++)col[i]=M.C[i]/255;
    gl.bindBuffer(gl.ARRAY_BUFFER,g.cb);gl.bufferData(gl.ARRAY_BUFFER,col,gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,g.ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,M.I,gl.STATIC_DRAW);M.g=g;}
   const g=M.g,pos=g.pos,nor=g.nor,cy=Math.cos(yaw),sy=Math.sin(yaw),P0=M.P0,N0=M.N0;
-  /* 本番で軽くする（実装チャット）：体の形の計算（頂点ごとの骨の重み）は重い。近い子は毎コマ、離れた子は2〜3コマに1回だけ計算し、間は前の形を使う（向き・位置は毎コマ） */
   const SKF=skF30(o.now),SKd=Math.hypot(X0-EYE[0],Z0-EYE[2]),SKk=SKd<9?1:SKd<16?2:3,SKa=o.a,SKC=SKa&&(SKa.__sk30&&SKa.__sk30.M===M?SKa.__sk30:(SKa.__sk30={M,bp:new Float32Array(M.NV*3),bn:new Float32Array(M.NV*3),f:-99}));
   if(SKC&&SKF-SKC.f<SKk&&SKF>=SKC.f){pos.set(SKC.bp);nor.set(SKC.bn);}else{
   if(slime){const sx=R.J[1][0]/0.55,sy2=R.J[1][1]/0.44,sz=R.J[1][2]/0.5,lift=Math.max(0,R.J[0][1]-0.34);   /* スライム：つぶれて、のびて、はねる */
@@ -17159,6 +17160,7 @@ function drawSkin(o,M,X,Y,Z,yaw,S,R,R0,slime,hideW,RT){const {gl,PB,PM,EYE,VP}=o
      else{x+=w*(px+c[0]-a[0]);y+=w*(py+c[1]-a[1]);z+=w*(pz+c[2]-a[2]);}}
     if(R.lid&&M.LID&&M.LID[i]){const th=R.lid,dy=y-0.48,dz=z+0.36,c2=Math.cos(th),s3=Math.sin(th);y=0.48+dy*c2+dz*s3;z=-0.36+dz*c2-dy*s3;const ny=NY*c2+NZ*s3,nz=NZ*c2-NY*s3;NY=ny;NZ=nz;}   /* 箱のふた：うしろのちょうつがいで回す */
     if(hw>0){const nx=NX,ny=NY,nz=NZ;NX=(1-hw)*nx+hw*(MH[0][0]*nx+MH[0][1]*ny+MH[0][2]*nz);NY=(1-hw)*ny+hw*(MH[1][0]*nx+MH[1][1]*ny+MH[1][2]*nz);NZ=(1-hw)*nz+hw*(MH[2][0]*nx+MH[2][1]*ny+MH[2][2]*nz);}
+    if(R.puff){const q=R.puff;x*=q;z*=q;y*=1+(q-1)*0.6;}   /* ふくらむ（胞子の攻撃） */
     if(M.WING&&M.WING[i]&&R.flap!=null){const sg=M.WING[i],a=sg*R.flap,ca=Math.cos(a),sa=Math.sin(a),hx=R.J[0][0]+sg*(M.WHX||0.13),hy=R.J[0][1]+0.05,dx=x-hx,dy=y-hy;x=hx+dx*ca-dy*sa;y=hy+dx*sa+dy*ca;const nx=NX*ca-NY*sa,ny=NX*sa+NY*ca;NX=nx;NY=ny;}   /* 羽：肩のちょうつがいで上下にはばたく */
     pos[i*3]=X+(x*cy+z*sy)*S;pos[i*3+1]=Y+y*S;pos[i*3+2]=Z+(-x*sy+z*cy)*S;const l=Math.hypot(NX,NY,NZ)||1;nor[i*3]=(NX*cy+NZ*sy)/l;nor[i*3+1]=NY/l;nor[i*3+2]=(-NX*sy+NZ*cy)/l;}}
   else{const T=bones(R,R0),B=M.B,W=M.W,WP=hideW?M.WP:null;
@@ -17166,6 +17168,7 @@ function drawSkin(o,M,X,Y,Z,yaw,S,R,R0,slime,hideW,RT){const {gl,PB,PM,EYE,VP}=o
     for(let k=0;k<2;k++){const b=T[B[i*2+k]],w=k?1-w0:w0;if(w<0.004||!b)continue;const m=b.M,dx=px-b.a[0],dy=py-b.a[1],dz=pz-b.a[2];
      x+=w*(m[0][0]*dx+m[0][1]*dy+m[0][2]*dz+b.b[0]);y+=w*(m[1][0]*dx+m[1][1]*dy+m[1][2]*dz+b.b[1]);z+=w*(m[2][0]*dx+m[2][1]*dy+m[2][2]*dz+b.b[2]);NX+=w*(m[0][0]*nx+m[0][1]*ny+m[0][2]*nz);NY+=w*(m[1][0]*nx+m[1][1]*ny+m[1][2]*nz);NZ+=w*(m[2][0]*nx+m[2][1]*ny+m[2][2]*nz);}
     if(M.MOUNT&&M.MOUNT[i]){const q2=R.sq||1,w2=1/Math.sqrt(q2);x=px*w2;y=py*q2;z=pz*w2+(R.sh||0)*py*q2;NX=nx*q2;NY=ny*w2-(R.sh||0)*nz;NZ=nz*q2;}   /* 乗り物のスライム：乗り手の骨について行かず、はねるときにつぶれる・のびる */
+    if(R.puff){const q=R.puff;x*=q;z*=q;y*=1+(q-1)*0.6;}   /* ふくらむ（胞子の攻撃） */
     if(WP&&WP[i]&&(hideW===true||hideW===1||B[i*2]===hideW)){const hh=B[i*2]===4?5:8;x=R.J[hh][0];y=R.J[hh][1];z=R.J[hh][2];}   /* 焼きこんだ武器を隠す（作りこんだ武器に持ちかえるとき）。4＝左手・6＝右手・1＝全部 */   /* 掘るときは持っている武器をしまう */
     pos[i*3]=X+(x*cy+z*sy)*S;pos[i*3+1]=Y+y*S;pos[i*3+2]=Z+(-x*sy+z*cy)*S;const l=Math.hypot(NX,NY,NZ)||1;nor[i*3]=(NX*cy+NZ*sy)/l;nor[i*3+1]=NY/l;nor[i*3+2]=(-NX*sy+NZ*cy)/l;}}
   if(SKC){SKC.bp.set(pos);SKC.bn.set(nor);SKC.f=SKF;}}
@@ -17174,7 +17177,7 @@ function drawSkin(o,M,X,Y,Z,yaw,S,R,R0,slime,hideW,RT){const {gl,PB,PM,EYE,VP}=o
     pos[i*3]=X0+(x*c2+z*s2)*S0;pos[i*3+1]=Y0+y*S0;pos[i*3+2]=Z0+(-x*s2+z*c2)*S0;nor[i*3]=nx*c2+nz*s2;nor[i*3+1]=ny;nor[i*3+2]=-nx*s2+nz*c2;}}
   const lq=PB?PB.A("aq"):-1,qbuf=PB?gl.getVertexAttrib(lq,gl.VERTEX_ATTRIB_ARRAY_BUFFER_BINDING):null;
   gl.useProgram(MP.p);gl.uniformMatrix4fv(MP.U("VP"),false,new Float32Array(VP));gl.uniform3fv(MP.U("EYE"),EYE);
-  try{const LZ=LZ30.now===o.now&&LZ30.v?LZ30.v:(LZ30.now=o.now,LZ30.v={LT:[0,1,2,3,4,5].map(i=>o.LT?o.LT[i]:gl.getUniform(PM.p,PM.U("LT["+i+"]"))||[0,-999,0]),LF:[0,1,2,3,4,5].map(i=>o.LF?o.LF[i]:gl.getUniform(PM.p,PM.U("LF["+i+"]"))||0),LC:o.LC||gl.getUniform(PM.p,PM.U("LC"))||[1,0.56,0.24]});for(let i=0;i<6;i++){gl.uniform3fv(MP.U("LT["+i+"]"),LZ.LT[i]);gl.uniform1f(MP.U("LF["+i+"]"),LZ.LF[i]);}gl.uniform3fv(MP.U("LC"),LZ.LC);}catch(e){}   /* 本番：灯りの値をGPUから読むのは1コマに1回だけ（子ごとに読むと、そのたびに描くのを待たされて重い） */
+  try{const LZ=LZ30.now===o.now&&LZ30.v?LZ30.v:(LZ30.now=o.now,LZ30.v={LT:[0,1,2,3,4,5].map(i=>o.LT?o.LT[i]:gl.getUniform(PM.p,PM.U("LT["+i+"]"))||[0,-999,0]),LF:[0,1,2,3,4,5].map(i=>o.LF?o.LF[i]:gl.getUniform(PM.p,PM.U("LF["+i+"]"))||0),LC:o.LC||gl.getUniform(PM.p,PM.U("LC"))||[1,0.56,0.24]});for(let i=0;i<6;i++){gl.uniform3fv(MP.U("LT["+i+"]"),LZ.LT[i]);gl.uniform1f(MP.U("LF["+i+"]"),LZ.LF[i]);}gl.uniform3fv(MP.U("LC"),LZ.LC);}catch(e){}
   gl.bindBuffer(gl.ARRAY_BUFFER,g.pb);gl.bufferData(gl.ARRAY_BUFFER,pos,gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(MP.ap);gl.vertexAttribPointer(MP.ap,3,gl.FLOAT,false,0,0);
   gl.bindBuffer(gl.ARRAY_BUFFER,g.nb);gl.bufferData(gl.ARRAY_BUFFER,nor,gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(MP.an);gl.vertexAttribPointer(MP.an,3,gl.FLOAT,false,0,0);
   gl.bindBuffer(gl.ARRAY_BUFFER,g.cb);gl.enableVertexAttribArray(MP.ac);gl.vertexAttribPointer(MP.ac,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,g.ib);
@@ -17286,14 +17289,45 @@ function drawSkin(o,M,X,Y,Z,yaw,S,R,R0,slime,hideW,RT){const {gl,PB,PM,EYE,VP}=o
   else if(st==="strike"){const e=ease(Math.min(1,k*2.2));tg=L(back,out,e);pole=[sg*0.9,-1,-0.2];root.pitch=0.1*e;root.dz=0.16*e;root.roll=-0.03*sg*e;}
   else{const e=ease(k);tg=L(out,rest,e);pole=[sg*0.9,-1,-0.4];root.pitch=0.1*(1-e);root.dz=0.16*(1-e);}
   armTo(J,6,7,8,tg,pole);return Object.assign({},R0,{J});};
- window.__labPose=(sp,st,k,o={})=>{k=Math.max(0,Math.min(1,k||0));const kit=typeof kitOf24==="function"?kitOf24(sp):sp,bip=/^(goblin|skeleton|imp|kobold|orc|golem|human|demon|gobx|lich|noble|lordk)$/.test(kit),rg=(m,t)=>rigSp24(sp,m,t);
+ /* 系統ごとの攻撃の形（実装チャットの頼み 11/28 14時の表）。種族名 → 系統 */
+ const ATKF30={lich:"bone",bonewarden:"bone",bonedragon:"bone",ghost:"cold",ghostslime:"cold",salamander:"fire",ifrit:"fire",firebat:"fire",lavaslime:"fire",emberskel:"fire",flamechimera:"fire",dragon:"fire",elderdragon:"fire",
+  golem:"quake",fortgolem:"quake",gargoyle:"quake",vaultkeeper:"quake",spider:"web",nightspider:"web",stonespider:"web",eyespider:"web",webgoblin:"web",myconid:"spore",fungus:"spore",sporerat:"spore",sporewraith:"spore",rotlord:"spore",
+  eye:"gaze",eyebat:"gaze",wraitheye:"gaze",stoneeye:"gaze",mindlord:"gaze"};
+ /* 当てるの形：前半30%で出しきって止める（効果を出すのはこの間）。0→1→1 */
+ const hold30=k=>ease(Math.min(1,k/0.3));
+ const famAtk=(fam,sp,R0,st,k,root,bip)=>{const W=st==="windup",S=st==="strike",e=ease(k),h=hold30(k),bk=1-e;   /* bk：戻す */
+  const J=R0.J.map(v=>v&&v.slice()),arm=(s,e2,hd,tg,pole)=>armTo(J,s,e2,hd,tg,pole),L=(A,B,t)=>A.map((v,i)=>v+(B[i]-v)*t);
+  const both=(fn)=>{[[3,4,5,-1],[6,7,8,1]].forEach(([a,b,c,sg])=>{const S0=J[a];if(!S0||S0[1]<-5||!J[c]||J[c][1]<-5)return;const Lt=Math.hypot(J[b][0]-S0[0],J[b][1]-S0[1],J[b][2]-S0[2])+Math.hypot(J[c][0]-J[b][0],J[c][1]-J[b][1],J[c][2]-J[b][2]);fn(a,b,c,sg,S0,Lt,J[c].slice());});};
+  Object.assign(root,{dx:0,dy:0,dz:0,pitch:0,roll:0});
+  if(fam==="bone"){   /* 骨の手：両手（杖）を上げてから、前の床へ向けて下ろす（魔法陣を描く） */
+   if(bip)both((a,b,c,sg,S0,Lt,rest)=>{const up=[S0[0]+sg*0.05*Lt,S0[1]+0.75*Lt,S0[2]+0.25*Lt],dn=[S0[0]*0.55,S0[1]-0.55*Lt,S0[2]+0.85*Lt];arm(a,b,c,W?L(rest,up,e):S?L(up,dn,h):L(dn,rest,e),[sg,-0.3,-0.6]);});
+   root.pitch=W?-0.1*e:S?0.26*h:0.26*bk;root.dz=S?0.08*h:W?-0.05*e:0.08*bk;}
+  else if(fam==="cold"){   /* 冷気：息を吸って身を引き、両手を前へ伸ばして吹きつける */
+   if(bip)both((a,b,c,sg,S0,Lt,rest)=>{const fw=[S0[0]*0.7,S0[1]+0.05*Lt,S0[2]+0.95*Lt],bk2=[S0[0]+sg*0.15*Lt,S0[1]-0.2*Lt,S0[2]-0.1*Lt];arm(a,b,c,W?L(rest,bk2,e):S?L(bk2,fw,h):L(fw,rest,e),[sg,-1,0]);});
+   root.pitch=W?-0.16*e:S?0.16*h:0.16*bk;root.dy=W?0.06*e:S?0.06*(1-h):0;root.dz=W?-0.12*e:S?0.18*h:0.18*bk;if(R0.sq!==undefined||sp==="ghostslime")R0=Object.assign({},R0,{sq:W?1+0.12*e:S?1.12-0.24*h:0.88+0.12*e});}
+  else if(fam==="fire"){   /* 火：首を引いて、口を開けて首を前へ（火を吐く）。口はかみつきの形のまま */
+   if(bip)both((a,b,c,sg,S0,Lt,rest)=>{const bk2=[S0[0]+sg*0.2*Lt,S0[1]-0.3*Lt,S0[2]-0.35*Lt];arm(a,b,c,W?L(rest,bk2,e):S?bk2:L(bk2,rest,e),[sg,-1,-0.3]);});
+   root.pitch=W?-0.2*e:S?-0.2+0.42*h:0.22*bk;root.dz=W?-0.1*e:S?-0.1+0.38*h:0.28*bk;root.dy=W?0.04*e:0;}
+  else if(fam==="quake"){   /* 地鳴り：両こぶしを上げて、地面へ振り下ろす（腕のない子は体ごと跳んで落ちる） */
+   if(bip&&sp!=="gargoyle")both((a,b,c,sg,S0,Lt,rest)=>{const up=[S0[0]*0.6,S0[1]+0.85*Lt,S0[2]+0.05*Lt],dn=[S0[0]*0.75,0.12,S0[2]+0.6*Lt];arm(a,b,c,W?L(rest,up,e):S?L(up,dn,h):L(dn,rest,e),[sg,0.3,-1]);});
+   if(bip&&sp!=="gargoyle"){root.pitch=W?-0.12*e:S?-0.12+0.42*h:0.3*bk;root.dy=W?0.04*e:S?0.04-0.1*h:-0.06*bk;}
+   else{root.dy=W?0.28*e:S?0.28*(1-h)-0.03*Math.sin(Math.PI*Math.min(1,k*3)):0;root.pitch=W?-0.1*e:S?0.12*h:0.12*bk;root.dz=S?0.12*h:W?0:0.12*bk;}}
+  else if(fam==="web"){   /* 糸：腹を持ち上げて前へ向け、糸を飛ばす（頭を下げる） */
+   root.pitch=W?0.5*e:S?0.5+0.08*Math.sin(Math.PI*Math.min(1,k*4)):0.5*bk;root.dy=W?0.12*e:S?0.12:0.12*bk;root.dz=W?-0.12*e:S?-0.12-0.06*Math.sin(Math.PI*Math.min(1,k*4)):-0.12*bk;}
+  else if(fam==="spore"){   /* 胞子：体をふくらませて、ぷしゅっとしぼむ */
+const pf=W?1-0.1*e:S?(k<0.3?0.9+0.32*(k/0.3):1.22-0.22*Math.min(1,(k-0.3)/0.45)):1;R0=Object.assign({},R0,{puff:pf});if(sp==="rotlord")R0.sq=W?1-0.15*e:S?(k<0.3?0.85+0.4*(k/0.3):1.25-0.25*Math.min(1,(k-0.3)/0.45)):1;
+   root.dy=W?-0.04*e:S?(k<0.3?0.14*(k/0.3):0.14*(1-Math.min(1,(k-0.3)/0.4))):0;root.pitch=W?-0.08*e:S?0.06:0.06*bk;}
+  else if(fam==="gaze"){   /* 視線：一度身を引いて、目を見開くように前へのり出して止める */
+   root.dz=W?-0.12*e:S?-0.12+0.3*h:0.18*bk;root.pitch=W?-0.1*e:S?-0.1+0.24*h:0.14*bk;root.dy=W?0.04*e:S?0.04+0.04*h:0.08*bk;}
+  return Object.assign({},R0,{J});};
+ window.__labPose=(sp,st,k,o={})=>{k=Math.max(0,Math.min(1,k||0));const kit=typeof kitOf24==="function"?kitOf24(sp):sp,bip=/^(goblin|skeleton|imp|kobold|orc|golem|human|demon|gobx|lich|noble|lordk|gargoyle)$/.test(kit),rg=(m,t)=>rigSp24(sp,m,t);
   const root={dx:0,dy:0,dz:0,pitch:0,roll:0};let R;const T=o.t||0,side=o.side||1;
   if(st==="walk"){R=rg("walk",bip?(k*0.8):k);if(!bip)R=Object.assign({},R,{gait:k});}
   else if(st==="run"){R=rg("walk",bip?(k*0.8):k);if(!bip)R=Object.assign({},R,{gait:k,gaitAmp:1.35});root.pitch=0.16;root.dy=0.05*Math.abs(Math.sin(k*Math.PI*2));}   /* 歩きを前のめりに・はずむ（速さは呼ぶ側で k を速く進める） */
   else if(kit==="noble"&&/^(windup|strike|recover)$/.test(st))R=drainPose(rg("idle",T),st,k,root);   /* 吸血鬼：手をかざす */
-  else if(bip&&o.unarmed&&st==="windup"){R=clawArms(rg("idle",T),ease(k),0);root.pitch=-0.16*ease(k);root.dz=-0.15*ease(k);root.dy=-0.05*ease(k);}   /* 素手：身をかがめて、両手の爪を頭の横にふり上げる */
-  else if(bip&&o.unarmed&&st==="strike"){R=clawArms(rg("idle",T),1,ease(k));root.dz=0.55*sn1(k*0.85);root.pitch=0.32*sn1(k);root.dy=0.06*sn1(k);}   /* とびかかって、両手で前へつかみかかる（ひっかく・かみつく） */
-  else if(bip&&o.unarmed&&st==="recover"){R=clawArms(rg("idle",T),1-ease(k),1-ease(k));root.dz=0.55*(1-ease(k))*0.5;root.pitch=0.32*(1-ease(k))*0.4;}
+  else if(bip&&o.unarmed&&kit!=="gargoyle"&&st==="windup"){R=clawArms(rg("idle",T),ease(k),0);root.pitch=-0.16*ease(k);root.dz=-0.15*ease(k);root.dy=-0.05*ease(k);}   /* 素手：身をかがめて、両手の爪を頭の横にふり上げる */
+  else if(bip&&o.unarmed&&kit!=="gargoyle"&&st==="strike"){R=clawArms(rg("idle",T),1,ease(k));root.dz=0.55*sn1(k*0.85);root.pitch=0.32*sn1(k);root.dy=0.06*sn1(k);}   /* とびかかって、両手で前へつかみかかる（ひっかく・かみつく） */
+  else if(bip&&o.unarmed&&kit!=="gargoyle"&&st==="recover"){R=clawArms(rg("idle",T),1-ease(k),1-ease(k));root.dz=0.55*(1-ease(k))*0.5;root.pitch=0.32*(1-ease(k))*0.4;}
   else if(st==="windup"){R=bip?rigLerp(rg("idle",T),rg("slash",0),ease(k)):rg("idle",T);root.pitch=-0.12*ease(k);root.dz=-0.1*ease(k);root.dy=bip?0:-0.06*ease(k);}   /* 足のない子は身をかがめて後ろへ */
   else if(st==="strike"){R=bip?rg("slash",0.6*ease(k)):rg("idle",T);root.dz=0.3*sn1(k*0.9);root.pitch=bip?0.12*sn1(k):0.3*sn1(k);root.dy=bip?0:0.12*sn1(k);}   /* 踏みこんで振り下ろす／体当たり */
   else if(st==="recover"){R=bip?rigLerp(rg("slash",0.6),rg("idle",T),ease(k)):rg("idle",T);root.dz=0.3*(1-ease(k))*0.6;}
@@ -17316,19 +17350,20 @@ function drawSkin(o,M,X,Y,Z,yaw,S,R,R0,slime,hideW,RT){const {gl,PB,PM,EYE,VP}=o
    const dy=-(1-sq)*0.97,dz=sh*0.97;R=Object.assign({},R,{sq,sh,J:R.J.map(v=>v&&v[1]>-5?[v[0],v[1]+dy,v[2]+dz]:v)});root.pitch*=0.4;}   /* スライム騎兵：胸を張って剣を立てる（騎士きどり） */
   if(!bip&&/^(windup|strike|recover)$/.test(st))R=beastAtk(kit,R,st,k,root);
   if(kit==="bat"&&st!=="down"){const sp2=st==="run"||st==="windup"||st==="strike"?24:15;R=Object.assign({},R,{flap:0.62*Math.sin(T*sp2)+0.08});}   /* コウモリはいつもはばたく（走る・攻撃は速く） */   /* 人の形でない子の攻撃：かみつく・体当たり・ふたを開く */
+  {const fam=ATKF30[o.sp||sp];if(fam&&/^(windup|strike|recover)$/.test(st)){const base=bip?rg("idle",T):R;R=famAtk(fam,o.sp||sp,base,st,k,root,bip);}}   /* 系統ごとの攻撃（口・ふたはかみつきの形を残す） */
   return{R,root};};
  const rootM=r=>{if(!r)return null;const cp=Math.cos(r.pitch||0),sp=Math.sin(r.pitch||0),cr=Math.cos(r.roll||0),sr=Math.sin(r.roll||0);   /* 足もと中心：前後（x軸まわり、＋で前へ倒れる）→左右（z軸まわり） */
   return[cr,-sr*cp,sr*sp, sr,cr*cp,-cr*sp, 0,sp,cp];};
  const R0S={};
- const MAGIC30=/lich|eye|shaman|ogremage|wraitheye|mindlord|ifrit|maou|imp|ghost/;
+ const MAGIC30=/lich|eye|shaman|ogremage|wraitheye|mindlord|maou|imp|ghost/;
  /* 何を持たせるか：作りこんだ武器に持ちかえる（焼きこんだ武器はその手の分だけ隠す）。弓役は弓、魔法の子と魔法使い・僧侶は杖、盗賊は短剣、ほかは剣 */
- const NOWPN30=/golem|gargoyle|vaultkeeper|hauntchest|mimic|ghoul|^(vampire|count|noble|demon|gemeater|underlord|rotlord|slime|ghostslime|lavaslime|rotslime|elderdragon|serpent|lord|bogtroll)$/,CLUB30=/^(orc|sapper)$/;   /* 素手で戦う子（爪・牙・こぶし。11/28 本人の指示）／こん棒の子 */   /* 素手で戦う子（石の体・爪） */
+ const NOWPN30=/golem|gargoyle|vaultkeeper|hauntchest|mimic|ghoul|^(vampire|count|noble|demon|gemeater|underlord|rotlord|slime|ghostslime|lavaslime|rotslime|elderdragon|serpent|lord|bogtroll|ifrit)$/,CLUB30=/^(orc|sapper)$/;   /* 素手で戦う子（爪・牙・こぶし。11/28 本人の指示）／こん棒の子 */   /* 素手で戦う子（石の体・爪） */
  const weaponPlan=(sp,M,role,mode,st)=>{if(st==="down")return{kind:null,hide:0};if(mode==="mine")return{kind:"pick",hide:1};if(NOWPN30.test(sp))return{kind:null,hide:M.hasW?1:0};if(CLUB30.test(sp))return{kind:"club",hide:M.hasW?6:0};if(sp==="minerorc")return{kind:"pickaxe",hide:M.hasW?6:0};if(sp==="ogremage")return{kind:"staff",hide:M.hasW?1:0};   /* 坑道オークはつるはし、鬼の術師は杖（形に焼いた武器は隠す） */
   if(role==="bow"||role==="snipe"||sp==="hunter")return{kind:"bow",hide:M.hasW?1:0};if(MAGIC30.test(sp)||sp==="mage"||sp==="priest")return{kind:"staff",hide:M.hasW?6:0};
   if(sp==="thief")return{kind:"dagger",hide:M.hasW?6:0};if(/^(warrior|knight|slimeknight|bonewarden)$/.test(sp))return{kind:"sword",hide:1,shield:1};return{kind:"sword",hide:M.hasW?6:0};};
  window.__labMonDraw=q=>{if(window.__labMonOff)return false;const a=q.a,sp=baseSp(a.sp),M=MS[sp]||loadMon(sp);if(!M||!M.ok||typeof rigSp24!=="function")return false;
   const T=q.now/1000+(a.ph||0),kit=typeof kitOf24==="function"?kitOf24(rigOf(sp)):sp,slime=kit==="slime",bip=!M.pt&&!slime;let mode="idle",t=T*0.6,R,RT=null,st=a.bst||null;
-  if(st&&window.__labPose){const P=window.__labPose(rigOf(sp),st,a.bk||0,{side:a.bside||1,t:T,unarmed:NOWPN30.test(sp)});R=P.R;RT=P.root;mode=st==="walk"||st==="run"?"walk":"idle";}   /* 戦闘：呼ぶ側が a.bst（状態）と a.bk（0〜1）を入れる */
+  if(st&&window.__labPose){const P=window.__labPose(rigOf(sp),st,a.bk||0,{side:a.bside||1,t:T,unarmed:NOWPN30.test(sp),sp});R=P.R;RT=P.root;mode=st==="walk"||st==="run"?"walk":"idle";}   /* 戦闘：呼ぶ側が a.bst（状態）と a.bk（0〜1）を入れる */
   else{if(a.walking){mode="walk";t=bip?((a.dist||0)/1.3)%0.8:((a.dist||0)/1.6)%1;}else if(a.mode==="sleep"){mode="sleep";}else if(bip&&a.mode==="mine"){mode="mine";t=(T/1.1)%1;}else if(bip&&/^(slash|lift|train|duel|spar)$/.test(a.mode)){mode="slash";t=(T/0.55)%1;}R=rigSp24(rigOf(sp),mode,t);}
   if(!R0S[sp])R0S[sp]=rigSp24(rigOf(sp),"idle",0);
   if(M.c==null){let h=0,x0=9,x1=-9,z0=9,z1=-9;for(let i=0;i<M.NV;i++){if(M.WP&&M.WP[i])continue;const x=M.P0[i*3],y=M.P0[i*3+1],z=M.P0[i*3+2];if(y>h)h=y;if(x<x0)x0=x;if(x>x1)x1=x;if(z<z0)z0=z;if(z>z1)z1=z;}M.c=Math.max(h,0.55*Math.max(x1-x0,z1-z0));}
@@ -17367,7 +17402,7 @@ function drawSkin(o,M,X,Y,Z,yaw,S,R,R0,slime,hideW,RT){const {gl,PB,PM,EYE,VP}=o
     let st=null,k=0,side=1,dz=0;if(pose==="walk"){st="walk";k=(T*1.25/1.3/0.8)%1;}else if(pose==="run"){st="run";k=(T*2.6/1.3/0.8)%1;}else if(pose==="atk"){const c=T%1.4;if(c<0.45){st="windup";k=c/0.45;}else if(c<0.57){st="strike";k=(c-0.45)/0.12;}else if(c<1.0){st="recover";k=(c-0.57)/0.43;}else st="idle";}
     else if(pose==="bow"){const c=T%1.8;if(c<0.9){st="bowdraw";k=c/0.9;}else if(c<1.1){st="bowshoot";k=(c-0.9)/0.2;}else st="idle";}else if(pose==="dodge"){const c=T%1.6;st=c<0.5?"dodge":"idle";k=c/0.5;side=Math.floor(T/1.6)%2?1:-1;}
     else if(pose==="knock"){const c=T%2.2;st=c<0.9?"knock":"idle";k=c/0.9;}else if(pose==="stagger"){const c=T%1.6;st=c<1?"stagger":"idle";k=c;}else if(pose==="tired")st="tired";else if(pose==="down"){st="down";k=Math.min(1,(T%3)/0.8);}else st="idle";
-    const P=window.__labPose(rigOf(sp),st,k,{side,t:T,unarmed:NOWPN30.test(sp)});if(window.__galNoRoot){P.root.dx=0;P.root.dz=0;}if(!R0S[sp])R0S[sp]=rigSp24(rigOf(sp),"idle",0);const kit=kitOf24(rigOf(sp)),slime=kit==="slime",bip=!M.pt&&!slime;
+    const P=window.__labPose(rigOf(sp),st,k,{side,t:T,unarmed:NOWPN30.test(sp),sp});if(window.__galNoRoot){P.root.dx=0;P.root.dz=0;}if(!R0S[sp])R0S[sp]=rigSp24(rigOf(sp),"idle",0);const kit=kitOf24(rigOf(sp)),slime=kit==="slime",bip=!M.pt&&!slime;
     if(st==="knock"||st==="dodge"){} 
     const WPn=weaponPlan(sp,M,pose==="bow"?"bow":"","idle",st),kind=WPn.kind;q.sp=sp;q.shield=WPn.shield;
     q.alpha=GHOST30.test(sp)?0.82:0;drawSkin(q,M,0,0,0,0,S,P.R,R0S[sp],slime,WPn.hide,P.root);if(bip&&kind)monTool(q,P.R,0,0,0,0,S,"idle",kind,P.root,st);toolDraw(q,new Float32Array(floorV),new Float32Array(floorN),new Float32Array(floorN),new Float32Array(floorC),floorV.length/3);}
@@ -17375,8 +17410,7 @@ function drawSkin(o,M,X,Y,Z,yaw,S,R,R0,slime,hideW,RT){const {gl,PB,PM,EYE,VP}=o
    window.__galF=(window.__galF||0)+1;requestAnimationFrame(frame);};requestAnimationFrame(frame);
   addEventListener("keydown",e=>{if(e.key==="ArrowRight")go(1);if(e.key==="ArrowLeft")go(-1);});window.__galGo=go;window.__galPose=p=>{pose=p;t0=GNOW();mark();};}
  if(/[?&]gallery/.test(location.search))addEventListener("load",()=>setTimeout(startGallery,300));
- window.__labGob=o=>{try{if(!(o.EYE&&o.R&&o.EYE[1]-(o.R.Y||0)>5))drawProps(o);}catch(e){window.__labErr="props "+e;}   /* 本番：上から見下ろす戦いの画面では、天井のこぶ・つららが宙に浮いた黒い塊に見えたので描かない */
-if(window.__labGobOff)return;const {gl,PB,texOf,SHADOW,EYE,P,R,floorY,gFree,Rr}=o;if(!R||!R.G)return;
+ window.__labGob=o=>{try{if(!(o.EYE&&o.R&&o.EYE[1]-(o.R.Y||0)>5))drawProps(o);}catch(e){window.__labErr="props "+e;}if(window.__labGobOff)return;const {gl,PB,texOf,SHADOW,EYE,P,R,floorY,gFree,Rr}=o;if(!R||!R.G)return;
   const t=(window.__labT!=null?window.__labT:o.now)/1000,G=R.G,free=(x,z)=>gFree(G,x,z-R.Z,0.45,1.7);
   if(!g){let x=P.x,z=P.z-3;for(let k=0;k<200&&!free(x,z);k++){x=P.x+(rnd()-0.5)*6;z=P.z-1-rnd()*6;}g={x,z,tx:x,tz:z,yaw:Math.PI,wait:0,lt:t};}
   const dt=Math.min(0.1,Math.max(0,t-g.lt));g.lt=t;
