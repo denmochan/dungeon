@@ -63,9 +63,9 @@ def sword(t):
     return parts
 
 def dagger(t):
-    L = [0.3, 0.36, 0.44][t - 1]; W = [0.038, 0.045, 0.05][t - 1]
-    parts = [(lambda P: blade(P, 0.03, L, W, W * 0.6, 0.012, 0.3), BLADE), (lambda P: wrap(P, -0.2, 0.01, 0.021, 5), GRIP)]
-    parts += [(lambda P: cap(P, (-0.06, 0.02, 0), (0.06, 0.02, 0), 0.016), IRON if t == 1 else TRIM)]
+    L = [0.4, 0.47, 0.55][t - 1]; W = [0.045, 0.052, 0.058][t - 1]
+    parts = [(lambda P: blade(P, 0.03, L, W, W * 0.6, 0.014, 0.3), BLADE), (lambda P: wrap(P, -0.2, 0.01, 0.021, 5), GRIP)]
+    parts += [(lambda P: cap(P, (-0.08, 0.02, 0), (0.08, 0.02, 0), 0.018), IRON if t == 1 else TRIM)]
     if t >= 2: parts += [(lambda P: ball(P, (0, -0.22, 0), 0.028), TRIM)]
     if t == 3: parts += [(lambda P: ell(P, (0, 0.02, 0), (0.02, 0.02, 0.026)), GEM)]
     return parts
@@ -155,13 +155,13 @@ def shield(t):   # +Z が外。原点は盾のまん中（裏の取っ手）
 def fist(t):   # 原点は手、+Y が指先の向き
     if t == 1:
         def wr(P):
-            x, y, z = P[..., 0], P[..., 1], P[..., 2]; return ell(P, (0, 0.0, 0), (0.07, 0.09, 0.065)) - 0.004 * np.sin(y * 70) ** 2
+            x, y, z = P[..., 0], P[..., 1], P[..., 2]; return ell(P, (0, 0.0, 0), (0.095, 0.115, 0.09)) - 0.005 * np.sin(y * 60) ** 2
         return [(wr, CLOTH)]
-    parts = [(lambda P: ell(P, (0, 0.0, 0), (0.075, 0.095, 0.07)), BLADE), (lambda P: cap(P, (0, -0.13, 0), (0, -0.05, 0), 0.075, 0.07), TRIM if t == 3 else IRON)]
+    parts = [(lambda P: ell(P, (0, 0.0, 0), (0.1, 0.12, 0.095)), BLADE), (lambda P: cap(P, (0, -0.17, 0), (0, -0.06, 0), 0.1, 0.095), TRIM if t == 3 else IRON)]
     def sp(P):
         d = 1e9
         for k in range(3):
-            o = (-0.04 + 0.04 * k, 0.07, 0.045); d = np.minimum(d, cap(P, o, (o[0], 0.1, 0.11), 0.017, 0.003))
+            o = (-0.05 + 0.05 * k, 0.09, 0.06); d = np.minimum(d, cap(P, o, (o[0], 0.13, 0.15), 0.022, 0.004))
         return d
     parts += [(sp, TRIM if t == 3 else BLADE)]
     return parts
