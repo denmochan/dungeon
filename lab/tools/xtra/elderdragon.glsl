@@ -1,8 +1,10 @@
-// 古竜（11/28 本人が見本の絵を出した「こんな感じで」）：ドラゴンの形と骨を借りる（SHAPE30 elderdragon:"dragon"）。灰色とくすんだ黄土のまだら・葉のように重なるうろこ・体と翼のうずまきの模様・ぼろぼろに破れた翼の膜・首から尾まで並ぶ葉の形のぎざぎざの板・脚の外のとげ・頭のぎざぎざのとさか・後ろへなびく長いリボンのようなひげ・尾の先の葉のひれ・琥珀の目
+// 古竜（11/28 本人が見本の絵を出した「こんな感じで」）：ドラゴンの形と骨を借りる（SHAPE30 elderdragon:"dragon"）。灰色とくすんだ黄土のまだら・体中の葉のようなぎざぎざのうろこ（形で重ねた）・体と翼のうずまきの模様・ぼろぼろに破れた翼の膜・首から尾まで並ぶ葉の形のぎざぎざの板・脚の外のとげ・頭のぎざぎざのとさか・後ろへなびく長いリボンのようなひげ・尾の先の葉のひれ・琥珀の目
 const float XK=0.01;
 #define XSKIN 1
 vec2 U(vec2 a,vec2 b){return b.x<a.x?b:a;}
-vec2 xmod(vec2 b,vec3 p){if(b.y>2.5&&b.y<3.5){vec2 q=vec2(p.x*1.3,p.z)+vec2(0.0,p.y*0.5);float ho=(0.7-vnoise(vec3(q*3.5,3.0)))*0.25;float h2=(0.74-vnoise(vec3(q*8.0,7.0)))*0.12;b.x=max(b.x,-min(ho,h2));}return b;}   // 翼の膜を破る（穴と下のぼろぼろのふち）
+float scl(vec3 p){float u=-p.z*6.5-p.y*2.5,v=p.y*6.5+p.x*5.0;float fv=fract(v)-0.5;float su=fract(u+0.5*floor(v));float w=0.42*(1.0-su)+0.06;return su*smoothstep(w,w-0.08,abs(fv));}
+vec2 xmod(vec2 b,vec3 p){if(b.y<1.5&&(abs(p.x)<0.5||p.y<J[0].y+0.2)){b.x-=0.04*scl(p);}   // 体中の葉のようなぎざぎざのうろこ（後ろへ向いて重なる）
+ if(b.y>2.5&&b.y<3.5){vec2 q=vec2(p.x*1.3,p.z)+vec2(0.0,p.y*0.5);float ho=(0.7-vnoise(vec3(q*3.5,3.0)))*0.25;float h2=(0.74-vnoise(vec3(q*8.0,7.0)))*0.12;b.x=max(b.x,-min(ho,h2));}return b;}   // 翼の膜を破る（穴と下のぼろぼろのふち）
 float leaf(vec3 p,vec3 a,vec3 d,float L,float W){vec3 q=p-a;vec3 sd=normalize(cross(d,vec3(0.0,1.0,0.0)+vec3(0.001)));float t=clamp(dot(q,d)/L,0.0,1.0);vec3 c=q-d*t*L;float w=W*3.2*t*pow(1.0-t,1.3)+0.004;return length(vec3(dot(c,sd)*3.0,c-sd*dot(c,sd)))/1.0-w;}
 vec2 xbody(vec3 p){vec2 r=vec2(1e3,9.0);vec3 n0=J[0]+vec3(0.0,0.26,0.55);
  for(int i=0;i<22;i++){float k=float(i)/21.0;vec3 a;float sz;
