@@ -130,13 +130,13 @@
   "fmt": "GB03",
   "kind": "pointskin",
   "scale": 5.0,
-  "bytes": 128003,
-  "verts": 8000,
-  "tris": 15920,
+  "bytes": 191121,
+  "verts": 12000,
+  "tris": 23980,
   "full": {
    "file": "mon_dragon.bin.gz",
    "fmt": "GB02",
-   "bytes": 750460
+   "bytes": 932147
   }
  },
  "elderdragon": {
@@ -144,13 +144,13 @@
   "fmt": "GB03",
   "kind": "biped",
   "scale": 6.0,
-  "bytes": 133842,
-  "verts": 8000,
-  "tris": 15888,
+  "bytes": 196266,
+  "verts": 12000,
+  "tris": 23848,
   "full": {
    "file": "mon_elderdragon.bin.gz",
    "fmt": "GB01",
-   "bytes": 1032893
+   "bytes": 794221
   }
  },
  "emberskel": {
