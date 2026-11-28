@@ -16522,15 +16522,42 @@ window.__labProps3={list:{},make(h3,fb3){const P=[],N=[],C=[],I=[],RK=[];let see
   const tube=(p0,p1,r0,r1,col,seg=8,cap=true)=>{const d=nrm(sub(p1,p0)),t=Math.abs(d[1])<0.9?[0,1,0]:[1,0,0],e1=nrm(crs(d,t)),e2=crs(d,e1);for(let k=0;k<seg;k++){const A0=k/seg*6.2832,A1=(k+1)/seg*6.2832,r=(A,p,rr)=>{const n=[e1[0]*Math.cos(A)+e2[0]*Math.sin(A),e1[1]*Math.cos(A)+e2[1]*Math.sin(A),e1[2]*Math.cos(A)+e2[2]*Math.sin(A)];return[[p[0]+n[0]*rr,p[1]+n[1]*rr,p[2]+n[2]*rr],n];};
     const q0=r(A0,p0,r0),q1=r(A1,p0,r1===undefined?r0:r0),q2=r(A0,p1,r1),q3=r(A1,p1,r1);[[q0,q2,q1],[q1,q2,q3]].forEach(T=>T.forEach(([p,n])=>push(p,n,n,col)));if(cap){const c0=[p1[0]+d[0]*r1*0.6,p1[1]+d[1]*r1*0.6,p1[2]+d[2]*r1*0.6];push(q2[0],q2[1],q2[1],col);push(c0,d,d,col);push(q3[0],q3[1],q3[1],col);}}};
   const ball=(c,r,col,seg=8)=>{for(let i=0;i<seg/2;i++)for(let j=0;j<seg;j++){const P=(a,b)=>{const th=a/(seg/2)*Math.PI,ph=b/seg*6.2832,n=[Math.sin(th)*Math.cos(ph),Math.cos(th),Math.sin(th)*Math.sin(ph)];return[[c[0]+n[0]*r,c[1]+n[1]*r,c[2]+n[2]*r],n];};const a=P(i,j),b=P(i+1,j),c2=P(i,j+1),d=P(i+1,j+1);[[a,b,c2],[c2,b,d]].forEach(T=>T.forEach(([p,n])=>push(p,n,n,col)));}};
-  if((kind==="sword"||kind==="dagger")&&R.J[35]&&R.J[35][1]>-5){const ks=kind==="dagger"?0.5:0.85;const h=R.J[34];const u=nrm(sub(R.J[35],R.J[34]));let sd=R.J[36];sd=nrm(sub(sd,[u[0]*dot(sd,u),u[1]*dot(sd,u),u[2]*dot(sd,u)]));const w=crs(u,sd);const L=(a,b,c)=>[h[0]+u[0]*a+sd[0]*b+w[0]*c,h[1]+u[1]*a+sd[1]*b+w[1]*c,h[2]+u[2]*a+sd[2]*b+w[2]*c];
-   for(let i=0;i<SW.n;i++){const [a,b,c]=SW.V[i],[na,nb,nc]=SW.N[i],[oa,ob,oc]=SW.O[i];push(L(a*ks,b*ks,c*ks),L(na,nb,nc).map((v,k)=>v-h[k]),L(oa,ob,oc).map((v,k)=>v-h[k]),SW.C[i]);}}
+  const WT=q.wt||2,PL=WPAL30(q.sp,WT),same=WT===2&&!PL.fl,lum=c=>(c[0]+c[1]+c[2])/3,mul=(c,k)=>c.map(v=>Math.min(1,v*k));   /* 段と種族の色 */
+  const rc=c=>{if(same)return c;if(c[0]>0.5&&c[0]-c[2]>0.25)return mul(PL.trim,c[0]/0.86);if(c[2]>=c[0]-0.03&&c[2]>0.25)return mul(PL.blade,lum(c)/0.62);return mul(PL.grip,Math.max(0.6,lum(c)/0.25));};
+  if((kind==="sword"||kind==="dagger")&&R.J[35]&&R.J[35][1]>-5){const ks=(kind==="dagger"?0.5:0.85)*[0.8,1,1.2][WT-1];const h=R.J[34];const u=nrm(sub(R.J[35],R.J[34]));let sd=R.J[36];sd=nrm(sub(sd,[u[0]*dot(sd,u),u[1]*dot(sd,u),u[2]*dot(sd,u)]));const w=crs(u,sd);const L=(a,b,c)=>[h[0]+u[0]*a+sd[0]*b+w[0]*c,h[1]+u[1]*a+sd[1]*b+w[1]*c,h[2]+u[2]*a+sd[2]*b+w[2]*c];
+   for(let i=0;i<SW.n;i++){const [a,b,c]=SW.V[i],[na,nb,nc]=SW.N[i],[oa,ob,oc]=SW.O[i];push(L(a*ks,b*ks,c*ks),L(na,nb,nc).map((v,k)=>v-h[k]),L(oa,ob,oc).map((v,k)=>v-h[k]),rc(SW.C[i]));}}
+  else if((kind==="axe"||kind==="spear")&&R.J[35]&&R.J[35][1]>-5){const h=R.J[34];let u=nrm(sub(R.J[35],R.J[34]));const up0=u[1]<-0.2;if(up0)u=nrm([-u[0]*0.4,-u[1],-u[2]*0.4+0.15]);   /* 下を向いて持つときは、頭を上にして立てて持つ（シャベルに見えた） */let sd=up0?[0,0,1]:R.J[36];sd=nrm(sub(sd,[u[0]*dot(sd,u),u[1]*dot(sd,u),u[2]*dot(sd,u)]));   /* 立てて持つときは刃を前へ */const w=crs(u,sd);
+   const A=(t,s2=0,c2=0)=>[h[0]+u[0]*t+sd[0]*s2+w[0]*c2,h[1]+u[1]*t+sd[1]*s2+w[1]*c2,h[2]+u[2]*t+sd[2]*s2+w[2]*c2];
+   const slab=(pts,th,col,edge)=>{const n=pts.length;let ct=[0,0];pts.forEach(q=>{ct[0]+=q[0]/n;ct[1]+=q[1]/n;});const F=(q,z)=>A(q[0],q[1],z);
+    for(let z=-1;z<=1;z+=2){const nn=w.map(v=>v*z);for(let i=0;i<n;i++){const a2=pts[i],b2=pts[(i+1)%n];[F(ct,th*z*1.4),F(a2,th*z),F(b2,th*z)].forEach(P=>push(P,nn,nn,col));}}
+    for(let i=0;i<n;i++){const a2=pts[i],b2=pts[(i+1)%n],dt=b2[0]-a2[0],ds=b2[1]-a2[1],L2=Math.hypot(dt,ds)||1,on=[(u[0]*ds-sd[0]*dt)/L2,(u[1]*ds-sd[1]*dt)/L2,(u[2]*ds-sd[2]*dt)/L2],c=edge?edge(i):col;[[F(a2,th),F(a2,-th),F(b2,th)],[F(b2,th),F(a2,-th),F(b2,-th)]].forEach(T=>T.forEach(P=>push(P,on,on,c)));}};
+   const T=WT,stone=PL.fl==="stone",grip=PL.grip,wood=PL.wood,bl=PL.blade,tr=PL.trim;
+   if(kind==="axe"){   /* 斧：段1 手斧・段2 戦斧・段3 ひげ斧（下へ垂れた刃・金のふち・赤い宝石・背のとげ） */
+    const L0=[0.72,0.92,1.0][T-1];tube(A(-0.14),A(L0),0.028,0.03,wood,8,true);tube(A(-0.1),A(0.12),0.034,0.034,grip,8,true);
+    const pts=T===1?[[L0-0.14,0.02],[L0-0.02,0.02],[L0+0.02,0.17],[L0-0.08,0.21],[L0-0.18,0.16]]:T===2?[[L0-0.2,0.02],[L0-0.02,0.02],[L0+0.06,0.2],[L0+0.02,0.3],[L0-0.12,0.34],[L0-0.28,0.27],[L0-0.3,0.18]]:[[L0-0.16,0.02],[L0,0.02],[L0+0.04,0.18],[L0+0.03,0.32],[L0-0.08,0.36],[L0-0.3,0.33],[L0-0.4,0.27],[L0-0.32,0.22],[L0-0.2,0.2],[L0-0.14,0.02]];
+    slab(pts,T===3?0.02:0.016,bl,null);
+    if(stone){tube(A(L0-0.16,0.0,0.03),A(L0-0.02,0.0,-0.03),0.012,0.012,[0.78,0.68,0.46],5,false);tube(A(L0-0.02,0.0,0.03),A(L0-0.16,0.0,-0.03),0.012,0.012,[0.78,0.68,0.46],5,false);}   /* 石の刃をしばるひも */
+    if(T>=2){tube(A(L0-0.2),A(L0-0.14),0.04,0.04,tr,8,true);}
+    if(T===3){for(let i=2;i<6;i++){const a2=pts[i],b2=pts[i+1];tube(A(a2[0],a2[1]+0.008),A(b2[0],b2[1]+0.008),0.009,0.009,tr,5,false);}   /* 刃の金のふち */
+     for(let z=-1;z<=1;z+=2)ball(A(L0-0.1,0.17,0.024*z),0.026,PL.gem,8);slab([[L0-0.12,-0.02],[L0-0.02,-0.02],[L0-0.08,-0.16]],0.014,bl,null);ball(A(-0.17),0.035,tr,8);}   /* 宝石・背のとげ・柄頭 */
+    if(PL.fl==="blood")for(let k=0;k<3;k++)ball(A(L0-0.04-0.07*k,0.16+0.04*(k%2),0.02),0.02,[0.42,0.04,0.04],6);}
+   else{   /* 槍：段1 短い木の槍・段2 金の羽つき・段3 長い黒い柄に金の首と赤いふさ */
+    const L0=[0.95,1.05,1.2][T-1],HL=[0.22,0.27,0.34][T-1];tube(A(-0.7),A(L0),0.022,0.024,wood,8,true);
+    slab([[L0,0],[L0+HL*0.3,0.055+0.01*T],[L0+HL,0],[L0+HL*0.3,-0.055-0.01*T]],0.014,bl,null);
+    if(PL.fl==="patch")[0.1,0.42].forEach(t=>tube(A(t-0.04),A(t+0.04),0.03,0.03,[0.62,0.5,0.32],8,true));   /* つぎはぎの布 */
+    if(T>=2){tube(A(L0-0.04),A(L0+0.03),0.034,0.03,tr,8,true);tube(A(L0,0.0),A(L0-0.08,0.1),0.012,0.006,tr,5,true);tube(A(L0,0.0),A(L0-0.08,-0.1),0.012,0.006,tr,5,true);}
+    if(T===3){for(let k=0;k<5;k++){const an=k*1.257;tube(A(L0-0.03,Math.cos(an)*0.02,Math.sin(an)*0.02),A(L0-0.2,Math.cos(an)*0.05,Math.sin(an)*0.05),0.012,0.006,PL.gem,4,false);}ball(A(-0.72),0.03,tr,8);}}}
+  else if(kind==="fist"){   /* こて：両手に。段1 布を巻いた手・段2 鉄のこてにとげ・段3 黒鋼に金のふち */
+   for(const j of[5,8]){const c=R.J[j];if(!c||c[1]<-5)continue;const col=WT===1?[0.74,0.64,0.46]:PL.blade;ball(c,0.095,col,10);
+    if(WT>=2){const e=R.J[j-1],d=nrm(sub(c,e));for(let k=0;k<3;k++){const o=(k-1)*0.04;const b0=[c[0]+d[0]*0.05,c[1]+d[1]*0.05+o,c[2]+d[2]*0.05];tube(b0,[b0[0]+d[0]*0.06,b0[1]+d[1]*0.06,b0[2]+d[2]*0.06],0.016,0.003,WT===3?PL.trim:[0.85,0.88,0.92],5,true);}
+     tube([c[0]-d[0]*0.07,c[1]-d[1]*0.07,c[2]-d[2]*0.07],[c[0]-d[0]*0.02,c[1]-d[1]*0.02,c[2]-d[2]*0.02],0.098,0.098,WT===3?PL.trim:[0.5,0.52,0.56],10,true);}}}
   else if(kind==="club"&&R.J[35]&&R.J[35][1]>-5){const h=R.J[34],u=nrm(sub(R.J[35],R.J[34])),A=(t)=>[h[0]+u[0]*t,h[1]+u[1]*t,h[2]+u[2]*t],wood=[0.46,0.3,0.17],dk=[0.32,0.2,0.11],iron=[0.5,0.5,0.55];   /* こん棒：太くなる木の棒に鉄のびょう、握りに革 */
    tube(A(-0.14),A(0.12),0.035,0.04,[0.38,0.2,0.1],8,true);for(let k=0;k<6;k++){const t0=0.12+k*0.11,t1=t0+0.11;tube(A(t0),A(t1),0.04+0.075*k/6,0.04+0.075*(k+1)/6,k%2?dk:wood,10,k===5);}
    const e1=nrm(crs(u,Math.abs(u[1])<0.9?[0,1,0]:[1,0,0])),e2=crs(u,e1);for(let k=0;k<10;k++){const t=0.5+0.07*(k%4),an=k*2.4,r=0.04+0.075*(t-0.12)/0.66,c=A(t),d=[e1[0]*Math.cos(an)+e2[0]*Math.sin(an),e1[1]*Math.cos(an)+e2[1]*Math.sin(an),e1[2]*Math.cos(an)+e2[2]*Math.sin(an)];ball([c[0]+d[0]*r,c[1]+d[1]*r,c[2]+d[2]*r],0.02,iron,6);}}
   else if(kind==="pickaxe"&&R.J[35]&&R.J[35][1]>-5){const h=R.J[34],u=nrm(sub(R.J[35],R.J[34]));let sd=R.J[36];sd=nrm(sub(sd,[u[0]*dot(sd,u),u[1]*dot(sd,u),u[2]*dot(sd,u)]));const A=(t,s2=0,b=0)=>[h[0]+u[0]*t+sd[0]*s2,h[1]+u[1]*t+sd[1]*s2,h[2]+u[2]*t+sd[2]*s2];   /* つるはし（ふだん持ち）：柄の先に、反った鉄の頭 */
    tube(A(-0.12),A(0.78),0.03,0.034,[0.5,0.33,0.18],8,true);tube(A(-0.1),A(0.08),0.037,0.037,[0.36,0.2,0.1],8,true);const iron=[0.52,0.54,0.6];tube(A(0.72,0),A(0.76,0.2),0.05,0.035,iron);tube(A(0.76,0.2),A(0.68,0.38),0.035,0.01,iron);tube(A(0.72,0),A(0.76,-0.18),0.048,0.032,iron);tube(A(0.76,-0.18),A(0.7,-0.3),0.032,0.008,iron);ball(A(0.74),0.06,iron,8);}
   else if(kind==="bow"){   /* 弓：左手で持つ。木の弓に、革の握り・角の弓はず・弦。引くときは右手まで弦をのばし、矢をつがえる */
-   const g=R.J[5],U=nrm([-0.12,1,0.05]),F=[0,0,1],Rt=nrm(crs(U,F)),P=(y,z)=>[g[0]+U[0]*y+F[0]*z+Rt[0]*0,g[1]+U[1]*y+F[1]*z,g[2]+U[2]*y+F[2]*z],wood=[0.48,0.3,0.16],dark=[0.3,0.18,0.1],horn=[0.86,0.8,0.66],lea=[0.42,0.22,0.12];
+   const g=R.J[5],U=nrm([-0.12,1,0.05]),F=[0,0,1],Rt=nrm(crs(U,F)),P=(y,z)=>[g[0]+U[0]*y+F[0]*z+Rt[0]*0,g[1]+U[1]*y+F[1]*z,g[2]+U[2]*y+F[2]*z],wood=WT===1?[0.56,0.4,0.22]:WT===3?[0.2,0.11,0.12]:[0.48,0.3,0.16],dark=WT===3?[0.12,0.06,0.08]:[0.3,0.18,0.1],horn=WT===3?PL.trim:WT===1?[0.5,0.34,0.18]:[0.86,0.8,0.66],lea=WT===3?PL.trim:[0.42,0.22,0.12];   /* 段1 白木・段3 黒い木に金 */
    const lz=y=>-0.34*Math.pow(Math.abs(y)/0.62,1.8)+0.05*Math.sin(Math.abs(y)/0.62*Math.PI)*0.6;   /* 先が手前に反る形 */
    const n=9;for(let s2=-1;s2<=1;s2+=2)for(let k=0;k<n;k++){const y0=s2*(0.06+k/n*0.56),y1=s2*(0.06+(k+1)/n*0.56),r0=0.03-0.016*k/n,r1=0.03-0.016*(k+1)/n;tube(P(y0,lz(y0)),P(y1,lz(y1)),r0,r1,k%3===1?dark:wood,8,false);}
    tube(P(-0.09,0.005),P(0.09,0.005),0.036,0.036,lea,10,true);for(let s2=-1;s2<=1;s2+=2){const yt=s2*0.62;ball(P(yt,lz(yt)),0.024,horn,6);}
@@ -16540,18 +16567,18 @@ window.__labProps3={list:{},make(h3,fb3){const P=[],N=[],C=[],I=[],RK=[];let see
     const hd=[tip[0]+dv[0]*0.09,tip[1]+dv[1]*0.09,tip[2]+dv[2]*0.09];tube(tip,hd,0.03,0.002,[0.62,0.64,0.7],6,true);
     for(let f=0;f<3;f++){const a=f/3*6.2832,o2=[Math.cos(a)*0.025,Math.sin(a)*0.025,0];tube([mid[0]+dv[0]*0.03+o2[0],mid[1]+dv[1]*0.03+o2[1],mid[2]+dv[2]*0.03],[mid[0]+dv[0]*0.13,mid[1]+dv[1]*0.13,mid[2]+dv[2]*0.13],0.012,0.004,[0.85,0.2,0.18],4,false);}}}
   else if(kind==="staff"&&R.J[8]&&R.J[8][1]>-5){const o2c=/priest/.test(q.sp||"")?[1.0,0.86,0.45]:/ogremage/.test(q.sp||"")?[0.85,0.5,1.0]:/lich|shaman/.test(q.sp||"")?[0.55,1.0,0.6]:[0.55,0.85,1.0];const w=R.J[8],up=nrm([0.05,1,0.18]),a=[w[0]-up[0]*0.6,w[1]-up[1]*0.6,w[2]-up[2]*0.6],b=[w[0]+up[0]*0.78,w[1]+up[1]*0.78,w[2]+up[2]*0.78];   /* 杖：ねじれた木、上に光る玉を爪でつかむ */
-   tube(a,b,0.028,0.034,[0.42,0.27,0.15],8,true);for(let k=0;k<4;k++){const y=0.1+k*0.07;tube([w[0]-0.035,w[1]+y,w[2]],[w[0]+0.035,w[1]+y+0.03,w[2]],0.034,0.034,[0.3,0.18,0.1],8,false);}
-   const top=[b[0]+up[0]*0.11,b[1]+up[1]*0.11,b[2]+up[2]*0.11];for(let k=0;k<3;k++){const an=k/3*6.2832;tube(b,[top[0]+Math.cos(an)*0.07,top[1]+0.02,top[2]+Math.sin(an)*0.07],0.018,0.008,[0.36,0.22,0.12],5,true);}ball(top,0.075,o2c,10);}
+   const sw=WT===3?[0.17,0.1,0.12]:WT===1?[0.52,0.36,0.2]:[0.42,0.27,0.15],sc=WT===3?PL.trim:[0.36,0.22,0.12];tube(a,b,0.028,0.034,sw,8,true);for(let k=0;k<4;k++){const y=0.1+k*0.07;tube([w[0]-0.035,w[1]+y,w[2]],[w[0]+0.035,w[1]+y+0.03,w[2]],0.034,0.034,WT===3?PL.trim:[0.3,0.18,0.1],8,false);}   /* 杖の段：段1 白木の小さな玉・段3 黒い木に金の爪と大きな玉 */
+   const top=[b[0]+up[0]*0.11,b[1]+up[1]*0.11,b[2]+up[2]*0.11];if(WT>1)for(let k=0;k<3;k++){const an=k/3*6.2832;tube(b,[top[0]+Math.cos(an)*0.07,top[1]+0.02,top[2]+Math.sin(an)*0.07],0.018,0.008,sc,5,true);}ball(top,[0.05,0.075,0.095][WT-1],o2c,10);}
   else if(kind==="pick"&&R.tool===2){const a=R.J[33],b=R.J[34],hd=nrm(R.J[36]),ax=nrm(sub(b,a));const wood=[0.5,0.33,0.18],iron=[0.5,0.52,0.58],ext=[b[0]+ax[0]*0.08,b[1]+ax[1]*0.08,b[2]+ax[2]*0.08];tube([a[0]-ax[0]*0.12,a[1]-ax[1]*0.12,a[2]-ax[2]*0.12],ext,0.032,0.036,wood);
    const P=(s,bend)=>[b[0]+hd[0]*s-ax[0]*bend,b[1]+hd[1]*s-ax[1]*bend,b[2]+hd[2]*s-ax[2]*bend];tube(P(0,0),P(0.18,0.03),0.055,0.04,iron);tube(P(0.18,0.03),P(0.34,0.1),0.04,0.012,iron);tube(P(0,0),P(-0.16,0.03),0.05,0.035,iron);tube(P(-0.16,0.03),P(-0.27,0.08),0.035,0.01,iron);}
   if(q.shield&&R.J[5]&&R.J[5][1]>-5){   /* 盾：木の板に鉄のふち・まんなかの鉄の玉。騎士は青地に白い十字 */
-   const c0=[R.J[5][0]-0.1,R.J[5][1]+0.02,R.J[5][2]+0.08],nx=[-1,0,0.15],ax=nrm(nx),u1=nrm(crs(ax,[0,1,0])),u2=crs(u1,ax),knight=/knight/.test(q.sp||"")&&q.sp!=="slimeknight",worn=q.sp==="slimeknight",stone=q.sp==="bonewarden",face=stone?[0.46,0.45,0.43]:knight?[0.22,0.4,0.82]:[0.55,0.36,0.2],rim=stone?[0.32,0.32,0.3]:[0.62,0.64,0.7],rr=stone?0.42:worn?0.36:0.27,seg=20;   /* 骨の番兵は大きな石の盾 */
+   const c0=[R.J[5][0]-0.1,R.J[5][1]+0.02,R.J[5][2]+0.08],nx=[-1,0,0.15],ax=nrm(nx),u1=nrm(crs(ax,[0,1,0])),u2=crs(u1,ax),knight=/knight/.test(q.sp||"")&&q.sp!=="slimeknight",worn=q.sp==="slimeknight",stone=q.sp==="bonewarden",tierS=!stone&&!knight&&!worn&&q.wt&&q.wt!==2,face=stone?[0.46,0.45,0.43]:knight?[0.22,0.4,0.82]:tierS&&q.wt===3?[0.2,0.14,0.26]:[0.55,0.36,0.2],rim=stone?[0.32,0.32,0.3]:tierS?(q.wt===3?PL.trim:[0.42,0.4,0.38]):[0.62,0.64,0.7],rr=stone?0.42:worn?0.36:tierS?(q.wt===3?0.33:0.24):0.27,seg=20;   /* 盾の段：段1 小さな木の盾に鉄のふち・段3 大きな黒い盾に金のふち */   /* 骨の番兵は大きな石の盾 */
    const P=(r,a,h)=>[c0[0]+u1[0]*Math.cos(a)*r+u2[0]*Math.sin(a)*r+ax[0]*h,c0[1]+u1[1]*Math.cos(a)*r+u2[1]*Math.sin(a)*r+ax[1]*h,c0[2]+u1[2]*Math.cos(a)*r+u2[2]*Math.sin(a)*r+ax[2]*h];
    for(let k=0;k<seg;k++){const a0=k/seg*6.2832,a1=(k+1)/seg*6.2832;const ring=[[0,0.05],[0.5,0.04],[0.85,0.025],[1,0.0]];
     for(let j=0;j<ring.length-1;j++){const [ra,ha]=ring[j],[rb,hb]=ring[j+1];let col=knight&&(Math.abs(Math.sin(a0))*ra<0.13||Math.abs(Math.cos(a0))*ra<0.13)?[0.92,0.92,0.9]:face;if(worn||stone){const h=Math.abs(Math.sin(k*12.9898+j*78.233)*43758.5)%1;col=col.map(v=>v*(0.78+0.3*h));}if(stone&&ra>0.3&&ra<0.6&&(k%5===0))col=[0.4,0.9,0.8];const nA=nrm([ax[0]+u1[0]*0.4*ra,ax[1],ax[2]+u1[2]*0.4*ra]);
      [[P(ra*rr,a0,ha),P(rb*rr,a0,hb),P(ra*rr,a1,ha)],[P(ra*rr,a1,ha),P(rb*rr,a0,hb),P(rb*rr,a1,hb)]].forEach(T=>T.forEach(p=>push(p,ax,ax,col)));}
     if(!(worn&&(k===3||k===4)))tube(P(rr,a0,0),P(rr,a1,0),0.022,0.022,rim,6,false);   /* ボロボロの盾：ふちが欠けている */[[P(rr*0.9,a0,-0.02),P(rr*0.9,a1,-0.02),P(0,0,-0.02)]].forEach(T=>T.forEach(p=>push(p,[-ax[0],-ax[1],-ax[2]],[-ax[0],-ax[1],-ax[2]],[0.35,0.24,0.14])));}
-   ball(P(0,0,0.06),0.055,rim,8);
+   ball(P(0,0,0.06),0.055,tierS&&q.wt===3?PL.gem:rim,8);
    if(worn){const dk=[0.16,0.1,0.06];[[0.75,2.3,0.35,3.3],[0.8,2.15,0.4,3.05],[0.7,5.1,0.55,0.4],[0.45,4.2,0.75,4.9]].forEach(([r0,a0,r1,a1])=>tube(P(r0*rr,a0,0.04),P(r1*rr,a1,0.042),0.011,0.007,dk,5,false));   /* かばってついた切り傷 */
     [[0.6,1.0],[0.55,3.9]].forEach(([r,a])=>ball(P(r*rr,a,0.035),0.035,[0.3,0.2,0.12],6));}}   /* へこみ */
   const n=V.length/3;if(n)toolDraw(q,new Float32Array(V),new Float32Array(N),new Float32Array(O),new Float32Array(C),n);}
@@ -16674,6 +16701,24 @@ const pf=W?1-0.1*e:S?(k<0.3?0.9+0.32*(k/0.3):1.22-0.22*Math.min(1,(k-0.3)/0.45))
  const weaponPlan=(sp,M,role,mode,st)=>{if(st==="down")return{kind:null,hide:0};if(mode==="mine")return{kind:"pick",hide:1};if(NOWPN30.test(sp))return{kind:null,hide:M.hasW?1:0};if(CLUB30.test(sp))return{kind:"club",hide:M.hasW?6:0};if(sp==="minerorc")return{kind:"pickaxe",hide:M.hasW?6:0};if(sp==="ogremage")return{kind:"staff",hide:M.hasW?1:0};   /* 坑道オークはつるはし、鬼の術師は杖（形に焼いた武器は隠す） */
   if(role==="bow"||role==="snipe"||sp==="hunter")return{kind:"bow",hide:M.hasW?1:0};if(MAGIC30.test(sp)||sp==="mage"||sp==="priest")return{kind:"staff",hide:M.hasW?6:0};
   if(sp==="thief")return{kind:"dagger",hide:M.hasW?6:0};if(/^(warrior|knight|slimeknight|bonewarden)$/.test(sp))return{kind:"sword",hide:1,shield:1};return{kind:"sword",hide:M.hasW?6:0};};
+ /* ===== 武器の型と段（11/29 本人「武器の一覧案」→「4」段の差を大きく＋種族の味つけ・光らせない・斧の段3はひげ斧）=====
+    ゲームの魔物は1匹ずつ武器を持つ（WPN30：sword axe spear bow magic dagger shield fist fang、使うほど段1〜3）。3Dはそれを見て持たせる。
+    呼ぶ側は a.wp（型）・a.wpT（段）か、a.ref.wp30（{k,xp}）を入れる。試し場では window.__labWp={k,t} で全員に持たせて見られる */
+ const WPK30={sword:"sword",axe:"axe",spear:"spear",bow:"bow",magic:"staff",dagger:"dagger",shield:"shieldonly",fist:"fist",fang:null};
+ const wpOf30=(a,sp)=>{const o=window.__labWp;if(o&&o.k)return{k:o.k,t:o.t||2};if(a&&a.wp)return{k:a.wp,t:a.wpT||1};const w=a&&a.ref&&a.ref.wp30;if(w&&w.k){const xp=w.xp||0,X=typeof WXP30!=="undefined"?WXP30:[0,40,130];return{k:w.k,t:xp>=X[2]?3:xp>=X[1]?2:1};}return null;};
+ const weaponPlan2=(sp,M,role,mode,st,a)=>{const P=weaponPlan(sp,M,role,mode,st);P.t=2;if(st==="down"||mode==="mine"||NOWPN30.test(sp)||/^(warrior|knight|slimeknight|bonewarden|thief|hunter|mage|priest)$/.test(sp))return P;
+  const W=wpOf30(a,sp);if(!W||!(W.k in WPK30))return P;let k=WPK30[W.k];if(k==="sword"&&CLUB30.test(sp))k="club";const hide=M.hasW?6:0;
+  if(k==="shieldonly")return{kind:null,hide,shield:1,t:W.t};return{kind:k,hide,shield:0,t:W.t};};
+ /* 段の色（段1 さびた鉄と木・段2 鋼と金・段3 黒鋼に金のふちと赤い宝石。光らせない）と、種族の味つけ */
+ const WPAL30=(sp,t)=>{const B=[{blade:[0.5,0.47,0.42],trim:[0.46,0.4,0.32],grip:[0.34,0.22,0.12],wood:[0.5,0.34,0.19]},{blade:[0.72,0.76,0.82],trim:[0.86,0.66,0.24],grip:[0.36,0.2,0.1],wood:[0.42,0.27,0.15]},{blade:[0.3,0.33,0.4],trim:[1.0,0.78,0.3],grip:[0.16,0.09,0.12],wood:[0.17,0.1,0.12]}][Math.max(1,Math.min(3,t))-1];
+  const P=Object.assign({gem:[0.78,0.08,0.16],fl:""},B),s=sp||"";
+  if(/^(skeleton|lich)$/.test(s)){P.blade=P.blade.map((v,i)=>v*[0.95,0.78,0.62][i]);P.fl="rust";}   /* 骸骨：さび */
+  else if(s==="emberskel"){P.blade=[0.62,0.2,0.06];P.trim=[0.3,0.12,0.06];P.fl="ember";}   /* 燃える骸骨：赤黒く焼けた刃 */
+  else if(s==="bonewarden"){P.blade=[0.9,0.86,0.74];P.trim=[0.78,0.74,0.62];P.fl="bone";}   /* 骨の番兵：骨の刃 */
+  else if(/goblin|^gobx$|^sapper$|^shaman$/.test(s)&&t<3){P.blade=[0.56,0.56,0.52];P.wood=[0.46,0.32,0.18];P.fl="stone";}   /* ゴブリン：石の刃と手作りの柄 */
+  else if(s==="berserker"){P.blade=P.blade.map((v,i)=>v*[1.0,0.72,0.72][i]);P.fl="blood";}   /* 狂戦士：血のついた刃 */
+  else if(/kobold/.test(s)){P.fl="patch";}   /* コボルト：つぎはぎの柄 */
+  return P;};
  window.__labMonDraw=q=>{if((window.__R2||0)<0.5||window.__labMonOff)return false;const a=q.a,sp=baseSp(a.sp),M=MS[sp]||loadMon(sp);if(!M||!M.ok||typeof rigSp24!=="function")return false;
   const T=q.now/1000+(a.ph||0),kit=typeof kitOf24==="function"?kitOf24(rigOf(sp)):sp,slime=kit==="slime",bip=!M.pt&&!slime;let mode="idle",t=T*0.6,R,RT=null,st=a.bst||null;
   if(st&&window.__labPose){const P=window.__labPose(rigOf(sp),st,a.bk||0,{side:a.bside||1,t:T,unarmed:NOWPN30.test(sp),sp});R=P.R;RT=P.root;mode=st==="walk"||st==="run"?"walk":"idle";}   /* 戦闘：呼ぶ側が a.bst（状態）と a.bk（0〜1）を入れる */
@@ -16682,8 +16727,8 @@ const pf=W?1-0.1*e:S?(k<0.3?0.9+0.32*(k/0.3):1.22-0.22*Math.min(1,(k-0.3)/0.45))
   if(M.c==null){let h=0,x0=9,x1=-9,z0=9,z1=-9;for(let i=0;i<M.NV;i++){if(M.WP&&M.WP[i])continue;const x=M.P0[i*3],y=M.P0[i*3+1],z=M.P0[i*3+2];if(y>h)h=y;if(x<x0)x0=x;if(x>x1)x1=x;if(z<z0)z0=z;if(z>z1)z1=z;}M.c=Math.max(h,0.55*Math.max(x1-x0,z1-z0));}
   const S=window.__labSize&&SIZE30[sp]!=null&&!window.__labOldSize?SIZE30[sp]*1.82/M.c:(typeof spScl24==="function"?spScl24(sp):1)*(a.mult||1);   /* 大きさ：人間＝1 の比率（本番 BODY30V2 の「大」）にそろえる */
   if(M.LEGS&&a.walking&&!st){const gl=window.__labGaitLen(sp)*S||1;R=Object.assign({},R,{gait:((a.dist||0)/gl)%1});}   /* 四つ足：進んだ距離で足を運ぶ */
-  const WPn=weaponPlan(sp,M,a.role||"",mode,st),kind=WPn.kind,hideW=WPn.hide;q.sp=sp;q.shield=WPn.shield;
-  q.alpha=GHOST30.test(sp)?0.82:0;drawSkin(q,M,q.X,q.Y,q.Z,a.r||0,S,R,R0S[sp],slime,hideW,RT);if(bip&&kind)monTool(q,R,q.X,q.Y,q.Z,a.r||0,S,mode,kind,RT,st);return true;};
+  const WPn=weaponPlan2(sp,M,a.role||"",mode,st,a),kind=WPn.kind,hideW=WPn.hide;q.sp=sp;q.shield=WPn.shield;q.wt=WPn.t;
+  q.alpha=GHOST30.test(sp)?0.82:0;drawSkin(q,M,q.X,q.Y,q.Z,a.r||0,S,R,R0S[sp],slime,hideW,RT);if(bip&&(kind||q.shield))monTool(q,R,q.X,q.Y,q.Z,a.r||0,S,mode,kind,RT,st);return true;};
  /* ===== 図鑑（?gallery）：全部の魔物と勇者の3Dを、ポーズを切りかえて見る。?gallery&auto で自動でめぐる（撮影用） ===== */
  const GNOW=()=>window.__galT!=null?window.__galT:performance.now();
  function startGallery(){if(document.getElementById("gal3d"))return;const auto=/auto/.test(location.search);
@@ -16717,8 +16762,8 @@ const pf=W?1-0.1*e:S?(k<0.3?0.9+0.32*(k/0.3):1.22-0.22*Math.min(1,(k-0.3)/0.45))
     else if(pose==="knock"){const c=T%2.2;st=c<0.9?"knock":"idle";k=c/0.9;}else if(pose==="stagger"){const c=T%1.6;st=c<1?"stagger":"idle";k=c;}else if(pose==="tired")st="tired";else if(pose==="down"){st="down";k=Math.min(1,(T%3)/0.8);}else st="idle";
     const P=window.__labPose(rigOf(sp),st,k,{side,t:T,unarmed:NOWPN30.test(sp),sp});if(window.__galNoRoot){P.root.dx=0;P.root.dz=0;}if(!R0S[sp])R0S[sp]=rigSp24(rigOf(sp),"idle",0);const kit=kitOf24(rigOf(sp)),slime=kit==="slime",bip=!M.pt&&!slime;
     if(st==="knock"||st==="dodge"){} 
-    const WPn=weaponPlan(sp,M,pose==="bow"?"bow":"","idle",st),kind=WPn.kind;q.sp=sp;q.shield=WPn.shield;
-    q.alpha=GHOST30.test(sp)?0.82:0;drawSkin(q,M,0,0,0,0,S,P.R,R0S[sp],slime,WPn.hide,P.root);if(bip&&kind)monTool(q,P.R,0,0,0,0,S,"idle",kind,P.root,st);toolDraw(q,new Float32Array(floorV),new Float32Array(floorN),new Float32Array(floorN),new Float32Array(floorC),floorV.length/3);}
+    const WPn=weaponPlan2(sp,M,pose==="bow"?"bow":"","idle",st,null),kind=WPn.kind;q.sp=sp;q.shield=WPn.shield;q.wt=WPn.t;
+    q.alpha=GHOST30.test(sp)?0.82:0;drawSkin(q,M,0,0,0,0,S,P.R,R0S[sp],slime,WPn.hide,P.root);if(bip&&(kind||q.shield))monTool(q,P.R,0,0,0,0,S,"idle",kind,P.root,st);toolDraw(q,new Float32Array(floorV),new Float32Array(floorN),new Float32Array(floorN),new Float32Array(floorC),floorV.length/3);}
    else{loadMon(sp);}
    window.__galF=(window.__galF||0)+1;requestAnimationFrame(frame);};requestAnimationFrame(frame);
   addEventListener("keydown",e=>{if(e.key==="ArrowRight")go(1);if(e.key==="ArrowLeft")go(-1);});window.__galGo=go;window.__galPose=p=>{pose=p;t0=GNOW();mark();};}
