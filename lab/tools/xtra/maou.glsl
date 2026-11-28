@@ -1,4 +1,4 @@
-// 魔王（11/28 本人が2D案A「炎獄の皇帝」を選んだ）：冥王の形（顔の右半分がガイコツ・高いえり・赤い裏地のマント）に、燃える角の王冠・溶岩のひびの黒い鎧・肩の炎の獣の頭・すその炎・琥珀の胸の玉を足した
+// 魔王（11/28 本人「美形路線」→ 2D案「黒曜の覇王」）：冥王の形（顔の右半分が骨の仮面・角の黒い王冠・高いえり・赤い裏地のマント）に、黒の長髪（毛先が燃えさし）・溶岩のひびの黒い鎧・肩よろいの黒いとげ・すその炎・琥珀の胸の玉を足した
 const float XK=0.02;
 vec2 U(vec2 a,vec2 b){return b.x<a.x?b:a;}
 float hbx(vec3 p,vec3 b){vec3 q=abs(p)-b;return length(max(q,0.0))+min(max(q.x,max(q.y,q.z)),0.0);}
@@ -33,11 +33,10 @@ vec2 boss(vec3 p){vec3 H=J[2];vec3 h=p-H;vec3 e=vec3(abs(h.x),h.y,h.z);vec2 r=ve
   float cp=max(abs(rr-rad)-0.03,max(q.y,-(p.y-0.03-0.06*max(0.0,sin(an*11.0))*step(0.3,abs(an)))));cp=max(cp,abs(an)-lim);r=U(r,vec2(cp,rr<rad-0.008?22.0:21.0));}   // マント（外は黒、内は赤）
  {vec3 q=p-J[1]-vec3(0.0,0.12,-0.08);float cl=max(abs(sEll(q,vec3(0.28,0.24,0.24)))-0.018,max(-q.y-0.02,q.y-0.26));cl=max(cl,-(q.z-0.02+0.5*q.y));r=U(r,vec2(cl,q.z>0.0?22.0:21.0));}   // 立てた高いえり
 
- for(int s=0;s<2;s++){vec3 sh=s==0?J[3]:J[6];float sg=s==0?-1.0:1.0;vec3 c=sh+vec3(0.06*sg,0.13,0.08);float bh=sEll(p-c,vec3(0.1,0.09,0.1));bh=smin(bh,sEll(p-c-vec3(0.0,-0.03,0.09),vec3(0.06,0.05,0.06)),0.03);bh=max(bh,-sEll(p-c-vec3(0.0,-0.06,0.13),vec3(0.04,0.015,0.04)));r=U(r,vec2(bh,30.0));   // 肩の炎の獣の頭
-  for(int k=0;k<2;k++){float kx=k==0?-1.0:1.0;r=U(r,vec2(length(p-c-vec3(0.035*kx,0.02,0.085))-0.016,31.0));}
-  for(int k=0;k<5;k++){float a=-1.3+0.65*float(k);vec3 b0=c+vec3(0.08*sin(a),0.04,0.08*cos(a)-0.04);r=U(r,vec2(sTap(p,b0,b0+vec3(0.04*sin(a),0.12+0.04*cos(float(k)),-0.06),0.035,0.004),29.0));}}   // 獣のたてがみの炎
- {vec3 q=h-vec3(0.0,0.17,-0.01);for(int k=0;k<5;k++){float a=-0.9+0.45*float(k);vec3 b0=vec3(0.18*sin(a),0.1,0.19*cos(a));r=U(r,vec2(sTap(q,b0,b0+vec3(0.02*sin(a),0.2+0.1*(1.0-abs(a)),-0.04),0.04,0.004),29.0));}}   // 王冠の炎
- for(int k=0;k<9;k++){float a=-2.2+0.55*float(k);float rr=0.6+0.05*sin(float(k)*2.3);vec3 b0=vec3(rr*sin(a),0.03,-rr*cos(a)*0.87+J[1].z-0.06);r=U(r,vec2(sTap(p,b0,b0+vec3(0.0,0.16+0.08*sin(float(k)*1.7),0.0),0.06,0.004),29.0));}   // マントのすその炎
+ for(int k=0;k<9;k++){float a=float(k)*0.7-2.8;vec3 b0=J[0]+vec3(0.3*sin(a),0.0,0.3*cos(a)-0.08);b0.y=0.03;float hk=0.16+0.08*fract(float(k)*0.618);r=U(r,vec2(sTap(p,b0,b0+vec3(0.02*sin(float(k)*3.0),hk,0.0),0.05,0.004),29.0));}   // すその炎
+
+ for(int s=0;s<2;s++){vec3 sh=s==0?J[3]:J[6];float sg=s==0?-1.0:1.0;for(int k=0;k<3;k++){vec3 b0=sh+vec3((0.02+0.05*float(k))*sg,0.14,-0.06+0.06*float(k));r=U(r,vec2(sTap(p,b0,b0+vec3(0.08*sg,0.16-0.03*float(k),-0.02),0.03,0.004),30.0));}}   // 肩よろいの黒いとげ
+ for(int s=0;s<2;s++){float sg=s==0?-1.0:1.0;for(int k=0;k<3;k++){float fk=float(k);vec3 a=H+vec3((0.13+0.02*fk)*sg,0.0,0.06-0.08*fk),b=H+vec3((0.17+0.03*fk)*sg,-0.38,0.08-0.1*fk),c=H+vec3((0.19+0.04*fk)*sg,-0.62-0.06*fk,0.04-0.12*fk);float hl=smin(sTap(p,a,b,0.04,0.034),sTap(p,b,c,0.034,0.012),0.03);r=U(r,vec2(hl,(p.y<c.y+0.1)?29.0:24.0));}}   // 黒の長髪（毛先が燃えさし）
 
  return r;}
 vec2 xmod(vec2 b,vec3 p){return boss(p);}
@@ -60,8 +59,7 @@ vec4 xcol0(vec3 p,vec3 n,float m){float sh=smoothstep(-0.4,0.9,n.y);vec3 h=p-J[2
  if(m>1.5){vec3 c=mix(vec3(0.84,0.8,0.88),vec3(0.9,0.86,0.74),step(0.004,h.x))*(0.72+0.36*sh)*(0.95+0.1*fbm(p*20.0));return vec4(pow(c,vec3(2.2)),0.2);}
  return vec4(1.0);}
 vec4 xcol(vec3 p,vec3 n,float m){float sh=smoothstep(-0.4,0.9,n.y);
- if(m>30.5)return vec4(pow(vec3(1.0,0.3,0.1),vec3(2.2))*2.0,0.6);   // 獣の目
- if(m>29.5){vec3 c=vec3(0.5,0.32,0.16)*(0.5+0.62*sh)+vec3(0.25)*pow(max(0.0,n.y*0.6+n.z*0.5),6.0);return vec4(pow(c,vec3(2.2)),0.9);}   // 獣の頭（青銅）
+ if(m>29.5){vec3 c=vec3(0.1,0.08,0.12)*(0.5+0.62*sh)+vec3(0.3)*pow(max(0.0,n.y*0.6+n.z*0.5),8.0);return vec4(pow(c,vec3(2.2)),0.9);}   // 黒いとげ
  if(m>28.5){float t=fbm(p*12.0);vec3 c=mix(vec3(1.0,0.35,0.05),vec3(1.0,0.85,0.35),smoothstep(0.3,0.8,t));return vec4(pow(c,vec3(2.2))*1.9,0.6);}   // 炎
  if(m>27.5)return vec4(pow(vec3(1.0,0.62,0.12),vec3(2.2))*1.8,0.9);   // 琥珀の玉・目の奥の光
  vec4 c=xcol0(p,n,m);

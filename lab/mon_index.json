@@ -116,13 +116,13 @@
   "fmt": "GB03",
   "kind": "biped",
   "scale": 1.8,
-  "bytes": 180858,
+  "bytes": 178604,
   "verts": 12000,
-  "tris": 23988,
+  "tris": 24000,
   "full": {
    "file": "mon_demon.bin.gz",
    "fmt": "GB01",
-   "bytes": 683972
+   "bytes": 811933
   }
  },
  "dragon": {
@@ -552,13 +552,13 @@
   "fmt": "GB03",
   "kind": "biped",
   "scale": 2.4,
-  "bytes": 181305,
+  "bytes": 181529,
   "verts": 12000,
-  "tris": 24044,
+  "tris": 24008,
   "full": {
    "file": "mon_maou.bin.gz",
    "fmt": "GB01",
-   "bytes": 869658
+   "bytes": 842251
   }
  },
  "mimic": {
