@@ -426,13 +426,13 @@
   "fmt": "GB03",
   "kind": "biped",
   "scale": 1.6,
-  "bytes": 174221,
+  "bytes": 175264,
   "verts": 12000,
-  "tris": 23994,
+  "tris": 23952,
   "full": {
    "file": "mon_ifrit.bin.gz",
    "fmt": "GB01",
-   "bytes": 529171
+   "bytes": 578694
   }
  },
  "imp": {
