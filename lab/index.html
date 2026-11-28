@@ -16527,7 +16527,7 @@ window.__labProps3={list:{},make(h3,fb3){const P=[],N=[],C=[],I=[],RK=[];let see
  /* 道具：剣（ゴブリンと同じ作り込み）・弓（役目が bow／snipe の子）・杖（魔法の子）・つるはし（掘るとき）。リグの空間で作って、体と同じ root・向き・大きさで置く */
  /* ===== 握った手（11/29 夜 本人「手を握った形で作り直す」）：武器を持つ人型は、指の関節を手のひらへ曲げたリグで網を取る（tools/rebuild.sh）。
     指の骨はないので、網の指は前腕といっしょに動く。ここに入っている子は fistP0（あとから曲げる）を使わない ===== */
- const FIST30=new Set(["berserker","emberskel","gobx","goldkobold","jackal","kobold","skeleton","webgoblin","orc","sapper","minerorc","imp","lich","ogremage","shaman","bonewarden","slimeknight","human"]);
+ const FIST30=new Set(["goblin","berserker","emberskel","gobx","goldkobold","jackal","kobold","skeleton","webgoblin","orc","sapper","minerorc","imp","lich","ogremage","shaman","bonewarden","slimeknight","human"]);
  {const RF=rigSp24;rigSp24=function(sp0,mode,t){const R=RF(sp0,mode,t);if(!FIST30.has(sp0)||!R||!R.J||window.__noFistRig)return R;const J=R.J.map(v=>v&&v.slice()),
    rot=(v,k,an)=>{const c=Math.cos(an),s2=Math.sin(an),kv=dot(k,v),cr=crs(k,v);return[v[0]*c+cr[0]*s2+k[0]*kv*(1-c),v[1]*c+cr[1]*s2+k[1]*kv*(1-c),v[2]*c+cr[2]*s2+k[2]*kv*(1-c)];};
   for(const h of[5,8]){const W=J[h],E=J[h-1];if(!W||W[1]<-5||!E||E[1]<-5)continue;const d=nrm(sub(W,E));const n0=[-(Math.sign(W[0])||1),0,0];   /* 握りは前向き（剣は刃を前下へ）なので、指は体の内側へ曲げて前向きの柄を包む */

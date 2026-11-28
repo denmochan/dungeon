@@ -2,15 +2,15 @@
  "goblin": {
   "file": "lite/gob3d.bin.gz",
   "fmt": "GB03",
-  "kind": "biped",
+  "kind": "biped+weapon",
   "scale": 0.7,
-  "bytes": 108940,
+  "bytes": 109465,
   "verts": 7000,
-  "tris": 13992,
+  "tris": 13988,
   "full": {
    "file": "gob3d.bin.gz",
-   "fmt": "GB01",
-   "bytes": 551161
+   "fmt": "GB1W",
+   "bytes": 556857
   }
  },
  "bat": {
