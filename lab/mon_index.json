@@ -356,13 +356,13 @@
   "fmt": "GB03",
   "kind": "biped+weapon",
   "scale": 0.75,
-  "bytes": 124453,
+  "bytes": 124228,
   "verts": 7500,
   "tris": 14964,
   "full": {
    "file": "mon_goldkobold.bin.gz",
    "fmt": "GB1W",
-   "bytes": 993805
+   "bytes": 989487
   }
  },
  "golem": {
@@ -454,13 +454,13 @@
   "fmt": "GB03",
   "kind": "biped+weapon",
   "scale": 0.8,
-  "bytes": 124302,
+  "bytes": 124189,
   "verts": 7500,
   "tris": 14964,
   "full": {
    "file": "mon_jackal.bin.gz",
    "fmt": "GB1W",
-   "bytes": 990271
+   "bytes": 987026
   }
  },
  "knight": {
@@ -482,13 +482,13 @@
   "fmt": "GB03",
   "kind": "biped+weapon",
   "scale": 0.75,
-  "bytes": 124100,
+  "bytes": 123982,
   "verts": 7500,
   "tris": 14964,
   "full": {
    "file": "mon_kobold.bin.gz",
    "fmt": "GB1W",
-   "bytes": 905630
+   "bytes": 901104
   }
  },
  "lavaslime": {

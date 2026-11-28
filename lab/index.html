@@ -16532,7 +16532,7 @@ window.__labProps3={list:{},make(h3,fb3){const P=[],N=[],C=[],I=[],RK=[];let see
    rot=(v,k,an)=>{const c=Math.cos(an),s2=Math.sin(an),kv=dot(k,v),cr=crs(k,v);return[v[0]*c+cr[0]*s2+k[0]*kv*(1-c),v[1]*c+cr[1]*s2+k[1]*kv*(1-c),v[2]*c+cr[2]*s2+k[2]*kv*(1-c)];};
   for(const h of[5,8]){const W=J[h],E=J[h-1];if(!W||W[1]<-5||!E||E[1]<-5)continue;const d=nrm(sub(W,E));const n0=[-(Math.sign(W[0])||1),0,0];   /* 握りは前向き（剣は刃を前下へ）なので、指は体の内側へ曲げて前向きの柄を包む */
    let n=sub(n0,d.map(v=>v*dot(n0,d)));if(Math.hypot(...n)<1e-4)n=[0,0,1];n=nrm(n);const ax=nrm(crs(d,n)),fb=h===5?17:25;
-   for(let f=0;f<4;f++){const a=J[fb+f*2],b=J[fb+f*2+1];if(!a||a[1]<-5||!b||b[1]<-5)continue;const va=rot(sub(a,W),ax,0.55),A2=[W[0]+va[0],W[1]+va[1],W[2]+va[2]],vb=rot(sub(b,a),ax,1.9);J[fb+f*2]=A2;J[fb+f*2+1]=[A2[0]+vb[0],A2[1]+vb[1],A2[2]+vb[2]];}}
+   for(let f=0;f<4;f++){const a=J[fb+f*2],b=J[fb+f*2+1];if(!a||a[1]<-5||!b||b[1]<-5)continue;const va=rot(sub(a,W),ax,0.55),A2=[W[0]+va[0],W[1]+va[1],W[2]+va[2]],vb=rot(sub(b,a),ax,/kobold|jackal/.test(sp0)?2.6:1.9);   /* コボルト系は爪が手の外へ出ないよう深く握る */J[fb+f*2]=A2;J[fb+f*2+1]=[A2[0]+vb[0],A2[1]+vb[1],A2[2]+vb[2]];}}
   return Object.assign({},R,{J});};}
  /* ===== 武器の網（11/29 本人「持ち方とか親和性とか変」→「全部作り直す」）：体と同じ作り方（形の式→網）で作った武器を lab/lite/wpn30.bin.gz から読む（tools/gen_wpn.py）=====
     材質：0 刃 1 金具 2 握り 3 木 4 宝石 5 角 6 盾の面 7 玉 8 布 9 鉄。色は WPAL30（段と種族）で付ける */
