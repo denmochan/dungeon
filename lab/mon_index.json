@@ -424,15 +424,15 @@
  "ifrit": {
   "file": "lite/mon_ifrit.bin.gz",
   "fmt": "GB03",
-  "kind": "biped+weapon",
+  "kind": "biped",
   "scale": 1.6,
-  "bytes": 106863,
-  "verts": 7000,
-  "tris": 13992,
+  "bytes": 174221,
+  "verts": 12000,
+  "tris": 23994,
   "full": {
    "file": "mon_ifrit.bin.gz",
-   "fmt": "GB1W",
-   "bytes": 562873
+   "fmt": "GB01",
+   "bytes": 529171
   }
  },
  "imp": {
@@ -762,13 +762,13 @@
   "fmt": "GB03",
   "kind": "pointskin",
   "scale": 1.1,
-  "bytes": 103281,
-  "verts": 7000,
-  "tris": 13992,
+  "bytes": 173958,
+  "verts": 12000,
+  "tris": 23988,
   "full": {
    "file": "mon_salamander.bin.gz",
    "fmt": "GB02",
-   "bytes": 387522
+   "bytes": 554254
   }
  },
  "sapper": {

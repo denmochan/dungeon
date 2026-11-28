@@ -16411,7 +16411,7 @@ window.__labProps3={list:{},make(h3,fb3){const P=[],N=[],C=[],I=[],RK=[];let see
   if(sp==="demon"){const R=rigSp24(sp,"idle",0),J2=R.J[2],F=new Float32Array(M.NV*3);   /* 悪魔「宵の公子」（11/28）：吸血鬼と同じ顔の絵（目もとの影と切れ長の光る目）を、青白い肌だけに貼る（白い髪は色で外す） */
    for(let i=0;i<M.NV;i++){const r=M.C[i*3],b=M.C[i*3+2];if(r<60||b-r<14)continue;const x=M.P0[i*3]-J2[0],y=M.P0[i*3+1]-J2[1],z=M.P0[i*3+2]-J2[2];if(Math.hypot(x,y,z)>0.27||z<0.04||y>0.1)continue;const nz=M.N0[i*3+2];if(nz<0.05)continue;const t=Math.max(0,Math.min(1,(nz-0.05)/0.3));F[i*3]=x/0.34+0.5;F[i*3+1]=0.5-(y+0.01)/0.44;F[i*3+2]=t*t*(3-2*t);}
    M.F=F;M.FI=12;return;}
-  if(sp==="rotlord"||sp==="fungus"||sp==="gargoyle")return;
+  if(sp==="rotlord"||sp==="fungus"||sp==="gargoyle"||sp==="ifrit"||sp==="salamander")return;   /* イフリート・火トカゲは目を形で作った（11/28） */
   if(sp==="myconid"){const F=new Float32Array(M.NV*3);   /* キノコ：柄の体の前に眠り顔（16番目のマス） */
    for(let i=0;i<M.NV;i++){const x=M.P0[i*3],y=M.P0[i*3+1],z=M.P0[i*3+2];if(z<0.06||y<0.2||y>0.52||Math.abs(x)>0.2||M.C[i*3]<150)continue;const nz=M.N0[i*3+2];if(nz<0.1)continue;const t=Math.max(0,Math.min(1,(nz-0.1)/0.3));F[i*3]=x/0.34+0.5;F[i*3+1]=0.5-(y-0.36)/0.34;F[i*3+2]=t*t*(3-2*t);}
    M.F=F;M.FI=15;return;}   /* キノコは眠り顔を形で作った・菌糸の巣は蜘蛛の目を形で */
@@ -16668,9 +16668,9 @@ const pf=W?1-0.1*e:S?(k<0.3?0.9+0.32*(k/0.3):1.22-0.22*Math.min(1,(k-0.3)/0.45))
  const rootM=r=>{if(!r)return null;const cp=Math.cos(r.pitch||0),sp=Math.sin(r.pitch||0),cr=Math.cos(r.roll||0),sr=Math.sin(r.roll||0);   /* 足もと中心：前後（x軸まわり、＋で前へ倒れる）→左右（z軸まわり） */
   return[cr,-sr*cp,sr*sp, sr,cr*cp,-cr*sp, 0,sp,cp];};
  const R0S={};
- const MAGIC30=/lich|eye|shaman|ogremage|wraitheye|mindlord|ifrit|maou|imp|ghost/;
+ const MAGIC30=/lich|eye|shaman|ogremage|wraitheye|mindlord|maou|imp|ghost/;
  /* 何を持たせるか：作りこんだ武器に持ちかえる（焼きこんだ武器はその手の分だけ隠す）。弓役は弓、魔法の子と魔法使い・僧侶は杖、盗賊は短剣、ほかは剣 */
- const NOWPN30=/golem|gargoyle|vaultkeeper|hauntchest|mimic|ghoul|^(vampire|count|noble|demon|gemeater|underlord|rotlord|slime|ghostslime|lavaslime|rotslime|elderdragon|serpent|lord|bogtroll)$/,CLUB30=/^(orc|sapper)$/;   /* 素手で戦う子（爪・牙・こぶし。11/28 本人の指示）／こん棒の子 */   /* 素手で戦う子（石の体・爪） */
+ const NOWPN30=/golem|gargoyle|vaultkeeper|hauntchest|mimic|ghoul|^(vampire|count|noble|demon|gemeater|underlord|rotlord|slime|ghostslime|lavaslime|rotslime|elderdragon|serpent|lord|bogtroll|ifrit)$/,CLUB30=/^(orc|sapper)$/;   /* 素手で戦う子（爪・牙・こぶし。11/28 本人の指示）／こん棒の子 */   /* 素手で戦う子（石の体・爪） */
  const weaponPlan=(sp,M,role,mode,st)=>{if(st==="down")return{kind:null,hide:0};if(mode==="mine")return{kind:"pick",hide:1};if(NOWPN30.test(sp))return{kind:null,hide:M.hasW?1:0};if(CLUB30.test(sp))return{kind:"club",hide:M.hasW?6:0};if(sp==="minerorc")return{kind:"pickaxe",hide:M.hasW?6:0};if(sp==="ogremage")return{kind:"staff",hide:M.hasW?1:0};   /* 坑道オークはつるはし、鬼の術師は杖（形に焼いた武器は隠す） */
   if(role==="bow"||role==="snipe"||sp==="hunter")return{kind:"bow",hide:M.hasW?1:0};if(MAGIC30.test(sp)||sp==="mage"||sp==="priest")return{kind:"staff",hide:M.hasW?6:0};
   if(sp==="thief")return{kind:"dagger",hide:M.hasW?6:0};if(/^(warrior|knight|slimeknight|bonewarden)$/.test(sp))return{kind:"sword",hide:1,shield:1};return{kind:"sword",hide:M.hasW?6:0};};
