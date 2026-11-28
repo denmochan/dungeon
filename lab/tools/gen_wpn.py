@@ -50,23 +50,23 @@ def sword(t):
     parts = [(lambda P: blade(P, 0.05, L, W, W * 0.8, [0.016, 0.017, 0.02][t - 1]), BLADE)]
     if t == 1:   # さびた短い剣：刃の欠け・ただの鉄の棒のつば
         b0 = parts[0][0]; parts[0] = (lambda P: np.maximum(b0(P), -np.minimum(ball(P, (W * 0.9, 0.34, 0), 0.025), ball(P, (-W * 0.9, 0.5, 0), 0.02))), BLADE)
-        parts += [(lambda P: cap(P, (-0.11, 0.035, 0), (0.11, 0.035, 0), 0.02), IRON), (lambda P: wrap(P, -0.17, 0.02, 0.024, 4), GRIP), (lambda P: ball(P, (0, -0.19, 0), 0.03), IRON)]
+        parts += [(lambda P: cap(P, (-0.11, 0.035, 0), (0.11, 0.035, 0), 0.02), IRON), (lambda P: wrap(P, -0.28, 0.02, 0.024, 6), GRIP), (lambda P: ball(P, (0, -0.3, 0), 0.032), IRON)]
     elif t == 2:   # 鋼の剣：反ったつば・革を巻いた柄・金の柄頭
         parts += [(lambda P: np.minimum(cap(P, (-0.14, 0.06, 0), (0, 0.03, 0), 0.026, 0.03), cap(P, (0.14, 0.06, 0), (0, 0.03, 0), 0.026, 0.03)), TRIM),
-                  (lambda P: wrap(P, -0.19, 0.02, 0.025, 6), GRIP), (lambda P: ball(P, (0, -0.21, 0), 0.035), TRIM)]
+                  (lambda P: wrap(P, -0.3, 0.02, 0.025, 8), GRIP), (lambda P: ball(P, (0, -0.32, 0), 0.038), TRIM)]
     else:   # 名剣：長い黒鋼・刃のまん中の筋・翼のようなつば・宝石
         b0 = parts[0][0]; parts[0] = (lambda P: np.minimum(b0(P), np.maximum(cap(P, (0, 0.1, 0), (0, L * 0.82, 0), 0.012), np.abs(P[..., 0]) - 0.012)), BLADE)
         parts += [(lambda P: np.minimum(cap(P, (-0.2, 0.1, 0), (0, 0.03, 0), 0.03, 0.036), cap(P, (0.2, 0.1, 0), (0, 0.03, 0), 0.03, 0.036)), TRIM),
                   (lambda P: np.minimum(ball(P, (-0.2, 0.1, 0), 0.03), ball(P, (0.2, 0.1, 0), 0.03)), TRIM),
                   (lambda P: ell(P, (0, 0.04, 0), (0.03, 0.03, 0.04)), GEM),
-                  (lambda P: wrap(P, -0.22, 0.02, 0.027, 7), GRIP), (lambda P: ball(P, (0, -0.25, 0), 0.04), TRIM)]
+                  (lambda P: wrap(P, -0.33, 0.02, 0.027, 9), GRIP), (lambda P: ball(P, (0, -0.36, 0), 0.044), TRIM)]
     return parts
 
 def dagger(t):
     L = [0.3, 0.36, 0.44][t - 1]; W = [0.038, 0.045, 0.05][t - 1]
-    parts = [(lambda P: blade(P, 0.03, L, W, W * 0.6, 0.012, 0.3), BLADE), (lambda P: wrap(P, -0.12, 0.01, 0.02, 4), GRIP)]
+    parts = [(lambda P: blade(P, 0.03, L, W, W * 0.6, 0.012, 0.3), BLADE), (lambda P: wrap(P, -0.2, 0.01, 0.021, 5), GRIP)]
     parts += [(lambda P: cap(P, (-0.06, 0.02, 0), (0.06, 0.02, 0), 0.016), IRON if t == 1 else TRIM)]
-    if t >= 2: parts += [(lambda P: ball(P, (0, -0.14, 0), 0.026), TRIM)]
+    if t >= 2: parts += [(lambda P: ball(P, (0, -0.22, 0), 0.028), TRIM)]
     if t == 3: parts += [(lambda P: ell(P, (0, 0.02, 0), (0.02, 0.02, 0.026)), GEM)]
     return parts
 

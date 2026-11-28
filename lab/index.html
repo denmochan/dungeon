@@ -16455,12 +16455,22 @@ window.__labProps3={list:{},make(h3,fb3){const P=[],N=[],C=[],I=[],RK=[];let see
    if(M.hasW)M.WP=new Uint8Array(buf.slice(o,o+NV));M.NV=NV;M.NT=NT;faceUV(sp,M);lidMark(sp,M);legMark(sp,M);M.ok=true;}catch(e){M.bad=1;}})();return M;};
  loadMon("goblin");
  let MP=null;
+ /* 指を握る：立ち姿（R0）で、手首から先の指の頂点を、指の付け根の線のまわりに手のひらの方へ曲げた網を作る（指の骨はないので、前腕といっしょに動く）。武器の頂点は曲げない */
+ function fistP0(M,R0){const P=M.P0.slice(),Nn=M.N0.slice(),J=R0.J,rot=(v,k,c,s2)=>{const kv=dot(k,v),cr=crs(k,v);return[v[0]*c+cr[0]*s2+k[0]*kv*(1-c),v[1]*c+cr[1]*s2+k[1]*kv*(1-c),v[2]*c+cr[2]*s2+k[2]*kv*(1-c)];};
+  for(const h of[5,8]){const W=J[h],E=J[h-1];if(!W||W[1]<-5||!E)continue;const d=nrm(sub(W,E));let n0=J[34]&&J[34][1]>-5&&Math.hypot(...sub(J[34],W))<0.3&&h===8?sub(J[34],W):[-Math.sign(W[0])||-1,0,0.3];
+   let n=sub(n0,d.map(v=>v*dot(n0,d)));if(Math.hypot(...n)<1e-4)n=[0,0,1];n=nrm(n);const ax=nrm(crs(d,n)),K=[W[0]+d[0]*0.05,W[1]+d[1]*0.05,W[2]+d[2]*0.05],fb=h===5?17:25;
+   for(let i=0;i<M.NV;i++){if(M.WP&&M.WP[i])continue;const p=[M.P0[i*3],M.P0[i*3+1],M.P0[i*3+2]],q=sub(p,W);if(Math.hypot(...q)>0.32)continue;const t=dot(q,d);if(t<0.03)continue;
+    let fd=9;for(let f=0;f<4;f++){const a=J[fb+f*2],b=J[fb+f*2+1];if(!a||a[1]<-5)continue;const ba=sub(b,a),hh=Math.max(0,Math.min(1,dot(sub(p,a),ba)/dot(ba,ba)));fd=Math.min(fd,Math.hypot(...sub(p,[a[0]+ba[0]*hh,a[1]+ba[1]*hh,a[2]+ba[2]*hh])));}
+    if(fd>0.075&&t<0.09)continue;const k=Math.max(0,Math.min(1,(t-0.03)/0.1)),an=1.7*k*k*(3-2*k),c=Math.cos(an),s2=Math.sin(an);
+    const r=rot(sub(p,K),ax,c,s2);P[i*3]=K[0]+r[0];P[i*3+1]=K[1]+r[1];P[i*3+2]=K[2]+r[2];const nn=rot([M.N0[i*3],M.N0[i*3+1],M.N0[i*3+2]],ax,c,s2);Nn[i*3]=nn[0];Nn[i*3+1]=nn[1];Nn[i*3+2]=nn[2];}}
+  M.P0f=P;M.N0f=Nn;}
  function drawSkin(o,M,X,Y,Z,yaw,S,R,R0,slime,hideW,RT){const {gl,PB,PM,EYE,VP}=o;const X0=X,Y0=Y,Z0=Z,yaw0=yaw,S0=S;X=0;Y=0;Z=0;yaw=0;S=1;   /* まず体の空間で作り、最後に root・向き・大きさ・位置をまとめてかける */
   if(!MP){const mk=(t,src)=>{const x=gl.createShader(t);gl.shaderSource(x,src);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));return x;};
    const p=gl.createProgram();gl.attachShader(p,mk(gl.VERTEX_SHADER,VS3));gl.attachShader(p,mk(gl.FRAGMENT_SHADER,FS3));gl.linkProgram(p);const U={};MP={p,U:k=>k in U?U[k]:(U[k]=gl.getUniformLocation(p,k)),ap:gl.getAttribLocation(p,"ap"),an:gl.getAttribLocation(p,"an"),ac:gl.getAttribLocation(p,"ac"),af:gl.getAttribLocation(p,"af")};}
   if(!M.g){const NV=M.NV,g={pb:gl.createBuffer(),nb:gl.createBuffer(),cb:gl.createBuffer(),ib:gl.createBuffer(),pos:new Float32Array(NV*3),nor:new Float32Array(NV*3)};const col=new Float32Array(NV*3);for(let i=0;i<NV*3;i++)col[i]=M.C[i]/255;
    gl.bindBuffer(gl.ARRAY_BUFFER,g.cb);gl.bufferData(gl.ARRAY_BUFFER,col,gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,g.ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,M.I,gl.STATIC_DRAW);M.g=g;}
-  const g=M.g,pos=g.pos,nor=g.nor,cy=Math.cos(yaw),sy=Math.sin(yaw),P0=M.P0,N0=M.N0;
+  if(o.fist&&!M.P0f&&!M.pt&&!slime)fistP0(M,R0);   /* 武器を持つ子：指を握った形の網を使う（11/29 本人「持ってない」→「手を握った形で作り直す」） */
+  const g=M.g,pos=g.pos,nor=g.nor,cy=Math.cos(yaw),sy=Math.sin(yaw),P0=o.fist&&M.P0f?M.P0f:M.P0,N0=o.fist&&M.N0f?M.N0f:M.N0;
   if(slime){const sx=R.J[1][0]/0.55,sy2=R.J[1][1]/0.44,sz=R.J[1][2]/0.5,lift=Math.max(0,R.J[0][1]-0.34);   /* スライム：つぶれて、のびて、はねる */
    for(let i=0,NV=M.NV;i<NV;i++){const x=P0[i*3]*sx,y=P0[i*3+1]*sy2+lift,z=P0[i*3+2]*sz;pos[i*3]=X+(x*cy+z*sy)*S;pos[i*3+1]=Y+y*S;pos[i*3+2]=Z+(-x*sy+z*cy)*S;let nx=N0[i*3]/sx,ny=N0[i*3+1]/sy2,nz=N0[i*3+2]/sz;const l=Math.hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l;nor[i*3]=nx*cy+nz*sy;nor[i*3+1]=ny;nor[i*3+2]=-nx*sy+nz*cy;}}
   else if(M.pt){const B=M.B,W=M.W,hj=R.J[1]&&R.J[1][1]>-5?1:0,MH=mt(rows(R.HR),rows(R0.HR)),GL=R.gait!=null?gaitLegs(M,R.gait,R.gaitAmp||1):null,bob=GL?R.J[0][1]-R0.J[0][1]:0;   /* 人の形でない子：近い関節について動く。頭は頭の回転で回す */
@@ -16531,7 +16541,7 @@ window.__labProps3={list:{},make(h3,fb3){const P=[],N=[],C=[],I=[],RK=[];let see
    const Sh=J[hj-2],side=Math.sign(Sh[0])||1,old=J[hj].slice(),H=[Sh[0]-side*0.05,Sh[1]-0.2,Sh[2]+0.2],E=[Sh[0]+side*0.1,Sh[1]-0.32,Sh[2]+0.02];J[hj-1]=E;J[hj]=H;const dl=sub(H,old);
    for(let i=17;i<37;i++)if(J[i]&&J[i][1]>-5&&Math.hypot(...sub(J[i],old))<0.3)J[i]=[J[i][0]+dl[0],J[i][1]+dl[1],J[i][2]+dl[2]];carry={u:nrm([side*0.18,0.9,-0.3]),side};}
   const palm={};for(const h of hands){const e=J[h-1],d=nrm(sub(J[h],e)),P=[J[h][0]+d[0]*0.035,J[h][1]+d[1]*0.035,J[h][2]+d[2]*0.035];palm[h]=P;   /* 手のひら */
-   for(let i=17;i<34;i++)if(J[i]&&J[i][1]>-5&&Math.hypot(...sub(J[i],J[h]))<0.25)J[i]=[P[0]+(J[i][0]-P[0])*0.4,P[1]+(J[i][1]-P[1])*0.4,P[2]+(J[i][2]-P[2])*0.4];}   /* 指を握る（手のひらへ寄せる） */
+}
   return Object.assign({},R,{J,carry,palm,hj});};
  function monTool(q,R,X,Y,Z,yaw,S,mode,kind,RT,st){const cy=Math.cos(yaw),sy=Math.sin(yaw),RM=rootM(RT),
    rt=p=>RM?[RM[0]*p[0]+RM[1]*p[1]+RM[2]*p[2]+RT.dx,RM[3]*p[0]+RM[4]*p[1]+RM[5]*p[2]+RT.dy,RM[6]*p[0]+RM[7]*p[1]+RM[8]*p[2]+RT.dz]:p,rn=n=>RM?[RM[0]*n[0]+RM[1]*n[1]+RM[2]*n[2],RM[3]*n[0]+RM[4]*n[1]+RM[5]*n[2],RM[6]*n[0]+RM[7]*n[1]+RM[8]*n[2]]:n,
@@ -16552,9 +16562,10 @@ window.__labProps3={list:{},make(h3,fb3){const P=[],N=[],C=[],I=[],RK=[];let see
   if(WPM30.ok){
    if(/^(sword|dagger|axe|spear|club)$/.test(kind)&&R.J[35]&&R.J[35][1]>-5){let h=R.J[34],u=nrm(sub(R.J[35],R.J[34])),sd=R.J[36]||[1,0,0];
     if(kind==="axe"&&R.carry){u=R.carry.u;sd=[R.carry.side,0.2,0];}
+    else if(/^(sword|dagger|club)$/.test(kind)&&(!st||/^(idle|walk|run|tired)$/.test(st))&&R.hj){const sg=Math.sign(R.J[R.hj][0])||1;u=nrm([sg*0.12,-0.5,0.85]);sd=[sg,0,0];}   /* ふだんは握りが前腕と直角：刃を前下へ向けて持つ（前腕にそって下へ垂らすと、柄が手首に埋まって持っていないように見えた） */
     else if((kind==="axe"||kind==="spear")&&u[1]<-0.2){u=nrm([-u[0]*0.4,-u[1],-u[2]*0.4+0.15]);sd=[0,0,1];}   /* 下を向けて持つときは立てて持つ */
     if(kind==="spear"&&/^(windup|strike|recover)$/.test(st||"")){u=nrm([0,st==="windup"?0.35:0.08,1]);sd=[0,1,0];}   /* 槍は前へ突く */
-    if(R.palm&&R.palm[R.hj]){const gc={sword:-0.09,dagger:-0.055,axe:0,spear:0,club:-0.01}[kind]*wsc,pm=R.palm[R.hj];h=[pm[0]-u[0]*gc,pm[1]-u[1]*gc,pm[2]-u[2]*gc];}   /* 握りのまん中を手のひらに */
+    if(R.palm&&R.palm[R.hj]){const gc={sword:-0.14,dagger:-0.095,axe:0,spear:0,club:-0.01}[kind]*wsc,pm=R.palm[R.hj];h=[pm[0]-u[0]*gc,pm[1]-u[1]*gc,pm[2]-u[2]*gc];}   /* 握りのまん中を手のひらに */
     const F=frame(h,u,sd);meshed=drawW(kind+(kind==="club"?1:WT),F[0],F[1],F[2],F[3],wsc);}
    else if(kind==="staff"&&R.J[8]&&R.J[8][1]>-5){const o2c=/priest/.test(q.sp||"")?[1.0,0.86,0.45]:/ogremage/.test(q.sp||"")?[0.85,0.5,1.0]:/lich|shaman/.test(q.sp||"")?[0.55,1.0,0.6]:[0.55,0.85,1.0];const F=frame(R.palm&&R.palm[8]||R.J[8],nrm([0.05,1,0.18]),[1,0,0]);meshed=drawW("staff"+WT,F[0],F[1],F[2],F[3],wsc,o2c);}
    else if(kind==="bow"&&R.J[5]&&R.J[5][1]>-5){const g=R.palm&&R.palm[5]||R.J[5],U=nrm([-0.12,1,0.05]),Fw=[0,0,1],Rt=nrm(crs(U,Fw));meshed=drawW("bow"+WT,g,Rt,U,Fw,1);
@@ -16769,7 +16780,7 @@ const pf=W?1-0.1*e:S?(k<0.3?0.9+0.32*(k/0.3):1.22-0.22*Math.min(1,(k-0.3)/0.45))
   if(M.c==null){let h=0,x0=9,x1=-9,z0=9,z1=-9;for(let i=0;i<M.NV;i++){if(M.WP&&M.WP[i])continue;const x=M.P0[i*3],y=M.P0[i*3+1],z=M.P0[i*3+2];if(y>h)h=y;if(x<x0)x0=x;if(x>x1)x1=x;if(z<z0)z0=z;if(z>z1)z1=z;}M.c=Math.max(h,0.55*Math.max(x1-x0,z1-z0));}
   const S=window.__labSize&&SIZE30[sp]!=null&&!window.__labOldSize?SIZE30[sp]*1.82/M.c:(typeof spScl24==="function"?spScl24(sp):1)*(a.mult||1);   /* 大きさ：人間＝1 の比率（本番 BODY30V2 の「大」）にそろえる */
   if(M.LEGS&&a.walking&&!st){const gl=window.__labGaitLen(sp)*S||1;R=Object.assign({},R,{gait:((a.dist||0)/gl)%1});}   /* 四つ足：進んだ距離で足を運ぶ */
-  const WPn=weaponPlan2(sp,M,a.role||"",mode,st,a),kind=WPn.kind,hideW=WPn.hide;q.sp=sp;q.shield=WPn.shield;q.wt=WPn.t;R=holdPose30(R,kind,st,mode);q.R0h=R0S[sp]&&R0S[sp].J[2]?R0S[sp].J[2][1]:1.55;
+  const WPn=weaponPlan2(sp,M,a.role||"",mode,st,a),kind=WPn.kind,hideW=WPn.hide;q.sp=sp;q.shield=WPn.shield;q.wt=WPn.t;R=holdPose30(R,kind,st,mode);q.fist=!!(kind||q.shield)&&bip;q.R0h=R0S[sp]&&R0S[sp].J[2]?R0S[sp].J[2][1]:1.55;
   q.alpha=GHOST30.test(sp)?0.82:0;drawSkin(q,M,q.X,q.Y,q.Z,a.r||0,S,R,R0S[sp],slime,hideW,RT);if(bip&&(kind||q.shield))monTool(q,R,q.X,q.Y,q.Z,a.r||0,S,mode,kind,RT,st);return true;};
  /* ===== 図鑑（?gallery）：全部の魔物と勇者の3Dを、ポーズを切りかえて見る。?gallery&auto で自動でめぐる（撮影用） ===== */
  const GNOW=()=>window.__galT!=null?window.__galT:performance.now();
@@ -16804,7 +16815,7 @@ const pf=W?1-0.1*e:S?(k<0.3?0.9+0.32*(k/0.3):1.22-0.22*Math.min(1,(k-0.3)/0.45))
     else if(pose==="knock"){const c=T%2.2;st=c<0.9?"knock":"idle";k=c/0.9;}else if(pose==="stagger"){const c=T%1.6;st=c<1?"stagger":"idle";k=c;}else if(pose==="tired")st="tired";else if(pose==="down"){st="down";k=Math.min(1,(T%3)/0.8);}else st="idle";
     const P=window.__labPose(rigOf(sp),st,k,{side,t:T,unarmed:NOWPN30.test(sp),sp});if(window.__galNoRoot){P.root.dx=0;P.root.dz=0;}if(!R0S[sp])R0S[sp]=rigSp24(rigOf(sp),"idle",0);const kit=kitOf24(rigOf(sp)),slime=kit==="slime",bip=!M.pt&&!slime;
     if(st==="knock"||st==="dodge"){} 
-    const WPn=weaponPlan2(sp,M,pose==="bow"?"bow":"","idle",st,null),kind=WPn.kind;q.sp=sp;q.shield=WPn.shield;q.wt=WPn.t;const PR=holdPose30(P.R,kind,st,"idle");q.R0h=R0S[sp]&&R0S[sp].J[2]?R0S[sp].J[2][1]:1.55;
+    const WPn=weaponPlan2(sp,M,pose==="bow"?"bow":"","idle",st,null),kind=WPn.kind;q.sp=sp;q.shield=WPn.shield;q.wt=WPn.t;const PR=holdPose30(P.R,kind,st,"idle");q.fist=!!(kind||q.shield)&&bip;q.R0h=R0S[sp]&&R0S[sp].J[2]?R0S[sp].J[2][1]:1.55;
     q.alpha=GHOST30.test(sp)?0.82:0;drawSkin(q,M,0,0,0,0,S,PR,R0S[sp],slime,WPn.hide,P.root);if(bip&&(kind||q.shield))monTool(q,PR,0,0,0,0,S,"idle",kind,P.root,st);toolDraw(q,new Float32Array(floorV),new Float32Array(floorN),new Float32Array(floorN),new Float32Array(floorC),floorV.length/3);}
    else{loadMon(sp);}
    window.__galF=(window.__galF||0)+1;requestAnimationFrame(frame);};requestAnimationFrame(frame);
