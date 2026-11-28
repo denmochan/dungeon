@@ -10887,7 +10887,7 @@ SP3D24.noble = 1; SP3D24.gargoyle = 1; LOOPK24.gargoyle = 3.2;
     return { J, HR, TR: rotX(0), tool: 0, deb: [] }; }
   return R2(sp0, mode, t); }; }
 // 11/28 吸血鬼の系統：背を高く脚を長く（本人「スタイリッシュに」）。腰より下を1.7倍にのばし、上はその分持ち上げる
-{ const R3 = rigSp24; let depth = 0; rigSp24 = function (sp0, mode, t){ depth++; let R; try { R = R3(sp0, mode, t); } finally { depth--; } const LEGX = { vampire: 2.0, count: 2.0, underlord: 2.0, maou: 2.0, demon: 2.0, warrior: 1.6, knight: 1.6, thief: 1.6, hunter: 1.6, mage: 1.6, priest: 1.6 };   /* 勇者6職も脚をのばして約4頭身に（11/28 本人「ゴブリンと吸血鬼の中間」） */
+{ const R3 = rigSp24; let depth = 0; rigSp24 = function (sp0, mode, t){ depth++; let R; try { R = R3(sp0, mode, t); } finally { depth--; } const LEGX = { vampire: 2.0, count: 2.0, underlord: 2.0, maou: 2.0, demon: 2.0, lord: 2.0, warrior: 1.6, knight: 1.6, thief: 1.6, hunter: 1.6, mage: 1.6, priest: 1.6 };   /* 勇者6職も脚をのばして約4頭身に（11/28 本人「ゴブリンと吸血鬼の中間」） */
     if (depth > 0 || !LEGX[sp0]) return R;   /* 中で rigSp24 が呼び直されるので、いちばん外だけでのばす */ const L = (sp0 === "vampire" || sp0 === "count") && window.__nobLeg || LEGX[sp0], HY = 0.52;
     const J = R.J.map(v => !v || v[1] < -5 ? v : [v[0], v[1] < HY ? v[1] * L : v[1] + HY * (L - 1), v[2]]);
     if (mode === "idle" || mode === "sleep") { const w = window.__nobStand == null ? 1 : window.__nobStand, lr = (a, b) => a.map((x, i) => x + (b[i] - x) * w);   /* 立ち姿は背すじをのばし、腕を体に沿わせ、脚をまっすぐ（がに股でサルのように見えた） */
@@ -10967,7 +10967,7 @@ vec4 charCol(vec3 p,vec3 n,float m){vec3 c;float sp=0.1;vec3 lp=p-J[0];
 KITOF24.lord = "lordk"; SP3D24.lordk = 1; FACEIDX24.lordk = -1; SPBOUND24.lordk = [1.2, 2.0];
 SPCOLX24.lord = [[0.74, 0.7, 0.84], [0.78, 0.12, 0.16]]; SPCOL24.lordk = SPCOLX24.lord; SPVAR24.lord = [[0, 0, 0, 0], [0.75, 0.35, 1.0]];
 { const V1 = varOf24; varOf24 = function (sp, evo){ const v = V1(sp, evo); if (sp === "lord") { v[0][3] = evo || 0; v[1] = [[0.75, 0.35, 1.0], [1.0, 0.4, 0.55], [1.0, 0.55, 0.2]][evo || 0]; } return v; }; }
-{ const R3 = rigSp24; rigSp24 = function (sp0, mode, t){ if (kitOf24(sp0) === "lordk") { const R = rig24(mode, t); if (R.tool === 1) R.tool = -1; return R; } return R3(sp0, mode, t); }; }
+{ const R3 = rigSp24; rigSp24 = function (sp0, mode, t){ if (kitOf24(sp0) === "lordk") { const R = R3("maou", mode, t);   /* 主（11/28 本人の見本「玉座の主」）：魔王と同じ骨（脚を2.0倍にのばした背の高い人型）で動かす */ if (R.tool === 1) R.tool = -1; return R; } return R3(sp0, mode, t); }; }
 // ---------- 26：進化で見た目が変わるように（2Dの進化の絵に合わせた持ち物）。VAR.w＝進化段階 ----------
 const EVOMAT25 = `
  if(m>6.5&&m<7.5){c=lin(vec3(0.56,0.58,0.63))*(0.75+0.35*fbm(p*14.0));sp=0.7;}
@@ -16411,7 +16411,7 @@ window.__labProps3={list:{},make(h3,fb3){const P=[],N=[],C=[],I=[],RK=[];let see
   if(sp==="demon"){const R=rigSp24(sp,"idle",0),J2=R.J[2],F=new Float32Array(M.NV*3);   /* 悪魔「宵の公子」（11/28）：吸血鬼と同じ顔の絵（目もとの影と切れ長の光る目）を、青白い肌だけに貼る（白い髪は色で外す） */
    for(let i=0;i<M.NV;i++){const r=M.C[i*3],b=M.C[i*3+2];if(r<60||b-r<14)continue;const x=M.P0[i*3]-J2[0],y=M.P0[i*3+1]-J2[1],z=M.P0[i*3+2]-J2[2];if(Math.hypot(x,y,z)>0.27||z<0.04||y>0.1)continue;const nz=M.N0[i*3+2];if(nz<0.05)continue;const t=Math.max(0,Math.min(1,(nz-0.05)/0.3));F[i*3]=x/0.34+0.5;F[i*3+1]=0.5-(y+0.01)/0.44;F[i*3+2]=t*t*(3-2*t);}
    M.F=F;M.FI=12;return;}
-  if(sp==="rotlord"||sp==="fungus"||sp==="gargoyle"||sp==="ifrit"||sp==="salamander")return;   /* イフリート・火トカゲは目を形で作った（11/28） */
+  if(sp==="rotlord"||sp==="fungus"||sp==="gargoyle"||sp==="ifrit"||sp==="salamander"||sp==="lord")return;   /* イフリート・火トカゲは目を形で作った（11/28） */
   if(sp==="myconid"){const F=new Float32Array(M.NV*3);   /* キノコ：柄の体の前に眠り顔（16番目のマス） */
    for(let i=0;i<M.NV;i++){const x=M.P0[i*3],y=M.P0[i*3+1],z=M.P0[i*3+2];if(z<0.06||y<0.2||y>0.52||Math.abs(x)>0.2||M.C[i*3]<150)continue;const nz=M.N0[i*3+2];if(nz<0.1)continue;const t=Math.max(0,Math.min(1,(nz-0.1)/0.3));F[i*3]=x/0.34+0.5;F[i*3+1]=0.5-(y-0.36)/0.34;F[i*3+2]=t*t*(3-2*t);}
    M.F=F;M.FI=15;return;}   /* キノコは眠り顔を形で作った・菌糸の巣は蜘蛛の目を形で */

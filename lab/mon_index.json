@@ -524,13 +524,13 @@
   "fmt": "GB03",
   "kind": "biped",
   "scale": 1.5,
-  "bytes": 130864,
-  "verts": 8000,
-  "tris": 15755,
+  "bytes": 185482,
+  "verts": 12000,
+  "tris": 23996,
   "full": {
    "file": "mon_lord.bin.gz",
    "fmt": "GB01",
-   "bytes": 1025412
+   "bytes": 837839
   }
  },
  "mage": {
