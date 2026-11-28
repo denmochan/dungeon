@@ -144,13 +144,13 @@
   "fmt": "GB03",
   "kind": "biped",
   "scale": 6.0,
-  "bytes": 196266,
+  "bytes": 198703,
   "verts": 12000,
-  "tris": 23848,
+  "tris": 23799,
   "full": {
    "file": "mon_elderdragon.bin.gz",
    "fmt": "GB01",
-   "bytes": 794221
+   "bytes": 952130
   }
  },
  "emberskel": {
