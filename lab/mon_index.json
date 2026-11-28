@@ -32,13 +32,13 @@
   "fmt": "GB03",
   "kind": "biped+weapon",
   "scale": 1.3,
-  "bytes": 117166,
+  "bytes": 117297,
   "verts": 8000,
-  "tris": 15992,
+  "tris": 16004,
   "full": {
    "file": "mon_berserker.bin.gz",
    "fmt": "GB1W",
-   "bytes": 506484
+   "bytes": 506533
   }
  },
  "bogtroll": {
@@ -74,13 +74,13 @@
   "fmt": "GB03",
   "kind": "biped+weapon",
   "scale": 1.3,
-  "bytes": 131752,
+  "bytes": 131331,
   "verts": 8000,
   "tris": 16200,
   "full": {
    "file": "mon_bonewarden.bin.gz",
    "fmt": "GB1W",
-   "bytes": 718933
+   "bytes": 718314
   }
  },
  "chimera": {
@@ -158,13 +158,13 @@
   "fmt": "GB03",
   "kind": "biped+weapon",
   "scale": 1.0,
-  "bytes": 125802,
+  "bytes": 125677,
   "verts": 8000,
   "tris": 15988,
   "full": {
    "file": "mon_emberskel.bin.gz",
    "fmt": "GB1W",
-   "bytes": 423151
+   "bytes": 421803
   }
  },
  "eye": {
@@ -342,13 +342,13 @@
   "fmt": "GB03",
   "kind": "biped",
   "scale": 0.7,
-  "bytes": 109341,
+  "bytes": 109207,
   "verts": 7000,
-  "tris": 14004,
+  "tris": 13992,
   "full": {
    "file": "mon_gobx.bin.gz",
    "fmt": "GB01",
-   "bytes": 550259
+   "bytes": 547147
   }
  },
  "goldkobold": {
@@ -356,13 +356,13 @@
   "fmt": "GB03",
   "kind": "biped+weapon",
   "scale": 0.75,
-  "bytes": 124374,
+  "bytes": 124453,
   "verts": 7500,
   "tris": 14964,
   "full": {
    "file": "mon_goldkobold.bin.gz",
    "fmt": "GB1W",
-   "bytes": 997105
+   "bytes": 993805
   }
  },
  "golem": {
@@ -398,13 +398,13 @@
   "fmt": "GB03",
   "kind": "biped+weapon",
   "scale": 1.0,
-  "bytes": 126903,
+  "bytes": 126882,
   "verts": 8000,
-  "tris": 15972,
+  "tris": 15944,
   "full": {
    "file": "mon_human.bin.gz",
    "fmt": "GB1W",
-   "bytes": 871812
+   "bytes": 868398
   }
  },
  "hunter": {
@@ -440,13 +440,13 @@
   "fmt": "GB03",
   "kind": "biped+weapon",
   "scale": 0.5,
-  "bytes": 108585,
+  "bytes": 108740,
   "verts": 7000,
   "tris": 13988,
   "full": {
    "file": "mon_imp.bin.gz",
    "fmt": "GB1W",
-   "bytes": 629021
+   "bytes": 625806
   }
  },
  "jackal": {
@@ -454,13 +454,13 @@
   "fmt": "GB03",
   "kind": "biped+weapon",
   "scale": 0.8,
-  "bytes": 124308,
+  "bytes": 124302,
   "verts": 7500,
   "tris": 14964,
   "full": {
    "file": "mon_jackal.bin.gz",
    "fmt": "GB1W",
-   "bytes": 995180
+   "bytes": 990271
   }
  },
  "knight": {
@@ -482,13 +482,13 @@
   "fmt": "GB03",
   "kind": "biped+weapon",
   "scale": 0.75,
-  "bytes": 124048,
+  "bytes": 124100,
   "verts": 7500,
   "tris": 14964,
   "full": {
    "file": "mon_kobold.bin.gz",
    "fmt": "GB1W",
-   "bytes": 908836
+   "bytes": 905630
   }
  },
  "lavaslime": {
@@ -510,13 +510,13 @@
   "fmt": "GB03",
   "kind": "biped+weapon",
   "scale": 1.0,
-  "bytes": 130561,
+  "bytes": 130410,
   "verts": 8000,
   "tris": 15922,
   "full": {
    "file": "mon_lich.bin.gz",
    "fmt": "GB1W",
-   "bytes": 1042433
+   "bytes": 1039081
   }
  },
  "lord": {
@@ -594,13 +594,13 @@
   "fmt": "GB03",
   "kind": "biped+weapon",
   "scale": 1.25,
-  "bytes": 123538,
+  "bytes": 123500,
   "verts": 8000,
-  "tris": 16000,
+  "tris": 16012,
   "full": {
    "file": "mon_minerorc.bin.gz",
    "fmt": "GB1W",
-   "bytes": 606550
+   "bytes": 605262
   }
  },
  "myconid": {
@@ -664,13 +664,13 @@
   "fmt": "GB03",
   "kind": "biped+weapon",
   "scale": 1.7,
-  "bytes": 121147,
+  "bytes": 121462,
   "verts": 8000,
-  "tris": 15992,
+  "tris": 16008,
   "full": {
    "file": "mon_ogremage.bin.gz",
    "fmt": "GB1W",
-   "bytes": 455788
+   "bytes": 455371
   }
  },
  "orc": {
@@ -678,13 +678,13 @@
   "fmt": "GB03",
   "kind": "biped+weapon",
   "scale": 1.25,
-  "bytes": 118712,
+  "bytes": 118750,
   "verts": 8000,
-  "tris": 15992,
+  "tris": 16008,
   "full": {
    "file": "mon_orc.bin.gz",
    "fmt": "GB1W",
-   "bytes": 467570
+   "bytes": 467023
   }
  },
  "priest": {
@@ -776,13 +776,13 @@
   "fmt": "GB03",
   "kind": "biped",
   "scale": 0.75,
-  "bytes": 97692,
+  "bytes": 97685,
   "verts": 7000,
   "tris": 13968,
   "full": {
    "file": "mon_sapper.bin.gz",
    "fmt": "GB01",
-   "bytes": 706872
+   "bytes": 703636
   }
  },
  "serpent": {
@@ -804,13 +804,13 @@
   "fmt": "GB03",
   "kind": "biped",
   "scale": 0.75,
-  "bytes": 109379,
+  "bytes": 109479,
   "verts": 7000,
   "tris": 13992,
   "full": {
    "file": "mon_shaman.bin.gz",
    "fmt": "GB01",
-   "bytes": 634403
+   "bytes": 631328
   }
  },
  "skeleton": {
@@ -818,13 +818,13 @@
   "fmt": "GB03",
   "kind": "biped+weapon",
   "scale": 1.0,
-  "bytes": 120661,
+  "bytes": 120738,
   "verts": 8000,
   "tris": 15988,
   "full": {
    "file": "mon_skeleton.bin.gz",
    "fmt": "GB1W",
-   "bytes": 376053
+   "bytes": 376477
   }
  },
  "slime": {
@@ -846,13 +846,13 @@
   "fmt": "GB03",
   "kind": "biped+weapon",
   "scale": 1.1,
-  "bytes": 142307,
+  "bytes": 142230,
   "verts": 9000,
   "tris": 17984,
   "full": {
    "file": "mon_slimeknight.bin.gz",
    "fmt": "GB1W",
-   "bytes": 1037934
+   "bytes": 1034105
   }
  },
  "spider": {
@@ -1000,13 +1000,13 @@
   "fmt": "GB03",
   "kind": "biped+weapon",
   "scale": 0.7,
-  "bytes": 114217,
+  "bytes": 114211,
   "verts": 7000,
   "tris": 14000,
   "full": {
    "file": "mon_webgoblin.bin.gz",
    "fmt": "GB1W",
-   "bytes": 912949
+   "bytes": 908550
   }
  },
  "wolf": {

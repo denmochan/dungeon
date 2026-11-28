@@ -16469,8 +16469,8 @@ window.__labProps3={list:{},make(h3,fb3){const P=[],N=[],C=[],I=[],RK=[];let see
    const p=gl.createProgram();gl.attachShader(p,mk(gl.VERTEX_SHADER,VS3));gl.attachShader(p,mk(gl.FRAGMENT_SHADER,FS3));gl.linkProgram(p);const U={};MP={p,U:k=>k in U?U[k]:(U[k]=gl.getUniformLocation(p,k)),ap:gl.getAttribLocation(p,"ap"),an:gl.getAttribLocation(p,"an"),ac:gl.getAttribLocation(p,"ac"),af:gl.getAttribLocation(p,"af")};}
   if(!M.g){const NV=M.NV,g={pb:gl.createBuffer(),nb:gl.createBuffer(),cb:gl.createBuffer(),ib:gl.createBuffer(),pos:new Float32Array(NV*3),nor:new Float32Array(NV*3)};const col=new Float32Array(NV*3);for(let i=0;i<NV*3;i++)col[i]=M.C[i]/255;
    gl.bindBuffer(gl.ARRAY_BUFFER,g.cb);gl.bufferData(gl.ARRAY_BUFFER,col,gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,g.ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,M.I,gl.STATIC_DRAW);M.g=g;}
-  if(o.fist&&!M.P0f&&!M.pt&&!slime)fistP0(M,R0);   /* 武器を持つ子：指を握った形の網を使う（11/29 本人「持ってない」→「手を握った形で作り直す」） */
-  const g=M.g,pos=g.pos,nor=g.nor,cy=Math.cos(yaw),sy=Math.sin(yaw),P0=o.fist&&M.P0f?M.P0f:M.P0,N0=o.fist&&M.N0f?M.N0f:M.N0;
+  const fz=o.fist&&!FIST30.has(o.sp);if(fz&&!M.P0f&&!M.pt&&!slime)fistP0(M,R0);   /* 武器を持つ子：指を握った形の網を使う（11/29 本人「持ってない」→「手を握った形で作り直す」） */
+  const g=M.g,pos=g.pos,nor=g.nor,cy=Math.cos(yaw),sy=Math.sin(yaw),P0=fz&&M.P0f?M.P0f:M.P0,N0=fz&&M.N0f?M.N0f:M.N0;
   if(slime){const sx=R.J[1][0]/0.55,sy2=R.J[1][1]/0.44,sz=R.J[1][2]/0.5,lift=Math.max(0,R.J[0][1]-0.34);   /* スライム：つぶれて、のびて、はねる */
    for(let i=0,NV=M.NV;i<NV;i++){const x=P0[i*3]*sx,y=P0[i*3+1]*sy2+lift,z=P0[i*3+2]*sz;pos[i*3]=X+(x*cy+z*sy)*S;pos[i*3+1]=Y+y*S;pos[i*3+2]=Z+(-x*sy+z*cy)*S;let nx=N0[i*3]/sx,ny=N0[i*3+1]/sy2,nz=N0[i*3+2]/sz;const l=Math.hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l;nor[i*3]=nx*cy+nz*sy;nor[i*3+1]=ny;nor[i*3+2]=-nx*sy+nz*cy;}}
   else if(M.pt){const B=M.B,W=M.W,hj=R.J[1]&&R.J[1][1]>-5?1:0,MH=mt(rows(R.HR),rows(R0.HR)),GL=R.gait!=null?gaitLegs(M,R.gait,R.gaitAmp||1):null,bob=GL?R.J[0][1]-R0.J[0][1]:0;   /* 人の形でない子：近い関節について動く。頭は頭の回転で回す */
@@ -16525,6 +16525,15 @@ window.__labProps3={list:{},make(h3,fb3){const P=[],N=[],C=[],I=[],RK=[];let see
   bind(TB.nb,N,MP.an);gl.uniform1f(MP.U("OUT"),0);gl.uniform1f(MP.U("OW"),0);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(-1,-1);gl.drawArrays(gl.TRIANGLES,0,n);gl.disable(gl.POLYGON_OFFSET_FILL);
   [MP.ap,MP.an,MP.ac].forEach(a=>{if(a!==lq)gl.disableVertexAttribArray(a);});if(PB){gl.useProgram(PB.p);gl.bindBuffer(gl.ARRAY_BUFFER,qbuf);gl.enableVertexAttribArray(lq);gl.vertexAttribPointer(lq,2,gl.FLOAT,false,0,0);}}
  /* 道具：剣（ゴブリンと同じ作り込み）・弓（役目が bow／snipe の子）・杖（魔法の子）・つるはし（掘るとき）。リグの空間で作って、体と同じ root・向き・大きさで置く */
+ /* ===== 握った手（11/29 夜 本人「手を握った形で作り直す」）：武器を持つ人型は、指の関節を手のひらへ曲げたリグで網を取る（tools/rebuild.sh）。
+    指の骨はないので、網の指は前腕といっしょに動く。ここに入っている子は fistP0（あとから曲げる）を使わない ===== */
+ const FIST30=new Set(["berserker","emberskel","gobx","goldkobold","jackal","kobold","skeleton","webgoblin","orc","sapper","minerorc","imp","lich","ogremage","shaman","bonewarden","slimeknight","human"]);
+ {const RF=rigSp24;rigSp24=function(sp0,mode,t){const R=RF(sp0,mode,t);if(!FIST30.has(sp0)||!R||!R.J||window.__noFistRig)return R;const J=R.J.map(v=>v&&v.slice()),
+   rot=(v,k,an)=>{const c=Math.cos(an),s2=Math.sin(an),kv=dot(k,v),cr=crs(k,v);return[v[0]*c+cr[0]*s2+k[0]*kv*(1-c),v[1]*c+cr[1]*s2+k[1]*kv*(1-c),v[2]*c+cr[2]*s2+k[2]*kv*(1-c)];};
+  for(const h of[5,8]){const W=J[h],E=J[h-1];if(!W||W[1]<-5||!E||E[1]<-5)continue;const d=nrm(sub(W,E));const n0=[-(Math.sign(W[0])||1),0,0];   /* 握りは前向き（剣は刃を前下へ）なので、指は体の内側へ曲げて前向きの柄を包む */
+   let n=sub(n0,d.map(v=>v*dot(n0,d)));if(Math.hypot(...n)<1e-4)n=[0,0,1];n=nrm(n);const ax=nrm(crs(d,n)),fb=h===5?17:25;
+   for(let f=0;f<4;f++){const a=J[fb+f*2],b=J[fb+f*2+1];if(!a||a[1]<-5||!b||b[1]<-5)continue;const va=rot(sub(a,W),ax,0.55),A2=[W[0]+va[0],W[1]+va[1],W[2]+va[2]],vb=rot(sub(b,a),ax,1.9);J[fb+f*2]=A2;J[fb+f*2+1]=[A2[0]+vb[0],A2[1]+vb[1],A2[2]+vb[2]];}}
+  return Object.assign({},R,{J});};}
  /* ===== 武器の網（11/29 本人「持ち方とか親和性とか変」→「全部作り直す」）：体と同じ作り方（形の式→網）で作った武器を lab/lite/wpn30.bin.gz から読む（tools/gen_wpn.py）=====
     材質：0 刃 1 金具 2 握り 3 木 4 宝石 5 角 6 盾の面 7 玉 8 布 9 鉄。色は WPAL30（段と種族）で付ける */
  const WPM30={ok:false};(async()=>{try{const r=await fetch("lab/lite/wpn30.bin.gz");if(!r.ok)return;const b=await new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();const dv=new DataView(b);let o=8;const n=dv.getUint32(4,true);
