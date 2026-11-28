@@ -144,13 +144,13 @@
   "fmt": "GB03",
   "kind": "pointskin",
   "scale": 6.0,
-  "bytes": 194778,
+  "bytes": 202123,
   "verts": 12000,
-  "tris": 23980,
+  "tris": 24072,
   "full": {
    "file": "mon_elderdragon.bin.gz",
    "fmt": "GB02",
-   "bytes": 975715
+   "bytes": 1079526
   }
  },
  "emberskel": {
