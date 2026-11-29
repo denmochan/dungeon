@@ -7520,7 +7520,7 @@ document.addEventListener("click", ev => {
 { const _oc2 = openChest19; openChest19 = function (S, c) { if (c.kind !== "lvall") return _oc2(S, c); if (!S.mons.length) return _oc2(S, c);
   return { text: "👑 覚醒", sub: "Lv+3 する子を1体えらんでね", sp: null, feed: 1, awaken: true, evos: [] }; }; }
 
-const VER20 = "層140／No.350（11/25 00:49）";
+const VER20 = "層141／No.350（11/25 00:49）";
 // ================= proto20：ダンジョンを見る画面と、配置する画面を分ける =================
 // ・ダンジョン画面：洞窟を大きく。部屋をタップ → 部屋ボード（全画面）
 // ・🧭育成：育てる→稼ぐ／守るの流れで見る。卒業Lv・毎朝おまかせ
@@ -14813,7 +14813,11 @@ function fpOpen30(){
   let SEEP37 = 0;   /* 魔物を描く回：0＝ふつうの子（1回目）、1＝薄い子（2回目） */
   /* UIFIX37（11/29夜 Q のテストプレー。エージェントS）：(a) 倒れた魔物の名札が体のない所に残る (b) 勇者の吹き出しが上の帯（残り・早送り中）に重なる */
   const UIFIX37_ = true;   /* スイッチ：11/30 precheck 通過で true（エージェントS）。window.__uifix37=true/false で試せる */
-  let UIFIX37 = UIFIX37_;   /* 名札を描くたびに決め直す（下の TOPR の所） */
+  let UIFIX37 = UIFIX37_;
+  /* UIFIX38（11/30 まとめ役から。エージェントS）：勇者の吹き出しが、その勇者の名札にかかって両方読めなかった。吹き出しの場所も「ふさがっている所」に入れ、
+     名札は上だけでなく下へもよけられるようにする（吹き出しは頭の上に出るので、上へよけるだけだと吹き出しの中へ入ってしまう） */
+  const UIFIX38_ = false;   /* スイッチ：作業中 false。window.__uifix38=true/false で試せる */
+  let UIFIX38 = UIFIX38_;   /* 名札を描くたびに決め直す（下の TOPR の所） */
   const TOPR37 = { t: -1e9, r: [] }, topR37 = (lc, now) => { if (now - TOPR37.t < 400) return TOPR37.r; TOPR37.t = now;   /* 帯の場所は 0.4秒ごとに測り直す（毎コマ測ると、画面の組み直しを待たせて重い） */
     try { const c = lc.getBoundingClientRect(); TOPR37.r = [wrap.querySelector(".ncs30"), document.getElementById("ff30")].filter(e => e && e.isConnected && !e.hidden && e.style.display !== "none").map(e => e.getBoundingClientRect()).filter(b => b.width > 0 && b.height > 0).map(b => [b.left - c.left - 4, b.top - c.top - 2, b.width + 8, b.height + 4]); } catch (e) { TOPR37.r = []; }
     return TOPR37.r; };
@@ -14830,6 +14834,17 @@ function fpOpen30(){
             if (hit) break; } }
         const dt = Math.min(0.2, Math.max(0, (now - (a.see37t || now)) / 1000)), v = a.see37 == null ? 1 : a.see37, goal = hit ? SEEA37 : 1; a.see37t = now;
         a.see37 = v + (goal - v) * Math.min(1, dt * (hit ? 6 : 2.5)); if (!hit && a.see37 > 0.985) a.see37 = 1; if (a.see37 < 0.99) any = true; }); } } catch (e) {}
+    return any; };
+  /* NEAR38（11/30 Q のテストプレー。エージェントS）：歩く画面で、目の前（体の半分＋0.8m より近く）に来た子を薄くする。重いときの焼いた2Dの絵は板なので、
+     目の前のコウモリが画面の3分の1をふさいでいた（3Dでも、目の前の子は体の中が切れて見える）。とても近い（その6割）ときはもっと薄く。
+     薄さは SEE_ON37 と同じ a.see37 を使い、同じ2回目の描き方で描く（夜の俯瞰では SEE_ON37、歩く画面ではこちら） */
+  const NEAR38_ = false;   /* スイッチ：作業中 false。window.__near38=true/false で試せる */
+  const near38 = (E, now) => { const on = window.__near38 != null ? !!window.__near38 : NEAR38_; if (!on || window.__ovh30) return false; let any = false;
+    try { const SZ = window.__labSize || {}, c0 = Math.max(0, curRoom - 1), c1 = Math.min(n - 1, curRoom + 1);
+      for (let i = c0; i <= c1; i++) { const R = rooms[i]; (R.acts || []).forEach(a => { if (a.hero || a.hide || a.al30 === 0) { a.see37 = 1; return; }
+        const h = (SZ[a.sp] || 1) * 1.82, cy = R.Y + floorY(R, a.x, a.z) + (a.y || 0) + (DHOV25[a.sp] ? 0.8 : 0) + h * 0.5, d = Math.hypot(a.x - E[0], cy - E[1], R.Z + a.z - E[2]), rad = h * 0.5 + 0.8;
+        const goal = d < rad * 0.6 ? 0.15 : d < rad ? 0.35 : 1, dt = Math.min(0.2, Math.max(0, (now - (a.see37t || now)) / 1000)), v = a.see37 == null ? 1 : a.see37; a.see37t = now;
+        a.see37 = v + (goal - v) * Math.min(1, dt * (goal < v ? 8 : 3)); if (goal === 1 && a.see37 > 0.985) a.see37 = 1; if (a.see37 < 0.99) any = true; }); } } catch (e) {}
     return any; };
   const camYaw30 = (by, tq, now, OVH) => { try { if (typeof N === "undefined" || !N || OVH.free) { OVH.yo30 = 0; return by; } const Rm = rooms.reduce((b, R) => Math.abs(R.Y - tq[1]) < Math.abs(b.Y - tq[1]) ? R : b, rooms[0]); if (!Rm || Rm.classic) return by; const F = layerField(Rm);
       const open = yy => { let n = 0; for (let d = 1.2; d <= 6; d += 0.6) { const x = tq[0] - Math.sin(yy) * d, z = tq[2] + Math.cos(yy) * d - Rm.Z; if (F.f(x, z) < 0.6) n++; } return n; };
@@ -14949,7 +14964,7 @@ function fpOpen30(){
       else { gl.uniform3f(PB.U("C"), tp.x, tp.y, tp.z); gl.uniform4f(PB.U("Q"), -1.4, 1.1, 2.8, 2.2); }
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); });
     if (window.__labBakeStep) try { window.__labBakeStep({ gl, PB, PM, budget: 8 }); } catch (e) { window.__labErr = "bake " + e; }   /* 重いとき用の「3Dから焼いた絵」を、1コマ8msまで少しずつ焼く（lab3d30。エージェントO） */
-    const SEE37 = see37(EYE, TGT0, now); SEEP37 = 0;   /* SEE_ON37：薄くする大きい子があれば、魔物を2回に分けて描く（下の drawActs37 を2回呼ぶ） */
+    const SEE37 = see37(EYE, TGT0, now) || near38(EYE, now); SEEP37 = 0;   /* SEE_ON37：薄くする大きい子があれば、魔物を2回に分けて描く（下の drawActs37 を2回呼ぶ） */
     const drawActs37 = () => { for (let i = Math.max(0, curRoom - 1); i <= Math.min(n - 1, curRoom + 1); i++) { const R = rooms[i];
       if (!window.__labNoSign && SEEP37 !== 1) { const d = Math.hypot(R.sx - P.x, R.Z + R.sz - P.z); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texOf(R.sign)); gl.uniform1i(PB.U("tx"), 0); gl.uniform1f(PB.U("FL"), 0); gl.uniform4f(PB.U("UR"), 0, 0, 1, 1); gl.uniform1f(PB.U("LB"), 0.55 + 0.6 * Math.exp(-d / 6));
         gl.uniform3f(PB.U("C"), R.sx, R.Y, R.Z + R.sz); gl.uniform3fv(PB.U("R"), Rr); gl.uniform4f(PB.U("Q"), -1.3, 0, 2.6, 1.95); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
@@ -15012,7 +15027,7 @@ function fpOpen30(){
       const tb = wrap.querySelector(".f26talk"); if (best && menu.hidden) { tb.hidden = false; if (tb.dataset.id != best.a.m.id) { tb.dataset.id = best.a.m.id; tb.textContent = `💬 ${best.a.m.nick || ""}に話しかける`; tb.onclick = () => monMenu(best.a, R, VW() / 2, VH() * 0.55); } } else tb.hidden = true; }
     // 名前の札（近くの子）。画面の外にいる子は、端に矢印
     { const lc = wrap.querySelector(".f26lab"), dp = Math.min(2, window.devicePixelRatio || 1); if (lc.width !== Math.round(VW() * dp)) { lc.width = Math.round(VW() * dp); lc.height = Math.round(VH() * dp); } const g = lc.getContext("2d"); g.setTransform(dp, 0, 0, dp, 0, 0); g.clearRect(0, 0, VW(), VH()); g.textAlign = "center"; g.font = "bold 12px system-ui,sans-serif"; const DOORS = window.__fpDoor26 = [], LBL = [], lfree = (x, y, w, h) => !LBL.some(r => x < r[0] + r[2] && x + w > r[0] && y < r[1] + r[3] && y + h > r[1]);   /* 名札どうしが重ならないように */
-      UIFIX37 = window.__uifix37 != null ? !!window.__uifix37 : UIFIX37_; const TOPR = UIFIX37 ? topR37(lc, now) : []; TOPR.forEach(r => LBL.push(r));   /* UIFIX37：上の帯（残り・早送り中）も「ふさがっている所」に入れて、名札がかぶらないように */
+      UIFIX37 = window.__uifix37 != null ? !!window.__uifix37 : UIFIX37_; UIFIX38 = window.__uifix38 != null ? !!window.__uifix38 : UIFIX38_; const TOPR = UIFIX37 ? topR37(lc, now) : []; TOPR.forEach(r => LBL.push(r));   /* UIFIX37：上の帯（残り・早送り中）も「ふさがっている所」に入れて、名札がかぶらないように */
       const R = rooms[curRoom];
       ((R.props || {}).signs || []).forEach(q => { const d = Math.hypot(q.x - P.x, R.Z + q.z - P.z); if (d > 22 || d < 2.5) return; const s = toScr(q.x, R.Y + 3.4, R.Z + q.z); if (!s || s[1] < 40) return; g.save(); g.globalAlpha = Math.min(1, (22 - d) / 6); g.font = "bold 14px system-ui,sans-serif"; g.lineWidth = 3; g.strokeStyle = "rgba(20,12,6,.8)"; g.strokeText(q.t, s[0], s[1]); g.fillStyle = "#f3e2c0"; g.fillText(q.t, s[0], s[1]); g.restore(); });
       [[0, R.ZE + 1.2, curRoom < n - 1 ? "▼ 降り口（次の層へ）" : ""], [0, R.ZS - 0.6, curRoom > 0 ? "▲ 上の層へ" : ""]].forEach(([ex, ez, t]) => { if (!t) return; const pz = P.z - R.Z; if (t[0] === "▼" ? pz < ez + 1 : pz > ez - 1) return;   /* 通り過ぎた札は出さない（通路でふり返ると2枚重なった） */ const s = toScr(ex, R.Y + 1.4, R.Z + ez); if (s && s[0] > 0 && s[0] < VW() && s[1] > 40 && s[1] < VH()) { g.fillStyle = "rgba(255,200,110,.85)"; g.font = "bold 13px system-ui,sans-serif"; g.fillText(t, s[0], s[1]); LBL.push([s[0] - 50, s[1] - 14, 100, 18]); DOORS.push({ x: s[0], y: s[1] - 5, dir: t[0] === "▼" ? 1 : -1 }); } });   /* 出口の場所 */
@@ -15053,11 +15068,11 @@ function fpOpen30(){
       const BX30 = [], free30 = (x, y, w, h) => { for (let k = 0; k < 5; k++) { if (!BX30.some(r => x < r[0] + r[2] && x + w > r[0] && y < r[1] + r[3] && y + h > r[1])) break; y -= h + 3; } BX30.push([x, y, w, h]); return y; };   /* 吹き出し・文字が重なって読めなかった（録画で発見）→ 重なる分だけ上へずらす */
       POPS30.forEach(q => { const t = (now - q.t) / (q.life || 900); if (t > 1) return; const s = toScr(q.x, q.y + (q.cue ? Math.min(t, 0.15) * 1.5 : t * 0.8), q.z); if (!s) return; g.save(); g.globalAlpha = Math.min(1, (1 - t) * (q.cue ? 4 : 2)); if (q.cue) { g.font = "800 16px system-ui"; const w = g.measureText(q.txt).width + 18, x0 = s[0] - w / 2; let y0 = free30(x0, s[1] - 20, w, 34);
         if (UIFIX37) { const hit = (y, L) => L.some(r => x0 < r[0] + r[2] && x0 + w > r[0] && y < r[1] + r[3] && y + 34 > r[1]), bad = y => y < 2 || hit(y, TOPR);   /* UIFIX37：上へずらした吹き出しが、上の帯（残り・早送り中）や画面の外に出たら（Q のテストプレーで発見）、 */
-          if (bad(y0)) { BX30.pop(); y0 = Math.max(2, s[1] - 20); for (let k = 0; k < 4 && (bad(y0) || hit(y0, BX30)); k++) y0 += 37; if (bad(y0) || hit(y0, BX30)) { g.restore(); return; } BX30.push([x0, y0, w, 34]); } }   /* 下へ向かって空いた所に置き直す（ほかの吹き出しにも重ねない。4段下げても空きがなければ、その吹き出しは出さない：戦いを吹き出しで埋めない） */ const dy = y0 - (s[1] - 20); s[1] += dy; g.fillStyle = "rgba(20,12,8,.88)"; g.strokeStyle = q.col; g.lineWidth = 2; g.beginPath(); g.roundRect ? g.roundRect(x0, y0, w, 26, 9) : g.rect(x0, y0, w, 26); g.fill(); g.stroke(); g.beginPath(); g.moveTo(s[0] - 6, y0 + 26); g.lineTo(s[0], y0 + 33); g.lineTo(s[0] + 6, y0 + 26); g.fill(); g.fillStyle = q.col; g.textAlign = "center"; g.fillText(q.txt, s[0], y0 + 18); g.restore(); return; }   /* 駆け引きの声は吹き出しで、少し長く出す */ const low = !q.big && (q.num30 != null ? q.num30 < 15 : LOWPOP30.test(q.txt)); if (low) g.globalAlpha *= 0.62; const bz = 1 + 0.8 * Math.max(0, 1 - t * 6) + (q.bump ? 0.35 * Math.max(0, 1 - (now - q.bump) / 160) : 0), base = q.big === 2 ? 30 : q.big ? 24 : low ? 13 : 18; g.textAlign = "center"; g.font = `${low ? 700 : 900} ${Math.round(base * bz)}px system-ui`; { const fs = Math.round(base * bz), w = g.measureText(q.txt).width; s[1] = free30(s[0] - w / 2, s[1] - fs, w, fs) + fs; } g.lineWidth = 3; g.strokeStyle = "rgba(20,10,5,.85)"; g.fillStyle = q.col; g.strokeText(q.txt, s[0], s[1]); g.fillText(q.txt, s[0], s[1]); g.restore(); });
+          if (bad(y0)) { BX30.pop(); y0 = Math.max(2, s[1] - 20); for (let k = 0; k < 4 && (bad(y0) || hit(y0, BX30)); k++) y0 += 37; if (bad(y0) || hit(y0, BX30)) { g.restore(); return; } BX30.push([x0, y0, w, 34]); } }   /* 下へ向かって空いた所に置き直す（ほかの吹き出しにも重ねない。4段下げても空きがなければ、その吹き出しは出さない：戦いを吹き出しで埋めない） */ const dy = y0 - (s[1] - 20); s[1] += dy; g.fillStyle = "rgba(20,12,8,.88)"; g.strokeStyle = q.col; g.lineWidth = 2; g.beginPath(); g.roundRect ? g.roundRect(x0, y0, w, 26, 9) : g.rect(x0, y0, w, 26); g.fill(); g.stroke(); g.beginPath(); g.moveTo(s[0] - 6, y0 + 26); g.lineTo(s[0], y0 + 33); g.lineTo(s[0] + 6, y0 + 26); g.fill(); g.fillStyle = q.col; g.textAlign = "center"; g.fillText(q.txt, s[0], y0 + 18); g.restore(); if (UIFIX38) LBL.push([x0, y0, w, 34]); return; }   /* 駆け引きの声は吹き出しで、少し長く出す */ const low = !q.big && (q.num30 != null ? q.num30 < 15 : LOWPOP30.test(q.txt)); if (low) g.globalAlpha *= 0.62; const bz = 1 + 0.8 * Math.max(0, 1 - t * 6) + (q.bump ? 0.35 * Math.max(0, 1 - (now - q.bump) / 160) : 0), base = q.big === 2 ? 30 : q.big ? 24 : low ? 13 : 18; g.textAlign = "center"; g.font = `${low ? 700 : 900} ${Math.round(base * bz)}px system-ui`; { const fs = Math.round(base * bz), w = g.measureText(q.txt).width; s[1] = free30(s[0] - w / 2, s[1] - fs, w, fs) + fs; } g.lineWidth = 3; g.strokeStyle = "rgba(20,10,5,.85)"; g.fillStyle = q.col; g.strokeText(q.txt, s[0], s[1]); g.fillText(q.txt, s[0], s[1]); g.restore(); });
       for (let j = POPS30.length - 1; j >= 0; j--) if (now - POPS30[j].t > (POPS30[j].life || 900)) POPS30.splice(j, 1);
       g.font = "bold 12px system-ui,sans-serif";
       (R.acts || []).slice().sort((p, q) => Math.hypot(p.x - P.x, R.Z + p.z - P.z) - Math.hypot(q.x - P.x, R.Z + q.z - P.z)).forEach(a => { if (!a.m) return; if (UIFIX37 && (a.hide || a.al30 === 0)) return;   /* UIFIX37：倒れて消えた子・別の所へ行った子の名札は出さない（体のない所に名札だけ残っていた。Q のテストプレーで発見） */ const wx = a.x, wz = R.Z + a.z, d = Math.hypot(wx - P.x, wz - P.z); const s = toScr(wx, R.Y + (a.y || 0) + (a.H || 2) + 0.45, wz);
-        if (s && s[0] > 0 && s[0] < VW() && s[1] > 40 && s[1] < VH()) { if (d > 22 || !los(wx, wz)) return; const t = (a.hero && ((a.h && a.h.loot > 0) || a.bag30) ? "💰" : "") + (a.m.nick || ""), w = g.measureText(t).width + 10; let ly = s[1]; for (let k = 0; k < 3 && !lfree(s[0] - w / 2, ly - 15, w, 18); k++) ly -= 19; if (!lfree(s[0] - w / 2, ly - 15, w, 18)) return; LBL.push([s[0] - w / 2, ly - 15, w, 18]); s[1] = ly; g.globalAlpha = Math.max(0.35, 1 - d / 22) * (UIFIX37 ? Math.min(1, a.al30 ?? 1) : 1);   /* 倒れて薄れていく子は、名札もいっしょに薄れる */ g.fillStyle = "rgba(14,10,8,.7)"; g.fillRect(s[0] - w / 2, s[1] - 15, w, 18); g.fillStyle = "#e8f5d8"; g.fillText(t, s[0], s[1] - 2); g.globalAlpha = 1; }
+        if (s && s[0] > 0 && s[0] < VW() && s[1] > 40 && s[1] < VH()) { if (d > 22 || !los(wx, wz)) return; const t = (a.hero && ((a.h && a.h.loot > 0) || a.bag30) ? "💰" : "") + (a.m.nick || ""), w = g.measureText(t).width + 10; let ly = s[1]; if (UIFIX38) { const OF = [0, -19, 19, -38, 38, -57]; for (const o of OF) if (s[1] + o > 40 && s[1] + o < VH() && lfree(s[0] - w / 2, s[1] + o - 15, w, 18)) { ly = s[1] + o; break; } }   /* UIFIX38：上・下の近い順に空きをさがす */ else for (let k = 0; k < 3 && !lfree(s[0] - w / 2, ly - 15, w, 18); k++) ly -= 19; if (!lfree(s[0] - w / 2, ly - 15, w, 18)) return; LBL.push([s[0] - w / 2, ly - 15, w, 18]); s[1] = ly; g.globalAlpha = Math.max(0.35, 1 - d / 22) * (UIFIX37 ? Math.min(1, a.al30 ?? 1) : 1);   /* 倒れて薄れていく子は、名札もいっしょに薄れる */ g.fillStyle = "rgba(14,10,8,.7)"; g.fillRect(s[0] - w / 2, s[1] - 15, w, 18); g.fillStyle = "#e8f5d8"; g.fillText(t, s[0], s[1] - 2); g.globalAlpha = 1; }
         else if (!window.__ovh30) { const ang = Math.atan2(wx - P.x, -(wz - P.z)) - P.yaw, a2 = Math.atan2(Math.sin(ang), Math.cos(ang)), sx0 = Math.sin(a2), sy0 = -Math.cos(a2), kk = Math.min((VW() / 2 - 26) / Math.max(0.01, Math.abs(sx0)), (VH() / 2 - 70) / Math.max(0.01, Math.abs(sy0))), x = VW() / 2 + sx0 * kk, y = VH() * 0.5 + sy0 * kk;   /* 画面のふちに寄せる（床の真ん中に浮いて見えた） */
           const mx = Math.max(22, Math.min(VW() - 22, x)); let my = Math.max(70, Math.min(VH() - 140, y)); for (let k = 0; k < 4 && !lfree(mx - 22, my - 12, 44, 32); k++) my += 30; const showN = lfree(mx - 22, my - 12, 44, 32); LBL.push([mx - 22, my - 12, 44, 32]);   /* 画面の外の子の印も、重なったらずらす */
           g.save(); g.globalAlpha = 0.8; g.translate(mx, my); g.rotate(a2); g.fillStyle = "#e8f5d8"; g.beginPath(); g.moveTo(0, -10); g.lineTo(7, 4); g.lineTo(-7, 4); g.closePath(); g.fill(); g.rotate(-a2); g.font = "10px system-ui,sans-serif"; if (showN) g.fillText(a.m.nick || "", 0, 16); g.restore(); } }); }
@@ -16357,6 +16372,10 @@ stepNight5 = (prev => function (S0, N0) {
     if (m.down || m.mto != null || m.pos === LI) return; const hs = byRoom[m.pos]; if (m.pos !== m.home && !hs) return; const G = g30(S0, m.pos); if (!m.c30 || m.pos !== m.home) { m.c30 = m.c30 || [((G.W - 1) >> 1), 1]; }
     if (!m.post30 || m.post30.p !== m.pos) m.post30 = { p: m.pos, c: m.c30.slice() };   /* 持ち場：魔物はふだん自分の広間で待ちかまえる */
     let best = null, bd = 1e9; (hs || []).forEach(h => { const d = distTo[h.id][m.c30[1] * G.W + m.c30[0]]; if (d >= 0 && d < bd) { bd = d; best = h; } });
+    /* BRAWL_ON37：眠りから起きる（エージェントR 11/30）。採掘・特訓の部屋の子は夜のはじめ眠っていて（logic10 の sleep=1）、起きるのは1手の計算で殴りかかるときだけだった（logic11）。
+       リアルタイムでは1手の殴り合いが止まるので、ずっと眠ったまま：1手では動かず、勇者は「3マス以内に魔物」で足を止め、体は振らない。
+       Q（むずかしい12日目）：採掘のある入口の層で、勇者4人と魔物が36秒、だれの体力も動かず早送りのまま。勇者が2マスまで来るか、傷を負ったら起きる */
+    if (BRAWL_ON37 && m.sleep > 0 && best && (bd <= 2 || m.hp < m.max)) { m.sleep = 0; try { say5(N0, m.ref.nick, "…んっ、敵か！", m.pos); } catch (e) {} }
     const ranged = m.role === "bow" || (m.s11 && m.s11.shot > 0) || m.job === "snipe", reach = ranged ? T30.range : T30.melee;
     const pc = m.post30.c, HC = hallMap30(G), ph = HC[pc[1] * G.W + pc[0]];
     /* 待ち伏せ：広間の魔物は、勇者が広間に入ってくるまで動かない。入ってきたら広間の全員でかかる（細い道の出口で囲む） */
@@ -16372,7 +16391,7 @@ stepNight5 = (prev => function (S0, N0) {
     m.d30 = best ? bd : 99; const blind = ranged && best && bd > 1 && !los30(G, m.c30, best.c30); m.blind30 = !!blind; const hallJoin = inHall && best && bd <= reach + 3;   /* 同じ広間で仲間が戦っているのに棒立ちしない：広間の子は全員でかかる（本人：味方が戦ってるのに棒立ち） */ if (hallJoin && bd > reach) m.d30 = reach; if (hs && (!(best && (bd <= reach || hallJoin)) || blind)) { m.down = true; m._h30 = 1; hid.push(m); } });   /* 勇者のいない層の魔物は隠さない（入ってきた瞬間の待ち伏せ・盗みの判定が効くように） */
   // 勇者：戦う相手がそばにいなければ、1マス進む（道の終わりまで来たら、いつもどおり次の層へ）
   heroes.forEach(h => { if (!h.flee) return; const F = h.p30f; if (F.k < F.path.length - 1) { if (h.stuck > 0) h.stuck--; else F.k++; h.c30 = F.path[F.k]; if (F.k < F.path.length - 1) { h.st = "hold30"; held.push(h); } } });
-  (typeof hxRank30 === "function" ? heroes.slice().sort((a, b) => hxRank30(a) - hxRank30(b) || a.id - b.id) : heroes).forEach(h => { if (h.flee) return; if (h.rtBusy30 && typeof performance !== "undefined" && performance.now() - h.rtBusy30 < 400) { if (h.st === "in") { h.st = "hold30"; held.push(h); } return; }   /* 止めておく（そのまま次の層へ素通りしていた） */   /* リアルタイムで戦っている勇者は先へ進まない */ const P = h.p30, last = P.path.length - 1, near = N0.mons.some(m => !m.down && m.pos === h.pos && m.d30 != null && m.d30 <= T30.range && g30dist(g30(S0, h.pos), h.c30[0], h.c30[1])[m.c30[1] * g30(S0, h.pos).W + m.c30[0]] <= T30.range);
+  (typeof hxRank30 === "function" ? heroes.slice().sort((a, b) => hxRank30(a) - hxRank30(b) || a.id - b.id) : heroes).forEach(h => { if (h.flee) return; if (h.rtBusy30 && typeof performance !== "undefined" && performance.now() - h.rtBusy30 < 400) { if (h.st === "in") { h.st = "hold30"; held.push(h); } return; }   /* 止めておく（そのまま次の層へ素通りしていた） */   /* リアルタイムで戦っている勇者は先へ進まない */ const P = h.p30, last = P.path.length - 1, near = N0.mons.some(m => !m.down && m.pos === h.pos && m.d30 != null && m.d30 <= T30.range && !(BRAWL_ON37 && m.sleep > 0) && g30dist(g30(S0, h.pos), h.c30[0], h.c30[1])[m.c30[1] * g30(S0, h.pos).W + m.c30[0]] <= T30.range);
     if (h.flee || near) return;
     if (P.x30 && typeof hero30Step === "function") { if (h.stuck > 0) { h.stuck--; h.st = "hold30"; held.push(h); return; } const r = hero30Step(S0, N0, h); h.c30 = h.p30.path[h.p30.k]; if (r !== "go" && h.st === "in") { h.st = "hold30"; held.push(h); } return; }   /* 勇者AI：先頭は見ていない所を探し、ほかの子は隊列でついていく。"go" は降り口から次の層へ */
     if (P.k >= last) return;
@@ -17583,16 +17602,17 @@ window.__mise30 = { pick: () => mise30pick(MISE30.ev), ev: () => MISE30.ev, M: M
       : `勇者は${esc(roomTitle(S, Math.min(d.li, Math.round(d.deep))))}まで来る見込み`;
     return `<div class="why30">💡 ${t}${d.lord ? `　主まで届く（主の体力 残り約${lt}割）` : ""}</div>`; } catch (e) { return ""; } };
   window.why30 = why30;   /* ふつうのおまかせ（fix27 の smartAuto27）の結果にも同じ一言を出す */
-  function battleAuto30(done) {
+  function battleAuto30(done, W) {   /* W：押した直後に出した札（fix27 の wait27）。あれば探すあいだはそこに数を書く */
     const prevH = new Map(S.mons.map(m => [m.id, m.home])), snap = S.mons.map(m => [m, m.home, m.job, m.job19, m.job19h]), restore = () => { snap.forEach(([m, h, j, j9, jh]) => { m.home = h; m.job = j; m.job19 = j9; m.job19h = jh; }); delete S.bat30; dng23 = { key: "", v: null }; };
     /* 11/29 夕 エージェントL（本人「おまかせ押すとすぐ反応しなくなる」）：前は 押した直後に夜6回・最後に夜6回を一気に回し、あいだも1かたまり120ms。
        層134・遅いスマホでは押したあと何秒も固まった。いまは：1かたまり40msまで（試算も区切る）・前と後は探したときの夜1回の点（同じ種）・
        3秒たったら試したなかの一番で仕上げる（1つも試せていなければ6秒まで）・「やめる」で何も変えずに閉じる */
     S.undo13 = S.mons.map(m => [m.id, m.home, m.job]); const out = {}, g = batSteps30(out), T0 = performance.now(), HARD = Math.min(window.__bat30budget || 6000, 6000), SOFT = Math.min(3000, HARD); let my = null;
-    const step = () => { try { if (!S || N) { try { g.return(); } catch (e) {} restore(); modal = null; return render(); } if (my && modal !== my) { try { g.return(); } catch (e) {} restore(); return; }   /* やめた */
+    const fin0 = () => { if (W) W.close(); BUSY27 = 0; };
+    const step = () => { try { if (!S || N) { try { g.return(); } catch (e) {} restore(); fin0(); modal = null; return render(); } if (W ? W.cancelled : (my && modal !== my)) { try { g.return(); } catch (e) {} restore(); fin0(); return; }   /* やめた */
       const t0 = performance.now(); let fin = false; while (performance.now() - t0 < 40) { if (g.next().done) { fin = true; break; } } const el = performance.now() - T0;
-      if (!fin && !((el > SOFT && out.a0 && (out.best !== out.a0 || (out.evals || 0) >= 4)) || el > HARD)) {   /* 3秒：良い並びが見つかったか、今の並び＋形3つを試し終えていれば仕上げる。まだなら6秒まで */ const tx = `勇者と戦わせてくらべています… ${out.evals || 0}通り`, el2 = document.querySelector(".box.bat30w"); if (el2 && my && modal === my) el2.textContent = tx; else { my = modal = () => `<h2>⚔ 戦いおまかせ</h2><div class="box bat30w">${tx}</div><div class="mixbtn18"><button data-a="close">やめる</button></div>`; render(); } return setTimeout(step, 0); }   /* 数だけ書きかえる */ } catch (e) { console.error(e); }
-      try { g.return(); } catch (e) {} restore();   /* 探しかけの並びを捨てて、押す前に戻す → 一番が良ければそれを置く */
+      if (!fin && !((el > SOFT && out.a0 && (out.best !== out.a0 || (out.evals || 0) >= 4)) || el > HARD)) {   /* 3秒：良い並びが見つかったか、今の並び＋形3つを試し終えていれば仕上げる。まだなら6秒まで */ const tx = `勇者と戦わせてくらべています… ${out.evals || 0}通り`, el2 = document.querySelector(".box.bat30w"); if (W) W.set(tx); else if (el2 && my && modal === my) el2.textContent = tx; else { my = modal = () => `<h2>⚔ 戦いおまかせ</h2><div class="box bat30w">${tx}</div><div class="mixbtn18"><button data-a="close">やめる</button></div>`; render(); } return setTimeout(step, 0); }   /* 数だけ書きかえる */ } catch (e) { console.error(e); }
+      try { g.return(); } catch (e) {} restore(); fin0();   /* 探しかけの並びを捨てて、押す前に戻す → 一番が良ければそれを置く */
       const a0 = out.a0 || { d: null, loss: 0 }, b = out.best, keep = !!(b && out.bp && b.loss < a0.loss - Math.max(15, a0.loss * 0.02));   /* 前より良いときだけ残す（夜1回・同じ種でくらべる） */
       if (keep) { out.bp.forEach(([m, h, j9, jh]) => { m.home = h; m.job19 = j9; m.job19h = jh; }); dng23 = { key: "", v: null }; }
       const a1 = keep ? b : a0;
@@ -17607,8 +17627,10 @@ window.__mise30 = { pick: () => mise30pick(MISE30.ev), ev: () => MISE30.ev, M: M
     step(); }
   nextDay = (prev => function () { try { const C = S && afc19(S); if (C && C.daily && S.bat30 === S.day) { C.daily = false; try { return prev.apply(this, arguments); } finally { C.daily = true; } } } catch (e) {} return prev.apply(this, arguments); })(nextDay);
   document.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest('[data-a="af30bat"]'); if (!b || !S || N) return; ev.stopImmediatePropagation(); ev.preventDefault(); SW19 = null;   /* 選んだ子の帯が、結果の画面の上にかぶっていた */
-    modal = () => `<h2>⚔ 戦いおまかせ</h2><div class="box">勇者と戦わせてくらべています…</div>`; render();
-    setTimeout(() => { try { battleAuto30(); } catch (e) { console.error(e); modal = null; render(); } }, 60); }, true);
+    /* 押した直後に軽い札を先に出す（重い描き直しの前に。CPU4倍遅くで、押してから1.7秒なにも出なかった：Q・エージェントT） */
+    /* 11/30 エージェントL：札（fix27 の wait27）は探し終わるまでそのまま。あいだで描き直さない（描き直しは結果の1回だけ）。探すあいだは裏の予報を止める（BUSY27） */
+    const W = typeof wait27 === "function" ? wait27("⚔ 戦いおまかせ", "勇者と戦わせてくらべています…") : null; if (typeof BUSY27 !== "undefined") BUSY27 = 1;
+    setTimeout(() => { try { battleAuto30(null, W); } catch (e) { console.error(e); if (W) W.close(); BUSY27 = 0; modal = null; render(); } }, 0); }, true);
   /* ボタンは「🪄 おまかせ」のすぐ下に */
   render = (prev => function () { const r = prev.apply(this, arguments); try { document.querySelectorAll('#app .bar20 [data-a="af19go"]').forEach(b => { if (b.parentElement.querySelector('[data-a="af30bat"]')) return; b.insertAdjacentHTML("afterend", `<button class="main bat30" data-a="af30bat">⚔ 戦い<br>おまかせ</button>`); }); } catch (e) {} return r; })(render);
   const st = document.createElement("style"); st.textContent = `/* おまかせ・戦いおまかせの結果の札：横画面で細い縦の箱に折り返して読めなかった（本人のスクショ 11/29）。札は横に並べ、中の「前 → 後」は折り返さない。狭い縦持ちでは2列 */
@@ -17917,6 +17939,13 @@ dexModal = (prev => function () { let h = prev.apply(this, arguments); try { if 
   h = h.replace(/(<div class="dexc [^"]*" data-a="dexsp" data-v="(\w+)">)/g, (m, a, k) => `${a}<i class="dc37">${cost31(k)}</i>`);
   if (DX && MON[DX]) { const i = h.search(/<\/h2>|(?<=<div class="h2">[^<]*)<\/div>/); if (i > 0) h = h.slice(0, i) + ` <span class="cost31">コスト${cost31(DX)}</span>` + h.slice(i); } } catch (e) { console.error(e); } return h; })(dexModal);
 
+/* 窓の「閉じる」が1回効かないことがある（Q：店で買った直後）。原因は2つあり得る：
+   ・押している最中に裏の計算（危ない度など）が終わって描き直し、ボタンが作り直されてクリックが消える
+   ・画面が切りかわった直後0.45秒のタップ止め
+   そこで、閉じるボタンの上で指を離したのに、少しあとも同じ窓が開いたままなら閉じる（ふつうに閉じたときは何もしない） */
+{ let cd37 = 0, cx37 = 0, cy37 = 0; document.addEventListener("pointerdown", e => { cd37 = e.target.closest && e.target.closest('.mbox [data-a="close"]') ? performance.now() : 0; cx37 = e.clientX; cy37 = e.clientY; }, true);
+  document.addEventListener("pointerup", e => { if (!cd37 || performance.now() - cd37 > 900 || Math.hypot(e.clientX - cx37, e.clientY - cy37) > 24) { cd37 = 0; return; } cd37 = 0; const m0 = modal;   /* 押したまま指をずらしてやめたときは閉じない */
+    setTimeout(() => { try { if (m0 && modal === m0 && S && !S.ended && !S.contractDone && !(typeof title !== "undefined" && title)) { modal = null; DX = null; render(); } } catch (er) {} }, 500); }, true); }
 /* 歩く画面の「💬 ○○に話しかける」は、右の列（部屋・育成…）の左どなりに。前は列の下にもぐって「バット|…かける」と切れた（Q） */
 { const st = document.createElement("style"); st.textContent = `#fp26 .f26talk{right:calc(max(8px,env(safe-area-inset-right)) + 118px)!important;bottom:max(10px,env(safe-area-inset-bottom))!important;padding:10px 14px!important;white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:ellipsis;z-index:30}`; document.head.appendChild(st); }
 { const st = document.createElement("style"); st.textContent = `
@@ -18910,7 +18939,15 @@ function* dngGen27(opt) {
 }
 function dngRun27(opt) { const g = dngGen27(opt); let r; do { r = g.next(); } while (!r.done); return r.value; }   /* 一気に回す（今までどおり） */
 /* 区切って回すための道具：gen を、1回 ms ミリ秒までずつ setTimeout で進める。done(値)。stop() で止める（止めたら done は呼ばない） */
-function runSliced27(gen, ms, done, fail) { let dead = false; const tick = () => { if (dead) return; if (typeof N !== "undefined" && N && !N.scout) return setTimeout(tick, 500);   /* 夜のあいだは回さない（夜の画面の邪魔をしない） */ const t0 = performance.now(); try { while (performance.now() - t0 < ms) { const r = gen.next(); if (r.done) { dead = true; return done && done(r.value); } } } catch (e) { dead = true; console.error(e); return fail && fail(e); } setTimeout(tick, 0); }; setTimeout(tick, 0); return { stop() { if (dead) return; dead = true; try { gen.return(); } catch (e) {} } }; }
+/* BUSY27：おまかせ・戦いおまかせを押して探しているあいだは、裏の予報・「ためしてみると」を止めて、計算を全部そちらへ回す（エージェントL 11/30。層139で押してから結果まで8.7秒だった） */
+let BUSY27 = 0;
+/* 押した直後の「くらべています…」の札（エージェントL 11/30）：画面の描き直し（render）を通さず、軽い札を1枚だけ出しておく。
+   前は押した直後と探し始めに描き直しが2回入り、後半・CPU4倍遅くで最初の画面まで約4秒なにも出なかった（Q の層139）。set(文)・close()・cancelled（「やめる」を押した） */
+function wait27(title, tx) { const ov = document.createElement("div"); ov.className = "modal wait27"; ov.style.zIndex = "75";
+  ov.innerHTML = `<div class="mbox"><h2>${title}</h2><div class="box">${tx}</div><div class="mixbtn18"><button class="w27x">やめる</button></div></div>`; document.body.appendChild(ov);
+  const W = { cancelled: false, set(t) { const b = ov.querySelector(".box"); if (b && b.textContent !== t) b.textContent = t; }, close() { ov.remove(); } };
+  ov.querySelector(".w27x").addEventListener("click", e => { e.stopPropagation(); e.preventDefault(); W.cancelled = true; W.close(); }, true); return W; }
+function runSliced27(gen, ms, done, fail) { let dead = false; const tick = () => { if (dead) return; if (typeof N !== "undefined" && N && !N.scout) return setTimeout(tick, 500);   /* 夜のあいだは回さない（夜の画面の邪魔をしない） */ if (BUSY27) return setTimeout(tick, 200); const t0 = performance.now(); try { while (performance.now() - t0 < ms) { const r = gen.next(); if (r.done) { dead = true; return done && done(r.value); } } } catch (e) { dead = true; console.error(e); return fail && fail(e); } setTimeout(tick, 0); }; setTimeout(tick, 0); return { stop() { if (dead) return; dead = true; try { gen.return(); } catch (e) {} } }; }
 const dngKey27 = () => JSON.stringify([S.prep23 || {}, S.heat23 || 0, S.day, S.lord && S.lord.hp, S.path.length, S.path.map(r => facsOf12(r).join()), S.mons.map(m => [m.id, m.home, m.job, m.job19, m.rest, m.lv, m.evos, m.hp, (m.sk || []).length]), (() => { try { return [lordMax5(S), lordAtk5(S), JSON.stringify(S.lord || 0), JSON.stringify((S.meta && S.meta.book) || 0), (S.meta && S.meta.k25 && S.meta.k25.got || []).length, JSON.stringify(S.fc && S.fc.heroes ? S.fc.heroes.map(h => [h.job, h.lv]) : 0)]; } catch (e) { return 0; } })()]);
 /* おまかせ（ふつう・戦い）で並べた朝は「毎朝この方針で並べ直す」が止まる（S.bat30。ui30 の nextDay）。予報もその形で試す。
    前は予報だけ並べ直したあとの並びで試していて、おまかせの「守りの損」と画面の予報が食い違っていた（エージェントH 11/29） */
@@ -19240,14 +19277,15 @@ function finishPre27(budget) { const t0 = performance.now(); while (!PRE27.done 
    ・3秒たったら、試したなかの一番で仕上げる（1つも試し終わっていなければ、6秒まで待つ）。前は6秒＋「14通りまでは2.5倍＝15秒まで待つ」で、層134は固まって見えた
    ・「やめる」を押したら、探すのをやめて何も変えない */
 const AUTO27 = { soft: 3000, hard: 6000 };
-function finishPreAsync27(budget, done) { const T0 = performance.now(), hard = Math.min(budget || AUTO27.hard, AUTO27.hard), soft = Math.min(AUTO27.soft, hard);
-  let my = null; const cancel = () => { modal = null; render(); };
-  const tick = () => { try { if (!S || N) { modal = null; return render(); } if (my && modal !== my) return;   /* やめた・ほかの画面を開いた */
+function finishPreAsync27(budget, done, W) { const T0 = performance.now(), hard = Math.min(budget || AUTO27.hard, AUTO27.hard), soft = Math.min(AUTO27.soft, hard);
+  let my = null;
+  const tick = () => { try { if (!S || N) { if (W) W.close(); modal = null; return render(); } if (W ? W.cancelled : (my && modal !== my)) return;   /* やめた・ほかの画面を開いた */
       const t0 = performance.now(); while (!PRE27.done && performance.now() - t0 < 40) preStep27(15, 1);
       if (!PRE27.done && (PRE27.phase === 1 || PRE27.phase === 3)) { const el = performance.now() - T0, R = PRE27.rec || {}; if ((el > soft && R.sc0 && (R.bs !== R.sc0 || ((PRE27.out && PRE27.out.evals) || 0) >= 4)) || el > hard) PRE27.phase = 2; }   /* 3秒：良い並びが1つでも見つかったか、今の並び＋形3つを試し終えていれば仕上げる。まだなら6秒まで */
-      if (!PRE27.done) { const o = PRE27.out || {}, tx = `いろいろな並びで勇者と戦わせて、くらべています… ${o.evals || 0}通り`, el = document.querySelector(".box.pre27");   /* 数だけ書きかえる（毎回 render すると後半は1回0.1秒かかり、探す時間を食っていた） */
-        if (el && my && modal === my) el.textContent = tx; else { my = modal = () => `<h2>🪄 おまかせ</h2><div class="box pre27">${tx}</div><div class="mixbtn18"><button data-a="close">やめる</button></div>`; render(); } return setTimeout(tick, 0); }
-      if (my && modal !== my) return;
+      if (!PRE27.done) { const o = PRE27.out || {}, tx = `いろいろな並びで勇者と戦わせて、くらべています… ${o.evals || 0}通り`;
+        if (W) W.set(tx); else { const el = document.querySelector(".box.pre27"); if (el && my && modal === my) el.textContent = tx; else { my = modal = () => `<h2>🪄 おまかせ</h2><div class="box pre27">${tx}</div><div class="mixbtn18"><button data-a="close">やめる</button></div>`; render(); } }   /* 札（W）があれば数だけ書きかえる。描き直しはしない */
+        return setTimeout(tick, 0); }
+      if (W ? W.cancelled : (my && modal !== my)) return;
     } catch (e) { console.error(e); } done(); };
   tick(); }
 // 「おまかせ」ボタン：今までの並べ方 → 試算で詰める → 前と後をくらべて見せる
@@ -19277,9 +19315,10 @@ function smartAuto27() {
 document.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest('[data-a="af19go"],[data-a="rebal"]'); if (!b || !S || N) return; ev.stopImmediatePropagation(); ev.preventDefault();
   if (PRE27.done && PRE27.res && PRE27.key === key27()) { try { smartAuto27(); } catch (e) { console.error(e); modal = null; render(); } return; }
   /* 押した直後に軽い札を1枚だけ出してから描き直す（エージェントT 11/29夜：後半は描き直し（render）が重く、CPU4倍遅くで押してから2.7秒なにも出ず、2回押しそうだった） */
-  const ov = document.createElement("div"); ov.className = "modal"; ov.style.zIndex = "75"; ov.innerHTML = `<div class="mbox"><h2>🪄 おまかせ</h2><div class="box">いろいろな並びで勇者と戦わせて、くらべています…</div></div>`; document.body.appendChild(ov);
-  setTimeout(() => { try { modal = () => `<h2>🪄 おまかせ</h2><div class="box">いろいろな並びで勇者と戦わせて、くらべています…</div>`; render(); } catch (e) { console.error(e); } finally { ov.remove(); } }, 30);
-  setTimeout(() => { try { finishPreAsync27(window.__auto27budget || 6000, () => { try { smartAuto27(); } catch (e) { console.error(e); modal = null; render(); } }); } catch (e) { console.error(e); modal = null; render(); } }, 60); }, true);
+  /* 11/30 エージェントL：札は探し終わるまでそのまま（あいだで描き直さない。描き直しは結果を出すときの1回だけ）。探しているあいだは裏の予報を止める（BUSY27） */
+  const W = wait27("🪄 おまかせ", "いろいろな並びで勇者と戦わせて、くらべています…"); BUSY27 = 1; const end = () => { BUSY27 = 0; W.close(); };
+  setTimeout(() => { try { finishPreAsync27(window.__auto27budget || 6000, () => { end(); try { smartAuto27(); } catch (e) { console.error(e); modal = null; render(); } }, W); } catch (e) { console.error(e); end(); modal = null; render(); } }, 0);
+  const watch = () => { if (!document.querySelector(".wait27")) { BUSY27 = 0; return; } setTimeout(watch, 300); }; setTimeout(watch, 300); }, true);   /* 札が消えたら（やめた・夜になった・出し終えた）裏の予報を再開 */
 
 /* 「戻す」は仕事の希望・部屋の方針もまとめて戻す */
 { const _u = undo13; undo13 = function (S0) { if (window.__undo27) { window.__undo27(); window.__undo27 = null; return true; } return _u.apply(this, arguments); }; }
