@@ -13457,7 +13457,7 @@ const JOB29 = {"bat_0":[83,62,23,48,128,8,100,0,"de702b"],"bat_1":[87,65,21,44,1
 // ================= layer30：部屋を「層」に。層の中の形をマスで持つ =================
 // S.path[i].g30 = { W, H, c: "0/1/2…" の文字列（0=岩 1=道 2=広間）, t: [[x, y, 罠の種類, 段]] }
 // 入口は (中央, 0)、降り口は (中央, H-1)。どちらも掘れたまま変えられない
-const L30 = { W: 13, H: 15, CS: 4.4, V: 7 };   /* V5（11/29）：広間の形を層ごとに変えた・主の間も層の形に */   /* 1マス4.4m：夜の戦いが窮屈に見えたので広げた */   /* 1マス3.4m：通路は2〜3人並べる幅、広間は前の約2倍 */
+const L30 = { W: 13, H: 15, CS: 4.4, V: 8 };   /* V5（11/29）：広間の形を層ごとに変えた・主の間も層の形に */   /* 1マス4.4m：夜の戦いが窮屈に見えたので広げた */   /* 1マス3.4m：通路は2〜3人並べる幅、広間は前の約2倍 */
 const g30rnd = s => () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
 // 層の形：広間（2〜4こ）を、太めの通路でつなぐ。行き止まりはほぼない（迷路に感じたため）
 function g30make(i, R) {
@@ -13469,7 +13469,7 @@ function g30make(i, R) {
     return { W, H, V: L30.V, c: c.join(""), t: [], lord31: 1, h30: hv.join(""), r30: [at(6, 13)] }; }   /* 坂（段のあいだを上れる所）：玉座へのまん中だけ。ほかは崖 */
   const nHall = Math.max(2, Math.min(3, 1 + ((typeof facsOf12 === "function" && R) ? facsOf12(R).length : 1)));
   // 11/29 広間の形を層ごとに変える（同じ形が続くと飽きる）：丸い・柱の多い・細長い・ふたつ部屋・十字。いちばん大きい広間の形は層ごとに順番に変わる
-  const STY = ["round", "pillar", "terrace", "long", "twin", "cross"], f0 = R && R.f != null ? R.f : (i >> 1), big = f0 >= 3 ? 1 : 0, main = STY[i % STY.length];
+  const STY = ["round", "pillar", "long", "twin", "cross"]   /* 11/29 本人：高台（崖）は主の間だけ。層の広間は平らな5種類 */, f0 = R && R.f != null ? R.f : (i >> 1), big = f0 >= 3 ? 1 : 0, main = STY[i % STY.length];
   const shape = (st) => { const cells = []; const add = (x, y, lv = 0) => cells.push([x, y, lv]);
     if (st === "round") { const rx = 2.6 + big * 0.6 + rnd() * 0.4, ry = 1.9 + big * 0.5 + rnd() * 0.3; for (let y = -3; y <= 3; y++) for (let x = -4; x <= 4; x++) if ((x / rx) ** 2 + (y / ry) ** 2 <= 1.05) add(x, y); }
     else if (st === "pillar") { const w = 7, h = 5; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (!((x === 2 || x === 4) && (y === 1 || y === 3))) add(x - 3, y - 2); }   /* 柱4本 */
