@@ -7483,7 +7483,7 @@ document.addEventListener("click", ev => {
 { const _oc2 = openChest19; openChest19 = function (S, c) { if (c.kind !== "lvall") return _oc2(S, c); if (!S.mons.length) return _oc2(S, c);
   return { text: "👑 覚醒", sub: "Lv+3 する子を1体えらんでね", sp: null, feed: 1, awaken: true, evos: [] }; }; }
 
-const VER20 = "層135／No.350（11/25 00:49）";
+const VER20 = "層136／No.350（11/25 00:49）";
 // ================= proto20：ダンジョンを見る画面と、配置する画面を分ける =================
 // ・ダンジョン画面：洞窟を大きく。部屋をタップ → 部屋ボード（全画面）
 // ・🧭育成：育てる→稼ぐ／守るの流れで見る。卒業Lv・毎朝おまかせ
@@ -7699,7 +7699,7 @@ board20 = function (i) {
   const roleM = m => pl[m.id] === "bed" ? "bed" : pl[m.id] || "fight";
   const awake = res.filter(m => roleM(m) !== "bed"), sleep = res.filter(m => roleM(m) === "bed");
   const p = purpose19(S, i), order = [...(LANES21[p] || ["fight"])]; ROLE18.forEach(k => { if (!order.includes(k) && (k === "fight" || L[k])) order.push(k); });
-  let h = `<div class="cnt20"><span>${POL13[p].icon} <b>${POL13[p].name}部屋</b>　${COST_ON31 ? `コスト <b>${used31(S, i)}/${LM.tot}</b>　<small>1体まで${LM.one}</small>` : `住む子 <b>${awake.length}/${LM.tot}</b>`}${beds ? `　🛏 ${sleep.length}/${beds}床` : ""}</span><span class="hint">⚔ ここで勇者を倒すと 💎×${depthMul21(S, i).toFixed(1)}${i === 0 ? "（入口は少なめ・前で戦えるのは2体まで）" : "（奥ほど多い）"}</span><span class="hint">子をタップ → 下で変える／もう1体タップで入れかえ</span></div>`;
+  let h = `<div class="cnt20"><span>${POL13[p].icon} <b>${POL13[p].name}部屋</b>　${COST_ON31 ? `この部屋 コスト <b>${used31(S, i)}/${LM.tot}</b>　<small>1体まで${LM.one}</small>` : `住む子 <b>${awake.length}/${LM.tot}</b>`}${beds ? `　🛏 ${sleep.length}/${beds}床` : ""}</span><span class="hint">⚔ ここで勇者を倒すと 💎×${depthMul21(S, i).toFixed(1)}${i === 0 ? "（入口は少なめ・前で戦えるのは2体まで）" : "（奥ほど多い）"}</span><span class="hint">子をタップ → 下で変える／もう1体タップで入れかえ</span></div>`;
   order.forEach(k => { if (k !== "fight" && !L[k]) return;
     const ms = awake.filter(m => roleM(m) === k), I = ROLEI18[k], lim = k === "fight" ? null : L[k];
     const free = !COST_ON31 ? (k === "fight" ? Math.max(0, LM.tot - awake.length) : Math.max(0, Math.min(lim - ms.length, LM.tot - awake.length))) : F31 < 1 ? 0 : k === "fight" ? F31 : Math.max(0, lim - ms.length);   /* スイッチ off は前の頭数 */   /* 戦う＝残りのコスト、働く＝枠の残り（頭数）。どちらもコストが空いているときだけ */
@@ -13546,10 +13546,54 @@ const BODYHP30 = 1.6, HEROK30 = 1.3;   /* 勇者側の強さの調整（自動�
 // ================= layer30：部屋を「層」に。層の中の形をマスで持つ =================
 // S.path[i].g30 = { W, H, c: "0/1/2…" の文字列（0=岩 1=道 2=広間）, t: [[x, y, 罠の種類, 段]] }
 // 入口は (中央, 0)、降り口は (中央, H-1)。どちらも掘れたまま変えられない
-const L30 = { W: 13, H: 15, CS: 4.4, V: 4 };   /* 1マス4.4m：夜の戦いが窮屈に見えたので広げた */   /* 1マス3.4m：通路は2〜3人並べる幅、広間は前の約2倍 */
+/* ROOMS_ON36（エージェントP 11/29）：企画チャット lab の「部屋の形」を入れるスイッチ。主の間を層の形に（玉座・崖・坂）、広間の形を層ごとに5種、天井を深いほど高く、夜のカメラが大きい子の体に入らない。
+   false なら前の動き（主の間は classic の部屋、形は V4）。検査用：ページの URL に ?rooms36（または &rooms36=0）を付けると切りかえられる */
+var ROOMS_ON36 = false;
+try { const q = /[?&]rooms36(?:=(\d))?/.exec(location.search); if (q) ROOMS_ON36 = q[1] !== "0"; if (window.__rooms36 != null) ROOMS_ON36 = !!window.__rooms36; } catch (e) {}
+const L30 = { W: 13, H: 15, CS: 4.4, V: ROOMS_ON36 ? 8 : 4 };   /* V8：形を作り直す（前のセーブの層も作り直し。罠は g30make の中で置き直す） */   /* 1マス4.4m：夜の戦いが窮屈に見えたので広げた */   /* 1マス3.4m：通路は2〜3人並べる幅、広間は前の約2倍 */
 const g30rnd = s => () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
 // 層の形：広間（2〜4こ）を、太めの通路でつなぐ。行き止まりはほぼない（迷路に感じたため）
+function g30make36(i, R) {   /* 11/29 エージェントP：企画チャット lab の g30make（V8）をそのまま。主の間も層の形・広間の形5種・主の間だけ崖（h30・r30） */
+  const W = L30.W, H = L30.H, c = new Array(W * H).fill(0), rnd = g30rnd(9173 + i * 7919), mid = (W - 1) >> 1, at = (x, y) => y * W + x, dig = (x, y, v = 1) => { if (x >= 1 && x < W - 1 && y >= 0 && y < H) c[at(x, y)] = Math.max(c[at(x, y)], v); };
+  if (R && R.kind === "lord") {   /* 11/29 主の間：古竜2体が戦える広間（9×7マス＝約40m×31m・天井12m）。入口から細い道で入る */
+    for (let y = 0; y <= 7; y++) dig(mid, y); for (let y = 8; y < H; y++) for (let x = 2; x <= 10; x++) dig(x, y, 2);
+    [[2, 8], [10, 8], [2, H - 1], [10, H - 1], [3, 10], [9, 10], [3, 13], [9, 13]].forEach(([x, y]) => c[at(x, y)] = 0);   /* 角を落として丸く・左右に柱4本（まん中の幅22mはあけて、竜2体が戦える） */
+    const hv = new Array(W * H).fill(0); for (let y = 8; y < H; y++) for (let x = 2; x <= 10; x++) { const d = Math.min(x - 2, 10 - x, H - 1 - y); hv[at(x, y)] = Math.max(0, 2 - d); }   /* 11/29 すり鉢：入口の側だけ低く、左右と奥が2段上がる（1段1.6m） */
+    return { W, H, V: L30.V, c: c.join(""), t: [], lord31: 1, h30: hv.join(""), r30: [at(6, 13)] }; }   /* 坂（段のあいだを上れる所）：玉座へのまん中だけ。ほかは崖 */
+  const nHall = Math.max(2, Math.min(3, 1 + ((typeof facsOf12 === "function" && R) ? facsOf12(R).length : 1)));
+  // 11/29 広間の形を層ごとに変える（同じ形が続くと飽きる）：丸い・柱の多い・細長い・ふたつ部屋・十字。いちばん大きい広間の形は層ごとに順番に変わる
+  const STY = ["round", "pillar", "long", "twin", "cross"]   /* 11/29 本人：高台（崖）は主の間だけ。層の広間は平らな5種類 */, f0 = R && R.f != null ? R.f : (i >> 1), big = f0 >= 3 ? 1 : 0, main = STY[i % STY.length];
+  const shape = (st) => { const cells = []; const add = (x, y, lv = 0) => cells.push([x, y, lv]);
+    if (st === "round") { const rx = 2.6 + big * 0.6 + rnd() * 0.4, ry = 1.9 + big * 0.5 + rnd() * 0.3; for (let y = -3; y <= 3; y++) for (let x = -4; x <= 4; x++) if ((x / rx) ** 2 + (y / ry) ** 2 <= 1.05) add(x, y); }
+    else if (st === "pillar") { const w = 7, h = 5; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (!((x === 2 || x === 4) && (y === 1 || y === 3))) add(x - 3, y - 2); }   /* 柱4本 */
+    else if (st === "long") { const w = 8 + big + Math.floor(rnd() * 2), h = 2; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) add(x - (w >> 1), y); }   /* 横に長い回廊 */
+    else if (st === "twin") { for (const [ox, oy] of [[-2, -1], [2, 1]]) for (let y = -1; y <= 1; y++) for (let x = -2; x <= 2; x++) if ((x / 2.2) ** 2 + (y / 1.6) ** 2 <= 1) add(x + ox, y + oy); }   /* 丸い部屋がふたつ、ななめにつながる */
+    else { for (let y = -2; y <= 2; y++) for (let x = -3; x <= 3; x++) if (Math.abs(x) <= 1 || Math.abs(y) <= 0 || (Math.abs(y) <= 1 && Math.abs(x) <= 2)) add(x, y); }   /* 十字 */
+    const xs = cells.map(q => q[0]), ys = cells.map(q => q[1]); return { cells, x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) }; };
+  const halls = [], hv = new Array(W * H).fill(0), ramp = []; const band = (H - 6) / nHall;
+  for (let k = 0; k < nHall; k++) { const st = k === 0 ? main : STY[(i + k * 2 + Math.floor(rnd() * 3)) % STY.length], S = shape(st), hw = S.x1 - S.x0 + 1, hh = S.y1 - S.y0 + 1;
+    const y0 = Math.max(4, Math.min(H - 2 - hh, Math.round(4 + band * k + rnd() * Math.max(0, band - hh)))), side = k % 2 ? 1 : -1, cx0 = mid + side * Math.round(rnd() * 3), x0 = Math.max(1, Math.min(W - 1 - hw, cx0 - (hw >> 1)));
+    const ox = x0 - S.x0, oy = y0 - S.y0; S.cells.forEach(([x, y, lv]) => { dig(x + ox, y + oy, 2); if (lv === 9) { hv[at(x + ox, y + oy)] = 2; ramp.push(at(x + ox, y + oy)); } else if (lv) hv[at(x + ox, y + oy)] = Math.max(hv[at(x + ox, y + oy)], lv); });
+    const near = S.cells.filter(q => !q[2]).map(([x, y]) => [x + ox, y + oy]).sort((a, b) => Math.hypot(a[0] - x0 - hw / 2, a[1] - y0 - hh / 2) - Math.hypot(b[0] - x0 - hw / 2, b[1] - y0 - hh / 2))[0];
+    halls.push({ x0, y0, w: hw, h: hh, cx: near[0], cy: near[1], st }); }
+  /* 柱の広間：通路が柱を掘ってしまわないよう、あとで柱を戻す */ const pil = []; halls.forEach(h => { if (h.st !== "pillar") return; for (let y = h.y0; y < h.y0 + h.h; y++) for (let x = h.x0; x < h.x0 + h.w; x++) if (!c[at(x, y)]) pil.push([x, y]); });
+  const link = (ax, ay, bx, by) => { let x = ax, y = ay; dig(x, y); let g = 0; while ((x !== bx || y !== by) && g++ < 80) { const vy = Math.sign(by - y), vx = Math.sign(bx - x); if (vx && (rnd() < 0.45 || !vy)) x += vx; else y += vy; dig(x, y); } };
+  link(mid, 0, halls[0].cx, halls[0].cy);
+  for (let k = 0; k + 1 < halls.length; k++) link(halls[k].cx, halls[k].cy, halls[k + 1].cx, halls[k + 1].cy);
+  link(halls[halls.length - 1].cx, halls[halls.length - 1].cy, mid, H - 1);
+  if (halls.length >= 3 && rnd() < 0.35) link(halls[0].cx, halls[0].cy, halls[2].cx, halls[2].cy);   /* たまに近道（輪になる） */
+  if (R && typeof hasFac12 === "function" && hasFac12(R, "alcove")) for (let d = 0; d < 2; d++) for (let tr = 0; tr < 30; tr++) { const y = 2 + Math.floor(rnd() * (H - 4)), xs = []; for (let x = 1; x < W - 1; x++) if (c[at(x, y)] === 1) xs.push(x); if (!xs.length) continue; const sx = xs[Math.floor(rnd() * xs.length)], dir = sx < mid ? -1 : 1; let x = sx + dir, len = 0;
+    while (x >= 1 && x <= W - 2 && !c[at(x, y)] && !c[at(x, y - 1)] && !c[at(x, y + 1)] && len < 3) { dig(x, y); x += dir; len++; } if (len >= 2) break; for (let k = 1; k <= len; k++) c[at(sx + dir * k, y)] = 0; }
+  dig(mid, 0); dig(mid, H - 1); pil.forEach(([x, y]) => { c[at(x, y)] = 0; });
+  const t = []; const T = (typeof trapsOf24 === "function" ? trapsOf24(R) : []) || []; const cor = []; for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) if (c[at(x, y)] === 1) cor.push([x, y]);
+  T.forEach((tp, k) => { const q = cor[Math.min(cor.length - 1, Math.floor((k + 0.5) * cor.length / Math.max(1, T.length)))]; if (q && !t.some(z => z[0] === q[0] && z[1] === q[1])) t.push([q[0], q[1], tp.k, tp.lv || 0]); });
+  return { W, H, V: L30.V, c: c.join(""), t, h30: hv.map((v, k) => c[k] === 2 ? v : 0).join(""), r30: ramp };
+}
+/* 崖（主の間だけ）：となりのマスへ行けるか。段がちがえば坂（r30）のマスの前後からしか行けない。h30 のない層はいつも true */
+function g30step36(G, ax, ay, bx, by) { if (!G || !G.h30) return true; const W = G.W, ka = ay * W + ax, kb = by * W + bx, ha = +G.h30[ka] || 0, hb = +G.h30[kb] || 0, R = G.r30 || [];
+  if (R.includes(ka) || R.includes(kb)) return ax === bx;   /* 坂は前後（入口の向き・奥の向き）だけ。横は崖 */ return ha === hb; }
 function g30make(i, R) {
+  if (ROOMS_ON36) return g30make36(i, R);
   const W = L30.W, H = L30.H, c = new Array(W * H).fill(0), rnd = g30rnd(9173 + i * 7919), mid = (W - 1) >> 1, at = (x, y) => y * W + x, dig = (x, y, v = 1) => { if (x >= 1 && x < W - 1 && y >= 0 && y < H) c[at(x, y)] = Math.max(c[at(x, y)], v); };
   const nHall = Math.max(2, Math.min(3, 1 + ((typeof facsOf12 === "function" && R) ? facsOf12(R).length : 1)));
   // 広間を上から順に、左右にふって置く
@@ -13621,13 +13665,13 @@ function g30grow(G, seed) { const W = G.W, H = G.H, trapAt = (x, y) => (G.t || [
    前は部屋の定員（頭数 4/6/8・広い巣穴で+1/段）で、ゴブリンも竜も同じ1体だった。これを2つの上限に置きかえる：
      ・合計の上限：その層にいる子のコストの合計。広げると+3（1回ごと）、刻印「広い巣穴」で+2/段
      ・1体の上限：天井の高さ。層の深さだけで決まり、広げても増えない
-   「層」は今の画面どおり部屋1つ（入口の層＝1層、第1層＝2層…）。lab/HANDOFF の「2部屋で1層とみた」は企画側の見立てで、
-   本番は部屋ごとに「第○層」と呼び、夜も部屋ごとに戦う。本人の「1層にネズミ8体」（入口の層に8体）もこの数え方で合う。
+   上限は部屋ごと（2部屋の合計ではない）。どの段の数字を使うかは「2部屋で1段」：入口の層・第1層 → 8/6、第2・3層 → 10/10、第4・5層 → 12/12、
+   第6・7層 → 16/16、第8・9層 → 24/16（本人 11/29 17:51「10部屋できてそのうち2部屋はコスト上限24よね？」、HANDOFF 17時50分）。
    寝床で寝ている子は数えない（前と同じ）。魔王（maou）は主の側なので0。
    主の間：合計32・1体16（前の「近衛2体まで」を置きかえ）。近衛と、どの層にも入らない大物（引き継ぎ・保管庫・配合で生まれた竜など）がここに住む。 */
 /* スイッチ（まとめ役 11/29）：false のあいだは前の決まり（部屋の定員・近衛2体・加護+15%/層）と前の画面のまま。true でコストの決まり */
-var COST_ON31 = false;
-try { if (window.__cost31 != null) COST_ON31 = !!window.__cost31; } catch (e) {}   /* 検査用：ページの前に window.__cost31 = 1 を入れると true で動く（ソースの既定は false） */
+var COST_ON31 = true;   /* 層136で入れる（層135は false で公開） */
+try { if (window.__cost31 != null) COST_ON31 = !!window.__cost31; } catch (e) {}   /* 検査用：ページの前に window.__cost31 = 0 を入れると前の決まりで動く */
 var COST31 = {};   /* var・function にしておく：このファイルより前の所（読みこみ中のおまかせ等）から呼ばれても止まらないように */
 [[1, "bat eyebat firebat rat sporerat"],
  [2, "eye eyespider fungus gemeater ghost ghostslime goblin gobx goldkobold imp jackal kobold lavaslime myconid nightspider ratking rotslime sapper shaman slime spider sporewraith webgoblin wolf wraitheye"],
@@ -13638,14 +13682,14 @@ var COST31 = {};   /* var・function にしておく：このファイルより�
  [0, "maou"], [8, "fortgolem"], [10, "bonedragon"], [12, "dragon"], [16, "elderdragon"]].forEach(([c, s]) => s.split(" ").forEach(k => { COST31[k] = c; }));
 /* 表にない種族（これから足される子）：星の数から仮に（★1→2、★2→3…）。表に足すまでのつなぎ */
 function cost31(m) { if (!COST_ON31) return 1; const sp = typeof m === "string" ? m : m && m.sp; if (COST31[sp] != null) return COST31[sp]; const st = (typeof MON !== "undefined" && MON[sp] && MON[sp].star) || 1; return Math.min(6, 1 + st); }
-/* 層ごとの上限 [合計, 1体]。6層より深い所は 合計24＋4/層・1体16 */
+/* 段ごとの上限 [合計, 1体]（部屋 i の段＝floor(i/2)）。6段より深い所（10部屋をこえたら）は 合計24＋4/段・1体16 */
 var COSTLV31 = [[8, 6], [10, 10], [12, 12], [16, 16], [24, 16]], COSTLORD31 = [32, 16], COSTEXP31 = 3, COSTWIDE31 = 2;
 function depth31(S0, i) { let d = 0; for (let k = 0; k < i; k++) if (S0.path[k] && S0.path[k].kind === "den") d++; return d; }
 function lim31(S0, i) { const r = S0.path[i]; if (!r) return { tot: 0, one: 0 };
   if (!COST_ON31) return r.kind === "den" ? { tot: capBase21(S0, i), one: 99 } : r.kind === "lord" ? { tot: 2, one: 99 } : { tot: 0, one: 0 };   /* スイッチ off：前の定員（頭数）。寝床の子は数えない＝前の capOfSlot7 と同じ */
   if (r.kind === "lord") return { tot: COSTLORD31[0], one: COSTLORD31[1] };
   if (r.kind !== "den") return { tot: 0, one: 0 };
-  const d = depth31(S0, i), b = d < COSTLV31.length ? COSTLV31[d] : [24 + 4 * (d - 4), 16];
+  const d = Math.floor(depth31(S0, i) / 2), b = d < COSTLV31.length ? COSTLV31[d] : [24 + 4 * (d - 4), 16];
   const wide = (S0.meta && S0.meta.book && S0.meta.book.wide) || 0;
   return { tot: b[0] + COSTEXP31 * (szOf18(r) - 1) + COSTWIDE31 * wide, one: b[1] }; }
 /* 寝床で寝ている子（数えない） */
@@ -13669,7 +13713,7 @@ function swapOk31(S0, x, y) { const hx = x.home, hy = y.home; return (hy == null
 /* どの層の天井にも入らない（主の間に住むしかない）大物か */
 function tooBig31(S0, m) { return !S0.path.some((r, i) => r && r.kind === "den" && cost31(m) <= lim31(S0, i).one); }
 /* 画面に出す「コスト 6/8」 */
-function costLab31(S0, i) { const L = lim31(S0, i); return `コスト ${used31(S0, i)}/${L.tot}`; }
+function costLab31(S0, i) { const L = lim31(S0, i); return `${S0.path[i] && S0.path[i].kind === "den" ? "この部屋 " : ""}コスト ${used31(S0, i)}/${L.tot}`; }
 /* 前の「定員」の数を聞いてくる古い所（控えの警告など）向け：あと1でも空いていれば「もう1体入る」と答える。
    置く子が決まっている所は why31 / ok31 を使う（この数は頭数の目安でしかない） */
 const capOld31 = capOfSlot7;
@@ -14060,10 +14104,10 @@ function fpOpen30(){
   if (document.getElementById("fp26")) return;
   const n = S.path.length, rooms = [];
   // 部屋の並べ方：奥（−z）へ一列。階がかわる所は通路が下り坂
-  { let Z = 0; for (let i = 0; i < n; i++) { const f = floorOf(S, i), Y = -i * 3.2, G = g30(S, i), CS = L30.CS, classic = S.path[i].kind === "lord", ZS = classic ? FPK26.RZ1 - 1.8 : CS / 2, ZE = classic ? FPK26.RZ0 : -(G.H - 0.5) * CS;   /* 主の間だけは前の「部屋」のまま */
+  { let Z = 0; for (let i = 0; i < n; i++) { const f = floorOf(S, i), Y = -i * 3.2, G = g30(S, i), CS = L30.CS, classic = S.path[i].kind === "lord" && !ROOMS_ON36, lord36 = S.path[i].kind === "lord" && !classic, ZS = classic ? FPK26.RZ1 - 1.8 : CS / 2, ZE = classic ? FPK26.RZ0 : -(G.H - 0.5) * CS;   /* 主の間だけは前の「部屋」のまま。ROOMS_ON36 なら主の間も層の形（lord36） */
       if (i) { const p = rooms[i - 1]; Z = p.Z + p.ZE - 16 - ZS; p.L = 16; }   /* 層と層のあいだは下り坂の洞窟（16m） */
       const kind = roomKind25(i), on = {}; ROOMSET25[kind].forEach(k => on[k] = true); const th = (S.floors[f] || {}).theme;
-      rooms.push({ i, kind, on, Z, Y, f, th, G30: G, ZS, ZE, CS, classic, OBS: [], CM: cssMat26((typeof THF25 !== "undefined" && THF25[th]) || ""), name: S.path[i].kind === "lord" ? "主の間" : (i === 0 ? "入口の層" : "第" + i + "層"), sub: (typeof THEME7 !== "undefined" && THEME7[th] ? THEME7[th].name : "") }); } }
+      rooms.push({ i, kind, on, Z, Y, f, th, G30: G, ZS, ZE, CS, classic, lord36, OBS: [], CM: cssMat26((typeof THF25 !== "undefined" && THF25[th]) || ""), name: S.path[i].kind === "lord" ? "主の間" : (i === 0 ? "入口の層" : "第" + i + "層"), sub: (typeof THEME7 !== "undefined" && THEME7[th] ? THEME7[th].name : "") }); } }
   const wrap = document.createElement("div"); wrap.id = "fp26";
   wrap.innerHTML = `<canvas></canvas><div class="f26top"><div class="f26where"><b></b><small></small></div><span class="f26fps"></span><button data-f="sens">⚙</button><button data-f="dig">🪤 罠と施設</button><button data-f="x">🗺 見下ろしへ</button></div>
     <div class="f26msg">ダンジョンを組み立てています…</div><div class="f26stick"><i></i></div><div class="f26hint">左で歩く・右をなぞって見回す・魔物をタップ</div><div class="f26menu" hidden></div><canvas class="f26lab"></canvas><canvas class="f26map" width="300" height="220"></canvas><button class="f26talk" hidden></button>`;
@@ -14457,7 +14501,13 @@ function fpOpen30(){
     blur(occ, 1); blur(hal, 3);
     for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) occ[j * NX + i] += nz(x0 + i * r, 0, zt - j * r, 7) * 0.14;
     const smp = (A, x, zl) => { const fi = (x - x0) / r, fj = (zt - zl) / r, i = Math.floor(fi), j = Math.floor(fj); if (i < 0 || j < 0 || i >= NX - 1 || j >= NZ - 1) return 0; const u = fi - i, v = fj - j; return A[j * NX + i] * (1 - u) * (1 - v) + A[j * NX + i + 1] * u * (1 - v) + A[(j + 1) * NX + i] * (1 - u) * v + A[(j + 1) * NX + i + 1] * u * v; };
-    return Rm.F = { NX, NZ, r, x0, zt, occ, hal, f: (x, zl) => smp(occ, x, zl), h: (x, zl) => 3.8 + 3.6 * Math.min(1, smp(hal, x, zl) * 1.3) }; }
+    if (!ROOMS_ON36) return Rm.F = { NX, NZ, r, x0, zt, occ, hal, f: (x, zl) => smp(occ, x, zl), h: (x, zl) => 3.8 + 3.6 * Math.min(1, smp(hal, x, zl) * 1.3) };
+    /* ROOMS_ON36（lab 11/29）：天井は深いほど高い（その層で置ける一番大きい子の背＋1.5m）。広間 6.6/7.5/8.5/9/9・主の間12、通路 3.8/3.8/4.4/5/5・主の間5 */
+    const lordR = !!Rm.lord36, fl = Math.max(0, Math.min(4, Rm.f || 0)), CEIL = lordR ? 12 : [6.6, 7.5, 8.5, 9, 9][fl], COR = lordR ? 5 : [3.8, 3.8, 4.4, 5, 5][fl];
+    /* 段は崖に（主の間だけ h30 がある）：ふつうのマスは平ら（マスの段の高さ）、坂のマス（r30）だけ前後をなめらかにつなぐ */
+    const RMP = new Set(G.r30 || []), cellOf = (x, zl) => [Math.floor((x - x0) / CS) - 1, Math.floor((zt - zl) / CS) - 1], lvAt = (gx, gy) => G.h30 && gx >= 0 && gy >= 0 && gx < G.W && gy < G.H ? +G.h30[gy * G.W + gx] || 0 : 0;
+    const fhq = (cx, cz, x, zl) => { const [gx, gy] = cellOf(cx, cz); if (!G.h30) return 0; if (RMP.has(gy * G.W + gx)) { const u = Math.max(0, Math.min(1, ((zt - zl) / CS - 1) - gy)), up = lvAt(gx, gy - 1), dn = lvAt(gx, gy + 1), a = Math.min(up, dn), b = Math.max(up, dn, lvAt(gx, gy)); return 1.6 * (dn >= up ? a + (b - a) * u : b + (a - b) * u); } return 1.6 * lvAt(gx, gy); };
+    return Rm.F = { NX, NZ, r, x0, zt, occ, hal, f: (x, zl) => smp(occ, x, zl), h: (x, zl) => COR + (CEIL - COR) * Math.min(1, smp(hal, x, zl) * 1.3), fh: (x, zl) => fhq(x, zl, x, zl), fhq, lvAt, cellOf, RMP }; }
   const AMP = y => 0.18 + 0.3 * Math.min(1, Math.max(0, y) / 2.5);
   /* 洞窟の形をダンジョン全体で1つの「場」にする：層の場と、層と層のあいだの坂。どの層の絵も同じ場から作るので、つなぎ目がぴったり合う */
   function worldOcc(xw, zw){ let v = 0; for (let k = 0; k < n; k++) { const Rk = rooms[k]; if (Rk.classic) continue; const F = layerField(Rk), zl = zw - Rk.Z; if (zl <= F.zt + 0.01 && zl >= F.zt - (F.NZ - 1) * F.r - 0.01) v = Math.max(v, F.f(xw, zl)); }
@@ -14465,6 +14515,8 @@ function fpOpen30(){
   function worldFloor(zw){ for (let k = 0; k < n; k++) { const Rk = rooms[k]; if (Rk.classic) continue; const F = layerField(Rk), zl = zw - Rk.Z; if (zl <= F.zt + 0.01 && zl >= F.zt - (F.NZ - 1) * F.r - 0.01) return Rk.Y; } for (let k = 0; k + 1 < n; k++) { const C = CORR[k]; if (C && zw <= C.zA0 + 0.01 && zw >= C.zB0 - 3.4) return C.yAt(zw); } return rooms[n - 1].Y; }
   function worldCeil(xw, zw){ for (let k = 0; k < n; k++) { const Rk = rooms[k]; if (Rk.classic) continue; const F = layerField(Rk), zl = zw - Rk.Z, bot = F.zt - (F.NZ - 1) * F.r; if (zl <= F.zt + 0.01 && zl >= bot - 0.01) { const e = Math.min(1, Math.min(F.zt - zl, zl - bot) / (2 * F.r)); return 3.8 + (F.h(xw, zl) - 3.8) * e; } }   /* 層のはしでは坂と同じ高さにそろえる */
     for (let k = 0; k + 1 < n; k++) { const C = CORR[k]; if (C && zw <= C.zA0 + 0.01 && zw >= C.zB0 - 3.4) return C.HT(zw); } return 3.8; }
+  /* 床の段の高さ（主の間の崖・坂。ROOMS_ON36 のときだけ。ほかは 0） */
+  function worldFHq(cx, cz, xw, zw){ for (let k = 0; k < n; k++) { const Rk = rooms[k]; if (Rk.classic) continue; const F = layerField(Rk), zl = cz - Rk.Z; if (zl <= F.zt + 0.01 && zl >= F.zt - (F.NZ - 1) * F.r - 0.01) return F.fhq ? F.fhq(cx, zl, xw, zw - Rk.Z) : 0; } return 0; }
   function layerMesh(Rm){ const A = layerMeshB(Rm, false); let B = null; try { B = layerMeshB(Rm, true); } catch (e) { console.error(e); } if (B) A.alt = B; return A; }
   function layerMeshB(Rm, NEW){ const F = layerField(Rm), { NX, r, x0 } = F, P = [], C = [], I = [], ISO = 0.5, i0 = Rm.i, nx = rooms[i0 + 1], CR = CORR[i0];
     const zTop = Rm.Z + F.zt, zFieldBot = Rm.Z + F.zt - (F.NZ - 1) * r, zBot = !nx ? zFieldBot : nx.classic ? CR.zB0 - 3.0 : nx.Z + layerField(nx).zt;
@@ -14532,18 +14584,47 @@ function fpOpen30(){
       for (let m = 0; m < M; m++) for (let v = 0; v < ids[m].length - 1; v++) { const p0 = ids[m][v], p1 = ids[m + 1][v], q0 = ids[m][v + 1], q1 = ids[m + 1][v + 1]; I.push(p0, q0, p1, p1, q0, q1); } };   /* 洞窟：壁は灰色の岩、床は土の茶色、天井は暗い色 */
     for (let j = 0; j < NZ - 1; j++) for (let i = 0; i < NX - 1; i++) { const X = [x0 + i * r, x0 + (i + 1) * r, x0 + (i + 1) * r, x0 + i * r], Z = [ZS[j], ZS[j], ZS[j + 1], ZS[j + 1]], V = [occ[j * NX + i], occ[j * NX + i + 1], occ[(j + 1) * NX + i + 1], occ[(j + 1) * NX + i]];
       const poly = [], cross = []; for (let k = 0; k < 4; k++) { const k2 = (k + 1) % 4; if (V[k] >= ISO) poly.push([X[k], Z[k]]); if ((V[k] >= ISO) !== (V[k2] >= ISO)) { const t = (ISO - V[k]) / (V[k2] - V[k]), p = [X[k] + (X[k2] - X[k]) * t, Z[k] + (Z[k2] - Z[k]) * t]; poly.push(p); cross.push(p); } }
-      if (poly.length >= 3) { const fl = poly.map(p => vtx(p[0], worldFloor(p[1]), p[1], FC, 0.12, aoF(p[0], p[1]))), ce = poly.map(p => vtx(p[0], worldFloor(p[1]) + worldCeil(p[0], p[1]), p[1], CC, undefined, 0.75)); for (let k = 1; k + 1 < poly.length; k++) { I.push(fl[0], fl[k], fl[k + 1]); I.push(ce[0], ce[k + 1], ce[k]); }
+      const qcx = (X[0] + X[1]) / 2, qcz = (Z[0] + Z[2]) / 2, QH = (x, z) => worldFHq(qcx, qcz, x, z);   /* このマス目の床の高さ（崖：マスごとに平ら。ROOMS_ON36 の主の間だけ 0 でない） */
+      if (poly.length >= 3) { const fl = poly.map(p => { const g0 = QH(p[0], p[1]), sl = Math.min(1, Math.abs(QH(p[0], p[1] + 0.3) - QH(p[0], p[1] - 0.3)) * 0.9);
+            return vtx(p[0], worldFloor(p[1]) + g0, p[1], sl ? FC.map((c, q) => c + (WC[q] * 0.8 - c) * sl) : FC, g0 ? 0.04 : 0.12, aoF(p[0], p[1]) * (1 - 0.25 * sl)); }),   /* 坂のマスは岩の色 */ ce = poly.map(p => vtx(p[0], worldFloor(p[1]) + worldCeil(p[0], p[1]), p[1], CC, undefined, 0.75)); for (let k = 1; k + 1 < poly.length; k++) { I.push(fl[0], fl[k], fl[k + 1]); I.push(ce[0], ce[k + 1], ce[k]); }
         if (NEW && poly.length >= 4) { const cx = poly.reduce((q, p) => q + p[0], 0) / poly.length, cz = poly.reduce((q, p) => q + p[1], 0) / poly.length, hc = h3(Math.round(cx * 2), 3, Math.round(cz * 2));
-          if (hc < 0.12) { const f0 = worldFloor(cz), c0 = f0 + worldCeil(cx, cz), rr = 0.7 + 0.5 * h3(cx, cz, 5); PR.lump(cx, c0 + 0.12, cz, rr, 0.32 + 0.15 * h3(cx, cz, 8), rr * 0.9, PR.C[4]); } } }
+          if (hc < 0.12 && (!ROOMS_ON36 || worldCeil(cx, cz) < 5.5)) { const f0 = worldFloor(cz), c0 = f0 + worldCeil(cx, cz), rr = 0.7 + 0.5 * h3(cx, cz, 5); PR.lump(cx, c0 + 0.12, cz, rr, 0.32 + 0.15 * h3(cx, cz, 8), rr * 0.9, PR.C[4]); } } }
       for (let k = 0; k + 1 < cross.length; k += 2) { const a = cross[k], b = cross[k + 1], fa = worldFloor(a[1]), fb2 = worldFloor(b[1]), ha = worldCeil(a[0], a[1]), hb = worldCeil(b[0], b[1]), L = 3, col = [];   /* 壁：3段に割って、でこぼこに */
+        { const ga = QH(a[0], a[1]), gb = QH(b[0], b[1]); if (ga || gb) { /* 段の上の壁：根もとを上げ、天井の高さはそのまま */ if (NEW) { wall2(a, b, fa + ga, fb2 + gb, ha - ga, hb - gb); props3(a, b, fa + ga, ha - ga); continue; } } }
         if (NEW) { wall2(a, b, fa, fb2, ha, hb); props3(a, b, fa, ha); continue; }
-        for (let v = 0; v <= L; v++) { const ao = [0.5, 0.82, 1, 0.8][v]; col.push([vtx(a[0], fa + ha * v / L, a[1], WC, undefined, ao), vtx(b[0], fb2 + hb * v / L, b[1], WC, undefined, ao)]); }   /* 壁の根もとと上は暗く */ for (let v = 0; v < L; v++) { const [p0, p1] = col[v], [q0, q1] = col[v + 1]; I.push(p0, q0, p1, p1, q0, q1); } } }
+        for (let v = 0; v <= L; v++) { const ao = [0.5, 0.82, 1, 0.8][v]; col.push([vtx(a[0], fa + ha * v / L, a[1], WC, undefined, ao), vtx(b[0], fb2 + hb * v / L, b[1], WC, undefined, ao)]); }   /* 壁の根もとと上は暗く */ for (let v = 0; v < L; v++) { const [p0, p1] = col[v], [q0, q1] = col[v + 1]; I.push(p0, q0, p1, p1, q0, q1); } }
+      /* 崖の面（主の間だけ）：となり（右・奥）のマス目と床の高さがちがえば、そのあいだに岩の壁を立てる */ if (NEW && Rm.lord36 && V.some(v => v >= ISO)) [[1, 0], [0, 1]].forEach(([di, dj]) => { const i2 = i + di, j2 = j + dj; if (i2 >= NX - 1 || j2 >= NZ - 1) return; const V2 = [occ[j2 * NX + i2], occ[j2 * NX + i2 + 1], occ[(j2 + 1) * NX + i2 + 1], occ[(j2 + 1) * NX + i2]]; if (!V2.some(v => v >= ISO)) return;   /* 壁ぎわのマス目にも崖の面を立てる（すき間が見えた） */
+        const c2x = x0 + (i2 + 0.5) * r, c2z = (ZS[j2] + ZS[j2 + 1]) / 2, e0 = di ? [X[1], Z[1]] : [X[3], Z[3]], e1 = di ? [X[2], Z[2]] : [X[2], Z[2]], hA = [QH(e0[0], e0[1]), QH(e1[0], e1[1])], hB = [worldFHq(c2x, c2z, e0[0], e0[1]), worldFHq(c2x, c2z, e1[0], e1[1])];
+        if (Math.max(Math.abs(hA[0] - hB[0]), Math.abs(hA[1] - hB[1])) < 0.05) return; const f0 = worldFloor(e0[1]), f1 = worldFloor(e1[1]), K = 4, ids = [];
+        for (let k = 0; k <= K; k++) { const t = k / K, ao = 0.55 + 0.35 * t; ids.push([vtx(e0[0], f0 + hA[0] + (hB[0] - hA[0]) * t, e0[1], WC, 0.1, ao), vtx(e1[0], f1 + hA[1] + (hB[1] - hA[1]) * t, e1[1], WC, 0.1, ao)]); }
+        for (let k = 0; k < K; k++) { const [p0, p1] = ids[k], [q0, q1] = ids[k + 1]; I.push(p0, q0, p1, p1, q0, q1, p0, p1, q0, p1, q1, q0); } }); }
     if (nx && nx.classic) { /* 主の間の門：坂の行き止まりの岩の壁に、門の形の穴（門の縁が洞窟に浮いて見えた） */ const zc = CR.zB0, yb = nx.Y, HW = 2.28, HH = 2.18, AR = 0.6, OX = 3.9, OY = yb + 4.3, out = [];
       for (let k = 0; k <= 6; k++) out.push([HW, yb - 0.3 + (HH + 0.3) * k / 6, OX, null]); for (let k = 1; k < 12; k++) { const t = k / 12, x = HW - 2 * HW * t; out.push([x, yb + HH + AR * (1 - (x / HW) ** 2), x * OX / HW, OY]); } for (let k = 6; k >= 0; k--) out.push([-HW, yb - 0.3 + (HH + 0.3) * k / 6, -OX, null]);
       const ring = out.map(([x, y, ox, oy]) => { const p1 = [x, y], p3 = oy == null ? [ox, y] : [ox, oy], p2 = [(p1[0] + p3[0]) / 2, (p1[1] + p3[1]) / 2]; return [p1, p2, p3]; });
       const vv = ring.map((rg, k) => rg.map((p, q) => { const q2 = q ? jit(p[0], p[1], zc, 0.25 * q) : [p[0], p[1], zc]; P.push(q2[0], q2[1] - Rm.Y, zc - Rm.Z + (q ? nz(p[0], p[1], 3, 5) * 0.3 : 0)); C.push(...WC.map(c => c * (0.85 + 0.3 * (nz(p[0], p[1], zc, 4) + 0.5)))); return P.length / 3 - 1; }));
       for (let k = 0; k + 1 < vv.length; k++) for (let q = 0; q < 2; q++) { const a = vv[k][q], b = vv[k][q + 1], c2 = vv[k + 1][q], d = vv[k + 1][q + 1]; I.push(a, c2, b, b, c2, d); }
       /* 角（右上・左上）のすき間も岩で埋める */ const cornerFill = (sx) => { const a = vv[sx > 0 ? 6 : vv.length - 7][2], b = vv[sx > 0 ? 7 : vv.length - 8][2]; P.push(sx * OX, OY - Rm.Y, zc - Rm.Z); C.push(...WC); const c2 = P.length / 3 - 1; I.push(a, b, c2); }; cornerFill(1); cornerFill(-1); }
+    if (Rm.lord36 && NEW) {   /* ROOMS_ON36（lab 11/29 本人「玉座欲しい」）：奥に石の壇・玉座・赤いじゅうたん・紫の火の台 */
+      const G0 = Rm.G30, zl = -(G0.H - 1) * Rm.CS + 3.0, FF = layerField(Rm), fy = Rm.Y + FF.fh(0, zl - 0.6), Z0 = Rm.Z, v0 = P.length / 3, i0 = I.length;   /* 壇の奥は広間の奥の壁の手前に。すり鉢の段の上に置く */
+      const box = (cx, y0, cz, hx, hy, hz, col, rot = 0) => { const cr = Math.cos(rot), sr = Math.sin(rot), pt = (x, y, z) => [cx + x * cr + z * sr, y0 + y, cz - x * sr + z * cr];
+        const F = [[[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1],0.92],[[1,-1,-1],[-1,-1,-1],[-1,1,-1],[1,1,-1],0.7],[[-1,-1,-1],[-1,-1,1],[-1,1,1],[-1,1,-1],0.8],[[1,-1,1],[1,-1,-1],[1,1,-1],[1,1,1],0.8],[[-1,1,1],[1,1,1],[1,1,-1],[-1,1,-1],1.08]];
+        F.forEach(f => { const b0 = P.length / 3; for (let k = 0; k < 4; k++) { const v = f[k], q = pt(v[0] * hx, (v[1] + 1) * hy, v[2] * hz); P.push(q[0] + v[0] * 0.0015 * k, q[1] - Rm.Y, q[2] - Rm.Z); C.push(...col.map(c => Math.min(255, c * f[4]))); } I.push(b0, b0 + 1, b0 + 2, b0, b0 + 2, b0 + 3, b0, b0 + 2, b0 + 1, b0, b0 + 3, b0 + 2); }); };
+      const ST = [74, 68, 84], ST2 = [96, 88, 104], GD = [206, 164, 70], RD = [150, 30, 42], RD2 = [110, 20, 32];
+      { const gb = Rm.Y - 0.3; box(0, gb, Z0 + zl - 0.6, 6.5, (fy + 0.64 - gb) / 2, 4.2, ST); box(0, fy + 0.64, Z0 + zl - 1.2, 4.6, 0.3, 3.0, ST2); }   /* 二段の石の壇（下の段の床まで届かせる：浮いて見えた） */
+      box(0, fy, Z0 + zl + 3.9, 2.0, 0.16, 0.6, ST); box(0, fy, Z0 + zl + 4.5, 1.6, 0.08, 0.5, ST);   /* 壇へのぼる段 */
+      const tz = Z0 + zl - 2.9, ty = fy + 1.24; box(0, ty, tz, 1.7, 0.55, 1.2, ST2); box(0, ty + 1.1, tz + 0.15, 1.45, 0.14, 1.0, RD);   /* 座 */
+      box(0, ty, tz - 1.1, 2.0, 3.0, 0.4, ST); box(0, ty + 1.2, tz - 0.68, 1.3, 2.1, 0.05, RD2);   /* 高い背もたれ・赤い布 */
+      [-1, 1].forEach(sx => { box(sx * 1.85, ty, tz + 0.1, 0.32, 1.1, 1.25, ST); box(sx * 1.85, ty + 2.2, tz + 0.1, 0.36, 0.08, 1.3, GD);   /* ひじかけ */
+        box(sx * 2.0, ty + 6.0, tz - 1.1, 0.25, 0.9, 0.25, GD, 0.785); box(sx * 1.0, ty + 6.0, tz - 1.1, 0.18, 0.55, 0.18, GD, 0.785); });   /* 背の上の金の角 */
+      box(0, ty + 6.0, tz - 1.1, 0.3, 1.3, 0.3, GD, 0.785); box(0, ty + 6.0, tz - 1.1, 2.05, 0.1, 0.45, GD);
+      const z1 = Z0 - 8 * Rm.CS + 0.5, z2 = Z0 + zl - 0.2;   /* 入口から壇まで赤いじゅうたん（金のふち） */
+      { const NS = 40; for (let q = 0; q < NS; q++) { const za = z1 - (z1 - z2) * (q + 0.5) / NS, hh = (z1 - z2) / NS / 2, yy = Rm.Y + FF.fh(0, za - Z0); box(0, yy + 0.01, za, 2.1, 0.03, hh + 0.02, RD); [-1, 1].forEach(sx => box(sx * 2.15, yy + 0.015, za, 0.12, 0.03, hh + 0.02, GD)); } }   /* じゅうたんは床の段に沿わせる */
+      [-1, 1].forEach(sx => [zl + 2.6, zl - 3.2].forEach(dz => { const x = sx * 5.6, z = Z0 + dz, y0 = Math.max(Rm.Y + FF.fh(x, dz), dz > 0 ? fy : fy + 0.64);   /* 紫の火の台 */
+        box(x, y0, z, 0.45, 0.8, 0.45, ST); box(x, y0 + 1.6, z, 0.7, 0.12, 0.7, GD); blob(x, y0 + 2.1, z, 0.5, 0.75, 0.5, sx * 3 + dz, [190, 90, 255]); }));
+      /* 層の色（洞窟の種類の色合い）をかけないよう、別の絵にする（金が緑に見えた） */ const P2 = P.splice(v0 * 3), C2 = C.splice(v0 * 3), I2 = I.splice(i0).map(k => k - v0);
+      const tb = (A, T) => { const b2 = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b2); gl.bufferData(gl.ARRAY_BUFFER, new T(A), gl.STATIC_DRAW); return b2; };
+      const ib2 = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib2); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(I2), gl.STATIC_DRAW); Rm.thr = { pb: tb(P2, Float32Array), cb: tb(C2, Uint8Array), ib: ib2, n: I2.length, det: 2, fy: 0, nb: null };
+    }
     const pb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, pb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(P), gl.STATIC_DRAW);
     const cb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, cb); gl.bufferData(gl.ARRAY_BUFFER, new Uint8Array(C), gl.STATIC_DRAW);
     const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(I), gl.STATIC_DRAW); let nb = null; if (NEW) { const NV = P.length / 3, Nn = new Float32Array(NV * 3), key = new Map(), rep = new Int32Array(NV);
@@ -14561,6 +14642,10 @@ function fpOpen30(){
     for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { if (i === 0 && j % 16 === 15) yield 0; const x = x0 + (i + 0.5) * c, zl = z0 + (j + 0.5) * c; if (F.f(x, zl) < 0.55) continue; let nearW = 0; for (let k = 0; k < 8 && !nearW; k++) { const an = k * 0.785; if (F.f(x + Math.cos(an) * 0.45, zl + Math.sin(an) * 0.45) < 0.5) nearW = 1; } if (nearW) continue;   /* 壁から必ず離れて立つ（壁の岩はでこぼこなので、近づくと岩の裏の暗闇が見えた） */ fl[j * W + i] = 50; cl[j * W + i] = Math.round(F.h(x, zl) * 20); }
     /* 置き物は通りぬけない（魔物や自分が置き物にめりこんでいた） */ const pr = Rm.props || {}, blk = (px, pz, rr) => { for (let j = Math.max(0, Math.floor((pz - rr - z0) / c)); j <= Math.min(H - 1, Math.ceil((pz + rr - z0) / c)); j++) for (let i = Math.max(0, Math.floor((px - rr - x0) / c)); i <= Math.min(W - 1, Math.ceil((px + rr - x0) / c)); i++) { const x = x0 + (i + 0.5) * c, zl = z0 + (j + 0.5) * c; if (Math.hypot(x - px, zl - pz) < rr) fl[j * W + i] = 255; } };
     (pr.up || []).forEach(q => { if (q.solid) blk(q.x, q.z, q.k === "cart" ? q.w * 0.55 : Math.max(0.3, q.w * 0.35)); }); (pr.veins || []).forEach(v => blk(v.x - v.nx * 0.1, v.z - v.nz * 0.1, 0.75));
+    /* ROOMS_ON36：崖は通れない（主の間だけ h30 がある）。段のちがうマスのさかい目の両がわ 0.35m を通れなくする。坂（r30）は前後だけ通れる。歩く・NAV30 の道・okAt がこの地図を使う */
+    if (ROOMS_ON36 && G.h30 && typeof g30step36 === "function") for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const k = j * W + i; if (fl[k] === 255) continue; const x = x0 + (i + 0.5) * c, zl = z0 + (j + 0.5) * c, u = x / CS + mid + 0.5, v = -zl / CS + 0.5, gx = Math.floor(u), gy = Math.floor(v), fu = u - gx, fv = v - gy, m = 0.35 / CS;
+      const nb = []; if (fu < m) nb.push([gx - 1, gy]); if (fu > 1 - m) nb.push([gx + 1, gy]); if (fv < m) nb.push([gx, gy - 1]); if (fv > 1 - m) nb.push([gx, gy + 1]);
+      if (nb.some(([bx, by]) => g30at(G, bx, by) && !g30step36(G, gx, gy, bx, by))) fl[k] = 255; }
     return { W, H, x0, z0, c, fl, cl }; }
   function open2(Rm, x, y){ const G = Rm.G30, mid = (G.W - 1) / 2; return (y < 0 && x === mid && Rm.i > 0) || (y >= G.H && x === mid && Rm.i < n - 1); }
   const loadRoom = R => { if (R.classic) { if (R.mb || R.loading) return; R.loading = 1; fpGrid26(R.kind).then(g => { R.G = g; }).catch(() => {}); fpMesh26(R.kind).then(m => { const pb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, pb); gl.bufferData(gl.ARRAY_BUFFER, m.pos, gl.STATIC_DRAW);
@@ -14587,7 +14672,7 @@ function fpOpen30(){
   { const sig30 = () => { try { return S.mons.map(m => m.id + ":" + m.home + ":" + (m.job19 || "") + ":" + (m.job19h ?? "")).join(","); } catch (e) { return ""; } }; let ms30 = sig30();
     const iv30 = setInterval(() => { if (!wrap.isConnected) { clearInterval(iv30); return; } if (N) return; const s2 = sig30(); if (s2 === ms30) return; ms30 = s2; try { rooms.forEach(mkActs); } catch (e) {} }, 600); }
   /* 主：いちばん下の層の奥（降り口のマス）に座っている */
-  const addLord = () => { const L = typeof lordIdx === "function" ? lordIdx(S) : n - 1, Rm = rooms[L]; if (!Rm || (Rm.acts || []).some(a => a.lord)) return;   /* 主の間にも主を立たせる（いなかった） */ const G = Rm.G30, z = Rm.classic ? -9 : -(G.H - 1) * Rm.CS + 0.6; (Rm.acts = Rm.acts || []).push({ lord: 1, hero: 0, m: { nick: "主", id: -999 }, sp: "lord", evo: 0, x: 0, z, r: 0, hx: 0, hz: z, tx: 0, tz: z, wait: 99, ph: 0, walking: false, dist: 0, mode: "idle", y: 0, stay: true, fixd: 1 }); };
+  const addLord = () => { const L = typeof lordIdx === "function" ? lordIdx(S) : n - 1, Rm = rooms[L]; if (!Rm || (Rm.acts || []).some(a => a.lord)) return;   /* 主の間にも主を立たせる（いなかった） */ const G = Rm.G30, z = Rm.classic ? -9 : -(G.H - 1) * Rm.CS + (Rm.lord36 ? 2.2 : 0.6); (Rm.acts = Rm.acts || []).push({ lord: 1, hero: 0, m: { nick: "主", id: -999 }, sp: "lord", evo: 0, x: 0, z, r: 0, hx: 0, hz: z, tx: 0, tz: z, wait: 99, ph: 0, walking: false, dist: 0, mode: "idle", y: 0, stay: true, fixd: 1 }); };   /* ROOMS_ON36：玉座の前、壇の上（段と壇の高さは floorY が足す。歩いて降りても浮かない） */
   addLord();
   /* 罠番は昼、自分の部屋の手前の通路で罠を手入れしている（罠が置いてあるだけに見えた） */
   const keepers = () => rooms.forEach(R => { const tp = (R.traps || [])[0]; if (!tp || typeof keeper24 !== "function") return; let k = null; try { k = keeper24(S, R.i); } catch (e) {} if (!k) return; const a = (R.acts || []).find(x => x.m && x.m.id === k.id); if (!a) return;
@@ -14603,7 +14688,10 @@ function fpOpen30(){
   /* (x, zl) のまわり半径 rad に、高さ h の体が入るか */
   const gAt = (G, x, zl) => { const ix = Math.floor((x - G.x0) / G.c), iz = Math.floor((zl - G.z0) / G.c); return ix < 0 || iz < 0 || ix >= G.W || iz >= G.H ? -1 : iz * G.W + ix; };
   const gFree = (G, x, zl, rad, h) => { for (let k = 0; k < 9; k++) { const an = k * 0.785, rr = k === 8 ? 0 : rad, j = gAt(G, x + Math.cos(an) * rr, zl + Math.sin(an) * rr); if (j < 0 || G.fl[j] === 255 || G.cl[j] / 20 < h) return false; } return true; };
-  const floorY = (R, x, zl) => { const G = R.G; if (!G) return 0; const j = gAt(G, x, zl); return j < 0 || G.fl[j] === 255 ? 0 : Math.max(-0.3, Math.min(0.5, G.fl[j] / 100 - 0.5)); };
+  const floorY0 = (R, x, zl) => { const G = R.G; if (!G) return 0; const j = gAt(G, x, zl); return j < 0 || G.fl[j] === 255 ? 0 : Math.max(-0.3, Math.min(0.5, G.fl[j] / 100 - 0.5)); };
+  /* ROOMS_ON36：主の間の段（崖・坂）と玉座の壇の高さを足す（主・魔物・勇者・自分が段を上り下りする）。ほかの層は 0 */
+  const dais36 = (R, x, zl) => { if (!R.lord36 || !R.F || !R.F.fh) return 0; const zd = -(R.G30.H - 1) * R.CS + 3.0, fy = R.F.fh(0, zd - 0.6); if (Math.abs(x) < 4.6 && Math.abs(zl - (zd - 1.2)) < 3.0) return fy + 1.24; if (Math.abs(x) < 6.5 && Math.abs(zl - (zd - 0.6)) < 4.2) return fy + 0.64; return 0; };
+  const floorY = (R, x, zl) => { const up = !R.classic && R.F && R.F.fh ? Math.max(R.F.fh(x, zl), dais36(R, x, zl)) : 0; return up + floorY0(R, x, zl); };
   const sepOK = (R, a, x, zl, useT) => (R.acts || []).every(b => b === a || b === a.pt || Math.hypot((useT ? b.tx : b.x) - x, (useT ? b.tz : b.z) - zl) >= 0.45 + ((a.H || 1.6) + (b.H || 1.6)) * 0.22);   /* ほかの子と重ならない */
   const fitsM = (R, a, x, zl) => { if (Math.abs(x) < 1.8 && (zl > R.ZS - 2 || zl < R.ZE + 2)) return false;   /* 出入口のトンネルには入らない（通り道をふさいで進めなかった） */ const G = R.G; if (!G) return floorOK(R, x, zl); return gFree(G, x, zl, Math.max(0.3, (a.H || 1.6) * 0.3), (a.H || 1.6) * 0.9 + (DHOV25[a.sp] ? 0.9 : 0)); };
   const floorOK = (R, x, zl, me) => { if (R.G) return gFree(R.G, x, zl, me ? 0.4 : 0.5, me ? P.eye + 0.2 : 1.5); return false;   /* 壁の手前で止まる（顔が壁にくっついて茶色一色になった） */ const sd = shapeSd25(R.SH, x / SW25[0], -zl / SW25[1]); return sd < -0.2 && (!R.OBS.some(([ox, oz, or]) => Math.hypot(x - ox, -zl - oz) < or + 0.55)); };   /* 部屋の形の前後は、主が進む向きと逆（門が手前・玉座が奥） */   /* 主は真ん中の道（入口→奥の坑道）なら柵もまたいで通れる */
@@ -14751,7 +14839,7 @@ function fpOpen30(){
       { const lnA = PM.A("an"); if (B.nb) { gl.enableVertexAttribArray(lnA); gl.bindBuffer(gl.ARRAY_BUFFER, B.nb); gl.vertexAttribPointer(lnA, 3, gl.FLOAT, false, 0, 0); gl.uniform1f(PM.U("UN"), 1); } else { if (lnA >= 0) { gl.disableVertexAttribArray(lnA); gl.vertexAttrib3f(lnA, 0, 1, 0); } gl.uniform1f(PM.U("UN"), 0); }
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, B.ib); gl.drawElements(gl.TRIANGLES, B.n, gl.UNSIGNED_INT, 0); if (B.nb) gl.disableVertexAttribArray(lnA); } };
     const ID = { M: [1, 0, 0, 0, 1, 0, 0, 0, 1], O: [0, 0, 0] };
-    for (let i = Math.max(0, curRoom - 1); i <= Math.min(n - 1, curRoom + 1); i++) { const R = rooms[i]; if (R.mb) { if (R.classic) draw(R.mb, [0, R.Y, R.Z], 0.01, true, R.CM, i); else { draw(R.mb, [0, R.Y, R.Z], 1, false, R.CM); if (R.pm === undefined) R.pm = propMesh(R); if (R.pm) { if (R.pm.a && !(R.pm.a.toon && (window.__R2 || 0) > 0.5)) draw(R.pm.a, [0, R.Y, R.Z], 1, false, R.CM); if (R.pm.g) draw(R.pm.g, [0, R.Y, R.Z], 1, false, R.CM); } } } if (CORR[i] && CORR[i].n) draw(CORR[i], [0, 0, 0], 1, false, R.CM); if (i > 0 && CORR[i - 1] && CORR[i - 1].n) draw(CORR[i - 1], [0, 0, 0], 1, false, rooms[i - 1].CM); }
+    for (let i = Math.max(0, curRoom - 1); i <= Math.min(n - 1, curRoom + 1); i++) { const R = rooms[i]; if (R.mb) { if (R.classic) draw(R.mb, [0, R.Y, R.Z], 0.01, true, R.CM, i); else { draw(R.mb, [0, R.Y, R.Z], 1, false, R.CM); if (R.thr) draw(R.thr, [0, R.Y, R.Z], 1, false, R.thrCM || (R.thrCM = cssMat26("")));   /* 玉座（ROOMS_ON36）：層の色合いをかけない */ if (R.pm === undefined) R.pm = propMesh(R); if (R.pm) { if (R.pm.a && !(R.pm.a.toon && (window.__R2 || 0) > 0.5)) draw(R.pm.a, [0, R.Y, R.Z], 1, false, R.CM); if (R.pm.g) draw(R.pm.g, [0, R.Y, R.Z], 1, false, R.CM); } } } if (CORR[i] && CORR[i].n) draw(CORR[i], [0, 0, 0], 1, false, R.CM); if (i > 0 && CORR[i - 1] && CORR[i - 1].n) draw(CORR[i - 1], [0, 0, 0], 1, false, rooms[i - 1].CM); }
     gl.disableVertexAttribArray(lc);
     // 魔物と看板
     gl.useProgram(PB.p); gl.uniform1f(PB.U("OL"), 0); gl.uniformMatrix4fv(PB.U("VP"), false, new Float32Array(VP)); const lq = PB.A("aq"); gl.bindBuffer(gl.ARRAY_BUFFER, qb); gl.enableVertexAttribArray(lq); gl.vertexAttribPointer(lq, 2, gl.FLOAT, false, 0, 0);
@@ -14778,7 +14866,7 @@ function fpOpen30(){
     for (let i = Math.max(0, curRoom - 1); i <= Math.min(n - 1, curRoom + 1); i++) { const R = rooms[i];
       if (!window.__labNoSign) { const d = Math.hypot(R.sx - P.x, R.Z + R.sz - P.z); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texOf(R.sign)); gl.uniform1i(PB.U("tx"), 0); gl.uniform1f(PB.U("FL"), 0); gl.uniform4f(PB.U("UR"), 0, 0, 1, 1); gl.uniform1f(PB.U("LB"), 0.55 + 0.6 * Math.exp(-d / 6));
         gl.uniform3f(PB.U("C"), R.sx, R.Y, R.Z + R.sz); gl.uniform3fv(PB.U("R"), Rr); gl.uniform4f(PB.U("Q"), -1.3, 0, 2.6, 1.95); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
-      (R.acts || []).forEach(a => { if (a.hide || a.al30 === 0) return; const o = dspr25(a.sp, a.evo); if (!o || !o.ok) return;
+      (R.acts || []).forEach(a => { if (a.hide || a.al30 === 0) return; let o = dspr25(a.sp, a.evo); if (ROOMS_ON36 && (!o || !o.ok) && window.__labMonDraw) o = dspr25(/dragon/.test(a.sp) ? "dragon" : "goblin", 0); if (!o || !o.ok) return;   /* ROOMS_ON36（lab 11/29）：2Dの絵がない子（古竜など）も3Dで描く（大きさの目安だけ近い子の2Dを借りる） */
         /* 大きい種族はもっと大きく（ドラゴンが人の背丈くらいでがっかりした）。天井 6.6 の手前で止める */
         if (!a.mult) { const H0 = ((o.foot || 122) - (o.top || 0)) / (o.ppu || 36), q = Math.min(1, Math.max(0, (H0 - 2.2) / 2.4)), m0 = 1 + 0.55 * q * q * (3 - 2 * q); a.mult = Math.min(m0, 5.9 / H0); a.H = H0 * a.mult; }
         /* 置いた場所が壁や岩にかかっていたら、近くの入れる所へずらす（昼の配置は2Dの形なので3Dではめりこむことがあった） */
@@ -14902,6 +14990,8 @@ function fpOpen30(){
   const cellW = (Rm, c) => [((c[0] - (Rm.G30.W - 1) / 2)) * Rm.CS, -c[1] * Rm.CS];   /* マス → 層のローカル (x, z) */
   const hCell30 = (h, Rm) => (h.flee && h.p30f && h.p30f.i === h.pos ? h.p30f.path[h.p30f.k] : h.p30 && h.p30.i === h.pos && h.p30.path[h.p30.k]) || [(Rm.G30.W - 1) / 2, 0];   /* 勇者が1手の計算で立っているマス */
   const heroAt = h => { if (h.walk == null && h.pos != null && rooms[h.pos] && rooms[h.pos].classic) { const Rm = rooms[h.pos]; if (h.arr30 == null || h.arr30i !== h.pos) { h.arr30 = N.t; h.arr30i = h.pos; } return { i: h.pos, x: ((h.id % 3) - 1) * 1.4, z: Math.max(-6.5, Rm.ZS - 2 - (N.t - h.arr30) * 1.4) + (h.id % 2) * 0.8 }; }
+    /* ROOMS_ON36：層の形の主の間。夜の計算は前の「主の間」のまま（マスを歩かない）なので、絵は入口→まん中の道→坂の下（玉座の前）へ1手1マスで歩く */
+    if (h.walk == null && h.pos != null && rooms[h.pos] && rooms[h.pos].lord36) { const Rm = rooms[h.pos]; if (h.arr30 == null || h.arr30i !== h.pos) { h.arr30 = N.t; h.arr30i = h.pos; } const zStop = -(Rm.G30.H - 2.5) * Rm.CS + 1.6; return { i: h.pos, x: ((h.id % 3) - 1) * 1.3, z: Math.max(zStop, Rm.ZS - 2.5 - (N.t - h.arr30) * Rm.CS) + (h.id % 2) * 1.0 }; }
     if (h.walk == null && h.pos != null && rooms[h.pos]) { const Rm = rooms[h.pos], c = hCell30(h, Rm), w = cellW(Rm, c);
       if (h.flee) { const z = w[1] + ((h.id % 2) ? 0.4 : -0.4); return { i: h.pos, x: w[0] + ((h.id % 3) - 1) * 0.6, z }; }
       /* 同じマスの仲間と、3人ずつの列に並ぶ（エージェントI 11/29）。前は横0.6m・縦0.8mの中に全員を置いていて、8人が同じマスにいると体（はば1.2m）が入りきらず、
@@ -15046,7 +15136,7 @@ function fpOpen30(){
   const hallZ30 = (Rm, z, m = 0.5) => Rm.classic ? z : Math.max((Rm.ZE ?? -1e9) + 2 + m, Math.min(Math.min(0.3, (Rm.ZS ?? 0) - 2) - m, z));
   function rtUnit(a, Rm) { const u = a.rt || (a.rt = {}); if (a.lord) { const L = N.lord; if (!L || L.down || L.hp <= 0) return null; if (!u.b) u.b = { run: 0.75, agi: 0.9, str: 2.2, tough: 2, size: 2.8, stam: 3, brave: 3, mag: 1, reach: 2.6, melee: 2.6, ranged: false, heal: false, magic: false }; u.o = L; u.side = 1; }   /* 主もリアルタイムで戦う（主の間だけ昔の1手ずつの戦いで、勇者が主から29mも離れた所で倒れていた） */
     else if (a.hero) { const h = a.h; if (!h || !(h.st === "in" || h.st === "hold30") || h.walk != null || h.hp <= 0) return null; if (!u.b || u.lv !== h.lv) { u.b = body30(h, true); u.lv = h.lv; } u.o = h; u.side = 0; }
-    else { const M = a.M30 || (a.M30 = N.mons.find(q => q.ref && a.m && q.ref.id === a.m.id)); if (!M || M.down || M.hp <= 0 || M.pos !== Rm.i || M.mto != null || (M.guard30 && !Rm.classic) || a.hide) return null; if (!u.b) { u.b = body30(M, false); const wk = WZ30.of(a); if (wk === "drain" || wk === "bone" || wk === "gaze") u.b = Object.assign({}, u.b, { ranged: true, reach: Math.max(u.b.reach || 0, 4.8) }); }   /* 手をかざす・魔法陣・視線の子は離れて使う（くっついていると、吸い出す筋が見えなかった：録画で発見） */ u.o = M; u.side = 1; }
+    else { const M = a.M30 || (a.M30 = N.mons.find(q => q.ref && a.m && q.ref.id === a.m.id)); if (!M || M.down || M.hp <= 0 || M.pos !== Rm.i || M.mto != null || (M.guard30 && !Rm.classic && !Rm.lord36) || a.hide) return null;   /* 近衛は主の間（classic でも層の形でも）でだけ戦う */ if (!u.b) { u.b = body30(M, false); const wk = WZ30.of(a); if (wk === "drain" || wk === "bone" || wk === "gaze") u.b = Object.assign({}, u.b, { ranged: true, reach: Math.max(u.b.reach || 0, 4.8) }); }   /* 手をかざす・魔法陣・視線の子は離れて使う（くっついていると、吸い出す筋が見えなかった：録画で発見） */ u.o = M; u.side = 1; }
     if (u.cd == null) { u.cd = Math.random() * 0.8; u.ph = "idle"; u.fa = a.r || 0; } return u; }
   /* 手の届く長さは体の表面から：大きい相手には少し離れていても届く。近づく距離は、体が重ならない距離より近くしない */
   const rtSz = T => (T && T.rt && T.rt.b && T.rt.b.size) || 1, rtR = (b, T) => b.reach + (b.ranged ? 0 : 0.6 * (Math.sqrt(rtSz(T)) - 1)), rtSep = (a, T) => 0.6 * (Math.sqrt(rtSz(a)) + Math.sqrt(rtSz(T))) + 0.03;
@@ -15066,6 +15156,7 @@ function fpOpen30(){
     let cov = false; if (rel > 2.35) cov = (Rm.acts || []).some(o => o !== T && o.rt && o.rt.side === ut.side && Math.hypot(o.x - T.x, o.z - T.z) < 1.6 && Math.abs(Math.atan2(Math.sin(Math.atan2(o.x - T.x, o.z - T.z) - ang), Math.cos(Math.atan2(o.x - T.x, o.z - T.z) - ang))) < 0.9);
     if (rel > 2.35 && !cov) { mul = 1.6; tag = "背後！"; } else if (rel > 1.3) { mul = 1.3; tag = cov ? "背中を守った" : "横から！"; }
     if (!tag && T.hero && T.h && T.h.job === "knight" && ut.ph !== "wind" && !ua.b.magic) { mul *= 0.6; POPS30.push({ x: T.x, y: Rm.Y + 2.2, z: Rm.Z + T.z, txt: "🛡 受け止めた", col: "#d8e8ff", big: 0, t: now }); }   /* 騎士は正面の攻撃を盾で受ける */
+    if (Rm.lord36 && (ua.b.ranged || ua.b.magic) && floorY(Rm, A.x, A.z) > floorY(Rm, T.x, T.z) + 0.8) mul *= 1.2;   /* ROOMS_ON36（企画 11/29）：主の間だけ、高い段から低い所を撃つ（弓・魔法・ブレス）と ＋20% */
     const I = rtInt(ua.b), pace = I * Math.pow(ua.b.agi, 0.3), r = (0.8 + Math.random() * 0.4) * (ua.b.magic ? Math.pow(Math.max(0.3, ua.b.mag) / Math.max(0.3, ut.b.mag), 0.25) : 1); N._rt30 = 1; const mulK = mul; mul *= (A.hero ? RTD30H * (T.lord ? 1 : early30H()) : RTD30 * (A.lord ? 1 : early30M())) * (A.wzK || 1);   /* 傷はリアルタイムでは控えめに（mulK はノックバック用の元の倍率） */   /* 魔法は、受ける側の魔力が高いほど効きにくい */
     try { if (A.hero && T.lord) { const L = N.lord; let dd = Math.round(oa.atk * r * pace * (1 + 0.15 * ((oa.sk || {}).sword || 0)) * mul); if (L.ward > 0) { const w = Math.min(L.ward, dd); L.ward -= w; dd -= w; } L.hp -= dd; if (L.hp <= 0) { L.hp = 0; L.down = true; } POPS30.push({ x: T.x, y: Rm.Y + 3.4, z: Rm.Z + T.z, txt: dd > 0 ? String(dd) : "🛡 防いだ", col: dd > 0 ? "#ff7a6a" : "#d8e8ff", big: dd > 0 ? 1 : 0, t: now }); }
       else if (A.lord) { const dL = N.lord.atk * r * pace * mul * (A.lmag30 ? 0.7 : 1); hurtHero5(S, N, ot, Math.round(dL), null); try { const v = typeof V27 === "function" ? V27() : {}; if (v.sweep && !A.lmag30) (Rm.acts || []).forEach(o2 => { if (o2 !== T && o2.hero && o2.h && o2.h.st === "in" && Math.hypot(o2.x - A.x, o2.z - A.z) < 2.6) hurtHero5(S, N, o2.h, Math.round(dL * 0.35 * v.sweep), null); }); } catch (e2) {} }   /* 主のなぎ払いは、そばにいる勇者だけに */
@@ -15286,7 +15377,8 @@ const hm30 = (S, N, o, d, h) => { const p = N._rt30; N._rt30 = 1; try { hitMon5(
      歩く絵は「自分の一歩」で決めていたので、仲間や壁に押し戻されて進めないあいだも足だけ動いて、その場で走っていた（sim30 の wallrun の多く：入口・降り口の順番待ち）。
      0.3秒で進んだ長さが 0.6m/s ぶんに足りなければ、歩く絵をやめて立って待つ（歩こうとはしつづけるので、空いたらまた歩き出す） */
   const netSp30 = a => { const t = performance.now(), L = a.nsp30; if (!L || t - L.t > 1500) { a.nsp30 = { x: a.x, z: a.z, t }; a.ns30 = 3; return 3; } if (t - L.t >= 300) { a.ns30 = Math.hypot(a.x - L.x, a.z - L.z) / ((t - L.t) / 1000); a.nsp30 = { x: a.x, z: a.z, t }; } return a.ns30 ?? 3; };   /* 0.3秒ごとに、その間に進んだ長さで（行ったり来たりの足踏みも「進んでいない」になる） */
-  const navStep30 = (Rm, a, wx, wz, st) => { const ns = netSp30(a); const nv = RTON30 ? navOf30(Rm) : null;   /* いつもの版（rt でない）は前のまま */ if (!Rm.classic && wz > 0.5 && wz > a.z && !(a.hero && a.h && a.h.flee)) wz = Math.max(a.z, 0.5);   /* 階段は逃げる勇者しか上がれない（step30）。上へ向かう行き先は、上がれる所まで（壁に向かって走らない。エージェントI） */ let tx = wx, tz = wz;
+  const navStep30 = (Rm, a, wx, wz, st) => { const ns = netSp30(a); const nv = RTON30 ? navOf30(Rm) : null;   /* いつもの版（rt でない）は前のまま */
+    if (Rm.lord36 && a.hero && st > 0) { const L = Math.hypot(wx - a.x, wz - a.z) || 1; if (floorY(Rm, a.x + (wx - a.x) / L * 0.4, a.z + (wz - a.z) / L * 0.4) > floorY(Rm, a.x, a.z) + 0.05) st *= 0.5; }   /* ROOMS_ON36（企画 11/29）：主の間の坂を上る勇者は足が半分 */ if (!Rm.classic && wz > 0.5 && wz > a.z && !(a.hero && a.h && a.h.flee)) wz = Math.max(a.z, 0.5);   /* 階段は逃げる勇者しか上がれない（step30）。上へ向かう行き先は、上がれる所まで（壁に向かって走らない。エージェントI） */ let tx = wx, tz = wz;
     if (nv && NAV30.inside(nv, a.x, a.z) && NAV30.inside(nv, wx, wz)) { const r = rtRad30(a), nd = NAV30.needOf(nv, r), up = !!(a.hero && a.h && a.h.flee) || wz > 0.5;
       if (!NAV30.lineClear(nv, a.x, a.z, wx, wz, nd, up)) { let P = a.wp30; if (!P || P.bad || Math.hypot(P.gx - wx, P.gz - wz) > 0.5) { const p = NAV30.path(nv, a.x, a.z, wx, wz, r, up); if (p) a.wp30 = P = { p, k: 0, gx: wx, gz: wz }; else if (p === null) a.wp30 = P = null; }
         if (P) { while (P.k < P.p.length - 1 && Math.hypot(P.p[P.k][0] - a.x, P.p[P.k][1] - a.z) < 0.4) P.k++; tx = P.p[P.k][0]; tz = P.p[P.k][1]; } } else a.wp30 = null; }
@@ -15473,7 +15565,7 @@ const hm30 = (S, N, o, d, h) => { const p = N._rt30; N._rt30 = 1; try { hitMon5(
     { let sp = wrap.querySelector(".ncs30"); if (!sp) { sp = document.createElement("div"); sp.className = "ncs30"; wrap.appendChild(sp); } if (sp) sp.textContent = `👤残り${N.heroes.filter(h => h.st === "in" || h.st === "wait").length}・⚔${N.heroes.filter(h => h.st === "dead").length}・👑${Math.round(N.lord.hp)}`; }
     battlePlan(dt, now); { const t0 = RN30(); try { rt30Step(dt, now); } catch (e) { console.warn('rt30', e); } const ms = RN30() - t0; if (N && N.rtRooms30 && Object.keys(N.rtRooms30).length) { PERF30.n++; PERF30.ms += ms; PERF30.max = Math.max(PERF30.max, ms); if (ms > 8) PERF30.slow = (PERF30.slow || 0) + 1; } }   /* rt30Step の重さを測る（検査 sim30 が読む） */
     // 魔物：夜の居場所へ歩く。倒れたら消える
-    { const LI2 = rooms.findIndex(R => R.classic); if (LI2 >= 0) { const RL = rooms[LI2]; RL.acts = RL.acts || []; const ld = RL.acts.find(a => a.lord); N.mons.forEach(M => { if (!M.guard30 || !M.ref || RL.acts.some(a => a.g30 && a.m && a.m.id === M.ref.id)) return; const k = RL.acts.filter(a => a.g30).length, x = k ? 2.2 : -2.2, z = -4.5; RL.acts.push({ g30: 1, m: M.ref, sp: M.ref.sp, evo: M.ref.evos || 0, x, z, r: 0, hx: x, hz: z, tx: x, tz: z, wait: 99, ph: Math.random() * 6, walking: false, dist: 0, mode: "idle", y: 0, stay: true, fixd: 1 }); }); /* 近衛は、主の間に入ってきた勇者に向かっていく（立ったままだった） */ RL.acts.forEach(a => { if (!(a.g30 || a.lord) || (a.al30 ?? 1) <= 0) return; if (RL.rtOn30 && a.rt30 && now - a.rt30 < 300) return; let best = null, bd = 1e9; RL.acts.forEach(b => { if (!b.hero || (b.al30 ?? 1) <= 0) return; const d = Math.hypot(b.x - a.x, b.z - a.z); if (d < bd) { bd = d; best = b; } }); const hx = a.hx, hz = a.hz; let tx = hx, tz = hz; if (best && bd < (a.lord ? 9 : 14)) { const L = Math.max(0.001, bd), stop = 1.3; tx = best.x - (best.x - a.x) / L * stop; tz = best.z - (best.z - a.z) / L * stop; a.face = best; a.r = Math.atan2(best.x - a.x, best.z - a.z); } const dx = tx - a.x, dz = tz - a.z, L2 = Math.hypot(dx, dz); if (L2 > 0.05) { const st = Math.min(L2, (a.lord ? 1.8 : 3.0) * dt); a.x += dx / L2 * st; a.z += dz / L2 * st; a.walking = true; } else a.walking = false; }); } }   /* 近衛：主のそばに立つ */
+    { const LI2 = rooms.findIndex(R => R.classic || R.lord36); if (LI2 >= 0) { const RL = rooms[LI2]; RL.acts = RL.acts || []; const ld = RL.acts.find(a => a.lord); N.mons.forEach(M => { if (!M.guard30 || !M.ref || RL.acts.some(a => a.g30 && a.m && a.m.id === M.ref.id)) return; const k = RL.acts.filter(a => a.g30).length, x = RL.lord36 ? (k % 2 ? 3.3 : -3.3) : k ? 2.2 : -2.2, z = RL.lord36 ? -(RL.G30.H - 1) * RL.CS + 11 + Math.min(4, Math.floor(k / 2)) * 2 : -4.5;   /* ROOMS_ON36：近衛は下の段、坂の前に立つ（主は玉座の壇の上） */ RL.acts.push({ g30: 1, m: M.ref, sp: M.ref.sp, evo: M.ref.evos || 0, x, z, r: 0, hx: x, hz: z, tx: x, tz: z, wait: 99, ph: Math.random() * 6, walking: false, dist: 0, mode: "idle", y: 0, stay: true, fixd: 1 }); }); /* 近衛は、主の間に入ってきた勇者に向かっていく（立ったままだった） */ RL.acts.forEach(a => { if (!(a.g30 || a.lord) || (a.al30 ?? 1) <= 0) return; if (RL.rtOn30 && a.rt30 && now - a.rt30 < 300) return; let best = null, bd = 1e9; RL.acts.forEach(b => { if (!b.hero || (b.al30 ?? 1) <= 0) return; const d = Math.hypot(b.x - a.x, b.z - a.z); if (d < bd) { bd = d; best = b; } }); const hx = a.hx, hz = a.hz; let tx = hx, tz = hz; if (best && bd < (a.lord ? 9 : 14)) { const L = Math.max(0.001, bd), stop = 1.3; tx = best.x - (best.x - a.x) / L * stop; tz = best.z - (best.z - a.z) / L * stop; a.face = best; a.r = Math.atan2(best.x - a.x, best.z - a.z); } const dx = tx - a.x, dz = tz - a.z, L2 = Math.hypot(dx, dz); if (L2 > 0.05) { const st = Math.min(L2, (a.lord ? 1.8 : 3.0) * dt); a.x += dx / L2 * st; a.z += dz / L2 * st; a.walking = true; } else a.walking = false; }); } }   /* 近衛：主のそばに立つ */
     movMon30();
     rooms.forEach(Rm => (Rm.acts || []).forEach(a => { if (a.hero || !a.m) return; const M = N.mons.find(q => q.ref && q.ref.id === a.m.id); if (!M) return; if (a.g30) { if (M.down && !M._h30) a.al30 = Math.max(0, (a.al30 ?? 1) - dt * 1.5); return; } if (M.guard30) { a.hide = 1; return; } if (M.down && !M._h30) { a.al30 = Math.max(0, (a.al30 ?? 1) - dt * 1.5); return; }
       if (M.pos !== Rm.i || M.mto != null) { a.hide = 1; return; } a.hide = 0; if (!M.c30) return; if (Rm.rtOn30 && a.rt30 && now - a.rt30 < 300) { a.wq = []; return; } let w = a.bt; if (!w) { const c = cellW(Rm, M.c30), q = a.wq || (a.wq = []), lst = q[q.length - 1]; if (!lst || Math.hypot(lst[0] - c[0], lst[1] - c[1]) > 0.3) q.push(c); while (q.length > 1 && Math.hypot(q[0][0] - a.x, q[0][1] - a.z) < 0.7) q.shift(); w = q[0]; } else a.wq = [];   /* 魔物も道のマスを順にたどる */ w = [w[0], hallZ30(Rm, w[1], 0.3)];
@@ -15546,7 +15638,7 @@ const hm30 = (S, N, o, d, h) => { const p = N._rt30; N._rt30 = 1; try { hitMon5(
   // ===== 掘る画面：いまいる層をマスで見て、道を掘る・広間にする・埋める・罠を動かす =====
   const digCost30 = (Rm, v) => v === 2 ? 60 + 15 * Rm.i : 20 + 6 * Rm.i;
   const rebuild = Rm => { Rm.mb = null; Rm.G = null; Rm.F = null; { const pv = rooms[Rm.i - 1]; if (pv && !pv.classic) { pv.mb = null; setTimeout(() => loadRoom(pv), 0); } }   /* 上の層の絵は、この層の入口までつながっているので作り直す */ try { g30sync(S, Rm.i); } catch (e) {} Rm.traps = trapSpots(Rm); for (let j = TORCH.length - 1; j >= 0; j--) if (TORCH[j][6] === Rm.i) TORCH.splice(j, 1); TORCH.push(...torchesFor(Rm)); Rm.props = propsFor(Rm); Rm.pm = undefined; loadRoom(Rm); mkActs(Rm); try { keepers(); addLord(); } catch (e) {} };
-  function digOpen(){ const Rm = rooms[curRoom], G = Rm.G30, mid = (G.W - 1) / 2; let mode = "trap", selT = null; if (Rm.classic) { try { toast("主の間には動かせる物がない（ほかの層で）"); } catch (e) {} return; }   /* 自分で掘るのはやめた（情報が多すぎる）。層は部屋の拡張で1つ増える。ここでは罠と施設の場所だけ動かす */
+  function digOpen(){ const Rm = rooms[curRoom], G = Rm.G30, mid = (G.W - 1) / 2; let mode = "trap", selT = null; if (Rm.classic || Rm.lord36) { try { toast("主の間には動かせる物がない（ほかの層で）"); } catch (e) {} return; }   /* 自分で掘るのはやめた（情報が多すぎる）。層は部屋の拡張で1つ増える。ここでは罠と施設の場所だけ動かす */
     const ov = document.createElement("div"); ov.className = "dig30" + (wrap.clientWidth > wrap.clientHeight ? " wide" : ""); ov.style.background = "#120d0a"; wrap.appendChild(ov);
     const conn = () => !!bfs30(G, [mid, 0], [mid, G.H - 1]);
     const HELP = { dig: "光っているマスをタップで道を掘る（掘った所のとなりだけ掘れる）", hall: "光っているマスをタップで広間にする（天井が高く、魔物が住める）", fill: "×のマスをタップで埋める（降り口まで行けなくなる所は埋められない）", trap: "罠をタップ → 光っている道のマスをタップで動かす", fac: "施設（採掘場など）を置く広間をタップ。働く子はそこに住む" };
@@ -18328,7 +18420,10 @@ const pf=W?1-0.1*e:S?(k<0.3?0.9+0.32*(k/0.3):1.22-0.22*Math.min(1,(k-0.3)/0.45))
   const S=window.__labSize&&SIZE30[sp]!=null&&!window.__labOldSize?SIZE30[sp]*1.82/M.c:(typeof spScl24==="function"?spScl24(sp):1)*(a.mult||1);   /* 大きさ：人間＝1 の比率（本番 BODY30V2 の「大」）にそろえる */
   if(M.LEGS&&a.walking&&!st){const gl=window.__labGaitLen(sp)*S||1;R=Object.assign({},R,{gait:((a.dist||0)/gl)%1});}   /* 四つ足：進んだ距離で足を運ぶ */
   const WPn=weaponPlan2(sp,M,a.role||"",mode,st,a),kind=WPn.kind,hideW=WPn.hide;q.sp=sp;q.shield=WPn.shield;q.wt=WPn.t;R=holdPose30(R,kind,st,mode,bk);q.fist=!!(kind||q.shield)&&bip;q.R0h=R0S[sp]&&R0S[sp].J[2]?R0S[sp].J[2][1]:1.55;
-  q.alpha=GHOST30.test(sp)?0.82:0;drawSkin(q,M,q.X,q.Y,q.Z,a.r||0,S,R,R0S[sp],slime,hideW,RT);if(bip&&(kind||q.shield))monTool(q,R,q.X,q.Y,q.Z,a.r||0,S,mode,kind,RT,st);return true;};
+  q.alpha=GHOST30.test(sp)?0.82:0;drawSkin(q,M,q.X,q.Y,q.Z,a.r||0,S,R,R0S[sp],slime,hideW,RT);if(bip&&(kind||q.shield))monTool(q,R,q.X,q.Y,q.Z,a.r||0,S,mode,kind,RT,st);
+  if(window.__bakeCmp30&&!q.bk30&&q.PB&&q.VP){try{const V=q.VP,l=Math.hypot(V[0],V[4],V[8])||1,Rr=[V[0]/l,V[4]/l,V[8]/l],E=bkGet(a,q.EYE,q.X,q.Y,q.Z,q.gl),o=E?E.F*E.sc*0.75:1.5;   /* 調べる用：3Dのすぐ右に、同じ子の焼いた絵を並べる（大きさ・向き・足の位置のずれを見る） */
+   window.__labBakeDraw({gl:q.gl,PB:q.PB,EYE:q.EYE,Rr,a,X:q.X+Rr[0]*o,Y:q.Y,Z:q.Z+Rr[2]*o,LB:1});}catch(e){}}
+  return true;};
  /* ===== 焼いた絵（エージェントO 11/29。本人「魔物も3Dから焼いた絵に」）：重いとき（fp30 の LOD）に2Dで描く子を、前の2Dの絵ではなく、
     今の3D（lab/lite の形・SIZE30 の大きさ・武器の型と段）からその場で焼いた絵で描く。前もって全部は焼かない：画面に出た子の
     「種族・武器・カメラの見下ろす角度（15°きざみ）」ごとに、12方向×（立ち1＋歩き4）を1枚に焼いて覚える（多すぎたら古いものから捨てる）。
@@ -18336,18 +18431,18 @@ const pf=W?1-0.1*e:S?(k<0.3?0.9+0.32*(k/0.3):1.22-0.22*Math.min(1,(k-0.3)/0.45))
     3Dと同じ足の位置・大きさになるよう、真横からではなくカメラと同じ見下ろしで、まっすぐ（正投影）焼き、板もその角度に傾けて立てる ===== */
  const BAKE30=false;   /* スイッチ：true で焼いた絵を使う。false なら前の動き（LOD の2Dは前の2Dの絵）。まだ1回の焼きが50msを超えるので、公開版では false（エージェントO 11/29） */
  if(window.__labBakeOff===undefined)window.__labBakeOff=!BAKE30;   /* 試すときは ?bake か window.__labBakeOff=false */ if(/[?&]bake/.test(location.search))window.__labBakeOff=false;
- const BK30={m:new Map(),q:[],seq:0,use:0,st:{n:0,max:0,ms:0}},BKD=12,BKR=5,BKMAX=20;window.__labBakeStat=BK30.st;
+ const BK30={m:new Map(),q:[],seq:0,use:0,st:{n:0,max:0,ms:0}},BKD=12,BKR=5,BKMAX=32;window.__labBakeStat=BK30.st;   /* 行：0 立ち・1〜4 歩き。戦いの一瞬の姿勢（振りかぶる・吹っ飛ぶなど）は立ちの絵で代わりにする */
  const bkNow=()=>(window.__rnow||performance.now.bind(performance))();
  const bkFree=E=>{try{const gl=E.gl;if(gl&&!gl.isContextLost()){E.tex&&gl.deleteTexture(E.tex);E.fb&&gl.deleteFramebuffer(E.fb);E.rb&&gl.deleteRenderbuffer(E.rb);}}catch(e){}E.tex=E.fb=E.rb=null;};
  const bkInfo=(a,EYE,X,Y,Z)=>{const sp=baseSp(a.sp),M=MS[sp]||loadMon(sp);if(!M||!M.ok||typeof rigSp24!=="function")return null;
   if(M.c==null){let h=0,x0=9,x1=-9,z0=9,z1=-9;for(let i=0;i<M.NV;i++){if(M.WP&&M.WP[i])continue;const x=M.P0[i*3],y=M.P0[i*3+1],z=M.P0[i*3+2];if(y>h)h=y;if(x<x0)x0=x;if(x>x1)x1=x;if(z<z0)z0=z;if(z>z1)z1=z;}M.c=Math.max(h,0.55*Math.max(x1-x0,z1-z0));}
   const sz=window.__labSize&&SIZE30[sp]!=null&&!window.__labOldSize,S=sz?SIZE30[sp]*1.82/M.c:(typeof spScl24==="function"?spScl24(sp):1),sc=sz?1:(a.mult||1),F=1.45*S*M.c;   /* 大きさは __labMonDraw と同じ式。SIZE30 にない子は a.mult をかけて描く */
-  const W=weaponPlan2(sp,M,a.role||"","idle",null,a),e=Math.atan2(EYE[1]-(Y+0.4*F*sc),Math.hypot(EYE[0]-X,EYE[2]-Z)),eb=Math.max(0,Math.min(4,Math.round(e/(Math.PI/12))));
+  const W=weaponPlan2(sp,M,a.role||"","idle",null,a),e=Math.atan2(EYE[1]-(Y+0.4*F*sc),Math.hypot(EYE[0]-X,EYE[2]-Z)),eb0=Math.max(0,Math.min(4,Math.round(e/(Math.PI/12)))),eb=a.__bkeb!=null&&Math.abs(e-a.__bkeb*Math.PI/12)<Math.PI/12*0.75?a.__bkeb:eb0;a.__bkeb=eb;   /* 角度のきざみの境目で行ったり来たりしない（そのたびに別の絵を焼いて、焼けるまで前の2Dになっていた） */
   return{sp,M,S,sc,F,eb,key:[sp,W.kind||"",W.t||0,W.shield?1:0,W.hide||0,eb].join("|")};};
  const bkGet=(a,EYE,X,Y,Z,gl)=>{const I=bkInfo(a,EYE,X,Y,Z);if(!I)return null;let E=BK30.m.get(I.key);
   if(!E){if(BK30.m.size>=BKMAX){let old=null;BK30.m.forEach(x=>{if(!BK30.q.includes(x)&&(!old||x.use<old.use))old=x;});if(!old)return null;bkFree(old);BK30.m.delete(old.key);}
    const slime=(typeof kitOf24==="function"?kitOf24(rigOf(I.sp)):I.sp)==="slime",bip=!I.M.pt&&!slime;
-   E=Object.assign(I,{gl,done:0,cell:I.S*I.M.c>2.4?176:112,cyc:bip?1.04:I.M.LEGS?(window.__labGaitLen(I.sp)*I.S||1.6):1.6,
+   E=Object.assign(I,{gl,done:0,cell:I.S*I.M.c>2.4?160:96,   /* 1枚 約2MB（大きい子は約6MB）。多くて32枚（見下ろす角度ちがいで同じ種族が2〜3枚になる） */cyc:bip?1.04:I.M.LEGS?(window.__labGaitLen(I.sp)*I.S||1.6):1.6,
     a0:{sp:a.sp,ref:a.ref,role:a.role,wp:a.wp,wpT:a.wpT,m:a.m,hero:a.hero,lord:a.lord}});BK30.m.set(I.key,E);BK30.q.push(E);}
   E.use=++BK30.use;E.sc=I.sc;return E;};
  const bkRow=(o,E)=>{const gl=o.gl,c=E.cell;
@@ -18355,22 +18450,23 @@ const pf=W?1-0.1*e:S?(k<0.3?0.9+0.32*(k/0.3):1.22-0.22*Math.min(1,(k-0.3)/0.45))
    [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER].forEach(k=>gl.texParameteri(gl.TEXTURE_2D,k,gl.LINEAR));[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T].forEach(k=>gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE));
    E.rb=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,E.rb);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,E.W,E.H);
    E.fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,E.fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,E.tex,0);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,E.rb);
-   if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE){E.bad=1;return;}gl.viewport(0,0,E.W,E.H);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);}
+   return;}   /* 絵の場所を作るだけで1回（描くのは次の回から）。全体は消さない：描く前にマスごとに消す。checkFramebufferStatus は GPU を待たせるので呼ばない
+      （RGBA の絵＋DEPTH_COMPONENT16 は WebGL1 で必ず使える組み合わせ） */
   else gl.bindFramebuffer(gl.FRAMEBUFFER,E.fb);
   const r=E.done,el=E.eb*Math.PI/12,ce=Math.cos(el),se=Math.sin(el),h=E.F/2,yc=E.F*0.38,k=0.5/E.F,D=11;
   const VP=[1/h,0,0,0, 0,ce/h,-se*k,0, 0,-se/h,-ce*k,0, 0,-yc/h,0,1],EYE=[0,se*D+0.4*E.F,ce*D];   /* 正投影：右＝+X、上＝見下ろす角度に傾けた上、足もとが下から12% */
-  /* 1回に焼くのは1ポーズのうち E.k 方向だけ（はじめ2。かかった時間から、1回が約25msになるよう次の数を決める。50ms を超えないように） */
+  /* 1回に焼くのは1ポーズのうち E.k 方向だけ（はじめ2。かかった時間から、1回が約15msになるよう次の数を決める・多くて4。50ms を超えないように） */
   if(!E.dm||E.dr!==r){E.dr=r;E.di=0;E.now=-(++BK30.seq)*1000;E.dm=Object.assign({},E.a0,{x:0,z:0,y:0,mult:1,ph:-E.now/1000,mode:"idle",walking:r>0,dist:r>0?(r-1)/4*E.cyc:0,bst:null});}
   const now=E.now,dm=E.dm;if(dm.__sk30)dm.__sk30.f=skF30(now);   /* 同じポーズの体の形（皮の計算）は、前の回の分を使い回す */
   const LT=[[0.9,1.9,2.2],[0,-999,0],[0,-999,0],[0,-999,0],[0,-999,0],[0,-999,0]],LF=[0.55,0,0,0,0,0],LC=[1,0.56,0.24];   /* たいまつ1本ぶんの暖かい光（夜の3Dに近い明るさ） */
   gl.enable(gl.SCISSOR_TEST);gl.clearColor(0,0,0,0);const t0=bkNow(),i0=E.di,i1=Math.min(BKD,i0+(E.k||2));
   for(let i=i0;i<i1;i++){gl.viewport(i*c,r*c,c,c);gl.scissor(i*c,r*c,c,c);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);dm.r=i*2*Math.PI/BKD;
-   window.__labMonDraw({gl,PB:o.PB,PM:o.PM,EYE,VP,a:dm,R:null,X:0,Y:0,Z:0,now,LT,LF,LC});}
-  const per=(bkNow()-t0)/(i1-i0);E.k=Math.max(1,Math.min(BKD,Math.floor(25/Math.max(0.5,per))));E.di=i1;
+   window.__labMonDraw({gl,PB:o.PB,PM:o.PM,EYE,VP,a:dm,R:null,X:0,Y:0,Z:0,now,LT,LF,LC,bk30:1});}
+  const per=(bkNow()-t0)/(i1-i0);E.k=Math.max(1,Math.min(4,Math.floor(15/Math.max(0.5,per))));E.di=i1;   /* 1回は約15ms・多くて4方向（たまたま速かった1回で12方向に増やして、次が100msをこえていた） */
   if(E.di>=BKD){E.done++;E.dm=null;if(E.done>=BKR)E.ok=1;}};
  window.__labBakeStep=o=>{const gl=o.gl;glKeep30(gl);if(!BK30.q.length||window.__labBakeOff)return;const t0=bkNow(),bud=o.budget||8;let n=0;
   /* gl.getParameter（GPU を待たせる）は使わない：戻す画面の大きさは描く面の大きさ。clearColor は fp30 が毎コマのはじめに決め直す */
-  try{while(BK30.q.length&&n<3){const E=BK30.q[0];if(E.gl!==gl){BK30.q.shift();continue;}const s=bkNow();bkRow(o,E);const d=bkNow()-s;BK30.st.n++;BK30.st.ms+=d;BK30.st.max=Math.max(BK30.st.max,d);if(d>50)BK30.st.over=(BK30.st.over||0)+1;
+  try{while(BK30.q.length&&n<3){const E=BK30.q[0];if(E.gl!==gl){BK30.q.shift();continue;}const s=bkNow(),fresh=!E.tex,nd=E.di===0?1:0,kk=E.k||2;bkRow(o,E);const d=bkNow()-s;BK30.st.n++;BK30.st.ms+=d;BK30.st.max=Math.max(BK30.st.max,d);if(d>50){BK30.st.over=(BK30.st.over||0)+1;const L=BK30.st.slow||(BK30.st.slow=[]);if(L.length<30)L.push([E.key,Math.round(d),fresh?"new":nd?"pose":"dir",kk]);}
     if(E.ok||E.bad)BK30.q.shift();n++;if(bkNow()-t0>bud)break;}}
   catch(e){window.__labErr="bake "+e;const E=BK30.q.shift();if(E)E.bad=1;}
   finally{gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.disable(gl.SCISSOR_TEST);gl.viewport(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight);}};
