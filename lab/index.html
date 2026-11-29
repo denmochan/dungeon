@@ -13551,7 +13551,7 @@ function wpAllowed30(sp) { const D = (typeof MON !== "undefined" && MON[sp]) || 
   if (/slime/.test(s) || fam === "slime") return ["fist"];
   if (/wolf|jackal|rat|bat|spider|chimera|salamander|dragon/.test(s)) return /dragon|salamander|chimera/.test(s) ? ["fang", "magic"] : ["fang"];
   if (/golem|gargoyle|mimic|chest|stone/.test(s) || fam === "matter") return ["fist", "shield"];
-  if (/ghost|wraith|eye|lich|mind|fungus|myconid|spore|imp|ifrit|shaman|mage|count|vampire|maou/.test(s)) return /vampire|count|maou/.test(s) ? ["magic", "sword"] : ["magic"];
+  if (/ghost|wraith|eye|lich|mind|fungus|myconid|spore|imp|ifrit|shaman|mage|count|vampire|maou/.test(s)) return /vampire|count/.test(s) ? ["magic", "sword"] : ["magic"];   /* 魔王は杖だけ（11/29 本人） */
   if (/skeleton|bone|emberskel|warden/.test(s)) return ["sword", "shield", "bow", "spear"];
   if (/goblin|kobold|orc|sapper|ogre|ghoul|webgoblin|wolfrider|berserker|underlord|vaultkeeper/.test(s)) return /ogre|orc|berserker/.test(s) ? ["axe", "fist", "sword"] : ["sword", "axe", "bow", "spear", "dagger"];
   if (fam === "beast") return ["fang", "fist"]; if (fam === "undead") return ["sword", "magic"]; if (fam === "demon") return ["magic", "dagger"]; if (fam === "nature") return ["fang", "magic"]; if (fam === "dragon") return ["fang", "magic"];
@@ -16780,7 +16780,7 @@ const pf=W?1-0.1*e:S?(k<0.3?0.9+0.32*(k/0.3):1.22-0.22*Math.min(1,(k-0.3)/0.45))
  const WPK30={sword:"sword",axe:"axe",spear:"spear",bow:"bow",magic:"staff",dagger:"dagger",shield:"shieldonly",fist:"fist",fang:null};
  const wpOf30=(a,sp)=>{const o=window.__labWp;if(o&&o.k)return{k:o.k,t:o.t||2};if(a&&a.wp)return{k:a.wp,t:a.wpT||1};const w=a&&a.ref&&a.ref.wp30;if(w&&w.k){const xp=w.xp||0,X=typeof WXP30!=="undefined"?WXP30:[0,40,130];return{k:w.k,t:xp>=X[2]?3:xp>=X[1]?2:1};}return null;};
  const weaponPlan2=(sp,M,role,mode,st,a)=>{const P=weaponPlan(sp,M,role,mode,st);P.t=2;if(st==="down"||mode==="mine"||NOWPN30.test(sp)||/^(warrior|knight|slimeknight|bonewarden|thief|hunter|mage|priest)$/.test(sp))return P;
-  const W=wpOf30(a,sp);if(!W||!(W.k in WPK30))return P;let k=WPK30[W.k];if(k==="sword"&&CLUB30.test(sp))k="club";const hide=M.hasW?6:0;
+  const W=wpOf30(a,sp);if(!W||!(W.k in WPK30))return P;let k=WPK30[W.k];if(k==="sword"&&CLUB30.test(sp))k="club";if(sp==="maou")k="staff";   /* 魔王は何を持っていても杖（前のセーブの剣も） */const hide=M.hasW?6:0;
   if(k==="shieldonly")return{kind:null,hide,shield:1,t:W.t};return{kind:k,hide,shield:0,t:W.t};};
  /* 段の色（11/29朝 本人「段1と段2の差を大きく」→ 段1は赤茶のさび色と白っぽい木、段2は明るい鋼。段1 さびた鉄と木・段2 鋼と金・段3 黒鋼に金のふちと赤い宝石。光らせない）と、種族の味つけ */
  const WPAL30=(sp,t)=>{const B=[{blade:[0.58,0.4,0.26],trim:[0.34,0.31,0.29],grip:[0.42,0.3,0.18],wood:[0.58,0.42,0.25]},{blade:[0.82,0.86,0.92],trim:[0.86,0.66,0.24],grip:[0.36,0.2,0.1],wood:[0.42,0.27,0.15]},{blade:[0.3,0.33,0.4],trim:[1.0,0.78,0.3],grip:[0.16,0.09,0.12],wood:[0.17,0.1,0.12]}][Math.max(1,Math.min(3,t))-1];
