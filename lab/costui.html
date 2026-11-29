@@ -1,0 +1,34 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>コストの見せ方 3案</title>
+<style>body{background:#1a1414;color:#eee;font-family:sans-serif;margin:10px;font-size:14px}h2{font-size:16px;color:#f0d890;margin:20px 0 6px}p{color:#bbb;margin:4px 0}
+.card{background:#2a201b;border:1px solid #4a3a30;border-radius:12px;padding:10px;margin:8px 0}
+.row{display:flex;align-items:center;gap:8px;margin:6px 0}.ln{width:52px;font-weight:700}
+.bar{flex:1;height:16px;background:#3a2e28;border-radius:8px;overflow:hidden;display:flex}.bar i{display:block;height:100%}
+.n{width:64px;text-align:right;font-weight:700}.ok{color:#9c9}.full{color:#ff9a7a}
+.pips span{display:inline-block;width:13px;height:18px;margin:1px;border-radius:3px;background:#3a2e28}.pips span.f{background:#e8b04a}.pips span.big{background:#d0603a}
+.mon{display:inline-flex;align-items:center;gap:3px;background:#3a2e28;border-radius:8px;padding:2px 6px;margin:2px;font-size:13px}.mon b{color:#ffd860}
+.tag{font-size:12px;color:#ccc;background:#3a2e28;border-radius:6px;padding:1px 6px}.ng{opacity:.45}</style>
+<h1 style="font-size:18px">層の「コストの上限」をどう見せるか（見本）</h1>
+
+<h2>案A：ゲージ（層ごとに横棒）</h2><p>層の一覧に、合計を横棒で。いっぱいに近いと赤。1体の上限は小さい札で</p>
+<div class="card">
+<div class="row"><span class="ln">1層</span><div class="bar"><i style="width:75%;background:#e8b04a"></i></div><span class="n">6/8</span><span class="tag">1体6まで</span></div>
+<div class="row"><span class="ln">2層</span><div class="bar"><i style="width:100%;background:#d0603a"></i></div><span class="n full">10/10</span><span class="tag">1体10まで</span></div>
+<div class="row"><span class="ln">3層</span><div class="bar"><i style="width:25%;background:#e8b04a"></i></div><span class="n">3/12</span><span class="tag">1体12まで</span></div>
+<div class="row"><span class="ln">主の間</span><div class="bar"><i style="width:50%;background:#e8b04a"></i></div><span class="n">16/32</span><span class="tag">1体16まで</span></div>
+</div>
+
+<h2>案B：マス目（1コスト＝1マス）</h2><p>空きが数えやすい。大きい子は大きい色のかたまりで見える。上限が大きい深い層は長くなる</p>
+<div class="card">
+<div class="row"><span class="ln">1層</span><span class="pips"><span class="f"></span><span class="f"></span><span class="f"></span><span class="f"></span><span class="f"></span><span class="f"></span><span></span><span></span></span></div>
+<div class="row"><span class="ln">3層</span><span class="pips"><span class="big"></span><span class="big"></span><span class="big"></span><span class="big"></span><span class="big"></span><span class="big"></span><span class="big"></span><span class="big"></span><span class="big"></span><span class="big"></span><span class="big"></span><span class="big"></span></span><span class="tag">ドラゴンで満杯</span></div>
+</div>
+
+<h2>案C：魔物の札にコストの数字（置くときだけ上限を出す）</h2><p>ふだんは出さない。魔物を選ぶと、置ける層が光り、置けない層は暗くなる。数字は札の角に</p>
+<div class="card">
+<p>手持ち：</p><span class="mon">👺 ゴブリン <b>2</b></span><span class="mon">🐗 オーク <b>4</b></span><span class="mon">🐉 ドラゴン <b>12</b></span>
+<p style="margin-top:8px">ドラゴンを選んだとき：</p>
+<div class="row ng"><span class="ln">1層</span><span class="tag">天井が低い（1体6まで）</span></div>
+<div class="row ng"><span class="ln">2層</span><span class="tag">天井が低い（1体10まで）</span></div>
+<div class="row"><span class="ln ok">3層</span><span class="tag">あと12 → 置ける</span></div>
+<div class="row ng"><span class="ln">4層</span><span class="tag">空きが足りない（あと4）</span></div>
+</div>
