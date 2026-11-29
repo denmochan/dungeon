@@ -4332,7 +4332,7 @@ function todo13(S) {
   const bench = S.mons.filter(m => m.home == null).length;
   if (bench) out.push(S.path.some((r, i) => r.kind === "den" && residents5(S, i).length < capOfSlot7(S, i)) ? { t: `控えに${bench}体`, a: "autoplace", b: "おまかせで置く" } : { t: `控えに${bench}体（部屋がいっぱい）`, a: "dig", b: "⛏ 掘る" });
   const mix = mixList11(S).filter(o => o.st === "ok").length;
-  if (mix) out.push({ t: `配合できる組み合わせが${mix}つ`, a: "mixopen", b: "見る" });
+  if (mix) out.push({ t: `配合できる組み合わせが${mix}通り`, a: "mixopen", b: "見る" });   // 「40つ」と読めた（Q）。数がいくつでも言える「通り」に
   const empty = S.path.map((r, i) => i).filter(i => S.path[i].kind === "den" && facsOf12(S.path[i]).length === 0);
   if (empty.length) out.push({ t: `施設のない部屋がある（${empty.map(i => roomTitle(S, i)).join("・")}）`, a: "openroom", v: empty[0], b: "開く" });
   const hurt = S.mons.filter(m => restLeft9(S, m) && !hasFac12(S.path[m.home], "bed")).length;
@@ -6704,7 +6704,7 @@ function titleScreen(){
       <button data-a="bakopen">🗂 バックアップ<small>${backups18().length}件</small></button><button data-a="xopen20">🔑 引き継ぎ<small>コード</small></button>
       <button data-a="records">📜 記録と実績<small>${ACH15.filter(a => (metaOf8(S).ach || {})[a[0]]).length}/${ACH15.length} 達成</small></button>
       <button data-a="tut">❓ 遊び方<small>チュートリアルをもう一度</small></button>
-      <button class="dim" data-a="sfx">${SFXON16 ? "🔊 効果音 ON" : "🔇 効果音 OFF"}</button><button class="dim" data-a="bgm19">${BGMON19 ? "🎵 BGM ON" : "🎵 BGM OFF"}</button><button class="dim" data-a="wipe">🗑 データを消して最初から</button>
+      <button class="dim" data-a="sfx">${SFXON16 ? "🔊 効果音 ON" : "🔇 効果音 OFF"}</button><button class="dim" data-a="bgm19">${BGMON19 ? "🎵 BGM ON" : "🎵 BGM OFF"}</button><button class="dim" data-a="wipe">🗑 データを消す</button>
     </div></div>`;
 }
 // 主の祭壇：主のまわりに刻印が6つ。タップで選んで、魂で刻む
@@ -7520,7 +7520,7 @@ document.addEventListener("click", ev => {
 { const _oc2 = openChest19; openChest19 = function (S, c) { if (c.kind !== "lvall") return _oc2(S, c); if (!S.mons.length) return _oc2(S, c);
   return { text: "👑 覚醒", sub: "Lv+3 する子を1体えらんでね", sp: null, feed: 1, awaken: true, evos: [] }; }; }
 
-const VER20 = "層139／No.350（11/25 00:49）";
+const VER20 = "層140／No.350（11/25 00:49）";
 // ================= proto20：ダンジョンを見る画面と、配置する画面を分ける =================
 // ・ダンジョン画面：洞窟を大きく。部屋をタップ → 部屋ボード（全画面）
 // ・🧭育成：育てる→稼ぐ／守るの流れで見る。卒業Lv・毎朝おまかせ
@@ -7740,8 +7740,9 @@ board20 = function (i) {
   order.forEach(k => { if (k !== "fight" && !L[k]) return;
     const ms = awake.filter(m => roleM(m) === k), I = ROLEI18[k], lim = k === "fight" ? null : L[k];
     const free = !COST_ON31 ? (k === "fight" ? Math.max(0, LM.tot - awake.length) : Math.max(0, Math.min(lim - ms.length, LM.tot - awake.length))) : F31 < 1 ? 0 : k === "fight" ? F31 : Math.max(0, lim - ms.length);   /* スイッチ off は前の頭数 */   /* 戦う＝残りのコスト、働く＝枠の残り（頭数）。どちらもコストが空いているときだけ */
-    h += `<div class="lane20 l-${k}"><div class="lh"><b>${I[0]} ${I[1]}</b><small>${lim != null ? ms.length + "/" + lim : ms.length + "体"}</small><span class="hint">${I[2]}</span></div><div class="toks20">${ms.map(tok20).join("")}`;
-    if (free) h += `<div class="tok20 emp ${SW19 != null ? "tgt" : ""}" data-a="em20" data-v="${i}:${k}"><span>＋</span><small>${SW19 != null ? "ここへ" : (k === "fight" ? (COST_ON31 ? "あと" : "空き ") + free : "入れる " + free)}</small></div>`;
+    h += `<div class="lane20 l-${k}"><div class="lh"><b>${I[0]} ${I[1]}</b><small>${lim != null ? ms.length + "/" + lim + "体" : ms.length + "体"}</small><span class="hint">${I[2]}</span></div><div class="toks20">${ms.map(tok20).join("")}`;
+    /* 頭数とコストがまざって「＋あと1」が「あと1体」に読めた（Q）：枠は「○/○体」、戦う所の空きは「コストあと○」と書き分ける（エージェントT） */
+    if (free) h += `<div class="tok20 emp ${SW19 != null ? "tgt" : ""}" data-a="em20" data-v="${i}:${k}"><span>＋</span><small>${SW19 != null ? "ここへ" : (k === "fight" ? (COST_ON31 ? "コストあと" : "空き ") + free : "あと" + free + "体")}</small></div>`;
     else if (!ms.length) h += `<div class="hint">（部屋がいっぱい）</div>`;
     h += `</div></div>`; });
   if (beds || sleep.length) h += `<div class="lane20 l-bed"><div class="lh"><b>🛏 寝る</b><small>${sleep.length}/${beds}床</small><span class="hint">けがをした子がひと晩で治る。ベッドの子は${COST_ON31 ? "コスト" : "定員"}に数えない</span></div><div class="toks20">${sleep.map(tok20).join("") || '<span class="hint">いま寝ている子はいない</span>'}</div></div>`;
@@ -7778,7 +7779,7 @@ function tidyPanel21() {
     d.addEventListener("toggle", () => { fold21[key] = d.open; }); };
   const db = pn.querySelector(".daybox"); if (db && pn.firstElementChild !== db) pn.prepend(db);   // いちばん大事な「次の襲撃まで」を一番上に
   const fc = pn.querySelector(".fc");
-  if (fc) { const n = S.fc && S.fc.jobs ? S.fc.jobs.length : 0, dr = daysToRaid9(S), dv = dr != null && dr <= 1 && typeof danger23 === "function" ? danger23() : null;
+  if (fc) { const n = (() => { try { const F = forecast9(S); return F.jobs.length + (F.boss ? 1 : 0); } catch (e) { return S.fc && S.fc.jobs ? S.fc.jobs.length : 0; } })() /* 中の「○人。」と同じ数（名のある勇者も入れる）。前は見出し5人・中6人とずれた（Q・エージェントT） */, dr =daysToRaid9(S), dv = dr != null && dr <= 1 && typeof danger23 === "function" ? danger23() : null;
     // 襲撃の前日と当日は、勝てそうかを見出しに出して、最初から開いておく
     if (dv && fold21.fc == null) fold21.fc = true;
     wrap([fc], "fc", `🗡 次に来る勇者${n ? " " + n + "人" : ""}${dv ? ` <b class="dngt23 l${dv.lv}">${DNG23[dv.lv][0]}${DNG23[dv.lv][1]}</b>` : ""}<small>くわしく</small>`);
@@ -14807,11 +14808,11 @@ function fpOpen30(){
      その子を半透明（SEEA37）にする。カメラから見たい所・各勇者の胸へ線を引き、その線が大きい子の体の広がり（lab3d30 の __labExt37：翼をふくむ。
      向きに合わせた楕円の柱）を通るかを見る。勇者のすぐ手前（0.6m）は見ない（となりに立つだけで薄くなる）。カメラが見ているのがその子自身なら薄くしない。
      濃さはなめらかに（薄くなるのは速く、戻るのはゆっくり）。描く順番：薄い子は、ほかを全部描いたあとに2回目で描く（先に描くと、うしろの勇者が奥行きで消える） */
-  const SEE_ON37 = false;   /* スイッチ：作業中 false。window.__see37=true/false で試せる */
+  const SEE_ON37 = true;   /* スイッチ：11/30 precheck 通過で true（エージェントS）。window.__see37=true/false で試せる */
   const SEEA37 = 0.4;   /* 薄くしたときの濃さ（0.35〜0.5 の間。0.4 で勇者の色と動きがはっきり見え、竜の形も残る） */
   let SEEP37 = 0;   /* 魔物を描く回：0＝ふつうの子（1回目）、1＝薄い子（2回目） */
   /* UIFIX37（11/29夜 Q のテストプレー。エージェントS）：(a) 倒れた魔物の名札が体のない所に残る (b) 勇者の吹き出しが上の帯（残り・早送り中）に重なる */
-  const UIFIX37_ = false;   /* スイッチ：作業中 false。window.__uifix37=true/false で試せる */
+  const UIFIX37_ = true;   /* スイッチ：11/30 precheck 通過で true（エージェントS）。window.__uifix37=true/false で試せる */
   let UIFIX37 = UIFIX37_;   /* 名札を描くたびに決め直す（下の TOPR の所） */
   const TOPR37 = { t: -1e9, r: [] }, topR37 = (lc, now) => { if (now - TOPR37.t < 400) return TOPR37.r; TOPR37.t = now;   /* 帯の場所は 0.4秒ごとに測り直す（毎コマ測ると、画面の組み直しを待たせて重い） */
     try { const c = lc.getBoundingClientRect(); TOPR37.r = [wrap.querySelector(".ncs30"), document.getElementById("ff30")].filter(e => e && e.isConnected && !e.hidden && e.style.display !== "none").map(e => e.getBoundingClientRect()).filter(b => b.width > 0 && b.height > 0).map(b => [b.left - c.left - 4, b.top - c.top - 2, b.width + 8, b.height + 4]); } catch (e) { TOPR37.r = []; }
@@ -15052,7 +15053,7 @@ function fpOpen30(){
       const BX30 = [], free30 = (x, y, w, h) => { for (let k = 0; k < 5; k++) { if (!BX30.some(r => x < r[0] + r[2] && x + w > r[0] && y < r[1] + r[3] && y + h > r[1])) break; y -= h + 3; } BX30.push([x, y, w, h]); return y; };   /* 吹き出し・文字が重なって読めなかった（録画で発見）→ 重なる分だけ上へずらす */
       POPS30.forEach(q => { const t = (now - q.t) / (q.life || 900); if (t > 1) return; const s = toScr(q.x, q.y + (q.cue ? Math.min(t, 0.15) * 1.5 : t * 0.8), q.z); if (!s) return; g.save(); g.globalAlpha = Math.min(1, (1 - t) * (q.cue ? 4 : 2)); if (q.cue) { g.font = "800 16px system-ui"; const w = g.measureText(q.txt).width + 18, x0 = s[0] - w / 2; let y0 = free30(x0, s[1] - 20, w, 34);
         if (UIFIX37) { const hit = (y, L) => L.some(r => x0 < r[0] + r[2] && x0 + w > r[0] && y < r[1] + r[3] && y + 34 > r[1]), bad = y => y < 2 || hit(y, TOPR);   /* UIFIX37：上へずらした吹き出しが、上の帯（残り・早送り中）や画面の外に出たら（Q のテストプレーで発見）、 */
-          if (bad(y0)) { BX30.pop(); y0 = Math.max(2, s[1] - 20); for (let k = 0; k < 8 && (bad(y0) || hit(y0, BX30)); k++) y0 += 37; BX30.push([x0, y0, w, 34]); } }   /* 下へ向かって空いた所に置き直す（ほかの吹き出しにも重ねない） */ const dy = y0 - (s[1] - 20); s[1] += dy; g.fillStyle = "rgba(20,12,8,.88)"; g.strokeStyle = q.col; g.lineWidth = 2; g.beginPath(); g.roundRect ? g.roundRect(x0, y0, w, 26, 9) : g.rect(x0, y0, w, 26); g.fill(); g.stroke(); g.beginPath(); g.moveTo(s[0] - 6, y0 + 26); g.lineTo(s[0], y0 + 33); g.lineTo(s[0] + 6, y0 + 26); g.fill(); g.fillStyle = q.col; g.textAlign = "center"; g.fillText(q.txt, s[0], y0 + 18); g.restore(); return; }   /* 駆け引きの声は吹き出しで、少し長く出す */ const low = !q.big && (q.num30 != null ? q.num30 < 15 : LOWPOP30.test(q.txt)); if (low) g.globalAlpha *= 0.62; const bz = 1 + 0.8 * Math.max(0, 1 - t * 6) + (q.bump ? 0.35 * Math.max(0, 1 - (now - q.bump) / 160) : 0), base = q.big === 2 ? 30 : q.big ? 24 : low ? 13 : 18; g.textAlign = "center"; g.font = `${low ? 700 : 900} ${Math.round(base * bz)}px system-ui`; { const fs = Math.round(base * bz), w = g.measureText(q.txt).width; s[1] = free30(s[0] - w / 2, s[1] - fs, w, fs) + fs; } g.lineWidth = 3; g.strokeStyle = "rgba(20,10,5,.85)"; g.fillStyle = q.col; g.strokeText(q.txt, s[0], s[1]); g.fillText(q.txt, s[0], s[1]); g.restore(); });
+          if (bad(y0)) { BX30.pop(); y0 = Math.max(2, s[1] - 20); for (let k = 0; k < 4 && (bad(y0) || hit(y0, BX30)); k++) y0 += 37; if (bad(y0) || hit(y0, BX30)) { g.restore(); return; } BX30.push([x0, y0, w, 34]); } }   /* 下へ向かって空いた所に置き直す（ほかの吹き出しにも重ねない。4段下げても空きがなければ、その吹き出しは出さない：戦いを吹き出しで埋めない） */ const dy = y0 - (s[1] - 20); s[1] += dy; g.fillStyle = "rgba(20,12,8,.88)"; g.strokeStyle = q.col; g.lineWidth = 2; g.beginPath(); g.roundRect ? g.roundRect(x0, y0, w, 26, 9) : g.rect(x0, y0, w, 26); g.fill(); g.stroke(); g.beginPath(); g.moveTo(s[0] - 6, y0 + 26); g.lineTo(s[0], y0 + 33); g.lineTo(s[0] + 6, y0 + 26); g.fill(); g.fillStyle = q.col; g.textAlign = "center"; g.fillText(q.txt, s[0], y0 + 18); g.restore(); return; }   /* 駆け引きの声は吹き出しで、少し長く出す */ const low = !q.big && (q.num30 != null ? q.num30 < 15 : LOWPOP30.test(q.txt)); if (low) g.globalAlpha *= 0.62; const bz = 1 + 0.8 * Math.max(0, 1 - t * 6) + (q.bump ? 0.35 * Math.max(0, 1 - (now - q.bump) / 160) : 0), base = q.big === 2 ? 30 : q.big ? 24 : low ? 13 : 18; g.textAlign = "center"; g.font = `${low ? 700 : 900} ${Math.round(base * bz)}px system-ui`; { const fs = Math.round(base * bz), w = g.measureText(q.txt).width; s[1] = free30(s[0] - w / 2, s[1] - fs, w, fs) + fs; } g.lineWidth = 3; g.strokeStyle = "rgba(20,10,5,.85)"; g.fillStyle = q.col; g.strokeText(q.txt, s[0], s[1]); g.fillText(q.txt, s[0], s[1]); g.restore(); });
       for (let j = POPS30.length - 1; j >= 0; j--) if (now - POPS30[j].t > (POPS30[j].life || 900)) POPS30.splice(j, 1);
       g.font = "bold 12px system-ui,sans-serif";
       (R.acts || []).slice().sort((p, q) => Math.hypot(p.x - P.x, R.Z + p.z - P.z) - Math.hypot(q.x - P.x, R.Z + q.z - P.z)).forEach(a => { if (!a.m) return; if (UIFIX37 && (a.hide || a.al30 === 0)) return;   /* UIFIX37：倒れて消えた子・別の所へ行った子の名札は出さない（体のない所に名札だけ残っていた。Q のテストプレーで発見） */ const wx = a.x, wz = R.Z + a.z, d = Math.hypot(wx - P.x, wz - P.z); const s = toScr(wx, R.Y + (a.y || 0) + (a.H || 2) + 0.45, wz);
@@ -16883,7 +16884,8 @@ try { bat3dOn25 = false; } catch (e) {}
 // 層を歩くぶん夜が長くなるので、1手を速く（×1：0.3秒→0.16秒、×3：0.13秒→0.06秒）
 tick = function () { clearTimeout(timer); if (!N) return; timer = setTimeout(() => { stepNight5(S, N); if (N.done) { render(); timer = setTimeout(() => { if (N && N.done) endRaid(); }, speed === 3 ? 500 : 900); return; } if (Date.now() - touchT > 600) render(); else caveUpdate(); tick(); }, speed === 3 ? (window.__eng30 ? 160 : 60) : (window.__intro30 && performance.now() < window.__intro30 ? 1300 : window.__eng30 ? ENG30MS : 160)); };   /* 戦っている間は時間をゆっくりに（1回の戦いが1〜2秒で終わっていた） */
 /* ENG30MS：戦っている間の1手の長さ（ms）。window.__engMs30 で試せる（sim30 の ENGMS=数。エージェントJ） */
-var ENG30MS = (typeof window !== "undefined" && window.__engMs30) || 1000;
+var ENG30MS = (typeof window !== "undefined" && window.__engMs30) || (typeof BRAWL_ON37 !== "undefined" && BRAWL_ON37 ? 500 : 1000);   /* BRAWL_ON37（エージェントR 11/30）：0.5秒。リアルタイムが動いている間の殴り合いはリアルタイム側だけ（night30 の rtOn30）なので、1手を速くしても傷は変わらない。
+   1秒だと、どこかで打ち合っている間は、ほかの所を歩く勇者・駆けつける魔物まで1マス1秒になり、後半（勇者9人・魔物39体）は1層30秒かかっていた */
 { const st = document.createElement("style"); st.textContent = `.nc30{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:30;display:flex;gap:6px;align-items:center;background:rgba(14,10,8,.75);padding:5px 8px;border-radius:10px}.nc30 button{padding:4px 10px;font-size:13px}.nc30 button.on{background:#e8b84a!important;color:#1a1410!important}.nc30 span{font-size:12px;color:#efe3d3;margin-left:4px}`; document.head.appendChild(st); }
 { const st = document.createElement("style"); st.textContent = `#fp26.night30 .f26top button,#fp26.night30 .f26hint,#fp26.night30 .f26talk{display:none!important}`; document.head.appendChild(st); }
 { const st = document.createElement("style"); st.textContent = `.dig30{position:absolute}.dig30 .dg30g{position:relative;z-index:1}.intro30{position:absolute;left:50%;top:40%;transform:translateX(-50%);z-index:30;background:rgba(20,10,6,.82);border:1px solid #d0a050;border-radius:14px;padding:12px 18px;color:#ffe6b0;text-align:center;pointer-events:none;animation:in30 .35s ease-out;transition:opacity .5s}.intro30.out{opacity:0}.intro30 b{display:block;font-size:20px;letter-spacing:.1em;margin-bottom:6px;color:#ffcc70}.intro30 div{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.intro30 span{font-size:15px;font-weight:700}.intro30 small{margin-left:3px;opacity:.75;font-size:11px}@keyframes in30{from{transform:translate(-50%,-14px);opacity:0}to{transform:translateX(-50%);opacity:1}}.dig30 .dg30w{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}.dig30 .dg30cv{display:block;border-radius:6px;box-shadow:0 0 0 1px #4a382a;touch-action:none}.dig30.wide{display:grid!important;grid-template-columns:auto minmax(200px,1fr);grid-template-rows:auto 1fr auto;column-gap:14px;align-items:start;justify-items:stretch;overflow:hidden;padding-top:10px;padding-bottom:10px}.dig30.wide .dg30w{grid-column:1;grid-row:1/4;height:100%;width:auto;justify-content:flex-start}.dig30.wide .dg30h{grid-column:2;grid-row:1;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.dig30.wide .dg30m{grid-column:2;grid-row:2;flex-direction:column;flex-wrap:nowrap;align-items:stretch}.dig30.wide .dg30m button{flex-direction:row;justify-content:space-between;gap:8px;padding:8px 12px;font-size:14px}.dig30.wide .dg30f{grid-column:2;grid-row:3;font-size:13px;line-height:1.5}.dg30f.bad{color:#ff9a86}.dig30 .dg30g .c{opacity:.55}.dig30 .dg30g .c.rock,.dig30 .dg30g .c.edge{opacity:.25;background:transparent!important}.dig30 .dg30g .c.fix,.dig30 .dg30g .c.sel,.dig30 .dg30g .c.me{opacity:1}`; document.head.appendChild(st); }
@@ -17900,7 +17902,11 @@ caveShell = (prev => function () { let h = prev.apply(this, arguments); try { co
 mixConfirm = (prev => function () { let h = prev.apply(this, arguments); try { const A = S.mons.find(m => m.id === MX[0]), B = S.mons.find(m => m.id === MX[1]); if (!A || !B) return h;
   const p = mixPreview7(S, A, B); if (!p || !p.sp) return h; const K = mixKid11(A, B, p.sp), unk = p.special && !S.dex.includes(p.sp);
   const to = mixHome9(S, A.home != null ? A.home : B.home, { sp: p.sp, lv: K.lv, evos: K.evos, sk: {}, plus: 0 }, [A, B]);
-  h = h.replace(/子は[^<]*のいた部屋に住む/, `子：<b>${unk ? "？？？" : esc(K.name)}</b> Lv${K.lv}${K.cost != null ? `・コスト${K.cost}` : ""} → <b>${esc(homeName9(to))}</b>に住む`); } catch (e) { console.error(e); } return h; })(mixConfirm);
+  h = h.replace(/子は[^<]*のいた部屋に住む/, `子：<b>${unk ? "？？？" : esc(K.name)}</b> Lv${K.lv}${K.cost != null ? `・コスト${K.cost}` : ""} → <b>${esc(homeName9(to))}</b>に住む`);
+  if (!unk && K.evos) { const o0 = img(p.sp, 0, "sp", "width:52px;height:52px"), i0 = h.indexOf(o0); if (i0 >= 0) h = h.slice(0, i0) + img(p.sp, K.evos, "sp", "width:52px;height:52px") + h.slice(i0 + o0.length); }   /* 子の絵も生まれる姿で（1つ目の姿のゴーレムを出して、生まれたのは迷宮の巨神だった） */
+} catch (e) { console.error(e); } return h; })(mixConfirm);
+/* 記憶の紙（かけら）は、生まれた・進化・宝箱などの画面が出ているあいだは出さない（重なって、閉じると下に生まれた画面が残っていた：Q）。画面が閉じたら出る */
+{ const _k = kkShow25; kkShow25 = function () { if (typeof stage !== "undefined" && stage) return; return _k.apply(this, arguments); }; }
 /* 生まれた画面・大物が来た画面に、どこに住むか。大物（big37）は「やってきたのは…」 */
 eggStage = (prev => function (e) { let h = prev.apply(this, arguments); try { if (!e || !e.m || !stage || stage.step < 3) return h;
   const line = `<div class="egh37">🏠 ${esc(homeName9(e.m.home))}に住む${typeof cost31 === "function" && COST_ON31 ? `（コスト${cost31(e.m)}）` : ""}</div>`;
@@ -17909,8 +17915,10 @@ eggStage = (prev => function (e) { let h = prev.apply(this, arguments); try { if
 /* 図鑑：札の右上と、くわしい画面の見出しにコストの数字（HANDOFF 16時半「魔物の札にもコストの数字」） */
 dexModal = (prev => function () { let h = prev.apply(this, arguments); try { if (typeof COST_ON31 === "undefined" || !COST_ON31) return h;
   h = h.replace(/(<div class="dexc [^"]*" data-a="dexsp" data-v="(\w+)">)/g, (m, a, k) => `${a}<i class="dc37">${cost31(k)}</i>`);
-  if (DX && MON[DX]) { const i = h.indexOf("</h2>"); if (i > 0) h = h.slice(0, i) + ` <span class="cost31">コスト${cost31(DX)}</span>` + h.slice(i); } } catch (e) { console.error(e); } return h; })(dexModal);
+  if (DX && MON[DX]) { const i = h.search(/<\/h2>|(?<=<div class="h2">[^<]*)<\/div>/); if (i > 0) h = h.slice(0, i) + ` <span class="cost31">コスト${cost31(DX)}</span>` + h.slice(i); } } catch (e) { console.error(e); } return h; })(dexModal);
 
+/* 歩く画面の「💬 ○○に話しかける」は、右の列（部屋・育成…）の左どなりに。前は列の下にもぐって「バット|…かける」と切れた（Q） */
+{ const st = document.createElement("style"); st.textContent = `#fp26 .f26talk{right:calc(max(8px,env(safe-area-inset-right)) + 118px)!important;bottom:max(10px,env(safe-area-inset-bottom))!important;padding:10px 14px!important;white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:ellipsis;z-index:30}`; document.head.appendChild(st); }
 { const st = document.createElement("style"); st.textContent = `
 .egh37{font-size:14px;color:#ffe2a8;background:#3a2a14;border:1px solid #8a6a3a;border-radius:8px;padding:3px 10px;margin:4px 0;display:inline-block}
 .mixrow .c37{display:inline;font-size:10.5px;color:#ffe2a8;opacity:.9;margin-left:4px;font-weight:400}
@@ -18927,7 +18935,11 @@ danger23 = function () {
   const key = dngKey27();
   if (dng23.key === key) return dng23.v;
   if (!DJ27 || DJ27.key !== key) { if (DJ27) DJ27.stop(); const nd = !!(S && S.bat30 === S.day), j = DJ27 = { key, stop() {} };
-    const g = (function* () { const v = yield* dngGen27({ morning: 1, n: 8, noDaily: nd, slice: SL27 }); if (v) yield* dngNextG27(v, nd); return v; })();
+    /* 今夜の予報（夜8回）が出たら、つぎの襲撃の目安（夜6回）を待たずに先に見せる（エージェントT 11/29夜：準備を買っても危ない度がなかなか変わらず、
+       「計算しなおし中」のまま、と Q。後半は2つ合わせて夜14回ぶん待っていた）。つぎの襲撃の目安は、出たら v.next に入って描き直される */
+    const g = (function* () { const v = yield* dngGen27({ morning: 1, n: 8, noDaily: nd, slice: SL27 });
+      try { if (v && S && DJ27 === j && dngKey27() === key) { LASTV27 = v; dng23 = { key, v }; j.early = 1; if (!N && !(typeof stage !== "undefined" && stage)) { CV.sig = ""; render(); } } } catch (e) { console.error(e); }
+      if (v) yield* dngNextG27(v, nd); return v; })();
     const r = runSliced27(g, 30, v => { if (DJ27 === j) DJ27 = null; if (!v || !S) return; LASTV27 = v; if (dngKey27() === key) { dng23 = { key, v }; if (!N && !(typeof stage !== "undefined" && stage)) { CV.sig = ""; render(); } } }, () => { if (DJ27 === j) DJ27 = null; });
     j.stop = () => r.stop(); }
   return LASTV27 ? { ...LASTV27, stale27: 1 } : null;
@@ -18944,7 +18956,7 @@ danger23 = function () {
         adv23 = { key, h }; if (dng23.key + "|" + ks.join() === key && !N && !modal) { CV.sig = ""; render(); } }, () => { if (AJ27 === j) AJ27 = null; });
       j.stop = () => r.stop(); }
     return ""; } catch (e) { console.error(e); return ""; } }; }
-{ const _rb = raidBox; raidBox = function () { let h = _rb.apply(this, arguments); try { if (DJ27 && h && !N) h = h.replace(/(<div class="dng23[^"]*"><b>[^<]*<\/b>)/, '$1<span class="hint">⏳ 並びが変わったので計算しなおし中…</span>'); } catch (e) {} return h; }; }
+{ const _rb = raidBox; raidBox = function () { let h = _rb.apply(this, arguments); try { if (DJ27 && !DJ27.early && h && !N) h = h.replace(/(<div class="dng23[^"]*"><b>[^<]*<\/b>)/, '$1<span class="hint">⏳ 並びが変わったので計算しなおし中…</span>'); } catch (e) {} return h; }; }
 // 予報の文：主の体力の残りの目安と、次の襲撃の目安を足す
 { const _rb = raidBox; raidBox = function () { let h = _rb(); try { const v = dng23.v; if (!v || !h || h.indexOf('class="dng23') < 0 || N) return h;
   const add = [];
