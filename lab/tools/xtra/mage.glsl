@@ -12,7 +12,9 @@ vec2 headN(vec3 p){vec3 H=J[2];vec3 h=p-H;vec3 e=vec3(abs(h.x),h.y,h.z);
 vec2 armsN(vec3 p,float ra,float rf,float mU,float mF,float mH){vec2 r=vec2(1e3,1.0);
  for(int s=0;s<2;s++){vec3 a=s==0?J[3]:J[6],b=s==0?J[4]:J[7],c=s==0?J[5]:J[8];vec3 d=normalize(c-b);
   r=U(r,vec2(smin(sTap(p,a,b,ra,ra*0.85),sEll(p-mix(a,b,0.4),vec3(ra*1.08,0.1,ra*1.05)),0.03),mU));r=U(r,vec2(smin(sTap(p,b,mix(b,c,0.85),ra*0.85,rf),sEll(p-mix(b,c,0.25),vec3(ra*0.95,0.08,ra*0.92)),0.03),mF));
-  float hn=sEll(p-c-d*0.03,vec3(0.052,0.062,0.046));hn=smin(hn,sEll(p-c-d*0.075+vec3(0.0,0.0,-0.012),vec3(0.048,0.035,0.05)),0.02);hn=smin(hn,sTap(p,c+d*0.02+vec3(0.0,0.0,0.04),c+d*0.06+vec3(0.0,0.0,0.055),0.016,0.014),0.012);r=U(r,vec2(hn,mH));}
+  float o=sign(c.x+1e-4);float hn=sEll(p-c-d*0.045,vec3(0.056,0.066,0.058));   /* 握った手（11/29 本人「勇者の手も握った形に」）：前向きの柄を包むこぶし・指の付け根の出っぱり・前へまわした親指 */
+  for(int k=0;k<4;k++){vec3 q=c+d*0.075+vec3(o*0.038,0.0,-0.03+0.025*float(k));hn=smin(hn,length(p-q)-0.024,0.012);}
+  hn=smin(hn,sTap(p,c+d*0.02+vec3(-o*0.035,0.0,0.045),c+d*0.07+vec3(o*0.0,0.0,0.06),0.018,0.016),0.012);r=U(r,vec2(hn,mH));}
  return r;}
 vec2 legsN(vec3 p,float rt,float mP){vec2 r=vec2(1e3,1.0);
  for(int s=0;s<2;s++){vec3 a=s==0?J[9]:J[12],b=s==0?J[10]:J[13],c=s==0?J[11]:J[14];

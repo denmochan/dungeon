@@ -16527,7 +16527,7 @@ window.__labProps3={list:{},make(h3,fb3){const P=[],N=[],C=[],I=[],RK=[];let see
  /* 道具：剣（ゴブリンと同じ作り込み）・弓（役目が bow／snipe の子）・杖（魔法の子）・つるはし（掘るとき）。リグの空間で作って、体と同じ root・向き・大きさで置く */
  /* ===== 握った手（11/29 夜 本人「手を握った形で作り直す」）：武器を持つ人型は、指の関節を手のひらへ曲げたリグで網を取る（tools/rebuild.sh）。
     指の骨はないので、網の指は前腕といっしょに動く。ここに入っている子は fistP0（あとから曲げる）を使わない ===== */
- const FIST30=new Set(["goblin","berserker","emberskel","gobx","goldkobold","jackal","kobold","skeleton","webgoblin","orc","sapper","minerorc","imp","lich","ogremage","shaman","bonewarden","slimeknight","human"]);
+ const FIST30=new Set(["warrior","knight","thief","hunter","mage","priest","goblin","berserker","emberskel","gobx","goldkobold","jackal","kobold","skeleton","webgoblin","orc","sapper","minerorc","imp","lich","ogremage","shaman","bonewarden","slimeknight","human"]);
  {const RF=rigSp24;rigSp24=function(sp0,mode,t){const R=RF(sp0,mode,t);if(!FIST30.has(sp0)||!R||!R.J||window.__noFistRig)return R;const J=R.J.map(v=>v&&v.slice()),
    rot=(v,k,an)=>{const c=Math.cos(an),s2=Math.sin(an),kv=dot(k,v),cr=crs(k,v);return[v[0]*c+cr[0]*s2+k[0]*kv*(1-c),v[1]*c+cr[1]*s2+k[1]*kv*(1-c),v[2]*c+cr[2]*s2+k[2]*kv*(1-c)];};
   for(const h of[5,8]){const W=J[h],E=J[h-1];if(!W||W[1]<-5||!E||E[1]<-5)continue;const d=nrm(sub(W,E));const n0=[-(Math.sign(W[0])||1),0,0];   /* 握りは前向き（剣は刃を前下へ）なので、指は体の内側へ曲げて前向きの柄を包む */
@@ -16778,13 +16778,13 @@ const pf=W?1-0.1*e:S?(k<0.3?0.9+0.32*(k/0.3):1.22-0.22*Math.min(1,(k-0.3)/0.45))
  const weaponPlan2=(sp,M,role,mode,st,a)=>{const P=weaponPlan(sp,M,role,mode,st);P.t=2;if(st==="down"||mode==="mine"||NOWPN30.test(sp)||/^(warrior|knight|slimeknight|bonewarden|thief|hunter|mage|priest)$/.test(sp))return P;
   const W=wpOf30(a,sp);if(!W||!(W.k in WPK30))return P;let k=WPK30[W.k];if(k==="sword"&&CLUB30.test(sp))k="club";const hide=M.hasW?6:0;
   if(k==="shieldonly")return{kind:null,hide,shield:1,t:W.t};return{kind:k,hide,shield:0,t:W.t};};
- /* 段の色（段1 さびた鉄と木・段2 鋼と金・段3 黒鋼に金のふちと赤い宝石。光らせない）と、種族の味つけ */
- const WPAL30=(sp,t)=>{const B=[{blade:[0.5,0.47,0.42],trim:[0.46,0.4,0.32],grip:[0.34,0.22,0.12],wood:[0.5,0.34,0.19]},{blade:[0.72,0.76,0.82],trim:[0.86,0.66,0.24],grip:[0.36,0.2,0.1],wood:[0.42,0.27,0.15]},{blade:[0.3,0.33,0.4],trim:[1.0,0.78,0.3],grip:[0.16,0.09,0.12],wood:[0.17,0.1,0.12]}][Math.max(1,Math.min(3,t))-1];
+ /* 段の色（11/29朝 本人「段1と段2の差を大きく」→ 段1は赤茶のさび色と白っぽい木、段2は明るい鋼。段1 さびた鉄と木・段2 鋼と金・段3 黒鋼に金のふちと赤い宝石。光らせない）と、種族の味つけ */
+ const WPAL30=(sp,t)=>{const B=[{blade:[0.58,0.4,0.26],trim:[0.34,0.31,0.29],grip:[0.42,0.3,0.18],wood:[0.58,0.42,0.25]},{blade:[0.82,0.86,0.92],trim:[0.86,0.66,0.24],grip:[0.36,0.2,0.1],wood:[0.42,0.27,0.15]},{blade:[0.3,0.33,0.4],trim:[1.0,0.78,0.3],grip:[0.16,0.09,0.12],wood:[0.17,0.1,0.12]}][Math.max(1,Math.min(3,t))-1];
   const P=Object.assign({gem:[0.78,0.08,0.16],fl:""},B),s=sp||"";
   if(/^(skeleton|lich)$/.test(s)){P.blade=P.blade.map((v,i)=>v*[0.95,0.78,0.62][i]);P.fl="rust";}   /* 骸骨：さび */
   else if(s==="emberskel"){P.blade=[0.62,0.2,0.06];P.trim=[0.3,0.12,0.06];P.fl="ember";}   /* 燃える骸骨：赤黒く焼けた刃 */
   else if(s==="bonewarden"){P.blade=[0.9,0.86,0.74];P.trim=[0.78,0.74,0.62];P.fl="bone";}   /* 骨の番兵：骨の刃 */
-  else if(/goblin|^gobx$|^sapper$|^shaman$/.test(s)&&t<3){P.blade=[0.56,0.56,0.52];P.wood=[0.46,0.32,0.18];P.fl="stone";}   /* ゴブリン：石の刃と手作りの柄 */
+  else if(/goblin|^gobx$|^sapper$|^shaman$/.test(s)&&t===1){P.blade=[0.56,0.56,0.52];P.wood=[0.46,0.32,0.18];P.fl="stone";}   /* ゴブリン：石の刃と手作りの柄 */
   else if(s==="berserker"){P.blade=P.blade.map((v,i)=>v*[1.0,0.72,0.72][i]);P.fl="blood";}   /* 狂戦士：血のついた刃 */
   else if(/kobold/.test(s)){P.fl="patch";}   /* コボルト：つぎはぎの柄 */
   return P;};
