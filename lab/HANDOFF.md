@@ -1,5 +1,10 @@
 # 試し場（lab/）→ 本番（layer/）への引き継ぎ
 
+## 2026-11-29 12時（企画チャットより）：背の順の並び（本人「背の順で実際の3D絵使って並べて」）
+
+- `lab/lineup.html`（`lab/lineup/row*.jpg`）：71種を本当の大きさ（`SIZE30`×1.82m）で小さい順に並べ、同じ倍率の正射影で撮った
+- 図鑑に `window.__galLine={list,hmax,gap}` で並べて撮る仕組みを足した（`startGallery` の `frame` の先頭。図鑑だけで使う。取りこみ不要）
+
 ## 2026-11-29 11時半（企画チャットより）：吸血の系統を足した（FROM_JISSO 0時の頼み・済）
 
 - `ATKF30` に `vampire:"drain"`・`count:"drain"` を足した
