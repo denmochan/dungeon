@@ -10,7 +10,8 @@
   - **3**：`count`・`emberskel`・`ghoul`・`hauntchest`・`human`・`lich`・`mimic`・`nightwolf`・`noble`・`salamander`・`skeleton`・`slimeknight`・`stoneeye`・`stonespider`・`vampire`
   - **4**：`berserker`・`bonewarden`・`gargoyle`・`mindlord`・`minerorc`・`orc`・`wolfrider`
   - **5**：`bogtroll`・`demon`・`ifrit`・`ogremage`・`underlord`
-  - **6**：`chimera`・`flamechimera`・`golem`・`maou`・`rotlord`・`vaultkeeper`
+  - **6**：`chimera`・`flamechimera`・`golem`・`rotlord`・`vaultkeeper`
+  - **0**：`maou`（魔王は主の側なのでコストに数えない。本人OK）
   - **8**：`fortgolem`
   - **10**：`bonedragon`
   - **12**：`dragon`
