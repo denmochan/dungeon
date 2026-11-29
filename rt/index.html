@@ -7520,7 +7520,7 @@ document.addEventListener("click", ev => {
 { const _oc2 = openChest19; openChest19 = function (S, c) { if (c.kind !== "lvall") return _oc2(S, c); if (!S.mons.length) return _oc2(S, c);
   return { text: "👑 覚醒", sub: "Lv+3 する子を1体えらんでね", sp: null, feed: 1, awaken: true, evos: [] }; }; }
 
-const VER20 = "層141／No.350（11/25 00:49）";
+const VER20 = "層142／No.350（11/25 00:49）";
 // ================= proto20：ダンジョンを見る画面と、配置する画面を分ける =================
 // ・ダンジョン画面：洞窟を大きく。部屋をタップ → 部屋ボード（全画面）
 // ・🧭育成：育てる→稼ぐ／守るの流れで見る。卒業Lv・毎朝おまかせ
@@ -16330,8 +16330,11 @@ function br37call(N0, m, G, ph, inHall, bd, onRoute, D, pc) {
    ・fame：むずかしいの勇者の強さの倍率（DIFF15[1].fame。前は2.0）
    ・eh/em：序盤3回の傷の倍率（fp30 の early30H＝勇者が与える・early30M＝魔物が与える）を難易度ごとに。前はどの難易度も 勇者×0.45→0.63→0.82・魔物×1.2→1.12→1.06
    window.__bal37v = {fame, eh:{難易度:[3つ]}, em:{…}} で試せる */
-var BAL_ON37 = (typeof window !== "undefined" && window.__bal37 != null) ? !!window.__bal37 : false;
-const BAL37 = Object.assign({ fame: 2.0, eh: { 0: [0.45, 0.63, 0.82], 1: [0.45, 0.63, 0.82] }, em: { 0: [1.2, 1.12, 1.06], 1: [1.2, 1.12, 1.06] } }, (typeof window !== "undefined" && window.__bal37v) || {});
+// BAL_ON37 の決めた値（11/30 朝）：fame 1.4 だと bot の通しで魔物が3回とも圧勝、1.6 だと2〜4回目に勇者が圧勝（4回目に主が0%）→ あいだの 1.5。序盤の表は、1回目（勇者2人）だけ強め、2回目からなだらかに1へ
+var BAL_ON37 = (typeof window !== "undefined" && window.__bal37 != null) ? !!window.__bal37 : true;
+const BAL37 = Object.assign({ fame: 1.5, eh: { 0: [0.75, 0.6, 0.65, 0.72, 0.8, 0.88, 0.95], 1: [1.0, 0.7, 0.72, 0.76, 0.8, 0.85, 0.9, 0.95] }, em: { 0: [1.1, 1.05, 1.0], 1: [1.0] } }, (typeof window !== "undefined" && window.__bal37v) || {});
+/* NAP_ON37（エージェントR 11/30）：眠っている魔物で夜が止まる件の直し（下の「眠りから起きる」と、勇者が足を止める条件）。BRAWL_ON37 から分けた */
+var NAP_ON37 = (typeof window !== "undefined" && window.__nap37 != null) ? !!window.__nap37 : true;
 if (BAL_ON37) { try { DIFF15[1].fame = BAL37.fame; } catch (e) {} }
 /* 序盤の倍率（n＝何回目の襲撃、0から）。表の長さより先は1。表にない難易度（試練〜）は null＝fp30 のいつもの式 */
 function bal37early(k, n) { if (!BAL_ON37) return null; try { const d = (S && S.diff) || 0, T = BAL37[k][d]; return T ? (n < T.length ? T[n] : 1) : null; } catch (e) { return null; } }
@@ -16372,10 +16375,10 @@ stepNight5 = (prev => function (S0, N0) {
     if (m.down || m.mto != null || m.pos === LI) return; const hs = byRoom[m.pos]; if (m.pos !== m.home && !hs) return; const G = g30(S0, m.pos); if (!m.c30 || m.pos !== m.home) { m.c30 = m.c30 || [((G.W - 1) >> 1), 1]; }
     if (!m.post30 || m.post30.p !== m.pos) m.post30 = { p: m.pos, c: m.c30.slice() };   /* 持ち場：魔物はふだん自分の広間で待ちかまえる */
     let best = null, bd = 1e9; (hs || []).forEach(h => { const d = distTo[h.id][m.c30[1] * G.W + m.c30[0]]; if (d >= 0 && d < bd) { bd = d; best = h; } });
-    /* BRAWL_ON37：眠りから起きる（エージェントR 11/30）。採掘・特訓の部屋の子は夜のはじめ眠っていて（logic10 の sleep=1）、起きるのは1手の計算で殴りかかるときだけだった（logic11）。
+    /* NAP_ON37：眠りから起きる（エージェントR 11/30）。採掘・特訓の部屋の子は夜のはじめ眠っていて（logic10 の sleep=1）、起きるのは1手の計算で殴りかかるときだけだった（logic11）。
        リアルタイムでは1手の殴り合いが止まるので、ずっと眠ったまま：1手では動かず、勇者は「3マス以内に魔物」で足を止め、体は振らない。
        Q（むずかしい12日目）：採掘のある入口の層で、勇者4人と魔物が36秒、だれの体力も動かず早送りのまま。勇者が2マスまで来るか、傷を負ったら起きる */
-    if (BRAWL_ON37 && m.sleep > 0 && best && (bd <= 2 || m.hp < m.max)) { m.sleep = 0; try { say5(N0, m.ref.nick, "…んっ、敵か！", m.pos); } catch (e) {} }
+    if (NAP_ON37 && m.sleep > 0 && best && (bd <= 2 || m.hp < m.max)) { m.sleep = 0; try { say5(N0, m.ref.nick, "…んっ、敵か！", m.pos); } catch (e) {} }
     const ranged = m.role === "bow" || (m.s11 && m.s11.shot > 0) || m.job === "snipe", reach = ranged ? T30.range : T30.melee;
     const pc = m.post30.c, HC = hallMap30(G), ph = HC[pc[1] * G.W + pc[0]];
     /* 待ち伏せ：広間の魔物は、勇者が広間に入ってくるまで動かない。入ってきたら広間の全員でかかる（細い道の出口で囲む） */
@@ -16391,7 +16394,7 @@ stepNight5 = (prev => function (S0, N0) {
     m.d30 = best ? bd : 99; const blind = ranged && best && bd > 1 && !los30(G, m.c30, best.c30); m.blind30 = !!blind; const hallJoin = inHall && best && bd <= reach + 3;   /* 同じ広間で仲間が戦っているのに棒立ちしない：広間の子は全員でかかる（本人：味方が戦ってるのに棒立ち） */ if (hallJoin && bd > reach) m.d30 = reach; if (hs && (!(best && (bd <= reach || hallJoin)) || blind)) { m.down = true; m._h30 = 1; hid.push(m); } });   /* 勇者のいない層の魔物は隠さない（入ってきた瞬間の待ち伏せ・盗みの判定が効くように） */
   // 勇者：戦う相手がそばにいなければ、1マス進む（道の終わりまで来たら、いつもどおり次の層へ）
   heroes.forEach(h => { if (!h.flee) return; const F = h.p30f; if (F.k < F.path.length - 1) { if (h.stuck > 0) h.stuck--; else F.k++; h.c30 = F.path[F.k]; if (F.k < F.path.length - 1) { h.st = "hold30"; held.push(h); } } });
-  (typeof hxRank30 === "function" ? heroes.slice().sort((a, b) => hxRank30(a) - hxRank30(b) || a.id - b.id) : heroes).forEach(h => { if (h.flee) return; if (h.rtBusy30 && typeof performance !== "undefined" && performance.now() - h.rtBusy30 < 400) { if (h.st === "in") { h.st = "hold30"; held.push(h); } return; }   /* 止めておく（そのまま次の層へ素通りしていた） */   /* リアルタイムで戦っている勇者は先へ進まない */ const P = h.p30, last = P.path.length - 1, near = N0.mons.some(m => !m.down && m.pos === h.pos && m.d30 != null && m.d30 <= T30.range && !(BRAWL_ON37 && m.sleep > 0) && g30dist(g30(S0, h.pos), h.c30[0], h.c30[1])[m.c30[1] * g30(S0, h.pos).W + m.c30[0]] <= T30.range);
+  (typeof hxRank30 === "function" ? heroes.slice().sort((a, b) => hxRank30(a) - hxRank30(b) || a.id - b.id) : heroes).forEach(h => { if (h.flee) return; if (h.rtBusy30 && typeof performance !== "undefined" && performance.now() - h.rtBusy30 < 400) { if (h.st === "in") { h.st = "hold30"; held.push(h); } return; }   /* 止めておく（そのまま次の層へ素通りしていた） */   /* リアルタイムで戦っている勇者は先へ進まない */ const P = h.p30, last = P.path.length - 1, near = N0.mons.some(m => !m.down && m.pos === h.pos && m.d30 != null && m.d30 <= T30.range && !(NAP_ON37 && m.sleep > 0) && g30dist(g30(S0, h.pos), h.c30[0], h.c30[1])[m.c30[1] * g30(S0, h.pos).W + m.c30[0]] <= T30.range);
     if (h.flee || near) return;
     if (P.x30 && typeof hero30Step === "function") { if (h.stuck > 0) { h.stuck--; h.st = "hold30"; held.push(h); return; } const r = hero30Step(S0, N0, h); h.c30 = h.p30.path[h.p30.k]; if (r !== "go" && h.st === "in") { h.st = "hold30"; held.push(h); } return; }   /* 勇者AI：先頭は見ていない所を探し、ほかの子は隊列でついていく。"go" は降り口から次の層へ */
     if (P.k >= last) return;
@@ -17970,6 +17973,24 @@ dexModal = (prev => function () { let h = prev.apply(this, arguments); try { if 
 .p37r{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.p37r>div{display:flex;flex-direction:column;align-items:center;padding:5px 2px;border-radius:9px;background:#221a15;border:1px solid #3a2d22}.p37r>div small{font-size:11px;opacity:.85}.p37r>div b{font-size:15px}.p37r>div.bad{border-color:#8a3a30}.p37r>div.bad b{color:#ff9a7a}
 .p37n{padding:6px 10px;border-radius:10px;background:#2a2018;border:1px solid #5a4632;font-size:13.5px}
 .p37m .gold,.p37m .hint{font-size:12.5px!important}`; document.head.appendChild(st); }
+
+/* ---------- 夜の途中でページが落ちたとき（iPhone はタブがよく落ちる）：その襲撃を、はじめから見せる（エージェントT 11/30朝） ----------
+   前は fix27 が「進んでいた手数ぶんを1手ずつの計算で先に進めてから続ける」作りで、rt版の夜（戦いはリアルタイム側）では、
+   その先送りのうちに決着して結果の画面から始まったり（Q：2回）、夜の前に戻ったり（1回）した。夜の途中も3手ごとに保存していたので、
+   途中で変わった S（💎・けが・かけらなど）が残ったまま同じ夜をもう一度やると、二重に数えるおそれもあった。
+   そこで、襲撃が始まった瞬間の S をまるごと写して（S.rs37）、開き直したらその写しに戻してから同じ顔ぶれ（raidSeed23）で最初から始める。
+   途中の分は何も残らないので二重にならない。夜が終わったら（endRaid）写しは消す。偵察の夜は fix28 の別の作りのまま */
+var RS37 = false;
+try { if (S && S.raidPending && S.rs37 && !S.ended) { const snap = JSON.parse(S.rs37);
+    if (snap && snap.day === S.raidPending && snap.raidPending === S.raidPending) { const keep = S.rs37; Object.keys(S).forEach(k => { delete S[k]; }); Object.assign(S, snap); delete S.raidStep27; S.rs37 = keep; RS37 = true; } } } catch (e) { console.error(e); }
+{ const _nd = nextDay; nextDay = function () { const r = _nd.apply(this, arguments);
+  try { if (S && N && !N.scout && !S.sim23 && S.raidPending === S.day) { delete S.rs37; delete S.raidStep27; const t = JSON.stringify(S); S.rs37 = t; save(); } } catch (e) { console.error(e); } return r; }; }
+{ const _er = endRaid; endRaid = function () { try { if (S && N && !N.scout) delete S.rs37; } catch (e) {} return _er.apply(this, arguments); }; }
+/* 開き直したときの一言：「閉じたところから再開」ではなく「はじめから」（fix28 の resume28 を、写しに戻したときだけ差しかえる） */
+setTimeout(() => { try { if (typeof resume28 !== "function") return; const r0 = resume28;
+  resume28 = function () { if (!RS37) return r0.apply(this, arguments); RS37 = false; resume28.t = Date.now();
+    setTimeout(() => { if (!N) return; const d = document.createElement("div"); d.className = "res28"; d.innerHTML = `<b>▶ 閉じる前の襲撃を、はじめから</b><small>途中で閉じた分は数えていない（💎・けがは襲撃の前のまま）</small>`;
+      document.body.appendChild(d); const go = () => { d.classList.add("out"); setTimeout(() => d.remove(), 600); }; setTimeout(go, 9000); document.addEventListener("pointerdown", go, { once: true }); }, 400); }; } catch (e) { console.error(e); } }, 0);
 
 /* lab3d30：企画チャットの試し場（lab/index.html）の3Dの魔物・勇者を取りこんだもの。手で直さず tools/import_lab3d.py で作り直す。
    形は lab/lite/ から種族ごとに、出てきたときに読む。fp30 の「絵を描く所」で window.__labMonDraw を呼ぶ。
