@@ -6080,13 +6080,18 @@ function raidBox(){
     if (eye >= 3) h += `<div class="hint">準備の分：攻撃×${fc.buff.atk.toFixed(2)}・体力×${fc.buff.hp.toFixed(2)}</div>`; }
   return h + `</div>`;
 }
+// 朝の「倒した ○」を夜の結果画面（raidResult15＝倒れた勇者の数）と同じ数え方にする。
+// rt版の夜はリアルタイム側が勇者を倒すので N.kills（1手の計算で倒したときだけ積む）にほとんど入らず、
+// 結果「2/2人を倒した」→朝「倒した 0」、「4/4」→「倒した 2」とずれていた（Q）。勇者の st を数えればどちらの夜でも合う
+{ const _en9k = endNight8; endNight8 = function (S0, N0) { const o = _en9k.apply(this, arguments);
+  try { if (o && N0 && N0.heroes && !N0.scout) o.kills = N0.heroes.filter(h => h.st === "dead").length; } catch (e) {} return o; }; }
 function repBox(){
   const r = lastRep; if (!r) return "";
   let h = `<div class="box lastres"><b>🌅 ${r.day}日目のふりかえり</b>`;
   if (r.raid && r.raid.rivalDown) h += `<div class="gold">🗡 因縁の${r.raid.rivalDown.map(x => esc(x.name)).join("・")}をついに倒した！（+${r.raid.rivalDown.reduce((a, x) => a + x.g, 0)}）</div>`;
   if (r.raid && !r.raid.lordDown && r.raid.escaped) h += `<div class="hint">逃げた勇者は名前を覚えて、また挑んでくる</div>`;
   if (r.scout) h += `<div>👣 昼の偵察：${r.scout.escaped ? `<span class="bad">${r.scout.escaped}人に逃げられた（次の襲撃は対策してくる）</span>` : `<span class="good">全員たおした（次の勇者は様子を知らない）</span>`}</div>`;
-  if (r.raid) h += `<div>${r.raid.lordDown ? '<span class="bad">主が倒れた…</span>' : `⚔ 襲撃をしのいだ！ 倒した <b>${r.raid.kills}</b>・逃げた ${r.raid.escaped}　<span class="gold">+${fmt8(r.raid.dp)}</span>`}</div>`;
+  if (r.raid) h += `<div>${r.raid.lordDown ? '<span class="bad">主が倒れた…</span>' : `⚔ 襲撃をしのいだ！ 倒した <b>${r.raid.kills}</b>・逃げた ${r.raid.escaped}　<span class="gold">+${fmt8(S.gain23 && S.gain23.n === S.raidNo ? S.gain23.v : r.raid.dp)}</span>`}</div>`;   /* 💎は結果の画面と同じ「実際に増えた分」（S.gain23）。前は夜の稼ぎに割合をかけ直した数で、結果「+1388」→朝「+1395」とずれた（Q） */
   h += `<div>💎 掘った <span class="gold">+${fmt8(r.dp)}</span>${r.mined.length ? `（${r.mined.length}体）` : ""}${r.trained.length ? `　⚔️ 鍛えた ${r.trained.length}体` : ""}</div>`;
   if (r.mas18 && r.mas18.length) h += `<div class="mas18l">${r.mas18.map(([m, k, n]) => `<span class="mas18">${esc(m.nick)} ${ROLEI18[k][0]}${ROLEI18[k][1]}${MAS22(n)}${n === 2 ? `　技「${TECH18[k][0]}」を覚えた！` : ""}</span>`).join("")}</div>`;
   if (r.lvups.length) h += `<div class="good" style="font-size:12px">⬆ ${[...new Set(r.lvups)].map(m => `${esc(m.nick)} Lv${m.lv}`).join("　")}</div>`;
@@ -6142,9 +6147,25 @@ function moveModal(){
 }
 
 // ---------- 店 ----------
+// 買った子の行き先：層に空きがなければ、主の間（コストが入れば）。前は層が満員だと、主の間が「コスト 0/32」で空いていても控えに回っていた（Q）。
+// おまかせの試算・並べ直し（bestRoom9 そのもの）は変えない：買ったとき・大物を呼んだときだけ（エージェントT）
+function buyRoom9(S0, sp, m){
+  const b = bestRoom9(S0, sp, m); if (b != null) return b;
+  try { if (typeof COST_ON31 !== "undefined" && COST_ON31) { const li = lordIdx(S0); if (li >= 0 && ok31(S0, li, m || { sp })) return li; } } catch (e) {}
+  return null;
+}
+// 配合で生まれた子の行き先：親（1体目）のいた部屋にコストが入ればそこ。入らなければ買ったときと同じ決め方（空きのある層→主の間→控え）。
+// 前はコストを見ずに親の部屋へ入れ、あとで上限ごえの並べ直し（fixCost31）で黙って第5層へ移っていた（Q）。ex：同時にいなくなる親（予告のとき）
+function mixHome9(S0, home, m, ex){
+  const h0 = m.home; m.home = null;
+  try { if (home != null && S0.path[home] && S0.path[home].kind === "den" && (typeof ok31 !== "function" || ok31(S0, home, m, ex))) return home; return buyRoom9(S0, m.sp, m); }
+  catch (e) { return home; } finally { m.home = h0; }
+}
+const homeName9 = i => i == null ? "🪑 控え（空きがない）" : S.path[i] && S.path[i].kind === "lord" ? "👑 主の間" : roomTitle(S, i);
 function shopFit(sp, o){
-  const b = bestRoom9(S, sp, o ? { sp, sk: o.sk || {}, lv: 1, evos: 0, plus: 0, quirk: "brave", exp: 0 } : undefined);   /* 買ったときと同じ見積もりで（スキル込み） */
-  return `<div class="fits">${S.floors.map((F, f) => `<span class="fit">B${f + 1}${MOOD_FACE(moodTheme7(sp, F.theme))}</span>`).join("")}</div><div class="hint fitto">${b == null ? '<span class="bad">空きなし→控え</span>' : `→ ${esc(roomTitle(S, b))} B${floorOf(S, b) + 1} ${MOOD_FACE(moodAt(S, sp, b))}`}</div><div class="hint">${prefText(sp)}</div>`;
+  const b = buyRoom9(S, sp, o ? { sp, sk: o.sk || {}, lv: 1, evos: 0, plus: 0, quirk: "brave", exp: 0 } : { sp });   /* 買ったときと同じ見積もりで（スキル込み） */
+  const lord = b != null && S.path[b] && S.path[b].kind === "lord";
+  return `<div class="fits">${S.floors.map((F, f) => `<span class="fit">B${f + 1}${MOOD_FACE(moodTheme7(sp, F.theme))}</span>`).join("")}</div><div class="hint fitto">${b == null ? '<span class="bad">空きなし→控え</span>' : lord ? "→ 👑 主の間（層に空きがない）" : `→ ${esc(roomTitle(S, b))} B${floorOf(S, b) + 1} ${MOOD_FACE(moodAt(S, sp, b))}`}</div><div class="hint">${prefText(sp)}</div>`;
 }
 function shopModal(){
   return `<h2>🛒 魔物を呼ぶ</h2><div class="hint">毎朝入れかわる。同じ種族でもスキルが違う。買った子はおまかせで空いている部屋に住む</div>
@@ -6170,10 +6191,20 @@ function digModal(){
   return h + `<div class="pk"><button data-a="close">やめる</button><button class="main" data-a="dig3" ${ok ? "" : "disabled"}>⛏ 掘る</button></div>`;
 }
 // ---------- 主 ----------
+// 回復のボタン。💎が足りないと払える分だけ回るので、そのときは「全回復」と書かない（Q：「全回復💎138」で61→199/300しか戻らなかった）。
+// 足りないときは「回復（💎○で+○）」の1つだけにする（半分・全部の両方に同じ値段が並ぶと、どちらを押しても同じで迷う）
+function healBtns9(){
+  const mx = lordMax5(S), hp = S.lord.hp, half = Math.max(0, Math.round(mx * 0.5 - hp)), full = Math.max(0, mx - hp), dp = Math.max(0, Math.floor(S.dp));
+  const part = (a) => dp <= 0 ? `<button disabled>回復（💎が足りない）</button>` : `<button data-a="${a}">回復（💎${dp}で+${dp}）</button>`;
+  if (full <= 0) return `<button data-a="heal" disabled>体力は満タン</button>`;
+  if (half > 0 && dp < half) return part("healh28");
+  const hb = half > 0 ? `<button data-a="healh28">半分まで回復（💎${half}）</button>` : "";
+  return hb + (dp >= full ? `<button data-a="heal">全回復（💎${full}）</button>` : part("heal"));
+}
 function lordModal(){
   const M = metaOf8(S);
   return `<h2>👑 主（あなた）</h2><div class="card"><div class="big">${img("lord", lordTier(), "sp", "width:112px;height:112px")}</div><div>Lv${S.lord.lv}<br>体力 ${S.lord.hp}/${lordMax5(S)}<br>攻撃 ${lordAtk5(S)}${lordNight18(S).atk > lordAtk5(S) ? `<span class="good">（夜は${lordNight18(S).atk}）</span>` : ""}<br>🔰結界 ${lordNight18(S).ward}<div class="hint">倒れたら転生（魂は残る。<b>💎と魔物とダンジョンは消える</b>）。毎朝およそ2割回復。結界は襲撃ごとに張りなおし、先にダメージを吸う。魔物が強いほど結界も夜の攻撃も強くなる</div></div></div>
-    <div class="pk"><button data-a="healh28" ${S.lord.hp >= lordMax5(S) * 0.5 ? "disabled" : ""}>半分まで回復（💎${Math.max(0, Math.round(lordMax5(S) * 0.5 - S.lord.hp))}）</button><button data-a="heal" ${S.lord.hp >= lordMax5(S) ? "disabled" : ""}>全回復（💎${Math.min(S.dp, lordMax5(S) - S.lord.hp)}）</button><button data-a="train" ${S.dp < train5Cost(S) ? "disabled" : ""}>鍛える ${train5Cost(S)}</button></div>
+    <div class="pk">${healBtns9()}<button data-a="train" ${S.dp < train5Cost(S) ? "disabled" : ""}>鍛える ${train5Cost(S)}</button></div>
     <div class="box">📜 契約：${CONTRACT_LEN9}日のあいだダンジョンを守りきる。${CONTRACT_LEN9}日目の夜に最後の大襲撃が来る</div>
     <div class="hint">👻魂 ${M.souls}（タイトルの🔮主に刻むで使う）</div>
     <div class="box">しのいだ襲撃 <b class="gold">${S.raidsWon || 0}</b>回・転生${M.runs}回</div>
@@ -6310,7 +6341,7 @@ document.addEventListener("click", ev => {
     case "nestpick": { const k = d.v, at = PICKSEL11.indexOf(k); if (at >= 0) PICKSEL11.splice(at, 1); else if (PICKSEL11.length < (typeof mixPickMax19 === "function" ? mixPickMax19() : 2)) PICKSEL11.push(k); else toast(`選べるのは${typeof mixPickMax19 === "function" ? mixPickMax19() : 2}つまで`); } break;
     case "nestgo": { PICK11 = d.v === "auto" ? null : PICKSEL11.slice(); modal = null; }
     // fallthrough
-    case "nestmix_do": { const res = residents5(S, roomSel); if (res.length >= 2) { const r = mix7(S, res[0].id, res[1].id); if (r) { r.m.home = roomSel; queue.push({ k: "egg", ...r }); toast(`${r.inherit.length ? "受け継いだ：" + r.inherit.map(k => SK11[k].icon + SK11[k].name).join("・") + "　" : ""}${r.extra ? "新しく：" + SK11[r.extra].icon + SK11[r.extra].name : ""}`); save(); nextStage(); return; } } } break;
+    case "nestmix_do": { const res = residents5(S, roomSel); if (res.length >= 2) { const r = mix7(S, res[0].id, res[1].id); if (r) { r.m.home = mixHome9(S, roomSel, r.m); queue.push({ k: "egg", ...r }); toast(`${r.inherit.length ? "受け継いだ：" + r.inherit.map(k => SK11[k].icon + SK11[k].name).join("・") + "　" : ""}${r.extra ? "新しく：" + SK11[r.extra].icon + SK11[r.extra].name : ""}`); save(); nextStage(); return; } } } break;
     case "move": movePick = +d.id; modal = moveModal; break;
     case "moveto": { const m = S.mons.find(o => o.id === movePick), i = +d.v; if (!m) break; if (placeIn9(S, m, i)) { toast(`${m.nick}を${roomTitle(S, i)}へ`); modal = null; save(); } else { modal = null; roomSel = roomOpen = i; caveFloor = floorOf(S, i); addPick = m.id; } } break;
     case "dig": digSel = { mode: "main", theme: null, fac: "mine", corr: 2, at: null }; modal = digModal; break;
@@ -6330,13 +6361,13 @@ document.addEventListener("click", ev => {
     case "corrx": if (extendCorr11(S, roomSel)) { toast("🚶 通路をのばした"); CV.sig = ""; save(); } else toast("のばせない（DP不足か、最長）"); break;
     case "forget": { const m = S.mons.find(o => o.id === +d.id); if (m && forgetSkill10(S, m.id, d.v)) { m.skFullNote = null; toast(`${m.nick}は${SK11[d.v].name}を忘れた`); save(); } } break;
     case "shop": modal = shopModal; break;
-    case "buy": { const m = buy5(S, +d.v); if (m) { sfx16("coin"); m.home = null; m.home = bestRoom9(S, m.sp, m); toast(`${m.nick}（${monName5(m)}）が来た！${m.home == null ? "（控え）" : "→" + roomTitle(S, m.home)}`); save(); } } break;
+    case "buy": { const m = buy5(S, +d.v); if (m) { sfx16("coin"); m.home = null; m.home = buyRoom9(S, m.sp, m); toast(`${m.nick}（${monName5(m)}）が来た！${m.home == null ? "（控え）" : S.path[m.home].kind === "lord" ? "→ 👑 主の間" : "→" + roomTitle(S, m.home)}`); save(); } } break;
     case "reroll": if (reroll5(S)) save(); break;
     case "mixsel": MX = []; modal = mixSelModal; break;
     case "mixpick": { const id = +d.id, k = MX.indexOf(id); if (k >= 0) MX.splice(k, 1); else { MX.push(id); if (MX.length > 2) MX.shift(); } } break;
     case "mixask": case "mixsel2": { const a = S.mons.find(m => m.id === MX[0]), b = S.mons.find(m => m.id === MX[1]); if (a && b && mixPreview7(S, a, b).ok) { PICKSEL11 = []; modal = mixSkillModal; } } break;
     case "mixgo": { sfx16("hatch"); PICK11 = d.v === "auto" ? null : PICKSEL11.slice(); const a = S.mons.find(m => m.id === MX[0]); const home = a ? a.home : null; const r = mix7(S, MX[0], MX[1]); if (!r) { const A = S.mons.find(m => m.id === MX[0]), B = S.mons.find(m => m.id === MX[1]), p = A && B && typeof mixPreview7 === "function" ? mixPreview7(S, A, B) : null; { const why = (p && p.why) || "条件をみたしていない（Lvが足りないかも）"; toast(`配合できない：${why}`); try { banner19(`<small>🥚 配合できない</small><i>${why}</i>`, "", 2200); } catch (e) {} } break; } modal = null;
-      if (r) { const b = r.m; if (home != null && S.path[home] && S.path[home].kind !== "lord") b.home = home; MX = []; queue.push({ k: "egg", ...r }); toast(`${r.inherit.length ? "受け継いだ：" + r.inherit.map(k => SK11[k].icon + SK11[k].name).join("・") + "　" : ""}${r.extra ? "新しく：" + SK11[r.extra].icon + SK11[r.extra].name : ""}`); save(); nextStage(); return; } } break;
+      if (r) { const b = r.m; b.home = mixHome9(S, home, b); MX = []; queue.push({ k: "egg", ...r }); toast(`${r.inherit.length ? "受け継いだ：" + r.inherit.map(k => SK11[k].icon + SK11[k].name).join("・") + "　" : ""}${r.extra ? "新しく：" + SK11[r.extra].icon + SK11[r.extra].name : ""}`); save(); nextStage(); return; } } break;
     case "release": { const id = +d.id, m = S.mons.find(o => o.id === id); modal = () => `<h2>${m.nick}を逃がす？</h2><div class="quote">「${esc(formOf(m)[2].down)}」</div><div class="pk"><button class="main" data-a="release2" data-id="${id}">逃がす</button><button data-a="close">やめる</button></div>`; } break;
     case "release2": { const m = S.mons.find(o => o.id === +d.id); if (m && m.eq19) unequip19(S, m); } release5(S, +d.id); modal = null; save(); break;
     case "lord": modal = lordModal; break;
@@ -6690,14 +6721,20 @@ function altarScreen(){
       <div class="hint">刻印は転生しても残る。魂は主が倒れたとき（または転生したとき）、しのいだ襲撃の数だけもらえる</div></div></div>`;
 }
 
+// 生まれる子の予告：Lvは強いほうの親と同じ、進化はそのLvで決まる（bal28 の breed5 と同じ決め方）。
+// 前は1つ目の姿の名前（「→ ゴーレム」）を出していて、Lv10で生まれた「迷宮の巨神」と食いちがった（Q・エージェントT）
+function mixKid11(A, B, sp) { const D = MON[sp], lv = Math.max(A ? A.lv : 1, B ? B.lv : 1); let ev = lv >= EVO_LV5[1] ? 2 : lv >= EVO_LV5[0] ? 1 : 0;
+  [A, B].forEach(m => { if (m && m.sp === sp) ev = Math.max(ev, m.evos || 0); }); ev = Math.min(ev, D.forms.length - 1);
+  return { sp, lv, evos: ev, name: D.forms[ev][0], cost: typeof cost31 === "function" && typeof COST_ON31 !== "undefined" && COST_ON31 ? cost31(sp) : null }; }
 // ---------- 配合の画面：作れるものが一目で分かる。1タップで配合 ----------
 function mixScreen(){
   const L = mixList11(S), known = sp => S.dex.includes(sp);
   const row = o => { const A = o.a, B = o.b, child = o.special ? o.k : o.x;
     const face = (sp, m) => m ? simg23(m, m.evos, "sp", "width:36px;height:36px") : `<span class="ghost">${img(sp, 0, "sp", "width:36px;height:36px")}</span>`;
-    const res = o.special && !known(child) ? `<span class="q">？</span>` : img(child, 0, "sp", "width:40px;height:40px");
-    const name = o.special ? (known(child) ? MON[child].forms[0][0] : "？？？") : `${MON[child].forms[0][0]}+${Math.floor(((A.plus || 0) + (B.plus || 0)) / 2) + 1}`;
-    const risk = [A, B].some(m => m && (m.evos || 0) > 0), tag = o.st === "ok" ? `<button class="${risk ? "" : "main"}" data-a="mixdo" data-v="${o.special ? "h:" + o.k : "s:" + o.x}">🥚 配合</button>` : o.st === "lv" ? `<span class="hint" style="white-space:nowrap">両方Lv${o.need}で作れる<br>${[A, B].filter(Boolean).map(m => m.lv >= o.need ? `<span class="good">Lv${m.lv}✔</span>` : `Lv${m.lv}（あと${o.need - m.lv}）`).join("・")}</span>` : `<span class="hint">あと<b>${MON[A ? o.y : o.x].forms[0][0]}</b>がいれば</span>`;
+    const K = mixKid11(A, B, child);
+    const res = o.special && !known(child) ? `<span class="q">？</span>` : img(child, K.evos, "sp", "width:40px;height:40px");
+    const name = (o.special ? (known(child) ? K.name : "？？？") : `${K.name}+${Math.floor((((A && A.plus) || 0) + ((B && B.plus) || 0)) / 2) + 1}`) + (K.cost != null && (!o.special || known(child)) ? ` <small class="c37">コスト${K.cost}</small>` : "");
+    const risk = [A, B].some(m => m && (m.evos || 0) > 0), tag = o.st === "ok" ? `<button class="${risk ? "" : "main"}" data-a="mixdo" data-v="${o.special ? "h:" + o.k : "s:" + o.x}">🥚 配合</button>` : o.st === "lv" ? `<span class="hint mxh">両方Lv${o.need}で作れる<br>${[A, B].filter(Boolean).map(m => m.lv >= o.need ? `<span class="good">✔</span>` : `あとLv${o.need - m.lv}`).join("・")}</span>` : `<span class="hint mxh">あと<b>${MON[A ? o.y : o.x].forms[0][0]}</b><br>がいれば</span>`;   /* 横画面で右の文字が切れていた（「Lv1（あと4）・Lv…」）ので短く2行に（エージェントT） */
     return `<div class="mixrow ${o.st}">${face(o.x, A)}<b>＋</b>${face(o.y, B)}<b>→</b>${res}<div class="tx"><b>${name}</b>${o.special ? '<small class="gold">新しい種族</small>' : '<small>同じ種族で強く</small>'}${risk && o.st === "ok" ? '<small class="bad">⚠ 進化した子が消える</small>' : ""}</div>${tag}</div>`; };   /* ⚠ は名前の下に（ボタンの横に置いたら名前が縦1列に潰れた） */
   const rk = o => [o.a, o.b].some(m => m && (m.evos || 0) > 0) ? 1 : 0, ok = L.filter(o => o.st === "ok").sort((a, b) => rk(a) - rk(b)), rest = L.filter(o => o.st !== "ok");
   return `<h2>🥚 配合</h2><div class="hint">2体がいなくなり、1体の子が生まれる。子は親のスキルを受け継ぎ（おまかせ）、新しく1つ増える</div>
@@ -7483,7 +7520,7 @@ document.addEventListener("click", ev => {
 { const _oc2 = openChest19; openChest19 = function (S, c) { if (c.kind !== "lvall") return _oc2(S, c); if (!S.mons.length) return _oc2(S, c);
   return { text: "👑 覚醒", sub: "Lv+3 する子を1体えらんでね", sp: null, feed: 1, awaken: true, evos: [] }; }; }
 
-const VER20 = "層138／No.350（11/25 00:49）";
+const VER20 = "層139／No.350（11/25 00:49）";
 // ================= proto20：ダンジョンを見る画面と、配置する画面を分ける =================
 // ・ダンジョン画面：洞窟を大きく。部屋をタップ → 部屋ボード（全画面）
 // ・🧭育成：育てる→稼ぐ／守るの流れで見る。卒業Lv・毎朝おまかせ
@@ -7562,7 +7599,7 @@ function growPage20() {
   h += `<details class="adv20"><summary>⚙ 設定</summary>
     <div class="lane20"><div class="lh"><b>🎓 卒業のきまり</b><span class="hint">このLvまでは、まず訓練</span></div><div class="chips20">${[3, 5, 7, 10].map(v => `<button class="chip20 ${C.gradLv === v ? "on" : ""}" data-a="gl20" data-v="${v}">Lv${v}</button>`).join("")}<button class="chip20 ${!C.gradLv ? "on" : ""}" data-a="gl20" data-v="0">おまかせ</button></div><div class="hint">いま：Lv${thr}までは訓練、Lv${thr + 1}から得意の部屋へ</div></div>
     <div class="chips20"><button class="chip20 ${C.daily ? "on" : ""}" data-a="af19d">🌅 毎朝おまかせ ${C.daily ? "ON" : "OFF"}</button><button class="chip20" data-a="af19open">⚙️ こまかい設定</button></div></details>`;
-  return h + `</div>${sheet20()}<div class="bar20"><button data-a="pgback">◀ ダンジョン</button><button class="main" data-a="af19go" ${moves || busy ? "" : "disabled"}>🪄 おまかせで並べる${busy ? "<small>試算中…</small>" : moves ? `<small>${moves}体が動く</small>` : "<small>いまがいちばん</small>"}</button></div>`;
+  return h + `</div>${sheet20()}<div class="bar20"><button data-a="pgback">◀ ダンジョン</button><button class="main" data-a="af19go">🪄 おまかせで並べる${busy ? "<small>押すと試す</small>" /* 裏の先回りが終わる前。「試算中…」のままだと、後半は何分も消えず押せないように見えた（Q） */ : moves ? `<small>${moves}体が動く</small>` : `<small>いまがいちばん${(z => z ? `<br>💤${z}体は休み中` : "")(S.mons.filter(m => m.rest > 0).length)}</small>`}</button></div>`;   /* 「いまがいちばん」でも押せる（押すと、なぜ動かさないか＝休み中・📌固定の数が出る）。前は灰色で、空いた部屋があるのに理由が分からなかった（Q・エージェントT） */
 }
 // 部屋の設備タブでは、役目の枠を出さない
 let noRoles20 = false;
@@ -13927,6 +13964,14 @@ document.addEventListener("click", ev => { const b = ev.target.closest && ev.tar
   if (a === "nm30ok") { const m = S.mons.find(o => o.id === +b.dataset.v), i = document.getElementById("nm30in"), v = i ? i.value.trim().slice(0, 8) : ""; if (m && v) { m.nick = v; m.named30 = 1; try { save(); toast(`✏ 名前を「${v}」にした`); } catch (e) {} } modal = () => monCard(m.id); render(); } }, true);
 // 前のセーブで、ほかの種族の名前（狼に「ホネ」など）がついている子は、一度だけ種族に合う名前に直す（自分でつけた名前はそのまま）
 applySave = (prev => function () { const r = prev.apply(this, arguments); try { if (S && S.mons && !S.nm30fix) { S.nm30fix = 1; const all = {}; Object.keys(NAMES30).forEach(k => NAMES30[k].forEach(n => { (all[n] = all[n] || []).push(k); })); const used = new Set(S.mons.map(m => m.nick)); S.mons.forEach(m => { if (m.named30) return; const ks = all[m.nick]; if (ks && !ks.includes(nameKind30(m.sp))) { used.delete(m.nick); m.nick = name30(m.sp, used); used.add(m.nick); } }); } } catch (e) {} return r; })(applySave);
+/* 生きている子どうしで名前がかぶらないように（エージェントT 11/29夜。Q：1日目の3体のうち2体が「ペコ」、後半に「ギギ」が3体）。
+   newMon5 は S.mons にいる子の名前を避けるが、始めの3体（S.mons に入る前に続けて作る）・保管庫から連れてきた子（名前を引き継ぐ）・配合の子などはすり抜けていた。
+   そこで昼の画面を描くたびに見て、かぶっていたら、あとから来た子（id が大きい方）を種族に合う別の名前にする。自分でつけた名前（named30）は変えない。夜のあいだは名札が変わらないよう触らない */
+function dedupe30(S0) { if (!S0 || !S0.mons || S0.sim23) return 0; const seen = new Set(), used = new Set(S0.mons.map(m => m.nick)); let n = 0;
+  S0.mons.slice().sort((a, b) => (b.named30 ? 1 : 0) - (a.named30 ? 1 : 0) || (a.id || 0) - (b.id || 0)).forEach(m => { if (!seen.has(m.nick)) { seen.add(m.nick); return; } if (m.named30) return;
+    const nn = name30(m.sp, used); m.nick = nn; used.add(nn); seen.add(nn); n++; });
+  return n; }
+{ const _r = render; render = function () { try { if (typeof S !== "undefined" && S && !N && dedupe30(S)) save(); } catch (e) {} return _r.apply(this, arguments); }; }
 
 // ================= pact30：縛り（本人「難しさを選べるとよい。何を難しくするかを選べるとよし」）。重い縛りほど魂が多い =================
 const P30 = [
@@ -14758,6 +14803,33 @@ function fpOpen30(){
       if (hit) need = Math.max(need, top - E[1]); }); } } catch (e) {}
     OVH.lf36 = (OVH.lf36 || 0) + (need - (OVH.lf36 || 0)) * Math.min(1, dt * (need > (OVH.lf36 || 0) ? 6 : 1.5)); const L = OVH.lf36; if (L < 0.02) return E;
     const k = Math.min(0.45, L / 20); return [E[0] + (T[0] - E[0]) * k, E[1] + L, E[2] + (T[2] - E[2]) * k]; };   /* 上げたぶん、見たい所へ寄せて（真上寄り）手前の子をまたぐ */
+  /* SEE_ON37（企画 11/29夜「竜の翼が勇者を隠す」。エージェントS）：夜の俯瞰で、大きい子（SIZE30 が 1.6 以上）がカメラと「見たい所・勇者」の間に入ったら、
+     その子を半透明（SEEA37）にする。カメラから見たい所・各勇者の胸へ線を引き、その線が大きい子の体の広がり（lab3d30 の __labExt37：翼をふくむ。
+     向きに合わせた楕円の柱）を通るかを見る。勇者のすぐ手前（0.6m）は見ない（となりに立つだけで薄くなる）。カメラが見ているのがその子自身なら薄くしない。
+     濃さはなめらかに（薄くなるのは速く、戻るのはゆっくり）。描く順番：薄い子は、ほかを全部描いたあとに2回目で描く（先に描くと、うしろの勇者が奥行きで消える） */
+  const SEE_ON37 = false;   /* スイッチ：作業中 false。window.__see37=true/false で試せる */
+  const SEEA37 = 0.4;   /* 薄くしたときの濃さ（0.35〜0.5 の間。0.4 で勇者の色と動きがはっきり見え、竜の形も残る） */
+  let SEEP37 = 0;   /* 魔物を描く回：0＝ふつうの子（1回目）、1＝薄い子（2回目） */
+  /* UIFIX37（11/29夜 Q のテストプレー。エージェントS）：(a) 倒れた魔物の名札が体のない所に残る (b) 勇者の吹き出しが上の帯（残り・早送り中）に重なる */
+  const UIFIX37_ = false;   /* スイッチ：作業中 false。window.__uifix37=true/false で試せる */
+  let UIFIX37 = UIFIX37_;   /* 名札を描くたびに決め直す（下の TOPR の所） */
+  const TOPR37 = { t: -1e9, r: [] }, topR37 = (lc, now) => { if (now - TOPR37.t < 400) return TOPR37.r; TOPR37.t = now;   /* 帯の場所は 0.4秒ごとに測り直す（毎コマ測ると、画面の組み直しを待たせて重い） */
+    try { const c = lc.getBoundingClientRect(); TOPR37.r = [wrap.querySelector(".ncs30"), document.getElementById("ff30")].filter(e => e && e.isConnected && !e.hidden && e.style.display !== "none").map(e => e.getBoundingClientRect()).filter(b => b.width > 0 && b.height > 0).map(b => [b.left - c.left - 4, b.top - c.top - 2, b.width + 8, b.height + 4]); } catch (e) { TOPR37.r = []; }
+    return TOPR37.r; };
+  const see37 = (E, T, now) => { const OVH = window.__ovh30, on = window.__see37 != null ? !!window.__see37 : SEE_ON37; if (!on || !OVH || !window.__labExt37) return false; let any = false;
+    try { const SZ = window.__labSize || {}, c0 = Math.max(0, curRoom - 1), c1 = Math.min(n - 1, curRoom + 1), PT = [[T[0], T[1], T[2], 1]];
+      for (let i = c0; i <= c1; i++) { const R = rooms[i]; (R.acts || []).forEach(h => { if (h.hero && !h.hide && h.al30 !== 0) PT.push([h.x, R.Y + floorY(R, h.x, h.z) + 0.9, R.Z + h.z, 0]); }); }
+      for (let i = c0; i <= c1; i++) { const R = rooms[i]; (R.acts || []).forEach(a => { if (a.hero || a.hide || a.al30 === 0 || (SZ[a.sp] || 0) < 1.6) { a.see37 = 1; return; }
+        const X = window.__labExt37(a.sp); let hit = false;
+        if (X) { const ax = a.x, az = R.Z + a.z, y0 = R.Y + floorY(R, a.x, a.z) + (a.y || 0), ya = y0 + 0.4, y1 = y0 + X.h, cy = Math.cos(a.r || 0), sy = Math.sin(a.r || 0);
+          const inB = (px, pz) => { const dx = px - ax, dz = pz - az, lx = (dx * cy - dz * sy) / X.hx, lz = (dx * sy + dz * cy) / X.hz; return lx * lx + lz * lz < 1; };   /* 体の向きにそろえた楕円（翼は横に広い） */
+          for (const p of PT) { if (p[3] && inB(p[0], p[2])) continue;
+            const L = Math.hypot(p[0] - E[0], p[1] - E[1], p[2] - E[2]) || 1, tE = 1 - Math.min(0.5, 0.6 / L);
+            for (let k = 1; k <= 12 && !hit; k++) { const t = tE * k / 12, py = E[1] + (p[1] - E[1]) * t; if (py > ya && py < y1 && inB(E[0] + (p[0] - E[0]) * t, E[2] + (p[2] - E[2]) * t)) hit = true; }
+            if (hit) break; } }
+        const dt = Math.min(0.2, Math.max(0, (now - (a.see37t || now)) / 1000)), v = a.see37 == null ? 1 : a.see37, goal = hit ? SEEA37 : 1; a.see37t = now;
+        a.see37 = v + (goal - v) * Math.min(1, dt * (hit ? 6 : 2.5)); if (!hit && a.see37 > 0.985) a.see37 = 1; if (a.see37 < 0.99) any = true; }); } } catch (e) {}
+    return any; };
   const camYaw30 = (by, tq, now, OVH) => { try { if (typeof N === "undefined" || !N || OVH.free) { OVH.yo30 = 0; return by; } const Rm = rooms.reduce((b, R) => Math.abs(R.Y - tq[1]) < Math.abs(b.Y - tq[1]) ? R : b, rooms[0]); if (!Rm || Rm.classic) return by; const F = layerField(Rm);
       const open = yy => { let n = 0; for (let d = 1.2; d <= 6; d += 0.6) { const x = tq[0] - Math.sin(yy) * d, z = tq[2] + Math.cos(yy) * d - Rm.Z; if (F.f(x, z) < 0.6) n++; } return n; };
       if (!OVH.yc30 || now > OVH.yc30) { OVH.yc30 = now + 400; const cur = OVH.yo30 || 0; if (open(by + cur) > 0) { let best = cur, bn = open(by + cur); for (const o of [0, 0.5, -0.5, 1.0, -1.0, 1.5, -1.5, 2.2, -2.2, 3.14]) { const k = open(by + o); if (k < bn) { bn = k; best = o; } if (!k) break; } OVH.yt30 = best; } else if (open(by) === 0) OVH.yt30 = 0; }
@@ -14876,10 +14948,11 @@ function fpOpen30(){
       else { gl.uniform3f(PB.U("C"), tp.x, tp.y, tp.z); gl.uniform4f(PB.U("Q"), -1.4, 1.1, 2.8, 2.2); }
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); });
     if (window.__labBakeStep) try { window.__labBakeStep({ gl, PB, PM, budget: 8 }); } catch (e) { window.__labErr = "bake " + e; }   /* 重いとき用の「3Dから焼いた絵」を、1コマ8msまで少しずつ焼く（lab3d30。エージェントO） */
-    for (let i = Math.max(0, curRoom - 1); i <= Math.min(n - 1, curRoom + 1); i++) { const R = rooms[i];
-      if (!window.__labNoSign) { const d = Math.hypot(R.sx - P.x, R.Z + R.sz - P.z); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texOf(R.sign)); gl.uniform1i(PB.U("tx"), 0); gl.uniform1f(PB.U("FL"), 0); gl.uniform4f(PB.U("UR"), 0, 0, 1, 1); gl.uniform1f(PB.U("LB"), 0.55 + 0.6 * Math.exp(-d / 6));
+    const SEE37 = see37(EYE, TGT0, now); SEEP37 = 0;   /* SEE_ON37：薄くする大きい子があれば、魔物を2回に分けて描く（下の drawActs37 を2回呼ぶ） */
+    const drawActs37 = () => { for (let i = Math.max(0, curRoom - 1); i <= Math.min(n - 1, curRoom + 1); i++) { const R = rooms[i];
+      if (!window.__labNoSign && SEEP37 !== 1) { const d = Math.hypot(R.sx - P.x, R.Z + R.sz - P.z); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texOf(R.sign)); gl.uniform1i(PB.U("tx"), 0); gl.uniform1f(PB.U("FL"), 0); gl.uniform4f(PB.U("UR"), 0, 0, 1, 1); gl.uniform1f(PB.U("LB"), 0.55 + 0.6 * Math.exp(-d / 6));
         gl.uniform3f(PB.U("C"), R.sx, R.Y, R.Z + R.sz); gl.uniform3fv(PB.U("R"), Rr); gl.uniform4f(PB.U("Q"), -1.3, 0, 2.6, 1.95); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
-      (R.acts || []).forEach(a => { if (a.hide || a.al30 === 0) return; let o = dspr25(a.sp, a.evo); if (ROOMS_ON36 && (!o || !o.ok) && window.__labMonDraw) o = dspr25(/dragon/.test(a.sp) ? "dragon" : "goblin", 0); if (!o || !o.ok) return;   /* ROOMS_ON36（lab 11/29）：2Dの絵がない子（古竜など）も3Dで描く（大きさの目安だけ近い子の2Dを借りる） */
+      (R.acts || []).forEach(a => { if (a.hide || a.al30 === 0) return; if (SEE37 && ((a.see37 ?? 1) < 0.99) !== (SEEP37 === 1)) return;   /* 1回目は薄くない子だけ、2回目は薄い子だけ */ let o = dspr25(a.sp, a.evo); if (ROOMS_ON36 && (!o || !o.ok) && window.__labMonDraw) o = dspr25(/dragon/.test(a.sp) ? "dragon" : "goblin", 0); if (!o || !o.ok) return;   /* ROOMS_ON36（lab 11/29）：2Dの絵がない子（古竜など）も3Dで描く（大きさの目安だけ近い子の2Dを借りる） */
         /* 大きい種族はもっと大きく（ドラゴンが人の背丈くらいでがっかりした）。天井 6.6 の手前で止める */
         if (!a.mult) { const H0 = ((o.foot || 122) - (o.top || 0)) / (o.ppu || 36), q = Math.min(1, Math.max(0, (H0 - 2.2) / 2.4)), m0 = 1 + 0.55 * q * q * (3 - 2 * q); a.mult = Math.min(m0, 5.9 / H0); a.H = H0 * a.mult; }
         /* 置いた場所が壁や岩にかかっていたら、近くの入れる所へずらす（昼の配置は2Dの形なので3Dではめりこむことがあった） */
@@ -14917,16 +14990,18 @@ function fpOpen30(){
         if (a.kb) { const t = (now - a.kb.t0) / 420; if (t < 1) { const f = Math.sin(Math.min(1, t * 2.2) * Math.PI / 2) * (1 - t * 0.7); jx += a.kb.dx * f * a.kb.k; jz += a.kb.dz * f * a.kb.k; bob += a.kb.k > 1 ? 0.9 * Math.sin(t * Math.PI) : 0.12 * Math.sin(t * Math.PI); } else a.kb = null; }   /* 受ける側はふっとぶ */
         if (a.pit30) { const q = (now - a.pit30) / 1300; if (q >= 0 && q < 1) bob -= 1.3 * Math.sin(Math.min(1, q * 1.7) * Math.PI / 2) * (q < 0.6 ? 1 : (1 - q) / 0.4); else a.pit30 = 0; }   /* 落とし穴：沈んで、はい上がる */
         if (a.dis30) { const q = (now - a.dis30) / 1200; if (q >= 0 && q < 1) bob -= 0.35 * Math.sin(q * Math.PI); else a.dis30 = 0; }   /* 罠を外す：しゃがむ */
-        if (window.__labMonDraw && !window.__no3d30 && (!window.__lod30 || window.__lod30.lv < 2) && !(window.__lod30 && window.__lod30.lv === 1 && Math.hypot(wx - EYE[0], wz - EYE[2]) > 10)) { let done = false; if (a.m && !a.hero && !a.lord && a.ref !== a.m && a.m.sp) { a.ref = a.m; try { if (typeof wp30 === "function") wp30(a.m); } catch (e) {} }   /* 1匹ずつの武器の型と段（a.ref.wp30）を3Dに渡す。まだ武器のない子・使えない武器の子（前のセーブで剣の魔王）はここで決め直す */ try { done = window.__labMonDraw({ gl, PB, PM, EYE, VP, a, R, X: wx + jx, Y: R.Y + gy + (a.y || 0) + bob, Z: wz + jz, now }); } catch (e) { window.__labErr = "mon " + e; } if (done && window.__labBakeWant && ((typeof N !== "undefined" && N && !N.scout) || (window.__lod30 && window.__lod30.lv >= 1))) window.__labBakeWant({ gl, a, EYE, X: wx + jx, Y: R.Y + gy + (a.y || 0) + bob, Z: wz + jz }); if (done) return; }
-        else if (window.__labBakeDraw && !window.__no3d30) { if (a.m && !a.hero && !a.lord && a.ref !== a.m && a.m.sp) { a.ref = a.m; try { if (typeof wp30 === "function") wp30(a.m); } catch (e) {} } let ok = false; try { ok = window.__labBakeDraw({ gl, PB, EYE, Rr, a, X: wx + jx, Y: R.Y + gy + (a.y || 0) + bob, Z: wz + jz, LB: a.fl && now < a.fl ? 3.4 : 1 }); } catch (e) { window.__labErr = "bake " + e; } if (ok) return; }   /* 重くて2Dにするとき（LOD）は、3Dから焼いた絵で描く。焼けるまでは下の前の2Dの絵（本人 11/29「魔物も3Dから焼いた絵に」。エージェントO） */   /* 3Dの形がある種族は3Dで描く（lab3d30：企画チャットの試し場から取りこみ） */
+        if (window.__labMonDraw && !window.__no3d30 && (!window.__lod30 || window.__lod30.lv < 2) && !(window.__lod30 && window.__lod30.lv === 1 && Math.hypot(wx - EYE[0], wz - EYE[2]) > 10)) { let done = false; if (a.m && !a.hero && !a.lord && a.ref !== a.m && a.m.sp) { a.ref = a.m; try { if (typeof wp30 === "function") wp30(a.m); } catch (e) {} }   /* 1匹ずつの武器の型と段（a.ref.wp30）を3Dに渡す。まだ武器のない子・使えない武器の子（前のセーブで剣の魔王）はここで決め直す */ try { done = window.__labMonDraw({ gl, PB, PM, EYE, VP, a, R, X: wx + jx, Y: R.Y + gy + (a.y || 0) + bob, Z: wz + jz, now, see: SEEP37 === 1 ? a.see37 : 0 }); } catch (e) { window.__labErr = "mon " + e; } if (done && window.__labBakeWant && ((typeof N !== "undefined" && N && !N.scout) || (window.__lod30 && window.__lod30.lv >= 1))) window.__labBakeWant({ gl, a, EYE, X: wx + jx, Y: R.Y + gy + (a.y || 0) + bob, Z: wz + jz }); if (done) return; }
+        else if (window.__labBakeDraw && !window.__no3d30) { if (a.m && !a.hero && !a.lord && a.ref !== a.m && a.m.sp) { a.ref = a.m; try { if (typeof wp30 === "function") wp30(a.m); } catch (e) {} } let ok = false; try { ok = window.__labBakeDraw({ gl, PB, EYE, Rr, a, X: wx + jx, Y: R.Y + gy + (a.y || 0) + bob, Z: wz + jz, LB: a.fl && now < a.fl ? 3.4 : 1, see: SEEP37 === 1 ? a.see37 : 0 }); } catch (e) { window.__labErr = "bake " + e; } if (ok) return; }   /* 重くて2Dにするとき（LOD）は、3Dから焼いた絵で描く。焼けるまでは下の前の2Dの絵（本人 11/29「魔物も3Dから焼いた絵に」。エージェントO） */   /* 3Dの形がある種族は3Dで描く（lab3d30：企画チャットの試し場から取りこみ） */
         const br = a.walking || jobF ? 1 : 1 + 0.018 * Math.sin(now / 1000 * 2.3 + a.ph), k = (a.mult || 1) / ppu, w = cw / hs, h = ch / hs, x0 = fl2 ? 64 - ox - w : ox - 64, d = Math.hypot(wx - P.x, wz - P.z);
         gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texOf(im)); gl.uniform1i(PB.U("tx"), 0); gl.uniform1f(PB.U("OL"), im.__lin ? 1 : 0); gl.uniform2f(PB.U("TS"), 1 / im.width, 1 / im.height); gl.uniform1f(PB.U("FL"), fl2 ? 1 : 0); gl.uniform4f(PB.U("UR"), cx / im.width, cy / im.height, cw / im.width, ch / im.height); gl.uniform1f(PB.U("LB"), a.fl && now < a.fl ? 3.4 : 0.5 + 0.7 * Math.exp(-d / 7));
         gl.uniform3f(PB.U("C"), wx + jx, R.Y + gy + (a.y || 0) + (DHOV25[a.sp] ? 0.8 + 0.14 * Math.sin(now / 1000 * 2.6 + (a.ph || 0) * 7) : 0) + bob, wz + jz); { const vk = window.__ovh30 && window.__ovh30.big && !a.lord ? window.__ovh30.big : 1; gl.uniform4f(PB.U("Q"), x0 * k * vk, (foot - (oy + h)) * k * br * vk, w * k * vk, h * k * br * vk);
-          if (im.__lin && d < 14) { /* 厚みを出す（近くのキャラだけ。遠くは見えないので描かない＝軽くする）：絵を向いている側へ少しひねって、うしろに暗い層を重ねる（板に見えていた） */ const th = fl2 ? 0.42 : -0.42, cs = Math.cos(th), sn = Math.sin(th), R2 = [Rr[0] * cs - Rr[2] * sn, 0, Rr[0] * sn + Rr[2] * cs], F2 = [R2[2], 0, -R2[0]], dep = 0.13 * h * k * br * vk, NL = 3, C0 = [wx + jx, R.Y + gy + (a.y || 0) + (DHOV25[a.sp] ? 0.8 + 0.14 * Math.sin(now / 1000 * 2.6 + (a.ph || 0) * 7) : 0) + bob, wz + jz]; gl.uniform3fv(PB.U("R"), R2);
+          if (SEEP37 === 1) { gl.enable(gl.BLEND); gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA); gl.blendColor(0, 0, 0, a.see37); }   /* SEE_ON37：前の2Dの絵も薄く（厚みの層は重なって濃く見えるので描かない） */
+          if (im.__lin && d < 14 && SEEP37 !== 1) { /* 厚みを出す（近くのキャラだけ。遠くは見えないので描かない＝軽くする）：絵を向いている側へ少しひねって、うしろに暗い層を重ねる（板に見えていた） */ const th = fl2 ? 0.42 : -0.42, cs = Math.cos(th), sn = Math.sin(th), R2 = [Rr[0] * cs - Rr[2] * sn, 0, Rr[0] * sn + Rr[2] * cs], F2 = [R2[2], 0, -R2[0]], dep = 0.13 * h * k * br * vk, NL = 3, C0 = [wx + jx, R.Y + gy + (a.y || 0) + (DHOV25[a.sp] ? 0.8 + 0.14 * Math.sin(now / 1000 * 2.6 + (a.ph || 0) * 7) : 0) + bob, wz + jz]; gl.uniform3fv(PB.U("R"), R2);
             for (let j = NL; j >= 1; j--) { const t = dep * j / NL; gl.uniform1f(PB.U("DK"), j === NL ? 1.4 : 2.0); gl.uniform3f(PB.U("C"), C0[0] + F2[0] * t, C0[1], C0[2] + F2[2] * t); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
             gl.uniform1f(PB.U("DK"), 0); gl.uniform3f(PB.U("C"), C0[0], C0[1], C0[2]); }
-          else gl.uniform3fv(PB.U("R"), Rr); } gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.uniform3fv(PB.U("R"), Rr);
-        if (a.walking && (a.H || 0) > 3.6) { const st = Math.abs(Math.sin(a.dist * 1.4)); if (st > 0.97) SHK = Math.max(SHK, 0.09 * Math.min(1, (a.H - 3.6) / 1.6) * Math.exp(-d / 8)); }   /* 大きい子の足音で少しゆれる */ }); }
+          else gl.uniform3fv(PB.U("R"), Rr); } gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.uniform3fv(PB.U("R"), Rr); if (SEEP37 === 1) gl.disable(gl.BLEND);
+        if (a.walking && (a.H || 0) > 3.6) { const st = Math.abs(Math.sin(a.dist * 1.4)); if (st > 0.97) SHK = Math.max(SHK, 0.09 * Math.min(1, (a.H - 3.6) / 1.6) * Math.exp(-d / 8)); }   /* 大きい子の足音で少しゆれる */ }); } };
+    drawActs37(); if (SEE37) { SEEP37 = 1; try { drawActs37(); } finally { SEEP37 = 0; gl.disable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthFunc(gl.LESS); gl.colorMask(true, true, true, true); } }   /* 2回目：薄い子を最後に（うしろの勇者が先に描かれているので透けて見える） */
     // たいまつの火（足し算で光らせる）
     gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE); gl.depthMask(false); gl.uniform1f(PB.U("AM"), 1); gl.uniform1f(PB.U("FL"), 0); gl.uniform4f(PB.U("UR"), 0, 0, 1, 1); gl.activeTexture(gl.TEXTURE0); gl.uniform1f(PB.U("OL"), 0); gl.bindTexture(gl.TEXTURE_2D, texOf(FLAME)); gl.uniform1i(PB.U("tx"), 0); gl.uniform3fv(PB.U("R"), Rr);
     TORCH.forEach((t, j) => { const d2 = (t[0] - EYE[0]) ** 2 + (t[2] - EYE[2]) ** 2; if (d2 > 900) return; const fl = 0.85 + 0.15 * Math.sin(now / 1000 * 13 + j * 3.7); gl.uniform1f(PB.U("LB"), 1.2 * fl); gl.uniform3f(PB.U("C"), t[0], t[1] - 0.35, t[2]); gl.uniform4f(PB.U("Q"), -0.22, 0, 0.44, 0.75 * fl); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); });
@@ -14936,6 +15011,7 @@ function fpOpen30(){
       const tb = wrap.querySelector(".f26talk"); if (best && menu.hidden) { tb.hidden = false; if (tb.dataset.id != best.a.m.id) { tb.dataset.id = best.a.m.id; tb.textContent = `💬 ${best.a.m.nick || ""}に話しかける`; tb.onclick = () => monMenu(best.a, R, VW() / 2, VH() * 0.55); } } else tb.hidden = true; }
     // 名前の札（近くの子）。画面の外にいる子は、端に矢印
     { const lc = wrap.querySelector(".f26lab"), dp = Math.min(2, window.devicePixelRatio || 1); if (lc.width !== Math.round(VW() * dp)) { lc.width = Math.round(VW() * dp); lc.height = Math.round(VH() * dp); } const g = lc.getContext("2d"); g.setTransform(dp, 0, 0, dp, 0, 0); g.clearRect(0, 0, VW(), VH()); g.textAlign = "center"; g.font = "bold 12px system-ui,sans-serif"; const DOORS = window.__fpDoor26 = [], LBL = [], lfree = (x, y, w, h) => !LBL.some(r => x < r[0] + r[2] && x + w > r[0] && y < r[1] + r[3] && y + h > r[1]);   /* 名札どうしが重ならないように */
+      UIFIX37 = window.__uifix37 != null ? !!window.__uifix37 : UIFIX37_; const TOPR = UIFIX37 ? topR37(lc, now) : []; TOPR.forEach(r => LBL.push(r));   /* UIFIX37：上の帯（残り・早送り中）も「ふさがっている所」に入れて、名札がかぶらないように */
       const R = rooms[curRoom];
       ((R.props || {}).signs || []).forEach(q => { const d = Math.hypot(q.x - P.x, R.Z + q.z - P.z); if (d > 22 || d < 2.5) return; const s = toScr(q.x, R.Y + 3.4, R.Z + q.z); if (!s || s[1] < 40) return; g.save(); g.globalAlpha = Math.min(1, (22 - d) / 6); g.font = "bold 14px system-ui,sans-serif"; g.lineWidth = 3; g.strokeStyle = "rgba(20,12,6,.8)"; g.strokeText(q.t, s[0], s[1]); g.fillStyle = "#f3e2c0"; g.fillText(q.t, s[0], s[1]); g.restore(); });
       [[0, R.ZE + 1.2, curRoom < n - 1 ? "▼ 降り口（次の層へ）" : ""], [0, R.ZS - 0.6, curRoom > 0 ? "▲ 上の層へ" : ""]].forEach(([ex, ez, t]) => { if (!t) return; const pz = P.z - R.Z; if (t[0] === "▼" ? pz < ez + 1 : pz > ez - 1) return;   /* 通り過ぎた札は出さない（通路でふり返ると2枚重なった） */ const s = toScr(ex, R.Y + 1.4, R.Z + ez); if (s && s[0] > 0 && s[0] < VW() && s[1] > 40 && s[1] < VH()) { g.fillStyle = "rgba(255,200,110,.85)"; g.font = "bold 13px system-ui,sans-serif"; g.fillText(t, s[0], s[1]); LBL.push([s[0] - 50, s[1] - 14, 100, 18]); DOORS.push({ x: s[0], y: s[1] - 5, dir: t[0] === "▼" ? 1 : -1 }); } });   /* 出口の場所 */
@@ -14974,11 +15050,13 @@ function fpOpen30(){
       for (let j = CHIPS30.length - 1; j >= 0; j--) { const q = CHIPS30[j], t = (now - q.t) / 1000; if (t > 0.7) { CHIPS30.splice(j, 1); continue; } const s2 = toScr(q.x + q.vx * t, q.y + q.vy * t - 4.9 * t * t, q.z + q.vz * t); if (!s2) continue; g.fillStyle = q.sp ? `rgba(255,220,120,${1 - t / 0.7})` : `rgba(120,100,80,${1 - t / 0.7})`; const sz = q.sp ? 2.5 : 3.5; g.fillRect(s2[0] - sz / 2, s2[1] - sz / 2, sz, sz); }
       /* 夜：ダメージの数字・倒した印 */ if (FX30.f !== now) { FX30.f = now; drawFx(g, now); } if (FLAG30 && P.auto && P.auto.pt) { const sF = toScr(FLAG30.x, FLAG30.y + 0.05, FLAG30.z); if (sF) { const ph = (now - FLAG30.t) / 600, rr = 10 + 4 * Math.sin(ph * 3); g.strokeStyle = 'rgba(255,220,120,.9)'; g.lineWidth = 2; g.beginPath(); g.ellipse(sF[0], sF[1], rr * 1.6, rr * 0.6, 0, 0, 7); g.stroke(); g.fillStyle = '#ffd860'; g.font = 'bold 18px system-ui'; g.textAlign = 'center'; g.fillText('▼', sF[0], sF[1] - 14 - 4 * Math.abs(Math.sin(ph * 2))); } }   /* 歩いていく先の印 */
       const BX30 = [], free30 = (x, y, w, h) => { for (let k = 0; k < 5; k++) { if (!BX30.some(r => x < r[0] + r[2] && x + w > r[0] && y < r[1] + r[3] && y + h > r[1])) break; y -= h + 3; } BX30.push([x, y, w, h]); return y; };   /* 吹き出し・文字が重なって読めなかった（録画で発見）→ 重なる分だけ上へずらす */
-      POPS30.forEach(q => { const t = (now - q.t) / (q.life || 900); if (t > 1) return; const s = toScr(q.x, q.y + (q.cue ? Math.min(t, 0.15) * 1.5 : t * 0.8), q.z); if (!s) return; g.save(); g.globalAlpha = Math.min(1, (1 - t) * (q.cue ? 4 : 2)); if (q.cue) { g.font = "800 16px system-ui"; const w = g.measureText(q.txt).width + 18, x0 = s[0] - w / 2, y0 = free30(x0, s[1] - 20, w, 34), dy = y0 - (s[1] - 20); s[1] += dy; g.fillStyle = "rgba(20,12,8,.88)"; g.strokeStyle = q.col; g.lineWidth = 2; g.beginPath(); g.roundRect ? g.roundRect(x0, y0, w, 26, 9) : g.rect(x0, y0, w, 26); g.fill(); g.stroke(); g.beginPath(); g.moveTo(s[0] - 6, y0 + 26); g.lineTo(s[0], y0 + 33); g.lineTo(s[0] + 6, y0 + 26); g.fill(); g.fillStyle = q.col; g.textAlign = "center"; g.fillText(q.txt, s[0], y0 + 18); g.restore(); return; }   /* 駆け引きの声は吹き出しで、少し長く出す */ const low = !q.big && (q.num30 != null ? q.num30 < 15 : LOWPOP30.test(q.txt)); if (low) g.globalAlpha *= 0.62; const bz = 1 + 0.8 * Math.max(0, 1 - t * 6) + (q.bump ? 0.35 * Math.max(0, 1 - (now - q.bump) / 160) : 0), base = q.big === 2 ? 30 : q.big ? 24 : low ? 13 : 18; g.textAlign = "center"; g.font = `${low ? 700 : 900} ${Math.round(base * bz)}px system-ui`; { const fs = Math.round(base * bz), w = g.measureText(q.txt).width; s[1] = free30(s[0] - w / 2, s[1] - fs, w, fs) + fs; } g.lineWidth = 3; g.strokeStyle = "rgba(20,10,5,.85)"; g.fillStyle = q.col; g.strokeText(q.txt, s[0], s[1]); g.fillText(q.txt, s[0], s[1]); g.restore(); });
+      POPS30.forEach(q => { const t = (now - q.t) / (q.life || 900); if (t > 1) return; const s = toScr(q.x, q.y + (q.cue ? Math.min(t, 0.15) * 1.5 : t * 0.8), q.z); if (!s) return; g.save(); g.globalAlpha = Math.min(1, (1 - t) * (q.cue ? 4 : 2)); if (q.cue) { g.font = "800 16px system-ui"; const w = g.measureText(q.txt).width + 18, x0 = s[0] - w / 2; let y0 = free30(x0, s[1] - 20, w, 34);
+        if (UIFIX37) { const hit = (y, L) => L.some(r => x0 < r[0] + r[2] && x0 + w > r[0] && y < r[1] + r[3] && y + 34 > r[1]), bad = y => y < 2 || hit(y, TOPR);   /* UIFIX37：上へずらした吹き出しが、上の帯（残り・早送り中）や画面の外に出たら（Q のテストプレーで発見）、 */
+          if (bad(y0)) { BX30.pop(); y0 = Math.max(2, s[1] - 20); for (let k = 0; k < 8 && (bad(y0) || hit(y0, BX30)); k++) y0 += 37; BX30.push([x0, y0, w, 34]); } }   /* 下へ向かって空いた所に置き直す（ほかの吹き出しにも重ねない） */ const dy = y0 - (s[1] - 20); s[1] += dy; g.fillStyle = "rgba(20,12,8,.88)"; g.strokeStyle = q.col; g.lineWidth = 2; g.beginPath(); g.roundRect ? g.roundRect(x0, y0, w, 26, 9) : g.rect(x0, y0, w, 26); g.fill(); g.stroke(); g.beginPath(); g.moveTo(s[0] - 6, y0 + 26); g.lineTo(s[0], y0 + 33); g.lineTo(s[0] + 6, y0 + 26); g.fill(); g.fillStyle = q.col; g.textAlign = "center"; g.fillText(q.txt, s[0], y0 + 18); g.restore(); return; }   /* 駆け引きの声は吹き出しで、少し長く出す */ const low = !q.big && (q.num30 != null ? q.num30 < 15 : LOWPOP30.test(q.txt)); if (low) g.globalAlpha *= 0.62; const bz = 1 + 0.8 * Math.max(0, 1 - t * 6) + (q.bump ? 0.35 * Math.max(0, 1 - (now - q.bump) / 160) : 0), base = q.big === 2 ? 30 : q.big ? 24 : low ? 13 : 18; g.textAlign = "center"; g.font = `${low ? 700 : 900} ${Math.round(base * bz)}px system-ui`; { const fs = Math.round(base * bz), w = g.measureText(q.txt).width; s[1] = free30(s[0] - w / 2, s[1] - fs, w, fs) + fs; } g.lineWidth = 3; g.strokeStyle = "rgba(20,10,5,.85)"; g.fillStyle = q.col; g.strokeText(q.txt, s[0], s[1]); g.fillText(q.txt, s[0], s[1]); g.restore(); });
       for (let j = POPS30.length - 1; j >= 0; j--) if (now - POPS30[j].t > (POPS30[j].life || 900)) POPS30.splice(j, 1);
       g.font = "bold 12px system-ui,sans-serif";
-      (R.acts || []).slice().sort((p, q) => Math.hypot(p.x - P.x, R.Z + p.z - P.z) - Math.hypot(q.x - P.x, R.Z + q.z - P.z)).forEach(a => { if (!a.m) return; const wx = a.x, wz = R.Z + a.z, d = Math.hypot(wx - P.x, wz - P.z); const s = toScr(wx, R.Y + (a.y || 0) + (a.H || 2) + 0.45, wz);
-        if (s && s[0] > 0 && s[0] < VW() && s[1] > 40 && s[1] < VH()) { if (d > 22 || !los(wx, wz)) return; const t = (a.hero && ((a.h && a.h.loot > 0) || a.bag30) ? "💰" : "") + (a.m.nick || ""), w = g.measureText(t).width + 10; let ly = s[1]; for (let k = 0; k < 3 && !lfree(s[0] - w / 2, ly - 15, w, 18); k++) ly -= 19; if (!lfree(s[0] - w / 2, ly - 15, w, 18)) return; LBL.push([s[0] - w / 2, ly - 15, w, 18]); s[1] = ly; g.globalAlpha = Math.max(0.35, 1 - d / 22); g.fillStyle = "rgba(14,10,8,.7)"; g.fillRect(s[0] - w / 2, s[1] - 15, w, 18); g.fillStyle = "#e8f5d8"; g.fillText(t, s[0], s[1] - 2); g.globalAlpha = 1; }
+      (R.acts || []).slice().sort((p, q) => Math.hypot(p.x - P.x, R.Z + p.z - P.z) - Math.hypot(q.x - P.x, R.Z + q.z - P.z)).forEach(a => { if (!a.m) return; if (UIFIX37 && (a.hide || a.al30 === 0)) return;   /* UIFIX37：倒れて消えた子・別の所へ行った子の名札は出さない（体のない所に名札だけ残っていた。Q のテストプレーで発見） */ const wx = a.x, wz = R.Z + a.z, d = Math.hypot(wx - P.x, wz - P.z); const s = toScr(wx, R.Y + (a.y || 0) + (a.H || 2) + 0.45, wz);
+        if (s && s[0] > 0 && s[0] < VW() && s[1] > 40 && s[1] < VH()) { if (d > 22 || !los(wx, wz)) return; const t = (a.hero && ((a.h && a.h.loot > 0) || a.bag30) ? "💰" : "") + (a.m.nick || ""), w = g.measureText(t).width + 10; let ly = s[1]; for (let k = 0; k < 3 && !lfree(s[0] - w / 2, ly - 15, w, 18); k++) ly -= 19; if (!lfree(s[0] - w / 2, ly - 15, w, 18)) return; LBL.push([s[0] - w / 2, ly - 15, w, 18]); s[1] = ly; g.globalAlpha = Math.max(0.35, 1 - d / 22) * (UIFIX37 ? Math.min(1, a.al30 ?? 1) : 1);   /* 倒れて薄れていく子は、名札もいっしょに薄れる */ g.fillStyle = "rgba(14,10,8,.7)"; g.fillRect(s[0] - w / 2, s[1] - 15, w, 18); g.fillStyle = "#e8f5d8"; g.fillText(t, s[0], s[1] - 2); g.globalAlpha = 1; }
         else if (!window.__ovh30) { const ang = Math.atan2(wx - P.x, -(wz - P.z)) - P.yaw, a2 = Math.atan2(Math.sin(ang), Math.cos(ang)), sx0 = Math.sin(a2), sy0 = -Math.cos(a2), kk = Math.min((VW() / 2 - 26) / Math.max(0.01, Math.abs(sx0)), (VH() / 2 - 70) / Math.max(0.01, Math.abs(sy0))), x = VW() / 2 + sx0 * kk, y = VH() * 0.5 + sy0 * kk;   /* 画面のふちに寄せる（床の真ん中に浮いて見えた） */
           const mx = Math.max(22, Math.min(VW() - 22, x)); let my = Math.max(70, Math.min(VH() - 140, y)); for (let k = 0; k < 4 && !lfree(mx - 22, my - 12, 44, 32); k++) my += 30; const showN = lfree(mx - 22, my - 12, 44, 32); LBL.push([mx - 22, my - 12, 44, 32]);   /* 画面の外の子の印も、重なったらずらす */
           g.save(); g.globalAlpha = 0.8; g.translate(mx, my); g.rotate(a2); g.fillStyle = "#e8f5d8"; g.beginPath(); g.moveTo(0, -10); g.lineTo(7, 4); g.lineTo(-7, 4); g.closePath(); g.fill(); g.rotate(-a2); g.font = "10px system-ui,sans-serif"; if (showN) g.fillText(a.m.nick || "", 0, 16); g.restore(); } }); }
@@ -15140,7 +15218,9 @@ function fpOpen30(){
      勇者から join m 以内、または1手の計算で cell マス以内に来た魔物だけが加わる。一度加わった子は戦いが終わるまで抜けない。
      ほかの子は1手の計算どおり（近くで戦いがあれば寄ってくる）に歩いて、着いた順に加わる＝乱戦が小分けになる。window.__rtJoin30 で試せる（0で前と同じ） */
   const RTJ30 = { join: (typeof window !== "undefined" && window.__rtJoin30 != null) ? window.__rtJoin30 : 11, cell: 2 };
-  const rtJoin30 = (a, Hs, now) => { if (!RTJ30.join || a.lord) return true; if (a.rt30 && now - a.rt30 < 1500) return true; const M = a.M30; if (M && M.d30 != null && M.d30 <= RTJ30.cell) return true; return Hs.some(h => Math.hypot(h.x - a.x, h.z - a.z) < RTJ30.join); };
+  const rtJoin30 = (a, Hs, now) => { if (!RTJ30.join || a.lord) return true; if (a.rt30 && now - a.rt30 < 1500) return true; const M = a.M30;
+    if (typeof BRAWL_ON37 !== "undefined" && BRAWL_ON37) { if (M && M.d30 != null && M.d30 < 99 && M.c37 != null && N.t - M.c37 <= 1) return true; return Hs.some(h => Math.hypot(h.x - a.x, h.z - a.z) < BR37.join); }   /* BRAWL_ON37：向かうと決まった子（1手の計算で駆けつけている子）はすぐ加わる。ほかは勇者が近くに来たときだけ（night30 の BR37） */
+    if (M && M.d30 != null && M.d30 <= RTJ30.cell) return true; return Hs.some(h => Math.hypot(h.x - a.x, h.z - a.z) < RTJ30.join); };
   /* 層の中（入口・出口のトンネルと階段をのぞく）にいるか。主の間（classic）はどこでも */
   const inHall30 = (Rm, a) => Rm.classic || (a.z < 0.3 && a.z <= (Rm.ZS ?? 0) - 2 && a.z >= (Rm.ZE ?? -1e9) + 2);
   /* 歩いて向かう所を、戦いの場（inHall30）の中へ寄せる（エージェントI 11/29）。入口のマス（0行目）のまん中は z=0 で、線（z<0.2）のすぐそば。
@@ -15280,11 +15360,11 @@ function fpOpen30(){
    1日目のセーブ4で魔物5体が全部倒れ勇者は0人、セーブ0では主が倒れた（前は逆に、セーブ4で勇者2人が入口で全滅・魔物0体）。RTD30 を 0.55→1.0 にしたのは両方なので、勇者と魔物の傷の比はこれで決まる
    → RTD30=2.0 のあとで ×0.45（2回目・3回目は1へ近づける）。下の early30M（魔物の傷×1.2）と組で決めた。1日目（bot28_b 4・9、試練1）で×0.55・魔物×1.0 だと魔物5体中4〜5体が倒れた。
    ×0.4・魔物×1.3 で、勇者2人とも倒れ・魔物は5体中1〜4体。その間をとる。※セーブ0は2回目の契約なので、この倍率はかからない */
-function early30H() { try { const n = (S && S.raidNo) || 0, c = (S && S.contract && S.contract.lv) || 1; const H = (typeof window !== "undefined" && window.__e30H) || 0.45; return c > 1 || n >= 3 ? 1 : [H, H + (1 - H) * 0.33, H + (1 - H) * 0.67][n]; } catch (e) { return 1; } }   /* window.__e30H＝1回目の倍率で試せる（sim30 の E30H=数。エージェントJ） */
+function early30H() { try { const n = (S && S.raidNo) || 0, c = (S && S.contract && S.contract.lv) || 1; if (c <= 1 && !(typeof window !== "undefined" && window.__e30H) && typeof bal37early === "function") { const b = bal37early("eh", n); if (b != null) return b; }   /* BAL_ON37：難易度ごとの表（night30） */ const H =(typeof window !== "undefined" && window.__e30H) || 0.45; return c > 1 || n >= 3 ? 1 : [H, H + (1 - H) * 0.33, H + (1 - H) * 0.67][n]; } catch (e) { return 1; } }   /* window.__e30H＝1回目の倍率で試せる（sim30 の E30H=数。エージェントJ） */
 /* early30M：序盤3回だけ、魔物（主はのぞく）が勇者に与える傷の倍率（エージェントJ 11/29。まとめ役の目安「1日目は勇者が1〜2人倒れ、魔物も半分くらい倒れる」）。
    1回目が E、2回目・3回目はそこから1へ近づける。window.__e30M＝E で試せる（sim30 の E30M=数） */
 const E30M = 1.2;
-function early30M() { try { const n = (S && S.raidNo) || 0, c = (S && S.contract && S.contract.lv) || 1; if (c > 1 || n >= 3) return 1; const E = (typeof window !== "undefined" && window.__e30M) || E30M; return [E, 1 + (E - 1) * 0.6, 1 + (E - 1) * 0.3][n]; } catch (e) { return 1; } }
+function early30M() { try { const n = (S && S.raidNo) || 0, c = (S && S.contract && S.contract.lv) || 1; if (c <= 1 && !(typeof window !== "undefined" && window.__e30M) && typeof bal37early === "function") { const b = bal37early("em", n); if (b != null) return b; }   /* BAL_ON37：難易度ごとの表（night30。3回目より先まで書ける） */ if (c > 1 || n >= 3) return 1; const E = (typeof window !== "undefined" && window.__e30M) || E30M; return [E, 1 + (E - 1) * 0.6, 1 + (E - 1) * 0.3][n]; } catch (e) { return 1; } }
 const hm30 = (S, N, o, d, h) => { const p = N._rt30; N._rt30 = 1; try { hitMon5(S, N, o, Math.max(1, Math.round(d * early30H())), h); } finally { N._rt30 = p; } };
   const WZH30 = {
     job: a => (a && a.hero && a.h) ? a.h.job : null,
@@ -15484,7 +15564,7 @@ const hm30 = (S, N, o, d, h) => { const p = N._rt30; N._rt30 = 1; try { hitMon5(
           if (u.ring30) { if (now < u.ring30.until && u.ring30.t === T && dist(a, u.ring30) > 0.35) { gx = u.ring30.x; gz = u.ring30.z; } else u.ring30 = null; }   /* つかえて回りこむ（下の jam30） */   /* 交代で下がる */
           /* 群れで下がる：目の前で打ち合っていない子から、集まる所へ */ if (u.side === 1 && Rm.ret30 && !a.lord && !Hs.some(h => dist(h, a) < 2.2)) { const k = Ms.indexOf(a), an = k * 2.4; gx = Rm.ret30.x + Math.cos(an) * 0.9 * (k ? 1 : 0); gz = Rm.ret30.z + Math.sin(an) * 0.9 * (k ? 1 : 0); } }
         if (a.lord && gx != null) { const hx = a.hx ?? 0, hz = a.hz ?? -9, ddx = gx - hx, ddz = gz - hz, dl = Math.hypot(ddx, ddz); if (dl > 4.5) { gx = hx + ddx / dl * 4.5; gz = hz + ddz / dl * 4.5; } }   /* 主は玉座のそばを離れない（入口まで勇者を押し返して、階段の前で戦っていた：録画で発見） */
-        const sp = rtSpd(b) * (evd ? 2.2 : fleeH ? 1.5 : (gx != null && Math.hypot(gx - a.x, gz - a.z) > 2.5) ? 1.2 : 1) * (u.o.stuck > 0 ? 0.3 : 1) * (1 - (u.fat || 0) * 0.5) * (fl ? 0.6 : 1) * (u.zs30 || 1);
+        const sp = rtSpd(b) * (evd ? 2.2 : fleeH ? 1.5 : (gx != null && Math.hypot(gx - a.x, gz - a.z) > 2.5) ? 1.2 : 1) * (u.o.stuck > 0 ? 0.3 : 1) * (1 - (u.fat || 0) * 0.5) * (fl ? 0.6 : 1) * (u.zs30 || 1) * (typeof BRAWL_ON37 !== "undefined" && BRAWL_ON37 && u.side === 1 && !a.lord && T && !fl && dist(a, T) > 6 ? Math.max(1, Math.min(BR37.rush, 7 / Math.max(0.5, rtSpd(b)))) : 1);   /* BRAWL_ON37：駆けつける魔物は、遠いうちは速く走る（night30 の BR37）。毎秒7m（×1.2で8.4m＝道を駆ける速さ 8.5 と同じくらい）まで：前は足の速い子が毎秒12mをこえ、瞬間移動に見えた */
         let walked = false;
         if (evd) { /* よける：横へ跳ぶ（短いので道の計算はしない。跳ぶ先は立てる所だけ選んである） */ const mx = u.ev.x - a.x, mz = u.ev.z - a.z, ML = Math.hypot(mx, mz); if (ML > 0.05) { const st = Math.min(ML, sp * dt), ox = a.x, oz = a.z; step30(Rm, a, mx / ML * st, mz / ML * st); walked = Math.hypot(a.x - ox, a.z - oz) > 0.25 * dt; } }
         else if (gx != null && (u.ph !== "wind")) walked = rtGo30(Rm, nav, a, u, gx, gz, sp, dt, now, a.hero && Rm.zn30 && Rm.zn30.length && !fleeH ? OB.concat(WZ30.obs(Rm, a)) : (!a.hero && !a.lord && Rm.zn30 && Rm.zn30.some(q => q.side === 0) ? OB.concat(WZH30.obsM(Rm, a)) : OB), up);   /* 勇者は床に残ったものをよけて回り道（逃げるときは突っ切る） */
@@ -16216,6 +16296,29 @@ setInterval(() => { try { const w = document.getElementById("fp26"); if (!w) ret
 //  ・魔物は自分のマスにいて、近く（5マス以内）に勇者が来たら寄っていく。戦えるのは隣のマス（弓・魔法は3マス）だけ
 //  ・層の罠は、そのマスを踏んだときだけ効く
 const T30 = { aggro: 7, melee: 1, range: 3, lostP: 0.32 };   /* 魔物は遠くからでも駆けつける（戦いが少なかった） */
+/* BRAWL_ON37（エージェントR 11/30）：入口の乱戦を短くする（まとめ役の目安：層に入ったときの打ち合いは10秒以内）。
+   前は、戦いが始まると7マス（約30m）以内の魔物がみんな駆けつけ、1手の計算どおり1マスずつ（戦い中は1手1秒）順に着いて加わった。
+   後半の入口の層では、着くまでに5〜10秒、そのあいだ勇者は遠くの子を待つか手前の子と戦い、1回の乱戦が15〜30秒になっていた。
+   ・駆けつけるのは call マス以内の子だけ（自分の広間に勇者が入ってきた子・もう向かっている子はそのまま）。遠い子は持ち場で待ち、勇者が進んできたら次の戦いになる
+   ・向かうと決まった子は、すぐリアルタイムの戦いに入り、遠いうちは rush 倍の速さで駆ける（fp30 の rtJoin30・走る速さ）。向かっていない子が戦いに入るのは、勇者が join m まで来たときだけ
+   window.__br37 = {call, rush, join} で試せる */
+var BRAWL_ON37 = (typeof window !== "undefined" && window.__brawl37 != null) ? !!window.__brawl37 : false;
+const BR37 = Object.assign({ call: 3, rush: 2.0, join: 7 }, (typeof window !== "undefined" && window.__br37) || {});
+function br37call(N0, m, G, ph, inHall, bd, onRoute, D, pc) {
+  if (inHall) { m.c37 = N0.t; return true; }   /* 自分の広間に入ってきた勇者には、広間の全員でかかる（待ち伏せはそのまま） */
+  if (m.c37 != null && N0.t - m.c37 <= 2) { m.c37 = N0.t; return true; }   /* もう向かっている子は、途中でやめない */
+  if (bd <= BR37.call) { m.c37 = N0.t; return true; }
+  return false; }
+/* BAL_ON37（エージェントR 11/30）：むずかしいの釣り合い。遊ぶ人（Q）の通し：3日目は勇者2人が何もできずに全滅 → 6日目は勇者3人に魔物が全滅・主が瀕死 → 12日目に主が倒れて終わり。
+   bot（新しく始めて、昼はおまかせ・夜はリアルタイム）でも同じ崖が出た（1回目 勇者2/2倒れ・魔物0/6、2回目 勇者に魔物9/9倒され主が夜のあいだ0%）。
+   ・fame：むずかしいの勇者の強さの倍率（DIFF15[1].fame。前は2.0）
+   ・eh/em：序盤3回の傷の倍率（fp30 の early30H＝勇者が与える・early30M＝魔物が与える）を難易度ごとに。前はどの難易度も 勇者×0.45→0.63→0.82・魔物×1.2→1.12→1.06
+   window.__bal37v = {fame, eh:{難易度:[3つ]}, em:{…}} で試せる */
+var BAL_ON37 = (typeof window !== "undefined" && window.__bal37 != null) ? !!window.__bal37 : false;
+const BAL37 = Object.assign({ fame: 2.0, eh: { 0: [0.45, 0.63, 0.82], 1: [0.45, 0.63, 0.82] }, em: { 0: [1.2, 1.12, 1.06], 1: [1.2, 1.12, 1.06] } }, (typeof window !== "undefined" && window.__bal37v) || {});
+if (BAL_ON37) { try { DIFF15[1].fame = BAL37.fame; } catch (e) {} }
+/* 序盤の倍率（n＝何回目の襲撃、0から）。表の長さより先は1。表にない難易度（試練〜）は null＝fp30 のいつもの式 */
+function bal37early(k, n) { if (!BAL_ON37) return null; try { const d = (S && S.diff) || 0, T = BAL37[k][d]; return T ? (n < T.length ? T[n] : 1) : null; } catch (e) { return null; } }
 // 部屋の手前の罠（R.trap24）は層の中のマスへ移したので、通路（階段）の計算からは外す
 trapPow10 = (prev => function (S0, N0, i) { const R = S0.path[i]; if (!R || !R.trap24 || !R.trap24.length) return prev.apply(this, arguments); const sv = R.trap24; R.trap24 = []; try { return prev.apply(this, arguments); } finally { R.trap24 = sv; } })(trapPow10);
 function path30(S0, N0, h, i) { const G = g30(S0, i), mid = (G.W - 1) >> 1, main = bfs30(G, [mid, 0], [mid, G.H - 1]) || [[mid, 0], [mid, G.H - 1]], on = new Set(main.map(c => c[0] + "," + c[1])), rnd = N0.rnd || Math.random;
@@ -16259,7 +16362,8 @@ stepNight5 = (prev => function (S0, N0) {
     const onRoute = ph >= 0 && (hs || []).some(h => h.p30 && h.p30.path.some(c => HC[c[1] * G.W + c[0]] === ph));   /* 勇者の通り道にない広間の子は、待たずに迎え撃ちに出る */
     const gate30 = best && !best.flee && best.p30 && best.p30.i === best.pos && best.p30.k < 4;   /* 入口すぐ（層に入って4マス）では戦いを始めない */
     const inHall = ph >= 0 && (hs || []).some(h => h.c30 && HC[h.c30[1] * G.W + h.c30[0]] === ph), near = best && !gate30 && (!onRoute ? bd <= T30.aggro : ph >= 0 ? inHall || distTo[best.id][pc[1] * G.W + pc[0]] <= Math.max(1, reach) : distTo[best.id][pc[1] * G.W + pc[0]] <= 2 + reach);   /* となりの広間の子も、騒ぎを聞いて4マスまで駆けつける */
-    const nearF = near || (best && !gate30 && N0.fight30 && N0.fight30[m.pos] && bd <= T30.aggro);   /* 同じ層で仲間が戦っていたら、7マスまで駆けつける（離れた所で棒立ちしていた） */
+    let nearF = near || (best && !gate30 && N0.fight30 && N0.fight30[m.pos] && bd <= T30.aggro);   /* 同じ層で仲間が戦っていたら、7マスまで駆けつける（離れた所で棒立ちしていた） */
+    if (BRAWL_ON37 && nearF && best) nearF = br37call(N0, m, G, ph, inHall, bd, onRoute, distTo[best.id], pc);   /* BRAWL_ON37：駆けつけるのは近くの子だけ（下の br37call） */
     if (inHall && !m.amb30) { m.amb30 = 1; (N0.amb30 = N0.amb30 || {})[m.pos] = 1; (hs || []).forEach(h => { if (h.c30 && HC[h.c30[1] * G.W + h.c30[0]] === ph && !h.ambd30) { h.ambd30 = 1; h.amb30 = 3; } }); }   /* 奇襲：広間に踏みこんだ勇者は、はじめの3手のあいだ大きく傷つく */   /* 勇者が持ち場の近くまで来たら襲う。入口の細い道まで追いかけていかない */
     if (best && !nearF && (m.c30[0] !== pc[0] || m.c30[1] !== pc[1]) && !(m.sleep > 0)) { const D = g30dist(G, pc[0], pc[1]); const nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => [m.c30[0] + a, m.c30[1] + b]).filter(q => g30at(G, q[0], q[1])).sort((p, q) => D[p[1] * G.W + p[0]] - D[q[1] * G.W + q[0]])[0]; if (nb) m.c30 = nb; bd = distTo[best.id][m.c30[1] * G.W + m.c30[0]]; }
     if (best && nearF && bd > reach && bd <= T30.aggro && !(m.sleep > 0)) { const D = distTo[best.id]; const occ = q => N0.mons.some(o2 => o2 !== m && !o2.down && o2.pos === m.pos && o2.c30 && o2.c30[0] === q[0] && o2.c30[1] === q[1]); const crowd = q => N0.mons.filter(o2 => o2 !== m && !o2.down && o2.pos === m.pos && o2.c30 && o2.c30[0] === q[0] && o2.c30[1] === q[1]).length; const nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => [m.c30[0] + a, m.c30[1] + b]).filter(q => g30at(G, q[0], q[1]) && D[q[1] * G.W + q[0]] < bd && crowd(q) < (inHall ? 3 : 2)).sort((p, q) => D[p[1] * G.W + p[0]] - D[q[1] * G.W + q[0]])[0]; if (nb) { m.c30 = nb; bd--; } }   /* 1マスに1体：細い道では前後の2体しか届かない。広間なら四方から囲める */
@@ -16288,7 +16392,9 @@ stepNight5 = (prev => function (S0, N0) {
   return r; })(stepNight5);
 
 /* 囲み：2体以上にかこまれた勇者は、1体ふえるごとに受けるダメージ+20%。細い道では囲めないので、広間で戦うほど有利 */
-hurtHero5 = (prev => function (S0, N0, h, d, killer) { if (h && h.flank30 >= 2 && d > 0) d = Math.round(d * (1 + 0.4 * (h.flank30 - 1))); if (h && h.amb30 > 0 && d > 0) d = Math.round(d * 1.6); return prev.call(this, S0, N0, h, d, killer); })(hurtHero5);
+/* BAL_ON37：リアルタイムの一撃（N0._rt30）には1手の「囲み」を掛けない。リアルタイムは体の向きで横×1.3・背中×1.6 を自分で決めているので二重になり、
+   勇者が2人の夜（1回目の襲撃）ほど入口で囲まれて一撃が2倍以上になり、何もできずに溶けていた（3人になると急に崩れない＝2回目で崖） */
+hurtHero5 = (prev => function (S0, N0, h, d, killer) { if (h && h.flank30 >= 2 && d > 0 && !(BAL_ON37 && N0 && N0._rt30)) d =Math.round(d * (1 + 0.4 * (h.flank30 - 1))); if (h && h.amb30 > 0 && d > 0) d = Math.round(d * 1.6); return prev.call(this, S0, N0, h, d, killer); })(hurtHero5);
 
 /* マスごとの広間の番号（広間でなければ -1）。形が変わったら作り直す */
 function hallMap30(G) { if (G._hm30 && G._hm30.c === G.c) return G._hm30.m; const m = new Int16Array(G.W * G.H).fill(-1); let id = 0; for (let y = 0; y < G.H; y++) for (let x = 0; x < G.W; x++) { if (g30at(G, x, y) !== 2 || m[y * G.W + x] >= 0) continue; const q = [[x, y]]; m[y * G.W + x] = id; while (q.length) { const [cx, cy] = q.pop(); [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => { const nx = cx + dx, ny = cy + dy; if (g30at(G, nx, ny) === 2 && m[ny * G.W + nx] < 0) { m[ny * G.W + nx] = id; q.push([nx, ny]); } }); } id++; } G._hm30 = { c: G.c, m }; return m; }
@@ -16684,7 +16790,7 @@ function hxCouncil30(S0, N0) { const X = hxN30(N0), LI = typeof lordIdx === "fun
     /* 進むか退くか：みんなの体力・回復役がいるか・どこまで来たか・何人やられたか・ボスがいるか（ボスは退かない）
        エージェントF：さらに「見えている魔物の強さ（勝てない相手からは引く）」「回復の残り（僧侶の手当ては使うほど効きが落ちる）」「主の間が近いか（近ければ押し切る）」を足した。決めた理由をひとこと言う */
     const pr = mem.find(o => o.sk && o.sk.heal && o.hp > o.max * 0.4), healT = pr ? 0.35 * Math.pow(0.85, pr.hc23 || 0) : 0,
-      tr = hxThreat30(S0, N0, i, M) / Math.max(1, all.reduce((a, o) => a + hxPow30(o), 0)), thrT = HX30.thrW * (tr > 2 ? 0.8 : tr > 1.2 ? 0.45 : tr > 0.7 ? 0.15 : 0),
+      tr = hxThreat30(S0, N0, i, M) / Math.max(1, all.reduce((a, o) => a + hxPow30(o), 0)), thrT = HX30.thrW * (tr > 2 ? 0.8 : tr > 1.2 ? 0.45 : tr > 0.7 ? 0.15 : 0) * (typeof BAL_ON37 !== "undefined" && BAL_ON37 && lost === 0 && !N0.mons.some(m => m.pos === i && m.down && !m._h30) ? 0.4 : 1),   /* BAL_ON37（エージェントR 11/30）：その層でまだ誰も倒れていない（魔物も勇者も）うちは、強さで引く重みを4割に。前は最初の一当てでひとりが傷つくと、まだ戦っていない魔物まで数えて「勝てない」と全員で引き返し、一度も倒さず倒されずに夜が20秒で終わった（Q：late30 #0） */
       lordT = LI > 0 && i >= LI - 1 ? 0.3 + (hxOpen30(g30(S0, i), M, M.exit[0], M.exit[1]) ? 0.1 : 0) : 0,
       gm = all.find(o => o.glory30 && !o.boss && hxAlive30(o)), perT = gm ? HX30.perW : 0,   /* 性格：手柄好きがいれば（けがをした本人でも）押す。用心深い子の「戻ろう」で引く向きは入れない（本物の夜で、2人の隊が入ってすぐ・主の間の手前で引き返し、見せ場がなくなった：SEED=2・3） */
       base = hpR + 0.25 * depth - 0.55 * lost + (boss ? 1 : 0) + (mem.length >= 2 ? 0.1 : -0.1) + (rnd() - 0.5) * 0.2, press = base + healT - thrT + lordT + perT;
@@ -16973,7 +17079,7 @@ ${p} .top{min-height:0!important}`;
 .pgb20>*{flex:1 1 100%!important;margin:0!important}.pgb20>.lane20{flex:1 1 calc(50% - 4px)!important;min-width:0;padding:4px 6px!important}
 .pgb20 .tok20{min-height:0!important}.combo19 small{display:none}
 .pg20 .gh20{display:none}.ghb27{margin:0 0 4px!important}.ghb27 button{padding:4px 8px!important;min-height:0!important}
-.col20{display:flex!important;flex-direction:row!important;flex-wrap:wrap;gap:4px;align-items:flex-start;padding:5px!important}
+.col20{display:flex!important;flex-direction:row!important;flex-wrap:wrap;gap:4px;align-items:flex-start;align-content:flex-start;padding:5px!important}/* align-content：「📚育てる」の列が右の列と同じ高さにのびると、折り返した行が上下にばらけていた（既定の stretch）。上に詰める（エージェントT） */
 .col20>h4,.col20>.cr20{flex:1 1 100%;margin:0!important}
 .col20>.mini20{flex:0 0 auto;width:auto!important;margin:0!important}
 .inv25top{flex-wrap:nowrap!important;padding:4px 8px!important;gap:10px!important;min-height:0!important;align-items:center}
@@ -17720,6 +17826,114 @@ try { new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if 
   .buy23 .y30r{max-height:none;overflow:visible;align-items:flex-start;text-align:left}
 }`; document.head.appendChild(st); })();
 
+/* ================= prep37：歩く画面だけで遊ぶときの「襲撃の前の1枚」と「朝のふりかえり1枚」（エージェントT 11/29夜） =================
+   Q のテストプレー：昼を歩く画面だけで遊ぶようになって（main30 で「🗺 見下ろしへ」を隠した）、2Dの画面にある
+   「危ない度（🔴 8回中7回 主が倒れる）」「🛡迎え撃つ準備」「主を鍛える」と、朝の「ふりかえり」（倒した・盗まれた・地図・次の勇者）が一度も目に入らない。
+   右下の「⚔ 迎え撃つ」は確認なしで夜が始まり、むずかしい6日目に🔴のまま壊滅しても気づけなかった。
+   ・⚔迎え撃つを押したら、危ない度・準備4つ・主（回復・鍛える）・「迎え撃つ」を1枚に出す（横画面で1画面に収める。文字は少なく）
+   ・襲撃の夜が明けて結果の画面を閉じ、歩く画面に戻ったら、ふりかえりを短く1枚：倒した・逃げた・盗まれた・地図・次の勇者
+   中身の計算（危ない度 danger23・準備 prep23・回復 healBtns9・鍛える train）は2Dの画面と同じものを使う。押したときの処理も同じ（document で受けている） */
+var PREP_ON37 = true;   /* false：前のまま（⚔を押すとすぐ夜、朝は結果の画面だけ） */
+const PREPNM37 = { feast: ["ごちそう", "体力+20%"], arrow: ["矢", "狙う子+40%"], trap: ["罠", "威力+60%"], ward: ["結界", "主を守る"] };
+function prepSheet37() {
+  const fc = forecast9(S), n = fc.jobs.length + (fc.boss ? 1 : 0);
+  let v = null; try { v = danger23(); } catch (e) { console.error(e); }
+  const D = v ? DNG23[v.lv] : null;
+  const dl = v ? `<div class="p37d l${v.lv}"><b>${D[0]} ${D[1]}</b><span>${v.downs ? `${v.n || 8}回ためすと${v.downs}回 主が倒れる` : v.lord ? `${v.n || 8}回ためすと${v.lord}回 主が傷つく${v.left != null ? `（体力 残り約${Math.max(1, Math.round(v.left * 10))}割）` : ""}` : esc(v.why || D[2])}</span>${v.stale27 ? "<small>⏳ 計算しなおし中…</small>" : ""}</div>`
+    : `<div class="p37d"><b>⏳ 危ない度を計算中…</b></div>`;
+  let adv = ""; try { if (v && !v.stale27 && v.lv >= 2) adv = advice23(v); } catch (e) {}   /* 「💡 ためしてみると：🔮結界→🟠」（危ないときだけ。裏で計算して、出たら描き直す） */
+  const P = prepOf23(S);
+  const pr = Object.keys(PREP23).map(k => { const d = PREP23[k], c = prepCost23(S, k), on = !!P[k], nm = PREPNM37[k] || [d[1], ""];
+    return `<button class="${on ? "on" : ""}" data-a="prep23" data-v="${k}" ${!on && S.dp < c ? "disabled" : ""}><b>${d[0]}${nm[0]}</b><small>${nm[1]}</small><i>${on ? "✓ 準備した" : "💎" + fmt8(c)}</i></button>`; }).join("");
+  const tc = train5Cost(S);
+  return `<div class="p37"><h2>⚔ 今夜 勇者${n}人${fc.boss ? '<span class="bad">＋名のある勇者</span>' : ""}<span class="p37dp">💎${fmt8(S.dp)}</span></h2>${dl}${adv ? `<div class="p37a">${adv}</div>` : ""}
+    <div class="p37g">${pr}</div>
+    <div class="p37l"><span>👑 主 Lv${S.lord.lv}　体力 <b>${S.lord.hp}/${lordMax5(S)}</b></span>${healBtns9()}<button data-a="train" ${S.dp < tc ? "disabled" : ""}>⬆ 鍛える 💎${fmt8(tc)}</button></div>
+    <div class="p37f"><button data-a="close">やめる</button><button class="main" data-a="go37">⚔ 迎え撃つ</button></div></div>`;
+}
+/* 右下の「⚔ 迎え撃つ」（main30 の .dm30）を押したら、すぐ夜にせず上の1枚を出す。チュートリアル中はそのまま */
+document.addEventListener("click", ev => { if (!PREP_ON37) return; const b = ev.target.closest && ev.target.closest('#fp26 .dm30 [data-d="nextday"]'); if (!b || !S || N || modal) return;
+  let raid = false; try { raid = isRaid9(S); } catch (e) {} if (!raid || (typeof tutOn === "function" && tutOn()) || S.ended || S.contractDone) return;
+  ev.stopImmediatePropagation(); ev.preventDefault(); modal = prepSheet37; render(); }, true);
+/* 1枚の「⚔ 迎え撃つ」：nextDay を直接よぶ（2Dの「迎え撃つ」を押す道は、窓を閉じた直後0.45秒のタップ止め（画面の切りかわり）に止められて夜が始まらなかった） */
+document.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest('[data-a="go37"]'); if (!b || !S || N) return; ev.stopImmediatePropagation(); ev.preventDefault();
+  modal = null; page20 = null; roomSel = roomOpen = null; nextDay(); }, true);
+/* 「💡 ためしてみると」は裏の計算が終わっても窓が開いていると描き直さない（fix27）ので、ここで見て描き直す */
+{ let sig37 = ""; setInterval(() => { try { if (modal !== prepSheet37) { sig37 = ""; return; } const s = dng23.key + "|" + (adv23 && adv23.key) + "|" + (DJ27 ? 1 : 0); if (sig37 && s !== sig37) render(); sig37 = s; } catch (e) {} }, 700); }
+
+/* ---------- 朝のふりかえり（襲撃の夜のあとだけ）。2Dの repBox と raidBox から、大事なものだけ ---------- */
+let REC37 = null;
+{ const _er = endRaid; endRaid = function () { const sc = !!(N && N.scout); const r = _er.apply(this, arguments);
+  try { if (!sc && S && !S.ended && lastRep && lastRep.raid && !lastRep.raid.lordDown && stage && stage.k === "result") { const st = stage, R = S.runaway23;
+      REC37 = { kills: st.kills || 0, total: st.total || 0, esc: st.esc || 0, stolen: (st.stolen || 0) + (R && R.lost && st.esc ? R.lost : 0), map: st.map || 0, rival: (lastRep.raid.rivalDown || []).map(x => x.name) }; } } catch (e) { console.error(e); }
+  return r; }; }
+function recap37(R) {
+  const dr = daysToRaid9(S), fc = dr != null ? forecast9(S) : null, n = fc ? fc.jobs.length + (fc.boss ? 1 : 0) : 0, rest = S.mons.filter(m => restLeft9(S, m)).length;
+  const c = (ic, t, v, bad) => `<div class="${bad ? "bad" : ""}"><small>${ic} ${t}</small><b>${v}</b></div>`;
+  return `<div class="p37 p37m"><h2>🌅 ${S.day}日目の朝</h2>
+    <div class="p37r">${c("⚔", "倒した", `${R.kills}/${R.total}`)}${c("🏃", "逃げた", R.esc, R.esc)}${c("💰", "盗まれた", R.stolen ? "-" + fmt8(R.stolen) : "0", R.stolen)}${c("🗺", "地図", R.map ? `+${R.map}部屋 知られた` : "守った", R.map)}</div>
+    ${R.rival.length ? `<div class="gold">🗡 因縁の${R.rival.map(esc).join("・")}を倒した</div>` : ""}${R.esc ? `<div class="hint">逃げた勇者は名前を覚えて、また来る</div>` : ""}${rest ? `<div class="hint">💤 けがで休み ${rest}体（寝床ならすぐ治る）</div>` : ""}
+    ${fc ? `<div class="p37n">⏭ 次の襲撃：${S.day + dr}日目（あと${dr}日）・勇者${n}人${fc.boss ? '<span class="bad">＋名のある勇者</span>' : ""}</div>` : ""}
+    <div class="p37f"><button class="main" data-a="close">OK</button></div></div>`;
+}
+/* 結果・朝の収穫・進化などが全部終わって、歩く画面に戻ってから出す（重ねない） */
+setInterval(() => { try { if (!PREP_ON37 || !REC37 || !S || N || title || modal || (typeof stage !== "undefined" && stage) || (typeof queue !== "undefined" && queue.length)) return;
+  if (document.querySelector(".kk25ov,.buy23") || !document.getElementById("fp26") || document.body.classList.contains("pan30") || S.ended || S.contractDone) return;
+  const R = REC37; REC37 = null; modal = () => recap37(R); render(); } catch (e) { console.error(e); } }, 500);
+
+/* ---------- 店（Q）：横画面で、いちばん大事な「💎で呼ぶ」が下に貼った「閉じる」の帯に隠れていた（中身が少しだけ長く、スクロールに気づかない）。札にコストの数字もなかった ----------
+   ・「閉じる」は見出しの右に移す（下の帯をなくす）。「💎で呼ぶ」は「📌残す」より上に
+   ・札の★の下に「コスト○」。置けないときは「空きなし」でなく「空きが足りない」（約束の言い方） */
+shopModal = (prev => function () { let h = prev.apply(this, arguments); try {
+  const ci = h.lastIndexOf('<button data-a="close">閉じる</button>'); if (ci > 0) h = h.slice(0, ci) + h.slice(ci + '<button data-a="close">閉じる</button>'.length);
+  h = h.replace("<h2>🛒 魔物を呼ぶ</h2>", '<h2 class="sh37">🛒 魔物を呼ぶ<button data-a="close">✕ 閉じる</button></h2>');
+  if (typeof COST_ON31 !== "undefined" && COST_ON31) { let i = 0; h = h.replace(/(<div class="gold">★\d+<\/div>)/g, m => { const o = (S.shop || [])[i++]; return o ? m + `<div class="cst37">コスト${cost31(o.sp)}</div>` : m; }); }
+  h = h.replace(/空きなし→控え/g, "空きが足りない→控え");
+} catch (e) { console.error(e); } return h; })(shopModal);
+
+/* ---------- ダンジョン（2Dの上の帯）：「👁 歩く」が2つ並んでいた（fp26 と fp30 が同じボタンを足す）。2つ目を消す。
+   その分の幅で「B1 土の洞」の右はしが「⛏ 掘る」に食われなくなる（Q） ---------- */
+caveShell = (prev => function () { let h = prev.apply(this, arguments); try { const t = '<button class="d3t fp26go" data-a="fp26">👁 歩く</button>', i = h.indexOf(t), j = i >= 0 ? h.indexOf(t, i + t.length) : -1; if (j >= 0) h = h.slice(0, j) + h.slice(j + t.length); } catch (e) {} return h; })(caveShell);
+
+/* ---------- 配合（Q）：予告を、実際に生まれる姿・住む所で ----------
+   確認の窓の「子は○○のいた部屋に住む」を、「子：迷宮の巨神 Lv10・コスト6 → 第5層に住む」に（コストが入らない部屋は予告しない。ui9 の mixHome9 と同じ決め方） */
+mixConfirm = (prev => function () { let h = prev.apply(this, arguments); try { const A = S.mons.find(m => m.id === MX[0]), B = S.mons.find(m => m.id === MX[1]); if (!A || !B) return h;
+  const p = mixPreview7(S, A, B); if (!p || !p.sp) return h; const K = mixKid11(A, B, p.sp), unk = p.special && !S.dex.includes(p.sp);
+  const to = mixHome9(S, A.home != null ? A.home : B.home, { sp: p.sp, lv: K.lv, evos: K.evos, sk: {}, plus: 0 }, [A, B]);
+  h = h.replace(/子は[^<]*のいた部屋に住む/, `子：<b>${unk ? "？？？" : esc(K.name)}</b> Lv${K.lv}${K.cost != null ? `・コスト${K.cost}` : ""} → <b>${esc(homeName9(to))}</b>に住む`); } catch (e) { console.error(e); } return h; })(mixConfirm);
+/* 生まれた画面・大物が来た画面に、どこに住むか。大物（big37）は「やってきたのは…」 */
+eggStage = (prev => function (e) { let h = prev.apply(this, arguments); try { if (!e || !e.m || !stage || stage.step < 3) return h;
+  const line = `<div class="egh37">🏠 ${esc(homeName9(e.m.home))}に住む${typeof cost31 === "function" && COST_ON31 ? `（コスト${cost31(e.m)}）` : ""}</div>`;
+  const q = h.indexOf('<div class="quote">'); h = q >= 0 ? h.slice(0, q) + line + h.slice(q) : h.replace('<button class="main" data-a="stagenext"', line + '<button class="main" data-a="stagenext"');
+  if (e.big37) h = h.replace("生まれたのは…", "📯 やってきたのは…"); } catch (er) { console.error(er); } return h; })(eggStage);
+/* 図鑑：札の右上と、くわしい画面の見出しにコストの数字（HANDOFF 16時半「魔物の札にもコストの数字」） */
+dexModal = (prev => function () { let h = prev.apply(this, arguments); try { if (typeof COST_ON31 === "undefined" || !COST_ON31) return h;
+  h = h.replace(/(<div class="dexc [^"]*" data-a="dexsp" data-v="(\w+)">)/g, (m, a, k) => `${a}<i class="dc37">${cost31(k)}</i>`);
+  if (DX && MON[DX]) { const i = h.indexOf("</h2>"); if (i > 0) h = h.slice(0, i) + ` <span class="cost31">コスト${cost31(DX)}</span>` + h.slice(i); } } catch (e) { console.error(e); } return h; })(dexModal);
+
+{ const st = document.createElement("style"); st.textContent = `
+.egh37{font-size:14px;color:#ffe2a8;background:#3a2a14;border:1px solid #8a6a3a;border-radius:8px;padding:3px 10px;margin:4px 0;display:inline-block}
+.mixrow .c37{display:inline;font-size:10.5px;color:#ffe2a8;opacity:.9;margin-left:4px;font-weight:400}
+.dexc{position:relative}.dexc .dc37{position:absolute;right:3px;top:2px;font-style:normal;font-size:10px;color:#ffe2a8;background:#000a;border-radius:4px;padding:0 4px;line-height:14px;z-index:2}
+.mixrow>.hint.mxh{max-width:none!important;white-space:nowrap;flex:0 0 auto;text-align:right;line-height:1.3}
+.mbox h2.sh37{display:flex!important;align-items:center;gap:8px}.mbox h2.sh37>button{margin-left:auto;padding:4px 12px!important;min-height:0!important;font-size:13px}
+.shopc18 .cst37{font-size:12px;color:#f3e6cf;background:#3a2d22;border-radius:6px;padding:0 6px;margin:1px 0;white-space:nowrap}
+.shopc18 .sb [data-a="buy"]{order:-1}
+.mbox:has(>.p37){max-width:600px!important;padding:8px 12px!important}
+.p37{display:flex;flex-direction:column;gap:6px}
+.p37 h2{display:flex;align-items:baseline;gap:8px;font-size:16px!important;margin:0!important;padding:0 0 4px!important}.p37 h2 .bad{font-size:13px}.p37dp{margin-left:auto;font-size:14px;color:#ffd36a}
+.p37d{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding:6px 10px;border-radius:10px;background:#2a2018;border:1px solid #5a4632}.p37d b{font-size:16px}.p37d span{font-size:13px}.p37d small{font-size:11px;opacity:.75}
+.p37d.l0{border-color:#3a7a46}.p37d.l1{border-color:#9a8a3a}.p37d.l2{border-color:#c0702a;background:#33200f}.p37d.l3{border-color:#d0453a;background:#3a1512}.p37d.l3 span{color:#ffb0a0;font-weight:700}
+.p37a .hint{font-size:12px!important;white-space:normal!important}
+.p37g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.p37g button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 2px!important;min-height:0!important;line-height:1.2}.p37g button b{font-size:14px}.p37g button small{font-size:10.5px;opacity:.8}.p37g button i{font-style:normal;font-size:12.5px;color:#ffd36a}
+.p37g button.on{background:#3a5a2a!important;border-color:#7cc68a!important}.p37g button.on i{color:#bff0b0}
+.p37l{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.p37l>span{font-size:13px;margin-right:auto}.p37l button{padding:6px 10px!important;min-height:0!important;font-size:13px}
+.p37f{display:flex;gap:8px}.p37f button{flex:1;padding:8px!important;min-height:0!important;font-size:15px}.p37f button.main{flex:2}
+.p37r{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.p37r>div{display:flex;flex-direction:column;align-items:center;padding:5px 2px;border-radius:9px;background:#221a15;border:1px solid #3a2d22}.p37r>div small{font-size:11px;opacity:.85}.p37r>div b{font-size:15px}.p37r>div.bad{border-color:#8a3a30}.p37r>div.bad b{color:#ff9a7a}
+.p37n{padding:6px 10px;border-radius:10px;background:#2a2018;border:1px solid #5a4632;font-size:13.5px}
+.p37m .gold,.p37m .hint{font-size:12.5px!important}`; document.head.appendChild(st); }
+
 /* lab3d30：企画チャットの試し場（lab/index.html）の3Dの魔物・勇者を取りこんだもの。手で直さず tools/import_lab3d.py で作り直す。
    形は lab/lite/ から種族ごとに、出てきたときに読む。fp30 の「絵を描く所」で window.__labMonDraw を呼ぶ。
    本番側の手直し：__R2 の切り替えを外す・試しのゴブリンを読まない・遠くでも暗くしすぎない・見下ろす戦いで天井の飾りを描かない・体の計算を間引く・灯りの値を1コマ1回だけ読む */
@@ -18140,11 +18354,19 @@ function drawSkin(o,M,X,Y,Z,yaw,S,R,R0,slime,hideW,RT){const {gl,PB,PM,EYE,VP}=o
     if(!gl.__facet3){gl.__facet3=faceAtlasSmooth(gl);}
     gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,gl.__facet3);gl.uniform1i(MP.U("FT"),3);gl.uniform1f(MP.U("FI"),M.FI);gl.activeTexture(gl.TEXTURE0);}
    else{gl.disableVertexAttribArray(MP.af);gl.vertexAttrib3f(MP.af,0,0,0);gl.uniform1f(MP.U("FI"),-1);}}
-  if(!o.alpha){if(M.OWS){if(!g.ob)g.ob=gl.createBuffer();const ob=g.obA||(g.obA=new Float32Array(M.NV*3));for(let i=0;i<M.NV;i++){const k=M.OWS[i];ob[i*3]=nor[i*3]*k;ob[i*3+1]=nor[i*3+1]*k;ob[i*3+2]=nor[i*3+2]*k;}gl.bindBuffer(gl.ARRAY_BUFFER,g.ob);gl.bufferData(gl.ARRAY_BUFFER,ob,gl.DYNAMIC_DRAW);gl.vertexAttribPointer(MP.an,3,gl.FLOAT,false,0,0);}   /* 輪郭を細くする所（コボルトの鼻づら：顔の中に黒い線が出た） */
+  const sa37=o.see37>0&&o.see37<0.99?o.see37:0;   /* SEE_ON37（fp30）：カメラと戦いの間に入った大きい子は薄く描く（11/29夜 竜の翼が勇者を隠した。エージェントS） */
+  if(!o.alpha&&!sa37){if(M.OWS){if(!g.ob)g.ob=gl.createBuffer();const ob=g.obA||(g.obA=new Float32Array(M.NV*3));for(let i=0;i<M.NV;i++){const k=M.OWS[i];ob[i*3]=nor[i*3]*k;ob[i*3+1]=nor[i*3+1]*k;ob[i*3+2]=nor[i*3+2]*k;}gl.bindBuffer(gl.ARRAY_BUFFER,g.ob);gl.bufferData(gl.ARRAY_BUFFER,ob,gl.DYNAMIC_DRAW);gl.vertexAttribPointer(MP.an,3,gl.FLOAT,false,0,0);}   /* 輪郭を細くする所（コボルトの鼻づら：顔の中に黒い線が出た） */
    gl.cullFace(gl.FRONT);gl.uniform1f(MP.U("OUT"),1);gl.uniform1f(MP.U("OW"),0.018*Math.sqrt(S0));gl.drawElements(gl.TRIANGLES,M.NT*3,gl.UNSIGNED_SHORT,0);
    if(M.OWS){gl.bindBuffer(gl.ARRAY_BUFFER,g.nb);gl.vertexAttribPointer(MP.an,3,gl.FLOAT,false,0,0);}}   /* すける子は輪郭の殻を描かない（中から黒く見える） */
-  const al=o.alpha||0;if(al){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);}gl.uniform1f(MP.U("AL"),al);   /* すけて見える子（霊） */
-  gl.cullFace(gl.BACK);gl.uniform1f(MP.U("OUT"),0);gl.uniform1f(MP.U("OW"),0);gl.drawElements(gl.TRIANGLES,M.NT*3,gl.UNSIGNED_SHORT,0);gl.disable(gl.CULL_FACE);gl.uniform1f(MP.U("AL"),0);if(al)gl.disable(gl.BLEND);
+  if(sa37){gl.cullFace(gl.BACK);gl.uniform1f(MP.U("OUT"),0);gl.uniform1f(MP.U("OW"),0);gl.uniform1f(MP.U("AL"),0);
+   /* 薄く描く：先に奥行きだけ描いて（色は描かない）、同じ形を LEQUAL で一番手前の面だけ色を重ねる。そのまま半透明で描くと、
+      翼の裏・反対の翼・体の中が重なって透けて、ぐちゃっと見える。輪郭の殻は描かない（薄い体に黒い線だけ残る）。
+      重ね方は blendColor の定数の濃さ（シェーダーは変えない） */
+   gl.colorMask(false,false,false,false);gl.drawElements(gl.TRIANGLES,M.NT*3,gl.UNSIGNED_SHORT,0);gl.colorMask(true,true,true,true);
+   gl.depthFunc(gl.LEQUAL);gl.enable(gl.BLEND);gl.blendFunc(gl.CONSTANT_ALPHA,gl.ONE_MINUS_CONSTANT_ALPHA);gl.blendColor(0,0,0,sa37*(o.alpha||1));
+   gl.drawElements(gl.TRIANGLES,M.NT*3,gl.UNSIGNED_SHORT,0);gl.depthFunc(gl.LESS);gl.disable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.disable(gl.CULL_FACE);}
+  else{const al=o.alpha||0;if(al){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);}gl.uniform1f(MP.U("AL"),al);   /* すけて見える子（霊） */
+  gl.cullFace(gl.BACK);gl.uniform1f(MP.U("OUT"),0);gl.uniform1f(MP.U("OW"),0);gl.drawElements(gl.TRIANGLES,M.NT*3,gl.UNSIGNED_SHORT,0);gl.disable(gl.CULL_FACE);gl.uniform1f(MP.U("AL"),0);if(al)gl.disable(gl.BLEND);}
   if(MP.af>=0&&MP.af!==lq){gl.disableVertexAttribArray(MP.af);gl.vertexAttrib3f(MP.af,0,0,0);}
   [MP.ap,MP.an,MP.ac].forEach(a=>{if(a!==lq)gl.disableVertexAttribArray(a);});if(PB){gl.useProgram(PB.p);gl.bindBuffer(gl.ARRAY_BUFFER,qbuf);gl.enableVertexAttribArray(lq);gl.vertexAttribPointer(lq,2,gl.FLOAT,false,0,0);}}
  /* 魔物の道具：剣（ゴブリンと同じ作り込みの剣）と、つるはし。リグの道具の関節に合わせる */
@@ -18152,8 +18374,11 @@ function drawSkin(o,M,X,Y,Z,yaw,S,R,R0,slime,hideW,RT){const {gl,PB,PM,EYE,VP}=o
   const lq=PB?PB.A("aq"):-1,qbuf=PB?gl.getVertexAttrib(lq,gl.VERTEX_ATTRIB_ARRAY_BUFFER_BINDING):null;gl.useProgram(MP.p);
   const bind=(b,arr,loc)=>{gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,arr,gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,3,gl.FLOAT,false,0,0);};
   bind(TB.pb,V,MP.ap);bind(TB.cb,C,MP.ac);bind(TB.ob,O,MP.an);gl.disable(gl.BLEND);gl.depthMask(true);gl.enable(gl.DEPTH_TEST);
-  gl.uniform1f(MP.U("OUT"),1);gl.uniform1f(MP.U("OW"),0.016);gl.drawArrays(gl.TRIANGLES,0,n);   /* 道具は裏表がまちまちなので、輪郭は両面で太らせる */
+  const sa37=q.see37>0&&q.see37<0.99?q.see37:0;   /* 薄く描く子（SEE_ON37）の道具も同じ濃さ。輪郭は描かない */
+  if(!sa37){gl.uniform1f(MP.U("OUT"),1);gl.uniform1f(MP.U("OW"),0.016);gl.drawArrays(gl.TRIANGLES,0,n);}   /* 道具は裏表がまちまちなので、輪郭は両面で太らせる */
+  else{gl.enable(gl.BLEND);gl.blendFunc(gl.CONSTANT_ALPHA,gl.ONE_MINUS_CONSTANT_ALPHA);gl.blendColor(0,0,0,sa37);}
   bind(TB.nb,N,MP.an);gl.uniform1f(MP.U("OUT"),0);gl.uniform1f(MP.U("OW"),0);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(-1,-1);gl.drawArrays(gl.TRIANGLES,0,n);gl.disable(gl.POLYGON_OFFSET_FILL);
+  if(sa37){gl.disable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);}
   [MP.ap,MP.an,MP.ac].forEach(a=>{if(a!==lq)gl.disableVertexAttribArray(a);});if(PB){gl.useProgram(PB.p);gl.bindBuffer(gl.ARRAY_BUFFER,qbuf);gl.enableVertexAttribArray(lq);gl.vertexAttribPointer(lq,2,gl.FLOAT,false,0,0);}}
  /* 道具：剣（ゴブリンと同じ作り込み）・弓（役目が bow／snipe の子）・杖（魔法の子）・つるはし（掘るとき）。リグの空間で作って、体と同じ root・向き・大きさで置く */
  /* ===== 握った手（11/29 夜 本人「手を握った形で作り直す」）：武器を持つ人型は、指の関節を手のひらへ曲げたリグで網を取る（tools/rebuild.sh）。
@@ -18433,7 +18658,7 @@ const pf=W?1-0.1*e:S?(k<0.3?0.9+0.32*(k/0.3):1.22-0.22*Math.min(1,(k-0.3)/0.45))
   const S=window.__labSize&&SIZE30[sp]!=null&&!window.__labOldSize?SIZE30[sp]*1.82/M.c:(typeof spScl24==="function"?spScl24(sp):1)*(a.mult||1);   /* 大きさ：人間＝1 の比率（本番 BODY30V2 の「大」）にそろえる */
   if(M.LEGS&&a.walking&&!st){const gl=window.__labGaitLen(sp)*S||1;R=Object.assign({},R,{gait:((a.dist||0)/gl)%1});}   /* 四つ足：進んだ距離で足を運ぶ */
   const WPn=weaponPlan2(sp,M,a.role||"",mode,st,a),kind=WPn.kind,hideW=WPn.hide;q.sp=sp;q.shield=WPn.shield;q.wt=WPn.t;R=holdPose30(R,kind,st,mode,bk);q.fist=!!(kind||q.shield)&&bip;q.R0h=R0S[sp]&&R0S[sp].J[2]?R0S[sp].J[2][1]:1.55;
-  q.alpha=GHOST30.test(sp)?0.82:0;drawSkin(q,M,q.X,q.Y,q.Z,a.r||0,S,R,R0S[sp],slime,hideW,RT);if(bip&&(kind||q.shield))monTool(q,R,q.X,q.Y,q.Z,a.r||0,S,mode,kind,RT,st);
+  q.alpha=GHOST30.test(sp)?0.82:0;q.see37=q.bk30?0:(q.see||0);drawSkin(q,M,q.X,q.Y,q.Z,a.r||0,S,R,R0S[sp],slime,hideW,RT);   /* q.see：fp30 が渡す薄さ（焼くときは薄くしない） */if(bip&&(kind||q.shield))monTool(q,R,q.X,q.Y,q.Z,a.r||0,S,mode,kind,RT,st);
   if(window.__bakeCmp30&&!q.bk30&&q.PB&&q.VP){try{const V=q.VP,l=Math.hypot(V[0],V[4],V[8])||1,Rr=[V[0]/l,V[4]/l,V[8]/l],E=bkGet(a,q.EYE,q.X,q.Y,q.Z,q.gl),o=E?E.F*E.sc*0.75:1.5;   /* 調べる用：3Dのすぐ右に、同じ子の焼いた絵を並べる（大きさ・向き・足の位置のずれを見る） */
    window.__labBakeDraw({gl:q.gl,PB:q.PB,EYE:q.EYE,Rr,a,X:q.X+Rr[0]*o,Y:q.Y,Z:q.Z+Rr[2]*o,LB:1});}catch(e){}}
   return true;};
@@ -18489,7 +18714,12 @@ const pf=W?1-0.1*e:S?(k<0.3?0.9+0.32*(k/0.3):1.22-0.22*Math.min(1,(k-0.3)/0.45))
   const el=E.eb*Math.PI/12,fx=X-EYE[0],fz=Z-EYE[2],fl=Math.hypot(fx,fz)||1,ce=Math.cos(el),se=Math.sin(el),F=E.F*E.sc,c=E.cell;
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,E.tex);gl.uniform1i(PB.U("tx"),0);gl.uniform1f(PB.U("OL"),0);gl.uniform1f(PB.U("AM"),0);gl.uniform1f(PB.U("DK"),0);gl.uniform1f(PB.U("FL"),0);
   gl.uniform4f(PB.U("UR"),i*c/E.W,(row+1)*c/E.H,c/E.W,-c/E.H);gl.uniform1f(PB.U("LB"),q.LB||1);gl.uniform3fv(PB.U("R"),Rr);gl.uniform3f(PB.U("UPV"),fx/fl*se,ce,fz/fl*se);
-  gl.uniform3f(PB.U("C"),X,Y,Z);gl.uniform4f(PB.U("Q"),-F/2,-0.12*F,F,F);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.uniform3f(PB.U("UPV"),0,1,0);return true;};
+  const sa37=q.see>0&&q.see<0.99?q.see:0;if(sa37){gl.enable(gl.BLEND);gl.blendFunc(gl.CONSTANT_ALPHA,gl.ONE_MINUS_CONSTANT_ALPHA);gl.blendColor(0,0,0,sa37);}   /* SEE_ON37：焼いた絵も同じ濃さで薄く（板1枚なので重なりは出ない） */
+  gl.uniform3f(PB.U("C"),X,Y,Z);gl.uniform4f(PB.U("Q"),-F/2,-0.12*F,F,F);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.uniform3f(PB.U("UPV"),0,1,0);if(sa37){gl.disable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);}return true;};
+ /* SEE_ON37：大きい子の本当の広がり（翼をふくむ横の半分・背の高さ。m）。fp30 が「カメラと戦いの間に入ったか」を見るのに使う。種族ごとに1回だけ計算 */
+ const EXT37={};window.__labExt37=s0=>{const sp=baseSp(s0);if(EXT37[sp])return EXT37[sp];const M=MS[sp];if(!M||!M.ok||M.c==null||SIZE30[sp]==null)return null;const S=SIZE30[sp]*1.82/M.c;let h=0,wx=0,wz=0;
+  for(let i=0;i<M.NV;i++){if(M.WP&&M.WP[i])continue;const x=M.P0[i*3],y=M.P0[i*3+1],z=M.P0[i*3+2];if(y>h)h=y;if(Math.abs(x)>wx)wx=Math.abs(x);if(Math.abs(z)>wz)wz=Math.abs(z);}
+  return EXT37[sp]={hx:Math.max(0.5,wx*S),hz:Math.max(0.5,wz*S),h:h*S};};   /* hx＝横（翼）・hz＝前後（頭としっぽ）。体の向き a.r で回して使う */
  window.__labGLReset=()=>{GLK30=null;MP=null;PT=null;GL3=null;Object.keys(PB3).forEach(k=>delete PB3[k]);Object.keys(TB).forEach(k=>delete TB[k]);Object.values(MS).forEach(M=>{if(M)M.g=null;});BK30.m.forEach(bkFree);BK30.m.clear();BK30.q.length=0;};   /* 文脈が失われたとき（fp30 が呼ぶ） */
  /* ===== 図鑑（?gallery）：全部の魔物と勇者の3Dを、ポーズを切りかえて見る。?gallery&auto で自動でめぐる（撮影用） ===== */
  const GNOW=()=>window.__galT!=null?window.__galT:performance.now();
@@ -18961,10 +19191,14 @@ const key27 = () => JSON.stringify([S.day, S.dp > 0, S.lord && S.lord.lv, S.lord
 let touch27 = 0; ["pointerdown", "touchstart", "keydown", "wheel"].forEach(t => addEventListener(t, () => { touch27 = performance.now(); }, { capture: true, passive: true }));
 function preStep27(slice, fg) { try {
   if (!S || N || S.ended) return;
-  const k = key27(); if (PRE27.key !== k) { Object.assign(PRE27, { key: k, done: false, clone: JSON.parse(JSON.stringify(S)), phase: 0, out: {}, gen: null, big: BIG27(S), t0: performance.now(), rec: null, cg: null, conf: null }); }
+  const k = key27(); if (PRE27.key !== k) { Object.assign(PRE27, { key: k, done: false, clone: JSON.parse(JSON.stringify(S)), phase: 0, out: {}, gen: null, big: BIG27(S), t0: performance.now(), rec: null, cg: null, conf: null, work: 0 }); }
   if (PRE27.done) return;
   if (PRE27.big && !fg) { if (performance.now() - touch27 < 1000 || performance.now() - (PRE27.last || 0) < 100) return; slice = 1; }   /* 11/29 夕：試算が区切れる（1歩25ms前後）ようになったので、指がはなれて1秒たてば0.1秒ごとに1歩（前は0.3秒ごと：1歩が0.2〜0.8秒かかっていたため）。押す前に答えが出ていれば、押してすぐ結果が出る */
   PRE27.last = performance.now();
+  /* 裏の先回りにも持ち時間（エージェントT 11/29夜）：押したとき（fg）は3〜6秒で仕上げるのに、裏は終わりがなく、後半（late30 #13・38体）は
+     育成の画面の「試算中…」が3分以上消えなかった（46通り×夜1回を1歩ずつ）。使った計算時間（work）が押したときの持ち時間をこえたら、試したなかの一番で仕上げる */
+  if (!fg && (PRE27.phase === 1 || PRE27.phase === 3)) { const R = PRE27.rec || {}, w = PRE27.work || 0, ev = (PRE27.out && PRE27.out.evals) || 0;
+    if ((w > AUTO27.hard && R.sc0 && (R.bs !== R.sc0 || ev >= 4)) || w > AUTO27.hard * 2.5) PRE27.phase = 2; }
   const real = S, d0 = dng23, sv = save, t0 = performance.now(); S = PRE27.clone; save = () => {};
   try {
     /* 11/29 夕 エージェントL：前（sc0）と後（sc1）も、探すときと同じ夜1回の点で（前は夜6回ずつを一気に回し、層134では押したあと何秒も固まった）。
@@ -18980,7 +19214,7 @@ function preStep27(slice, fg) { try {
       const R = PRE27.rec || {}; if (R.bp) plLoad27(R.bp); S.mons.forEach(m => { if (m.home != null && !m.job) m.job19h = m.home; }); dng23 = { key: "", v: null };
       PRE27.sc0 = R.sc0 || null; PRE27.sc1 = R.bs || R.sc0 || null; if (PRE27.conf && PRE27.conf[0] && PRE27.conf[1]) { PRE27.sc0 = PRE27.conf[0]; PRE27.sc1 = PRE27.conf[1]; }   /* たしかめなおした点があればそれで */
       PRE27.res = PRE27.sc0 ? { m: new Map(S.mons.map(m => [m.id, [m.home, m.job, m.job19, m.job19h]])), p: S.path.map(r => r && r.pol) } : null; PRE27.keep = !!(PRE27.sc0 && keep27(PRE27.sc0, PRE27.sc1)); PRE27.done = true; PRE27.fresh = 1; }
-  } finally { S = real; dng23 = d0; save = sv; }
+  } finally { S = real; dng23 = d0; save = sv; PRE27.work = (PRE27.work || 0) + (performance.now() - t0); }
 } catch (e) { console.error(e); PRE27.done = true; PRE27.res = null; } }
 setInterval(() => { if (typeof stage !== "undefined" && stage) return; preStep27(14); if (PRE27.fresh) { PRE27.fresh = 0; if (!modal && document.getElementById("pg20")) { CV.sig = ""; render(); } } }, 50);   /* 答えが出たら育成の画面の「○体が動く」を書きかえる */
 /* 育成の画面の予告用：おまかせを押したら本当に動く子（先回りの答え）。まだなら null */
@@ -19024,13 +19258,15 @@ function smartAuto27() {
   const pinN = S.mons.filter(m => m.job && m.job !== "bed21").length, zzN = S.mons.filter(m => m.rest > 0).length;
   modal = () => `<div class="bat30m"><h2>🪄 おまかせ</h2>${typeof window.why30 === "function" ? window.why30(fin, keep, moved) : ""}<div class="hint">${(r.evals || 0) <= 1 ? `動かして試せる並びがなかった。${pinN ? `📌固定の子が${pinN}体（手で役目を決めた子は動かさない。外すと任せられる）` : ""}${zzN ? `${pinN ? "・" : ""}休み中が${zzN}体` : ""}${!pinN && !zzN ? "いまの並びより良くなる動かし方が見つからなかった" : ""}` : `守り（次の襲撃を試す）・稼ぎ・育ちを💎に換算して、${r.evals}通りの並びを試した`}</div>
     <div class="rs-grid bt30g"><div><small>次の襲撃</small><b>${lvTag(sc0.d)} → ${lvTag(fin.d)}</b></div><div><small>💎/日（上の数字）</small><b>${(v => (v[0] < 0 ? "" : "+") + v[0] + " → " + (v[1] < 0 ? "" : "+") + v[1])((i1 => [Math.round(i1 - (fin.e.dp - sc0.e.dp)), Math.round(i1)])(income15(S)))}</b></div><div><small>育ち Lv/日</small><b>${sc0.e.lv.toFixed(1)} → ${fin.e.lv.toFixed(1)}</b></div><div><small>守りの損（💎）</small><b>${Math.round(sc0.loss || 0)} → ${Math.round(fin.loss || 0)}</b></div></div>
-    ${moved.length ? `<div class="lab2">並べ替えた（${moved.length}体）<small>　気に入らなければ ↩ 戻す</small></div><div class="mv30">` + moved.map(m => `<div class="hint">${esc(m.nick)}：${esc(nm(prevH.get(m.id)))} → <b>${esc(nm(m.home))}</b></div>`).join("") + `</div>` : `<div class="box">いまの並びがいちばん</div>`}
+    ${moved.length ? `<div class="lab2">並べ替えた（${moved.length}体）<small>　気に入らなければ ↩ 戻す</small></div><div class="mv30">` + moved.map(m => `<div class="hint">${esc(m.nick)}：${esc(nm(prevH.get(m.id)))} → <b>${esc(nm(m.home))}</b></div>`).join("") + `</div>` : `<div class="box">いまの並びがいちばん${zzN || pinN ? `<br><small class="hint">${zzN ? `💤休み中の${zzN}体は動かさない（治れば並べ直せる）` : ""}${zzN && pinN ? "・" : ""}${pinN ? `📌固定の${pinN}体は動かさない` : ""}</small>` : ""}</div>`}
     ${fin.guardEmpty ? `<div class="hint">🛡 守る部屋は空のまま：ためした中では、手前の部屋に集めたほうが守りの損が少なかった（奥に少しだけ置くと、ひとりずつ倒されやすい）</div>` : ""}
     <div class="mixbtn18">${moved.length ? `<button data-a="undo13">↩ 戻す</button>` : ""}<button class="main" data-a="close">OK</button></div></div>`;
   CV.sig = ""; save(); render(); }
 document.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest('[data-a="af19go"],[data-a="rebal"]'); if (!b || !S || N) return; ev.stopImmediatePropagation(); ev.preventDefault();
   if (PRE27.done && PRE27.res && PRE27.key === key27()) { try { smartAuto27(); } catch (e) { console.error(e); modal = null; render(); } return; }
-  modal = () => `<h2>🪄 おまかせ</h2><div class="box">いろいろな並びで勇者と戦わせて、くらべています…</div>`; render();
+  /* 押した直後に軽い札を1枚だけ出してから描き直す（エージェントT 11/29夜：後半は描き直し（render）が重く、CPU4倍遅くで押してから2.7秒なにも出ず、2回押しそうだった） */
+  const ov = document.createElement("div"); ov.className = "modal"; ov.style.zIndex = "75"; ov.innerHTML = `<div class="mbox"><h2>🪄 おまかせ</h2><div class="box">いろいろな並びで勇者と戦わせて、くらべています…</div></div>`; document.body.appendChild(ov);
+  setTimeout(() => { try { modal = () => `<h2>🪄 おまかせ</h2><div class="box">いろいろな並びで勇者と戦わせて、くらべています…</div>`; render(); } catch (e) { console.error(e); } finally { ov.remove(); } }, 30);
   setTimeout(() => { try { finishPreAsync27(window.__auto27budget || 6000, () => { try { smartAuto27(); } catch (e) { console.error(e); modal = null; render(); } }); } catch (e) { console.error(e); modal = null; render(); } }, 60); }, true);
 
 /* 「戻す」は仕事の希望・部屋の方針もまとめて戻す */
@@ -19626,8 +19862,10 @@ shopModal = (prev => function () { let h = prev(); try { const c = bigCost29(S);
   h = h.replace('<div class="pk">', `<div class="big29"><button class="main" data-a="big29" ${S.dp < c ? "disabled" : ""}>📯 大物を呼ぶ <b>💎${fmt8(c)}</b><small>SR以上が確定・群れの平均Lvで来る（呼ぶたびに+500）</small></button></div><div class="pk">`); } catch (e) {} return h; })(shopModal);
 addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest('[data-a="big29"]'); if (!b || !S) return; ev.stopImmediatePropagation(); ev.preventDefault();
   const m = bigSummon29(S); if (!m) { toast("💎が足りない"); return; }
-  try { if (m.home == null && typeof bestRoom9 === "function") m.home = bestRoom9(S, m.sp, m); } catch (e) {}
-  try { sfx16("win"); } catch (e) {} toast(`📯 ${m.rar19} ${esc(m.nick)}（Lv${m.lv}）がやってきた！`); render(); }, true);
+  try { if (m.home == null && typeof buyRoom9 === "function") m.home = buyRoom9(S, m.sp, m); } catch (e) {}   /* 層が満員なら主の間へ（ui9 の buyRoom9） */
+  try { sfx16("win"); } catch (e) {}
+  /* 何が来たかを大きく見せる（前はトースト1行だけで、💎600払ったのに見のがした：Q）。配合で生まれたときと同じ画面（割る前を飛ばす）。閉じると店にもどる（エージェントT） */
+  if (!stage) { stage = { k: "egg", m, step: 3, inherit: [], big37: 1 }; render(); } else { toast(`📯 ${m.rar19} ${esc(m.nick)}（Lv${m.lv}）がやってきた！`); render(); } }, true);
 
 // ---------- 6) 歩く画面を基本に：つづきから・はじめるで、まず歩く画面を開く（見下ろしは「🗺 見下ろしへ」で行ける。2Dは段階的になくす） ----------
 { const _eg = enterGame; enterGame = function () { const r = _eg.apply(this, arguments);
