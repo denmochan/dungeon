@@ -13457,17 +13457,32 @@ const JOB29 = {"bat_0":[83,62,23,48,128,8,100,0,"de702b"],"bat_1":[87,65,21,44,1
 // ================= layer30：部屋を「層」に。層の中の形をマスで持つ =================
 // S.path[i].g30 = { W, H, c: "0/1/2…" の文字列（0=岩 1=道 2=広間）, t: [[x, y, 罠の種類, 段]] }
 // 入口は (中央, 0)、降り口は (中央, H-1)。どちらも掘れたまま変えられない
-const L30 = { W: 13, H: 15, CS: 4.4, V: 4 };   /* 1マス4.4m：夜の戦いが窮屈に見えたので広げた */   /* 1マス3.4m：通路は2〜3人並べる幅、広間は前の約2倍 */
+const L30 = { W: 13, H: 15, CS: 4.4, V: 5 };   /* V5（11/29）：広間の形を層ごとに変えた・主の間も層の形に */   /* 1マス4.4m：夜の戦いが窮屈に見えたので広げた */   /* 1マス3.4m：通路は2〜3人並べる幅、広間は前の約2倍 */
 const g30rnd = s => () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
 // 層の形：広間（2〜4こ）を、太めの通路でつなぐ。行き止まりはほぼない（迷路に感じたため）
 function g30make(i, R) {
   const W = L30.W, H = L30.H, c = new Array(W * H).fill(0), rnd = g30rnd(9173 + i * 7919), mid = (W - 1) >> 1, at = (x, y) => y * W + x, dig = (x, y, v = 1) => { if (x >= 1 && x < W - 1 && y >= 0 && y < H) c[at(x, y)] = Math.max(c[at(x, y)], v); };
+  if (R && R.kind === "lord" && !window.__labOldLord) {   /* 11/29 主の間：古竜2体が戦える広間（9×7マス＝約40m×31m・天井12m）。入口から細い道で入る */
+    for (let y = 0; y <= 7; y++) dig(mid, y); for (let y = 8; y < H; y++) for (let x = 2; x <= 10; x++) dig(x, y, 2);
+    [[2, 8], [10, 8], [2, H - 1], [10, H - 1], [3, 10], [9, 10], [3, 13], [9, 13]].forEach(([x, y]) => c[at(x, y)] = 0);   /* 角を落として丸く・左右に柱4本（まん中の幅22mはあけて、竜2体が戦える） */
+    return { W, H, V: L30.V, c: c.join(""), t: [], lord31: 1 }; }
   const nHall = Math.max(2, Math.min(3, 1 + ((typeof facsOf12 === "function" && R) ? facsOf12(R).length : 1)));
-  // 広間を上から順に、左右にふって置く
-  const halls = []; const band = (H - 4) / nHall;
-  for (let k = 0; k < nHall; k++) { const hw = 4 + Math.floor(rnd() * 2), hh = 3 + (rnd() < 0.6 ? 1 : 0), y0 = Math.max(2, Math.min(H - 2 - hh, Math.round(2 + band * k + rnd() * Math.max(0, band - hh)))), side = k % 2 ? 1 : -1, cx = mid + side * Math.round(rnd() * 3), x0 = Math.max(1, Math.min(W - 1 - hw, cx - (hw >> 1)));
-    halls.push({ x0, y0, w: hw, h: hh, cx: x0 + (hw >> 1), cy: y0 + (hh >> 1) }); for (let y = y0; y < y0 + hh; y++) for (let x = x0; x < x0 + hw; x++) dig(x, y, 2);
-    if (rnd() < 0.5) { const cx2 = x0 + (rnd() < 0.5 ? 0 : hw - 1), cy2 = y0 + (rnd() < 0.5 ? 0 : hh - 1); c[at(cx2, cy2)] = 0; } }   /* 角をひとつ欠いて、四角く見せない */
+  // 11/29 広間の形を層ごとに変える（同じ形が続くと飽きる）：丸い・柱の多い・細長い・ふたつ部屋・十字。いちばん大きい広間の形は層ごとに順番に変わる
+  const STY = ["round", "pillar", "long", "twin", "cross"], f0 = R && R.f != null ? R.f : (i >> 1), big = f0 >= 3 ? 1 : 0, main = STY[i % STY.length];
+  const shape = (st) => { const cells = []; const add = (x, y) => cells.push([x, y]);
+    if (st === "round") { const rx = 2.6 + big * 0.6 + rnd() * 0.4, ry = 1.9 + big * 0.5 + rnd() * 0.3; for (let y = -3; y <= 3; y++) for (let x = -4; x <= 4; x++) if ((x / rx) ** 2 + (y / ry) ** 2 <= 1.05) add(x, y); }
+    else if (st === "pillar") { const w = 7, h = 5; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (!((x === 2 || x === 4) && (y === 1 || y === 3))) add(x - 3, y - 2); }   /* 柱4本 */
+    else if (st === "long") { const w = 8 + big + Math.floor(rnd() * 2), h = 2; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) add(x - (w >> 1), y); }   /* 横に長い回廊 */
+    else if (st === "twin") { for (const [ox, oy] of [[-2, -1], [2, 1]]) for (let y = -1; y <= 1; y++) for (let x = -2; x <= 2; x++) if ((x / 2.2) ** 2 + (y / 1.6) ** 2 <= 1) add(x + ox, y + oy); }   /* 丸い部屋がふたつ、ななめにつながる */
+    else { for (let y = -2; y <= 2; y++) for (let x = -3; x <= 3; x++) if (Math.abs(x) <= 1 || Math.abs(y) <= 0 || (Math.abs(y) <= 1 && Math.abs(x) <= 2)) add(x, y); }   /* 十字 */
+    const xs = cells.map(q => q[0]), ys = cells.map(q => q[1]); return { cells, x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) }; };
+  const halls = []; const band = (H - 6) / nHall;
+  for (let k = 0; k < nHall; k++) { const st = k === 0 ? main : STY[(i + k * 2 + Math.floor(rnd() * 3)) % STY.length], S = shape(st), hw = S.x1 - S.x0 + 1, hh = S.y1 - S.y0 + 1;
+    const y0 = Math.max(4, Math.min(H - 2 - hh, Math.round(4 + band * k + rnd() * Math.max(0, band - hh)))), side = k % 2 ? 1 : -1, cx0 = mid + side * Math.round(rnd() * 3), x0 = Math.max(1, Math.min(W - 1 - hw, cx0 - (hw >> 1)));
+    const ox = x0 - S.x0, oy = y0 - S.y0; S.cells.forEach(([x, y]) => dig(x + ox, y + oy, 2));
+    const near = S.cells.map(([x, y]) => [x + ox, y + oy]).sort((a, b) => Math.hypot(a[0] - x0 - hw / 2, a[1] - y0 - hh / 2) - Math.hypot(b[0] - x0 - hw / 2, b[1] - y0 - hh / 2))[0];
+    halls.push({ x0, y0, w: hw, h: hh, cx: near[0], cy: near[1], st }); }
+  /* 柱の広間：通路が柱を掘ってしまわないよう、あとで柱を戻す */ const pil = []; halls.forEach(h => { if (h.st !== "pillar") return; for (let y = h.y0; y < h.y0 + h.h; y++) for (let x = h.x0; x < h.x0 + h.w; x++) if (!c[at(x, y)]) pil.push([x, y]); });
   // 通路：曲がりながら次の広間へ（まず縦、ときどき横へ寄る）
   const link = (ax, ay, bx, by) => { let x = ax, y = ay; dig(x, y); let g = 0; while ((x !== bx || y !== by) && g++ < 80) { const vy = Math.sign(by - y), vx = Math.sign(bx - x); if (vx && (rnd() < 0.45 || !vy)) x += vx; else y += vy; dig(x, y); } };
   link(mid, 0, halls[0].cx, halls[0].cy);
@@ -13477,7 +13492,7 @@ function g30make(i, R) {
   // 横穴（施設）：わき道の行き止まりを1〜2本（地図のない勇者が迷いこむ）
   if (R && typeof hasFac12 === "function" && hasFac12(R, "alcove")) for (let d = 0; d < 2; d++) for (let tr = 0; tr < 30; tr++) { const y = 2 + Math.floor(rnd() * (H - 4)), xs = []; for (let x = 1; x < W - 1; x++) if (c[at(x, y)] === 1) xs.push(x); if (!xs.length) continue; const sx = xs[Math.floor(rnd() * xs.length)], dir = sx < mid ? -1 : 1; let x = sx + dir, len = 0;
     while (x >= 1 && x <= W - 2 && !c[at(x, y)] && !c[at(x, y - 1)] && !c[at(x, y + 1)] && len < 3) { dig(x, y); x += dir; len++; } if (len >= 2) break; for (let k = 1; k <= len; k++) c[at(sx + dir * k, y)] = 0; }
-  dig(mid, 0); dig(mid, H - 1);
+  dig(mid, 0); dig(mid, H - 1); pil.forEach(([x, y]) => { c[at(x, y)] = 0; });
   const t = []; const T = (typeof trapsOf24 === "function" ? trapsOf24(R) : []) || []; const cor = []; for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) if (c[at(x, y)] === 1) cor.push([x, y]);
   T.forEach((tp, k) => { const q = cor[Math.min(cor.length - 1, Math.floor((k + 0.5) * cor.length / Math.max(1, T.length)))]; if (q && !t.some(z => z[0] === q[0] && z[1] === q[1])) t.push([q[0], q[1], tp.k, tp.lv || 0]); });
   return { W, H, V: L30.V, c: c.join(""), t };
@@ -13722,7 +13737,7 @@ function fpOpen30(){
   if (document.getElementById("fp26")) return;
   const n = S.path.length, rooms = [];
   // 部屋の並べ方：奥（−z）へ一列。階がかわる所は通路が下り坂
-  { let Z = 0; for (let i = 0; i < n; i++) { const f = floorOf(S, i), Y = -i * 3.2, G = g30(S, i), CS = L30.CS, classic = S.path[i].kind === "lord", ZS = classic ? FPK26.RZ1 - 1.8 : CS / 2, ZE = classic ? FPK26.RZ0 : -(G.H - 0.5) * CS;   /* 主の間だけは前の「部屋」のまま */
+  { let Z = 0; for (let i = 0; i < n; i++) { const f = floorOf(S, i), Y = -i * 3.2, G = g30(S, i), CS = L30.CS, classic = S.path[i].kind === "lord" && !!window.__labOldLord, ZS = classic ? FPK26.RZ1 - 1.8 : CS / 2, ZE = classic ? FPK26.RZ0 : -(G.H - 0.5) * CS;   /* 主の間だけは前の「部屋」のまま */
       if (i) { const p = rooms[i - 1]; Z = p.Z + p.ZE - 16 - ZS; p.L = 16; }   /* 層と層のあいだは下り坂の洞窟（16m） */
       const kind = roomKind25(i), on = {}; ROOMSET25[kind].forEach(k => on[k] = true); const th = (S.floors[f] || {}).theme;
       rooms.push({ i, kind, on, Z, Y, f, th, G30: G, ZS, ZE, CS, classic, OBS: [], CM: cssMat26((typeof THF25 !== "undefined" && THF25[th]) || ""), name: S.path[i].kind === "lord" ? "主の間" : (i === 0 ? "入口の層" : "第" + i + "層"), sub: (typeof THEME7 !== "undefined" && THEME7[th] ? THEME7[th].name : "") }); } }
@@ -14114,7 +14129,8 @@ function fpOpen30(){
     blur(occ, 1); blur(hal, 3);
     for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) occ[j * NX + i] += nz(x0 + i * r, 0, zt - j * r, 7) * 0.14;
     const smp = (A, x, zl) => { const fi = (x - x0) / r, fj = (zt - zl) / r, i = Math.floor(fi), j = Math.floor(fj); if (i < 0 || j < 0 || i >= NX - 1 || j >= NZ - 1) return 0; const u = fi - i, v = fj - j; return A[j * NX + i] * (1 - u) * (1 - v) + A[j * NX + i + 1] * u * (1 - v) + A[(j + 1) * NX + i] * (1 - u) * v + A[(j + 1) * NX + i + 1] * u * v; };
-    return Rm.F = { NX, NZ, r, x0, zt, occ, hal, f: (x, zl) => smp(occ, x, zl), h: (x, zl) => 3.8 + 3.6 * Math.min(1, smp(hal, x, zl) * 1.3) }; }
+    const lordR = S.path[Rm.i] && S.path[Rm.i].kind === "lord", fl = Math.max(0, Math.min(4, Rm.f || 0)), CEIL = lordR ? 12 : [6.6, 7.5, 8.5, 9, 9][fl], COR = lordR ? 5 : [3.8, 3.8, 4.4, 5, 5][fl];   /* 11/29 天井は深いほど高い（その層で置ける一番大きい子の背＋1.5m） */
+    return Rm.F = { NX, NZ, r, x0, zt, occ, hal, f: (x, zl) => smp(occ, x, zl), h: (x, zl) => COR + (CEIL - COR) * Math.min(1, smp(hal, x, zl) * 1.3) }; }
   const AMP = y => 0.18 + 0.3 * Math.min(1, Math.max(0, y) / 2.5);
   /* 洞窟の形をダンジョン全体で1つの「場」にする：層の場と、層と層のあいだの坂。どの層の絵も同じ場から作るので、つなぎ目がぴったり合う */
   function worldOcc(xw, zw){ let v = 0; for (let k = 0; k < n; k++) { const Rk = rooms[k]; if (Rk.classic) continue; const F = layerField(Rk), zl = zw - Rk.Z; if (zl <= F.zt + 0.01 && zl >= F.zt - (F.NZ - 1) * F.r - 0.01) v = Math.max(v, F.f(xw, zl)); }
@@ -14405,7 +14421,7 @@ function fpOpen30(){
     for (let i = Math.max(0, curRoom - 1); i <= Math.min(n - 1, curRoom + 1); i++) { const R = rooms[i];
       if (!window.__labNoSign) { const d = Math.hypot(R.sx - P.x, R.Z + R.sz - P.z); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texOf(R.sign)); gl.uniform1i(PB.U("tx"), 0); gl.uniform1f(PB.U("FL"), 0); gl.uniform4f(PB.U("UR"), 0, 0, 1, 1); gl.uniform1f(PB.U("LB"), 0.55 + 0.6 * Math.exp(-d / 6));
         gl.uniform3f(PB.U("C"), R.sx, R.Y, R.Z + R.sz); gl.uniform3fv(PB.U("R"), Rr); gl.uniform4f(PB.U("Q"), -1.3, 0, 2.6, 1.95); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
-      (R.acts || []).forEach(a => { if (a.hide || a.al30 === 0) return; const o = dspr25(a.sp, a.evo); if (!o || !o.ok) return;
+      (R.acts || []).forEach(a => { if (a.hide || a.al30 === 0) return; let o = dspr25(a.sp, a.evo); if ((!o || !o.ok) && window.__labMonDraw) o = dspr25(/dragon/.test(a.sp) ? "dragon" : "goblin", 0); if (!o || !o.ok) return;   /* 11/29 2Dの絵がない子（古竜など）も3Dで描く（大きさの目安だけ近い子の絵を借りる） */
         /* 大きい種族はもっと大きく（ドラゴンが人の背丈くらいでがっかりした）。天井 6.6 の手前で止める */
         if (!a.mult) { const H0 = ((o.foot || 122) - (o.top || 0)) / (o.ppu || 36), q = Math.min(1, Math.max(0, (H0 - 2.2) / 2.4)), m0 = 1 + 0.55 * q * q * (3 - 2 * q); a.mult = Math.min(m0, 5.9 / H0); a.H = H0 * a.mult; }
         /* 置いた場所が壁や岩にかかっていたら、近くの入れる所へずらす（昼の配置は2Dの形なので3Dではめりこむことがあった） */
