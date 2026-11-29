@@ -13733,6 +13733,7 @@ document.addEventListener("click", ev => { const t = ev.target.closest && ev.tar
 function bfs30(G, a, b){ const W = G.W, H = G.H, k = (x, y) => y * W + x, prev = new Int32Array(W * H).fill(-2); if (!g30at(G, a[0], a[1])) return null; const q = [k(a[0], a[1])]; prev[q[0]] = -1;
   while (q.length) { const c = q.shift(), x = c % W, y = (c / W) | 0; if (x === b[0] && y === b[1]) { const out = []; let t = c; while (t >= 0) { out.unshift([t % W, (t / W) | 0]); t = prev[t]; } return out; }
     [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => { const nx = x + dx, ny = y + dy; if (g30at(G, nx, ny) && prev[k(nx, ny)] === -2) { prev[k(nx, ny)] = c; q.push(k(nx, ny)); } }); } return null; }
+let THRCM30 = null;   /* 主の間の玉座：色合いをかけない */
 function fpOpen30(){
   if (document.getElementById("fp26")) return;
   const n = S.path.length, rooms = [];
@@ -14217,6 +14218,27 @@ function fpOpen30(){
       const vv = ring.map((rg, k) => rg.map((p, q) => { const q2 = q ? jit(p[0], p[1], zc, 0.25 * q) : [p[0], p[1], zc]; P.push(q2[0], q2[1] - Rm.Y, zc - Rm.Z + (q ? nz(p[0], p[1], 3, 5) * 0.3 : 0)); C.push(...WC.map(c => c * (0.85 + 0.3 * (nz(p[0], p[1], zc, 4) + 0.5)))); return P.length / 3 - 1; }));
       for (let k = 0; k + 1 < vv.length; k++) for (let q = 0; q < 2; q++) { const a = vv[k][q], b = vv[k][q + 1], c2 = vv[k + 1][q], d = vv[k + 1][q + 1]; I.push(a, c2, b, b, c2, d); }
       /* 角（右上・左上）のすき間も岩で埋める */ const cornerFill = (sx) => { const a = vv[sx > 0 ? 6 : vv.length - 7][2], b = vv[sx > 0 ? 7 : vv.length - 8][2]; P.push(sx * OX, OY - Rm.Y, zc - Rm.Z); C.push(...WC); const c2 = P.length / 3 - 1; I.push(a, b, c2); }; cornerFill(1); cornerFill(-1); }
+    if (S.path[Rm.i] && S.path[Rm.i].kind === "lord" && !Rm.classic) {   /* 11/29 本人「玉座欲しい」：奥に石の壇・玉座・赤いじゅうたん・紫の火の台 */
+      const G0 = Rm.G30, zl = -(G0.H - 1) * Rm.CS + 3.0, fy = Rm.Y, Z0 = Rm.Z, v0 = P.length / 3, i0 = I.length;   /* 壇の奥は広間の奥の壁の手前に */
+      const box = (cx, y0, cz, hx, hy, hz, col, rot = 0) => { const cr = Math.cos(rot), sr = Math.sin(rot), pt = (x, y, z) => [cx + x * cr + z * sr, y0 + y, cz - x * sr + z * cr];
+        const F = [[[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1],0.92],[[1,-1,-1],[-1,-1,-1],[-1,1,-1],[1,1,-1],0.7],[[-1,-1,-1],[-1,-1,1],[-1,1,1],[-1,1,-1],0.8],[[1,-1,1],[1,-1,-1],[1,1,-1],[1,1,1],0.8],[[-1,1,1],[1,1,1],[1,1,-1],[-1,1,-1],1.08]];
+        F.forEach(f => { const b0 = P.length / 3; for (let k = 0; k < 4; k++) { const v = f[k], q = pt(v[0] * hx, (v[1] + 1) * hy, v[2] * hz); P.push(q[0] + v[0] * 0.0015 * k, q[1] - Rm.Y, q[2] - Rm.Z); C.push(...col.map(c => Math.min(255, c * f[4]))); } I.push(b0, b0 + 1, b0 + 2, b0, b0 + 2, b0 + 3, b0, b0 + 2, b0 + 1, b0, b0 + 3, b0 + 2); }); };
+      const ST = [74, 68, 84], ST2 = [96, 88, 104], GD = [206, 164, 70], RD = [150, 30, 42], RD2 = [110, 20, 32];
+      box(0, fy, Z0 + zl - 0.6, 6.5, 0.32, 4.2, ST); box(0, fy + 0.64, Z0 + zl - 1.2, 4.6, 0.3, 3.0, ST2);   /* 二段の石の壇 */
+      box(0, fy, Z0 + zl + 3.9, 2.0, 0.16, 0.6, ST); box(0, fy, Z0 + zl + 4.5, 1.6, 0.08, 0.5, ST);   /* 壇へのぼる段 */
+      const tz = Z0 + zl - 2.9, ty = fy + 1.24; box(0, ty, tz, 1.7, 0.55, 1.2, ST2); box(0, ty + 1.1, tz + 0.15, 1.45, 0.14, 1.0, RD);   /* 座 */
+      box(0, ty, tz - 1.1, 2.0, 3.0, 0.4, ST); box(0, ty + 1.2, tz - 0.68, 1.3, 2.1, 0.05, RD2);   /* 高い背もたれ・赤い布 */
+      [-1, 1].forEach(sx => { box(sx * 1.85, ty, tz + 0.1, 0.32, 1.1, 1.25, ST); box(sx * 1.85, ty + 2.2, tz + 0.1, 0.36, 0.08, 1.3, GD);   /* ひじかけ */
+        box(sx * 2.0, ty + 6.0, tz - 1.1, 0.25, 0.9, 0.25, GD, 0.785); box(sx * 1.0, ty + 6.0, tz - 1.1, 0.18, 0.55, 0.18, GD, 0.785); });   /* 背の上の金の角 */
+      box(0, ty + 6.0, tz - 1.1, 0.3, 1.3, 0.3, GD, 0.785); box(0, ty + 6.0, tz - 1.1, 2.05, 0.1, 0.45, GD);
+      const z1 = Z0 - 8 * Rm.CS + 0.5, z2 = Z0 + zl + 4.9, zc = (z1 + z2) / 2, hz = (z1 - z2) / 2;   /* 入口から壇まで赤いじゅうたん（金のふち） */
+      box(0, fy + 0.01, zc, 2.1, 0.02, hz, RD); [-1, 1].forEach(sx => box(sx * 2.15, fy + 0.012, zc, 0.12, 0.02, hz, GD));
+      [-1, 1].forEach(sx => [zl + 2.6, zl - 3.2].forEach(dz => { const x = sx * 5.6, z = Z0 + dz, y0 = dz > 0 ? fy : fy + 0.64;   /* 紫の火の台 */
+        box(x, y0, z, 0.45, 0.8, 0.45, ST); box(x, y0 + 1.6, z, 0.7, 0.12, 0.7, GD); blob(x, y0 + 2.1, z, 0.5, 0.75, 0.5, sx * 3 + dz, [190, 90, 255]); }));
+      /* 層の色（洞窟の種類の色合い）をかけないよう、別の絵にする（金が緑に見えた） */ const P2 = P.splice(v0 * 3), C2 = C.splice(v0 * 3), I2 = I.splice(i0).map(k => k - v0);
+      const tb = (A, T) => { const b2 = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b2); gl.bufferData(gl.ARRAY_BUFFER, new T(A), gl.STATIC_DRAW); return b2; };
+      const ib2 = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib2); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(I2), gl.STATIC_DRAW); Rm.thr = { pb: tb(P2, Float32Array), cb: tb(C2, Uint8Array), ib: ib2, n: I2.length, det: 2, fy: 0, nb: null };
+    }
     const pb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, pb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(P), gl.STATIC_DRAW);
     const cb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, cb); gl.bufferData(gl.ARRAY_BUFFER, new Uint8Array(C), gl.STATIC_DRAW);
     const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(I), gl.STATIC_DRAW); let nb = null; if (NEW) { const NV = P.length / 3, Nn = new Float32Array(NV * 3), key = new Map(), rep = new Int32Array(NV);
@@ -14258,7 +14280,7 @@ function fpOpen30(){
   { const sig30 = () => { try { return S.mons.map(m => m.id + ":" + m.home + ":" + (m.job19 || "") + ":" + (m.job19h ?? "")).join(","); } catch (e) { return ""; } }; let ms30 = sig30();
     const iv30 = setInterval(() => { if (!wrap.isConnected) { clearInterval(iv30); return; } if (N) return; const s2 = sig30(); if (s2 === ms30) return; ms30 = s2; try { rooms.forEach(mkActs); } catch (e) {} }, 600); }
   /* 主：いちばん下の層の奥（降り口のマス）に座っている */
-  const addLord = () => { const L = typeof lordIdx === "function" ? lordIdx(S) : n - 1, Rm = rooms[L]; if (!Rm || (Rm.acts || []).some(a => a.lord)) return;   /* 主の間にも主を立たせる（いなかった） */ const G = Rm.G30, z = Rm.classic ? -9 : -(G.H - 1) * Rm.CS + 0.6; (Rm.acts = Rm.acts || []).push({ lord: 1, hero: 0, m: { nick: "主", id: -999 }, sp: "lord", evo: 0, x: 0, z, r: 0, hx: 0, hz: z, tx: 0, tz: z, wait: 99, ph: 0, walking: false, dist: 0, mode: "idle", y: 0, stay: true, fixd: 1 }); };
+  const addLord = () => { const L = typeof lordIdx === "function" ? lordIdx(S) : n - 1, Rm = rooms[L]; if (!Rm || (Rm.acts || []).some(a => a.lord)) return;   /* 主の間にも主を立たせる（いなかった） */ const G = Rm.G30, z = Rm.classic ? -9 : -(G.H - 1) * Rm.CS + 2.2; (Rm.acts = Rm.acts || []).push({ lord: 1, hero: 0, m: { nick: "主", id: -999 }, sp: "lord", evo: 0, x: 0, z, r: 0, hx: 0, hz: z, tx: 0, tz: z, wait: 99, ph: 0, walking: false, dist: 0, mode: "idle", y: Rm.classic ? 0 : 1.24, stay: true, fixd: 1 }); };   /* 11/29 層の主の間：玉座の前の壇の上に立つ */
   addLord();
   /* 罠番は昼、自分の部屋の手前の通路で罠を手入れしている（罠が置いてあるだけに見えた） */
   const keepers = () => rooms.forEach(R => { const tp = (R.traps || [])[0]; if (!tp || typeof keeper24 !== "function") return; let k = null; try { k = keeper24(S, R.i); } catch (e) {} if (!k) return; const a = (R.acts || []).find(x => x.m && x.m.id === k.id); if (!a) return;
@@ -14395,7 +14417,7 @@ function fpOpen30(){
       { const lnA = PM.A("an"); if (B.nb) { gl.enableVertexAttribArray(lnA); gl.bindBuffer(gl.ARRAY_BUFFER, B.nb); gl.vertexAttribPointer(lnA, 3, gl.FLOAT, false, 0, 0); gl.uniform1f(PM.U("UN"), 1); } else { if (lnA >= 0) { gl.disableVertexAttribArray(lnA); gl.vertexAttrib3f(lnA, 0, 1, 0); } gl.uniform1f(PM.U("UN"), 0); }
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, B.ib); gl.drawElements(gl.TRIANGLES, B.n, gl.UNSIGNED_INT, 0); if (B.nb) gl.disableVertexAttribArray(lnA); } };
     const ID = { M: [1, 0, 0, 0, 1, 0, 0, 0, 1], O: [0, 0, 0] };
-    for (let i = Math.max(0, curRoom - 1); i <= Math.min(n - 1, curRoom + 1); i++) { const R = rooms[i]; if (R.mb) { if (R.classic) draw(R.mb, [0, R.Y, R.Z], 0.01, true, R.CM, i); else { draw(R.mb, [0, R.Y, R.Z], 1, false, R.CM); if (R.pm === undefined) R.pm = propMesh(R); if (R.pm) { if (R.pm.a && !(R.pm.a.toon && (window.__R2 || 0) > 0.5)) draw(R.pm.a, [0, R.Y, R.Z], 1, false, R.CM); if (R.pm.g) draw(R.pm.g, [0, R.Y, R.Z], 1, false, R.CM); } } } if (CORR[i] && CORR[i].n) draw(CORR[i], [0, 0, 0], 1, false, R.CM); if (i > 0 && CORR[i - 1] && CORR[i - 1].n) draw(CORR[i - 1], [0, 0, 0], 1, false, rooms[i - 1].CM); }
+    for (let i = Math.max(0, curRoom - 1); i <= Math.min(n - 1, curRoom + 1); i++) { const R = rooms[i]; if (R.mb) { if (R.classic) draw(R.mb, [0, R.Y, R.Z], 0.01, true, R.CM, i); else { draw(R.mb, [0, R.Y, R.Z], 1, false, R.CM); if (R.thr) draw(R.thr, [0, R.Y, R.Z], 1, false, THRCM30 || (THRCM30 = cssMat26(""))); if (R.pm === undefined) R.pm = propMesh(R); if (R.pm) { if (R.pm.a && !(R.pm.a.toon && (window.__R2 || 0) > 0.5)) draw(R.pm.a, [0, R.Y, R.Z], 1, false, R.CM); if (R.pm.g) draw(R.pm.g, [0, R.Y, R.Z], 1, false, R.CM); } } } if (CORR[i] && CORR[i].n) draw(CORR[i], [0, 0, 0], 1, false, R.CM); if (i > 0 && CORR[i - 1] && CORR[i - 1].n) draw(CORR[i - 1], [0, 0, 0], 1, false, rooms[i - 1].CM); }
     gl.disableVertexAttribArray(lc);
     // 魔物と看板
     gl.useProgram(PB.p); gl.uniform1f(PB.U("OL"), 0); gl.uniformMatrix4fv(PB.U("VP"), false, new Float32Array(VP)); const lq = PB.A("aq"); gl.bindBuffer(gl.ARRAY_BUFFER, qb); gl.enableVertexAttribArray(lq); gl.vertexAttribPointer(lq, 2, gl.FLOAT, false, 0, 0);
