@@ -7520,7 +7520,7 @@ document.addEventListener("click", ev => {
 { const _oc2 = openChest19; openChest19 = function (S, c) { if (c.kind !== "lvall") return _oc2(S, c); if (!S.mons.length) return _oc2(S, c);
   return { text: "👑 覚醒", sub: "Lv+3 する子を1体えらんでね", sp: null, feed: 1, awaken: true, evos: [] }; }; }
 
-const VER20 = "層147／No.350（11/25 00:49）";
+const VER20 = "層148／No.350（11/25 00:49）";
 // ================= proto20：ダンジョンを見る画面と、配置する画面を分ける =================
 // ・ダンジョン画面：洞窟を大きく。部屋をタップ → 部屋ボード（全画面）
 // ・🧭育成：育てる→稼ぐ／守るの流れで見る。卒業Lv・毎朝おまかせ
@@ -16318,7 +16318,8 @@ const T30 = { aggro: 7, melee: 1, range: 3, lostP: 0.32 };   /* 魔物は遠く�
    ・駆けつけるのは call マス以内の子だけ（自分の広間に勇者が入ってきた子・もう向かっている子はそのまま）。遠い子は持ち場で待ち、勇者が進んできたら次の戦いになる
    ・向かうと決まった子は、すぐリアルタイムの戦いに入り、遠いうちは rush 倍の速さで駆ける（fp30 の rtJoin30・走る速さ）。向かっていない子が戦いに入るのは、勇者が join m まで来たときだけ
    window.__br37 = {call, rush, join} で試せる */
-var BRAWL_ON37 = (typeof window !== "undefined" && window.__brawl37 != null) ? !!window.__brawl37 : false;
+// 11/30 朝の入切（late、1本ずつ）：入口の乱戦 #3 25.4/26.3秒・#13 11.9/13.8・#14 16.2/20.0、夜 #3 95/129秒（倒れ方同じ）・#13 180秒で第8層/第5層
+var BRAWL_ON37 = (typeof window !== "undefined" && window.__brawl37 != null) ? !!window.__brawl37 : true;
 const BR37 = Object.assign({ call: 3, rush: 2.0, join: 7 }, (typeof window !== "undefined" && window.__br37) || {});
 function br37call(N0, m, G, ph, inHall, bd, onRoute, D, pc) {
   if (inHall) { m.c37 = N0.t; return true; }   /* 自分の広間に入ってきた勇者には、広間の全員でかかる（待ち伏せはそのまま） */
@@ -16874,7 +16875,8 @@ stepNight5 = (prev => function (S0, N0) {
   /* 絵が動いているか：リアルタイムの1コマ（rt30Step）が前の手から1回でも進んでいれば、見た目を待ってよい */ X.live = N0.rt30t != null && N0.rt30t !== X.hb; X.hb = N0.rt30t;
   /* 前の計算の「層に入った瞬間にランダムで迷う（横穴）」「層に入った瞬間に鉱脈から盗む」は使わない。迷うのは本当の分かれ道・行き止まりで、盗むのは鉱脈の広間まで行ってから */
   N0.heroes.forEach(h => { hxGlorySet30(N0, h); if (h.x30i) return; h.x30i = 1; S0.path.forEach((r, i) => { F["lost" + i + ":" + h.id] = 1; F["rob" + i + ":" + h.id] = 1; }); });
-  const vw0 = X.st.vwait; try { MAX_T5 = HX30MAXT + Math.min(HX30.vwExt, X.vws || 0); } catch (e) {}   /* のばすのは多くて vwExt 手まで（エージェントG：上限なしだと、だれかが毎手どこかで待つ後半の夜は MAX_T5 が終わりなくのび、夜が3分をこえても終わらなかった） */
+  if (typeof BRAWL_ON37 !== "undefined" && BRAWL_ON37 && typeof window !== "undefined" && window.__eng30) N0.eng37 = (N0.eng37 || 0) + 1;   /* BRAWL_ON37（エージェントR 11/30）：打ち合い中の1手は0.5秒になったので、上限の数え方では0.5手（その半分を上限に足す）。実時間の上限を前と同じに（後半 #13 で 659/660 手の上限に当たっていた） */
+  const vw0 = X.st.vwait; try { MAX_T5 = HX30MAXT + Math.min(HX30.vwExt, X.vws || 0) + Math.floor((N0.eng37 || 0) / 2); } catch (e) {}   /* のばすのは多くて vwExt 手まで（エージェントG：上限なしだと、だれかが毎手どこかで待つ後半の夜は MAX_T5 が終わりなくのび、夜が3分をこえても終わらなかった） */
   const gh = HX30.ghost ? hxGhost30(S0, N0) : []; gh.forEach(m => { m.down = true; m._h30 = 1; });
   let r; try { r = prev.apply(this, arguments); } finally { gh.forEach(m => { if (m._h30) { m.down = false; m._h30 = 0; } }); }
   if (X.st.vwait > vw0) X.vws = (X.vws || 0) + 1;
