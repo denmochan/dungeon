@@ -7483,7 +7483,7 @@ document.addEventListener("click", ev => {
 { const _oc2 = openChest19; openChest19 = function (S, c) { if (c.kind !== "lvall") return _oc2(S, c); if (!S.mons.length) return _oc2(S, c);
   return { text: "👑 覚醒", sub: "Lv+3 する子を1体えらんでね", sp: null, feed: 1, awaken: true, evos: [] }; }; }
 
-const VER20 = "層137／No.350（11/25 00:49）";
+const VER20 = "層138／No.350（11/25 00:49）";
 // ================= proto20：ダンジョンを見る画面と、配置する画面を分ける =================
 // ・ダンジョン画面：洞窟を大きく。部屋をタップ → 部屋ボード（全画面）
 // ・🧭育成：育てる→稼ぐ／守るの流れで見る。卒業Lv・毎朝おまかせ
@@ -13548,7 +13548,7 @@ const BODYHP30 = 1.6, HEROK30 = 1.3;   /* 勇者側の強さの調整（自動�
 // 入口は (中央, 0)、降り口は (中央, H-1)。どちらも掘れたまま変えられない
 /* ROOMS_ON36（エージェントP 11/29）：企画チャット lab の「部屋の形」を入れるスイッチ。主の間を層の形に（玉座・崖・坂）、広間の形を層ごとに5種、天井を深いほど高く、夜のカメラが大きい子の体に入らない。
    false なら前の動き（主の間は classic の部屋、形は V4）。検査用：ページの URL に ?rooms36（または &rooms36=0）を付けると切りかえられる */
-var ROOMS_ON36 = false;
+var ROOMS_ON36 = true;   /* precheck 通過で true（11/29 エージェントP） */
 try { const q = /[?&]rooms36(?:=(\d))?/.exec(location.search); if (q) ROOMS_ON36 = q[1] !== "0"; if (window.__rooms36 != null) ROOMS_ON36 = !!window.__rooms36; } catch (e) {}
 const L30 = { W: 13, H: 15, CS: 4.4, V: ROOMS_ON36 ? 8 : 4 };   /* V8：形を作り直す（前のセーブの層も作り直し。罠は g30make の中で置き直す） */   /* 1マス4.4m：夜の戦いが窮屈に見えたので広げた */   /* 1マス3.4m：通路は2〜3人並べる幅、広間は前の約2倍 */
 const g30rnd = s => () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
@@ -13589,6 +13589,8 @@ function g30make36(i, R) {   /* 11/29 エージェントP：企画チャット l
   T.forEach((tp, k) => { const q = cor[Math.min(cor.length - 1, Math.floor((k + 0.5) * cor.length / Math.max(1, T.length)))]; if (q && !t.some(z => z[0] === q[0] && z[1] === q[1])) t.push([q[0], q[1], tp.k, tp.lv || 0]); });
   return { W, H, V: L30.V, c: c.join(""), t, h30: hv.map((v, k) => c[k] === 2 ? v : 0).join(""), r30: ramp };
 }
+/* 玉座の壇の寸法（絵 fp30 layerMeshB と、立つ高さ fp30 dais36・主の立つ所 addLord で同じ数を使う）。zR＝坂の上はし（玉座のマスの手前のふち、層のローカルz）。zc は zR からのずれ */
+const THR36 = { zR: Rm => -(Rm.G30.H - 1.5) * Rm.CS, lo: { zc: -2.15, hx: 6.5, hz: 2.15 }, hi: { zc: -2.1, hx: 4.6, hz: 1.7 }, lordDz: -0.9 };
 /* 崖（主の間だけ）：となりのマスへ行けるか。段がちがえば坂（r30）のマスの前後からしか行けない。h30 のない層はいつも true */
 function g30step36(G, ax, ay, bx, by) { if (!G || !G.h30) return true; const W = G.W, ka = ay * W + ax, kb = by * W + bx, ha = +G.h30[ka] || 0, hb = +G.h30[kb] || 0, R = G.r30 || [];
   if (R.includes(ka) || R.includes(kb)) return ax === bx;   /* 坂は前後（入口の向き・奥の向き）だけ。横は崖 */ return ha === hb; }
@@ -13615,7 +13617,9 @@ function g30make(i, R) {
   T.forEach((tp, k) => { const q = cor[Math.min(cor.length - 1, Math.floor((k + 0.5) * cor.length / Math.max(1, T.length)))]; if (q && !t.some(z => z[0] === q[0] && z[1] === q[1])) t.push([q[0], q[1], tp.k, tp.lv || 0]); });
   return { W, H, V: L30.V, c: c.join(""), t };
 }
-const g30 = (S0, i) => { const R = S0.path[i]; if (!R) return null; if (!R.g30 || R.g30.W !== L30.W || R.g30.V !== L30.V) R.g30 = g30make(i, R); if (!R.g30.e30 && R.kind !== "lord") g30ent(R.g30); return R.g30; };
+const g30 = (S0, i) => { const R = S0.path[i]; if (!R) return null; if (!R.g30 || R.g30.W !== L30.W || R.g30.V !== L30.V) { const gn = (R.g30 && R.g30.gn) || 0; R.g30 = g30make(i, R);
+    /* 形を作り直したら、広げた回数（gn）ぶんの広間も足し直す（作り直しで広げた分が消えていた。エージェントP） */ if (gn && R.kind !== "lord") { try { g30ent(R.g30); for (let k = 1; k <= gn; k++) { R.g30.gn = k; g30grow(R.g30, i * 31 + k); } } catch (e) {} } }
+  if (!R.g30.e30 && R.kind !== "lord") g30ent(R.g30); return R.g30; };
 /* 入口すぐ（3マス）は細い道だけにする。広間が入口に接していると、層に入った瞬間に戦いが始まっていた */
 function g30ent(G) { G.e30 = 1; const W = G.W, H = G.H, mid = (W - 1) >> 1, NEAR = 4; const walk = () => { const d = g30dist(G, mid, 0); let n = 0, all = 0; for (let k = 0; k < W * H; k++) { if (+G.c[k]) { all++; if (d[k] >= 0) n++; } } return n === all && d[(H - 1) * W + mid] >= 0; };
   const main = bfs30(G, [mid, 0], [mid, H - 1]) || [], onMain = new Set(main.map(([x, y]) => y * W + x));
@@ -14605,21 +14609,22 @@ function fpOpen30(){
       for (let k = 0; k + 1 < vv.length; k++) for (let q = 0; q < 2; q++) { const a = vv[k][q], b = vv[k][q + 1], c2 = vv[k + 1][q], d = vv[k + 1][q + 1]; I.push(a, c2, b, b, c2, d); }
       /* 角（右上・左上）のすき間も岩で埋める */ const cornerFill = (sx) => { const a = vv[sx > 0 ? 6 : vv.length - 7][2], b = vv[sx > 0 ? 7 : vv.length - 8][2]; P.push(sx * OX, OY - Rm.Y, zc - Rm.Z); C.push(...WC); const c2 = P.length / 3 - 1; I.push(a, b, c2); }; cornerFill(1); cornerFill(-1); }
     if (Rm.lord36 && NEW) {   /* ROOMS_ON36（lab 11/29 本人「玉座欲しい」）：奥に石の壇・玉座・赤いじゅうたん・紫の火の台 */
-      const G0 = Rm.G30, zl = -(G0.H - 1) * Rm.CS + 3.0, FF = layerField(Rm), fy = Rm.Y + FF.fh(0, zl - 0.6), Z0 = Rm.Z, v0 = P.length / 3, i0 = I.length;   /* 壇の奥は広間の奥の壁の手前に。すり鉢の段の上に置く */
+      /* エージェントP：lab の壇は坂のマスまでかぶさっていて（坂の上に高さ3.7mの石の箱・宙に浮いた段）、歩くと主が坂の途中で3.7m跳んだ。壇は玉座のマス（坂の上の段）だけに置き、坂の上はしから一段上がる形にした */
+      const G0 = Rm.G30, zR = THR36.zR(Rm), FF = layerField(Rm), fy = Rm.Y + FF.fh(0, zR - 2.2), Z0 = Rm.Z, v0 = P.length / 3, i0 = I.length;   /* zR：坂の上はし（玉座のマスの手前のふち） */
       const box = (cx, y0, cz, hx, hy, hz, col, rot = 0) => { const cr = Math.cos(rot), sr = Math.sin(rot), pt = (x, y, z) => [cx + x * cr + z * sr, y0 + y, cz - x * sr + z * cr];
         const F = [[[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1],0.92],[[1,-1,-1],[-1,-1,-1],[-1,1,-1],[1,1,-1],0.7],[[-1,-1,-1],[-1,-1,1],[-1,1,1],[-1,1,-1],0.8],[[1,-1,1],[1,-1,-1],[1,1,-1],[1,1,1],0.8],[[-1,1,1],[1,1,1],[1,1,-1],[-1,1,-1],1.08]];
         F.forEach(f => { const b0 = P.length / 3; for (let k = 0; k < 4; k++) { const v = f[k], q = pt(v[0] * hx, (v[1] + 1) * hy, v[2] * hz); P.push(q[0] + v[0] * 0.0015 * k, q[1] - Rm.Y, q[2] - Rm.Z); C.push(...col.map(c => Math.min(255, c * f[4]))); } I.push(b0, b0 + 1, b0 + 2, b0, b0 + 2, b0 + 3, b0, b0 + 2, b0 + 1, b0, b0 + 3, b0 + 2); }); };
       const ST = [74, 68, 84], ST2 = [96, 88, 104], GD = [206, 164, 70], RD = [150, 30, 42], RD2 = [110, 20, 32];
-      { const gb = Rm.Y - 0.3; box(0, gb, Z0 + zl - 0.6, 6.5, (fy + 0.64 - gb) / 2, 4.2, ST); box(0, fy + 0.64, Z0 + zl - 1.2, 4.6, 0.3, 3.0, ST2); }   /* 二段の石の壇（下の段の床まで届かせる：浮いて見えた） */
-      box(0, fy, Z0 + zl + 3.9, 2.0, 0.16, 0.6, ST); box(0, fy, Z0 + zl + 4.5, 1.6, 0.08, 0.5, ST);   /* 壇へのぼる段 */
-      const tz = Z0 + zl - 2.9, ty = fy + 1.24; box(0, ty, tz, 1.7, 0.55, 1.2, ST2); box(0, ty + 1.1, tz + 0.15, 1.45, 0.14, 1.0, RD);   /* 座 */
+      { const gb = fy - 0.3, A = THR36.lo, B = THR36.hi; box(0, gb, Z0 + zR + A.zc, A.hx, (fy + 0.64 - gb) / 2, A.hz, ST); box(0, fy + 0.64, Z0 + zR + B.zc, B.hx, 0.3, B.hz, ST2); }   /* 二段の石の壇（玉座のマスの床から） */
+      box(0, fy - 0.25, Z0 + zR + 0.3, 2.0, 0.28, 0.3, ST);   /* 坂の上から壇へのぼる段 */
+      const tz = Z0 + zR - 2.6, ty = fy + 1.24; box(0, ty, tz, 1.7, 0.55, 1.2, ST2); box(0, ty + 1.1, tz + 0.15, 1.45, 0.14, 1.0, RD);   /* 座 */
       box(0, ty, tz - 1.1, 2.0, 3.0, 0.4, ST); box(0, ty + 1.2, tz - 0.68, 1.3, 2.1, 0.05, RD2);   /* 高い背もたれ・赤い布 */
       [-1, 1].forEach(sx => { box(sx * 1.85, ty, tz + 0.1, 0.32, 1.1, 1.25, ST); box(sx * 1.85, ty + 2.2, tz + 0.1, 0.36, 0.08, 1.3, GD);   /* ひじかけ */
         box(sx * 2.0, ty + 6.0, tz - 1.1, 0.25, 0.9, 0.25, GD, 0.785); box(sx * 1.0, ty + 6.0, tz - 1.1, 0.18, 0.55, 0.18, GD, 0.785); });   /* 背の上の金の角 */
       box(0, ty + 6.0, tz - 1.1, 0.3, 1.3, 0.3, GD, 0.785); box(0, ty + 6.0, tz - 1.1, 2.05, 0.1, 0.45, GD);
-      const z1 = Z0 - 8 * Rm.CS + 0.5, z2 = Z0 + zl - 0.2;   /* 入口から壇まで赤いじゅうたん（金のふち） */
+      const z1 = Z0 - 8 * Rm.CS + 0.5, z2 = Z0 + zR + 0.05;   /* 入口から壇まで赤いじゅうたん（金のふち） */
       { const NS = 40; for (let q = 0; q < NS; q++) { const za = z1 - (z1 - z2) * (q + 0.5) / NS, hh = (z1 - z2) / NS / 2, yy = Rm.Y + FF.fh(0, za - Z0); box(0, yy + 0.01, za, 2.1, 0.03, hh + 0.02, RD); [-1, 1].forEach(sx => box(sx * 2.15, yy + 0.015, za, 0.12, 0.03, hh + 0.02, GD)); } }   /* じゅうたんは床の段に沿わせる */
-      [-1, 1].forEach(sx => [zl + 2.6, zl - 3.2].forEach(dz => { const x = sx * 5.6, z = Z0 + dz, y0 = Math.max(Rm.Y + FF.fh(x, dz), dz > 0 ? fy : fy + 0.64);   /* 紫の火の台 */
+      [-1, 1].forEach(sx => [zR - 0.5, zR - 3.7].forEach(dz => { const x = sx * 5.6, z = Z0 + dz, y0 = fy + 0.64;   /* 紫の火の台（下の壇の四すみ） */
         box(x, y0, z, 0.45, 0.8, 0.45, ST); box(x, y0 + 1.6, z, 0.7, 0.12, 0.7, GD); blob(x, y0 + 2.1, z, 0.5, 0.75, 0.5, sx * 3 + dz, [190, 90, 255]); }));
       /* 層の色（洞窟の種類の色合い）をかけないよう、別の絵にする（金が緑に見えた） */ const P2 = P.splice(v0 * 3), C2 = C.splice(v0 * 3), I2 = I.splice(i0).map(k => k - v0);
       const tb = (A, T) => { const b2 = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b2); gl.bufferData(gl.ARRAY_BUFFER, new T(A), gl.STATIC_DRAW); return b2; };
@@ -14672,7 +14677,7 @@ function fpOpen30(){
   { const sig30 = () => { try { return S.mons.map(m => m.id + ":" + m.home + ":" + (m.job19 || "") + ":" + (m.job19h ?? "")).join(","); } catch (e) { return ""; } }; let ms30 = sig30();
     const iv30 = setInterval(() => { if (!wrap.isConnected) { clearInterval(iv30); return; } if (N) return; const s2 = sig30(); if (s2 === ms30) return; ms30 = s2; try { rooms.forEach(mkActs); } catch (e) {} }, 600); }
   /* 主：いちばん下の層の奥（降り口のマス）に座っている */
-  const addLord = () => { const L = typeof lordIdx === "function" ? lordIdx(S) : n - 1, Rm = rooms[L]; if (!Rm || (Rm.acts || []).some(a => a.lord)) return;   /* 主の間にも主を立たせる（いなかった） */ const G = Rm.G30, z = Rm.classic ? -9 : -(G.H - 1) * Rm.CS + (Rm.lord36 ? 2.2 : 0.6); (Rm.acts = Rm.acts || []).push({ lord: 1, hero: 0, m: { nick: "主", id: -999 }, sp: "lord", evo: 0, x: 0, z, r: 0, hx: 0, hz: z, tx: 0, tz: z, wait: 99, ph: 0, walking: false, dist: 0, mode: "idle", y: 0, stay: true, fixd: 1 }); };   /* ROOMS_ON36：玉座の前、壇の上（段と壇の高さは floorY が足す。歩いて降りても浮かない） */
+  const addLord = () => { const L = typeof lordIdx === "function" ? lordIdx(S) : n - 1, Rm = rooms[L]; if (!Rm || (Rm.acts || []).some(a => a.lord)) return;   /* 主の間にも主を立たせる（いなかった） */ const G = Rm.G30, z = Rm.classic ? -9 : Rm.lord36 ? THR36.zR(Rm) + THR36.lordDz : -(G.H - 1) * Rm.CS + 0.6; (Rm.acts = Rm.acts || []).push({ lord: 1, hero: 0, m: { nick: "主", id: -999 }, sp: "lord", evo: 0, x: 0, z, r: 0, hx: 0, hz: z, tx: 0, tz: z, wait: 99, ph: 0, walking: false, dist: 0, mode: "idle", y: 0, stay: true, fixd: 1 }); };   /* ROOMS_ON36：玉座の前、壇の上（段と壇の高さは floorY が足す。歩いて降りても浮かない） */
   addLord();
   /* 罠番は昼、自分の部屋の手前の通路で罠を手入れしている（罠が置いてあるだけに見えた） */
   const keepers = () => rooms.forEach(R => { const tp = (R.traps || [])[0]; if (!tp || typeof keeper24 !== "function") return; let k = null; try { k = keeper24(S, R.i); } catch (e) {} if (!k) return; const a = (R.acts || []).find(x => x.m && x.m.id === k.id); if (!a) return;
@@ -14690,7 +14695,7 @@ function fpOpen30(){
   const gFree = (G, x, zl, rad, h) => { for (let k = 0; k < 9; k++) { const an = k * 0.785, rr = k === 8 ? 0 : rad, j = gAt(G, x + Math.cos(an) * rr, zl + Math.sin(an) * rr); if (j < 0 || G.fl[j] === 255 || G.cl[j] / 20 < h) return false; } return true; };
   const floorY0 = (R, x, zl) => { const G = R.G; if (!G) return 0; const j = gAt(G, x, zl); return j < 0 || G.fl[j] === 255 ? 0 : Math.max(-0.3, Math.min(0.5, G.fl[j] / 100 - 0.5)); };
   /* ROOMS_ON36：主の間の段（崖・坂）と玉座の壇の高さを足す（主・魔物・勇者・自分が段を上り下りする）。ほかの層は 0 */
-  const dais36 = (R, x, zl) => { if (!R.lord36 || !R.F || !R.F.fh) return 0; const zd = -(R.G30.H - 1) * R.CS + 3.0, fy = R.F.fh(0, zd - 0.6); if (Math.abs(x) < 4.6 && Math.abs(zl - (zd - 1.2)) < 3.0) return fy + 1.24; if (Math.abs(x) < 6.5 && Math.abs(zl - (zd - 0.6)) < 4.2) return fy + 0.64; return 0; };
+  const dais36 = (R, x, zl) => { if (!R.lord36 || !R.F || !R.F.fh) return 0; const zR = THR36.zR(R), fy = R.F.fh(0, zR - 2.2), A = THR36.lo, B = THR36.hi; if (Math.abs(x) < B.hx && Math.abs(zl - (zR + B.zc)) < B.hz) return fy + 1.24; if (Math.abs(x) < A.hx && Math.abs(zl - (zR + A.zc)) < A.hz) return fy + 0.64; return 0; };
   const floorY = (R, x, zl) => { const up = !R.classic && R.F && R.F.fh ? Math.max(R.F.fh(x, zl), dais36(R, x, zl)) : 0; return up + floorY0(R, x, zl); };
   const sepOK = (R, a, x, zl, useT) => (R.acts || []).every(b => b === a || b === a.pt || Math.hypot((useT ? b.tx : b.x) - x, (useT ? b.tz : b.z) - zl) >= 0.45 + ((a.H || 1.6) + (b.H || 1.6)) * 0.22);   /* ほかの子と重ならない */
   const fitsM = (R, a, x, zl) => { if (Math.abs(x) < 1.8 && (zl > R.ZS - 2 || zl < R.ZE + 2)) return false;   /* 出入口のトンネルには入らない（通り道をふさいで進めなかった） */ const G = R.G; if (!G) return floorOK(R, x, zl); return gFree(G, x, zl, Math.max(0.3, (a.H || 1.6) * 0.3), (a.H || 1.6) * 0.9 + (DHOV25[a.sp] ? 0.9 : 0)); };
@@ -14745,6 +14750,14 @@ function fpOpen30(){
      4秒ならして 26fps を切ったら1段下げる：0＝全部3D → 1＝近く（10m）だけ3D → 2＝魔物は2D → 3＝壁も前の描き方。45fps 以上が8秒続いたら1段戻す */
   /* 夜のカメラが岩の向こうから映して、戦いが岩の陰に入っていた（テストプレーで発見）。見る所からカメラの方へ床をたどり、近く（6m）に岩があれば、
      向きを少しずつ回して岩のない向きをさがす。見つかった向きへなめらかに回す（毎コマ決め直すとガクガクする） */
+  /* ROOMS_ON36（企画 11/29「夜のカメラが竜の体の中に入る」）：大きい子（SIZE30 が 1.6 以上）の体の中や、すぐ手前の上にカメラが来たら、その子の背（翼をふくむ）より上へ持ち上げて、見たい所へ少し寄せる。
+     2Dの絵（LOD）のときも、カメラの前に大きな絵が来て画面をふさいでいたので同じ。持ち上げはなめらかに（急に跳ばない） */
+  const camAvoid36 = (E, T, dt, OVH) => { let need = 0; try { const SZ = window.__labSize || {}, c0 = Math.max(0, curRoom - 1), c1 = Math.min(n - 1, curRoom + 1); for (let i = c0; i <= c1; i++) { const R = rooms[i]; (R.acts || []).forEach(a => { if (a.hide || a.al30 === 0 || a.hero) return; const s = SZ[a.sp] || 0; if (s < 1.6) return;
+      const hgt = s * 1.82, rad = hgt * 0.9 + 1.0, ax = a.x, az = R.Z + a.z, top = R.Y + floorY(R, a.x, a.z) + hgt * 1.2 + 1.2;
+      let hit = Math.hypot(E[0] - ax, E[2] - az) < rad; for (let k = 1; k <= 5 && !hit; k++) { const t = k * 0.1, px = E[0] + (T[0] - E[0]) * t, pz = E[2] + (T[2] - E[2]) * t, py = E[1] + (T[1] - E[1]) * t; if (Math.hypot(px - ax, pz - az) < rad * 0.8 && py < top) hit = true; }   /* カメラのすぐ前（見る線の手前半分）に体がある */
+      if (hit) need = Math.max(need, top - E[1]); }); } } catch (e) {}
+    OVH.lf36 = (OVH.lf36 || 0) + (need - (OVH.lf36 || 0)) * Math.min(1, dt * (need > (OVH.lf36 || 0) ? 6 : 1.5)); const L = OVH.lf36; if (L < 0.02) return E;
+    const k = Math.min(0.45, L / 20); return [E[0] + (T[0] - E[0]) * k, E[1] + L, E[2] + (T[2] - E[2]) * k]; };   /* 上げたぶん、見たい所へ寄せて（真上寄り）手前の子をまたぐ */
   const camYaw30 = (by, tq, now, OVH) => { try { if (typeof N === "undefined" || !N || OVH.free) { OVH.yo30 = 0; return by; } const Rm = rooms.reduce((b, R) => Math.abs(R.Y - tq[1]) < Math.abs(b.Y - tq[1]) ? R : b, rooms[0]); if (!Rm || Rm.classic) return by; const F = layerField(Rm);
       const open = yy => { let n = 0; for (let d = 1.2; d <= 6; d += 0.6) { const x = tq[0] - Math.sin(yy) * d, z = tq[2] + Math.cos(yy) * d - Rm.Z; if (F.f(x, z) < 0.6) n++; } return n; };
       if (!OVH.yc30 || now > OVH.yc30) { OVH.yc30 = now + 400; const cur = OVH.yo30 || 0; if (open(by + cur) > 0) { let best = cur, bn = open(by + cur); for (const o of [0, 0.5, -0.5, 1.0, -1.0, 1.5, -1.5, 2.2, -2.2, 3.14]) { const k = open(by + o); if (k < bn) { bn = k; best = o; } if (!k) break; } OVH.yt30 = best; } else if (open(by) === 0) OVH.yt30 = 0; }
@@ -14826,7 +14839,7 @@ function fpOpen30(){
     const dpr = Math.min(2, window.devicePixelRatio || 1) * FPQ.q, r = { width: cv.clientWidth, height: cv.clientHeight }; W = Math.round(r.width * dpr); H = Math.round(r.height * dpr); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
     gl.viewport(0, 0, W, H); gl.clearColor(...(window.__ovh30 ? [0.2, 0.16, 0.135] : [0.17, 0.135, 0.13]), 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     P.walk = (P.walk || 0) + ((mv.x || mv.y) ? Math.hypot(mv.x, mv.y) * dt * 8 : 0); const bob = (mv.x || mv.y) ? Math.sin(P.walk * 1.9) * 0.07 : 0; EYE = [P.x, P.y + P.eye + bob + SHK * Math.sin(now / 1000 * 47), P.z]; SHK *= Math.pow(0.02, dt); const dir = [Math.sin(P.yaw) * Math.cos(P.pit), Math.sin(P.pit), -Math.cos(P.yaw) * Math.cos(P.pit)];
-    const OVH = window.__ovh30; let TGT = [EYE[0] + dir[0], EYE[1] + dir[1], EYE[2] + dir[2]]; TGT0 = TGT; if (OVH) { const by = OVH.yaw != null ? OVH.yaw : P.yaw, back0 = OVH.back || 7.5, up0 = OVH.up || 11; let tq = (NW30 && NW30.tgt) || [P.x, P.y, P.z]; if (OVH.free && OVH.t) tq = OVH.t; const ZM = OVH.free ? (OVH.z || 1) : 1, CLS = OVH.free && rooms[OVH.li ?? curRoom] && rooms[OVH.li ?? curRoom].classic;   /* 主の間は上から見下ろし気味に（手前の子が大きく映って見えなかった） */ if (OVH.fix && typeof N !== "undefined" && N) { const hh = N.heroes.find(h => h.st === "in" || h.st === "hold30"), li = hh ? hh.pos : (OVH._li || 0); OVH._li = li; const R0 = rooms[li]; if (R0) { const G0 = g30(S, li); tq = [0, R0.Y, R0.Z - (G0.H - 1) / 2 * L30.CS]; } }   /* 動画用：層ぜんたいを真上から、動かさずに見る */ TGT = [tq[0], tq[1] + 0.8, tq[2]]; const by2 = camYaw30(by, tq, now, OVH); { const by = by2; const st30 = OVH.free && !CLS ? 1 : 0, back = back0 * ZM * (CLS ? 0.55 : st30 ? 0.78 : 1), up = up0 * ZM * (CLS ? 1.45 : st30 ? 1.18 : 1);   /* 夜は少し真上寄りから（手前の岩が画面にかぶっていた） */ EYE = [tq[0] - Math.sin(by) * back, tq[1] + up, tq[2] + Math.cos(by) * back]; } }   /* 俯瞰：天井と壁の上を切って、上から見下ろす */
+    const OVH = window.__ovh30; let TGT = [EYE[0] + dir[0], EYE[1] + dir[1], EYE[2] + dir[2]]; TGT0 = TGT; if (OVH) { const by = OVH.yaw != null ? OVH.yaw : P.yaw, back0 = OVH.back || 7.5, up0 = OVH.up || 11; let tq = (NW30 && NW30.tgt) || [P.x, P.y, P.z]; if (OVH.free && OVH.t) tq = OVH.t; const ZM = OVH.free ? (OVH.z || 1) : 1, CLS = OVH.free && rooms[OVH.li ?? curRoom] && rooms[OVH.li ?? curRoom].classic;   /* 主の間は上から見下ろし気味に（手前の子が大きく映って見えなかった） */ if (OVH.fix && typeof N !== "undefined" && N) { const hh = N.heroes.find(h => h.st === "in" || h.st === "hold30"), li = hh ? hh.pos : (OVH._li || 0); OVH._li = li; const R0 = rooms[li]; if (R0) { const G0 = g30(S, li); tq = [0, R0.Y, R0.Z - (G0.H - 1) / 2 * L30.CS]; } }   /* 動画用：層ぜんたいを真上から、動かさずに見る */ TGT = [tq[0], tq[1] + 0.8, tq[2]]; const by2 = camYaw30(by, tq, now, OVH); { const by = by2; const st30 = OVH.free && !CLS ? 1 : 0, back = back0 * ZM * (CLS ? 0.55 : st30 ? 0.78 : 1), up = up0 * ZM * (CLS ? 1.45 : st30 ? 1.18 : 1);   /* 夜は少し真上寄りから（手前の岩が画面にかぶっていた） */ EYE = [tq[0] - Math.sin(by) * back, tq[1] + up, tq[2] + Math.cos(by) * back]; } if (ROOMS_ON36 && OVH.free) EYE = camAvoid36(EYE, TGT, dt, OVH); }   /* 俯瞰：天井と壁の上を切って、上から見下ろす */
     FXS.zm *= Math.pow(0.15, dt); VP = mm(persp(1.15 - 0.28 * FXS.zm, W / H, 0.07, 160), look(EYE, TGT));
     gl.enable(gl.DEPTH_TEST); gl.useProgram(PM.p); gl.uniformMatrix4fv(PM.U("VP"), false, new Float32Array(VP)); gl.uniform3fv(PM.U("EYE"), EYE); gl.uniform1f(PM.U("DOV"), OVH && OVH.fix ? Math.max(0, (OVH.up || 11) - 8) : 0); gl.uniform1f(PM.U("CUT"), OVH ? (TGT[1] - 0.8) + (OVH.cut || 2.6) : 1e9);
     /* 出入口のたいまつは、地図が読めたら本当の壁の位置へ（宙に浮いていた） */ TORCH.forEach(t => { if (t[3] == null || t[5]) return; const R = rooms[t[3]]; if (!R.G) return; t[5] = 1; const sg = t[4], z0 = sg < 0 ? -2.8 : 7.3; for (let k = 0; k < 60; k++) { const zl = z0 + sg * k * 0.25, j = gAt(R.G, t[0], zl); if (j < 0 || R.G.fl[j] === 255 || R.G.cl[j] / 20 < 2.6) { t[2] = R.Z + zl - sg * 0.55; return; } } });
