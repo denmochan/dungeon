@@ -16699,12 +16699,13 @@ window.__labProps3={list:{},make(h3,fb3){const P=[],N=[],C=[],I=[],RK=[];let see
   else{const e=ease(k);tg=L(out,rest,e);pole=[sg*0.9,-1,-0.4];root.pitch=0.1*(1-e);root.dz=0.16*(1-e);}
   armTo(J,6,7,8,tg,pole);return Object.assign({},R0,{J});};
  /* 系統ごとの攻撃の形（実装チャットの頼み 11/28 14時の表）。種族名 → 系統 */
- const ATKF30={lich:"bone",bonewarden:"bone",bonedragon:"bone",ghost:"cold",ghostslime:"cold",salamander:"fire",ifrit:"fire",firebat:"fire",lavaslime:"fire",emberskel:"fire",flamechimera:"fire",dragon:"fire",elderdragon:"fire",
+ const ATKF30={vampire:"drain",count:"drain",lich:"bone",bonewarden:"bone",bonedragon:"bone",ghost:"cold",ghostslime:"cold",salamander:"fire",ifrit:"fire",firebat:"fire",lavaslime:"fire",emberskel:"fire",flamechimera:"fire",dragon:"fire",elderdragon:"fire",
   golem:"quake",fortgolem:"quake",gargoyle:"quake",vaultkeeper:"quake",spider:"web",nightspider:"web",stonespider:"web",eyespider:"web",webgoblin:"web",myconid:"spore",fungus:"spore",sporerat:"spore",sporewraith:"spore",rotlord:"spore",
   eye:"gaze",eyebat:"gaze",wraitheye:"gaze",stoneeye:"gaze",mindlord:"gaze"};
  /* 当てるの形：前半30%で出しきって止める（効果を出すのはこの間）。0→1→1 */
  const hold30=k=>ease(Math.min(1,k/0.3));
  const famAtk=(fam,sp,R0,st,k,root,bip)=>{const W=st==="windup",S=st==="strike",e=ease(k),h=hold30(k),bk=1-e;   /* bk：戻す */
+  if(fam==="drain")return drainPose(R0,st,k,{dx:0,dy:0,dz:0,pitch:0,roll:0});   /* 吸血：手をかざす（体の動きは drainPose。root は上の noble の枝で入れ済み） */
   const J=R0.J.map(v=>v&&v.slice()),arm=(s,e2,hd,tg,pole)=>armTo(J,s,e2,hd,tg,pole),L=(A,B,t)=>A.map((v,i)=>v+(B[i]-v)*t);
   const both=(fn)=>{[[3,4,5,-1],[6,7,8,1]].forEach(([a,b,c,sg])=>{const S0=J[a];if(!S0||S0[1]<-5||!J[c]||J[c][1]<-5)return;const Lt=Math.hypot(J[b][0]-S0[0],J[b][1]-S0[1],J[b][2]-S0[2])+Math.hypot(J[c][0]-J[b][0],J[c][1]-J[b][1],J[c][2]-J[b][2]);fn(a,b,c,sg,S0,Lt,J[c].slice());});};
   Object.assign(root,{dx:0,dy:0,dz:0,pitch:0,roll:0});
