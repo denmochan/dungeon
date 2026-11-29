@@ -16550,7 +16550,7 @@ window.__labProps3={list:{},make(h3,fb3){const P=[],N=[],C=[],I=[],RK=[];let see
    const Sh=J[hj-2],side=Math.sign(Sh[0])||1,old=J[hj].slice(),H=[Sh[0]-side*0.05,Sh[1]-0.2,Sh[2]+0.2],E=[Sh[0]+side*0.1,Sh[1]-0.32,Sh[2]+0.02];J[hj-1]=E;J[hj]=H;const dl=sub(H,old);
    for(let i=17;i<37;i++)if(J[i]&&J[i][1]>-5&&Math.hypot(...sub(J[i],old))<0.3)J[i]=[J[i][0]+dl[0],J[i][1]+dl[1],J[i][2]+dl[2]];carry={u:nrm([side*0.18,0.9,-0.3]),side};}
   if(/^(spear|dagger|fist)$/.test(kind||"")&&/^(windup|strike|recover)$/.test(st||"")){   /* 突く（槍・短剣）となぐる（こて）：手を引いて、前へまっすぐのばす。剣・斧・こん棒は今までどおり振る */
-   const k=Math.max(0,Math.min(1,k0||0)),h=kind==="fist"?8:hj,Sh=J[h-2],side=Math.sign(Sh[0])||1,old=J[h].slice(),reach=kind==="spear"?0.42:kind==="dagger"?0.34:0.38,dy=kind==="dagger"?-0.24:-0.14;
+   const k=Math.max(0,Math.min(1,k0||0)),h=kind==="fist"?8:hj,Sh=J[h-2],side=Math.sign(Sh[0])||1,old=J[h].slice(),reach=kind==="spear"?0.42:kind==="dagger"?0.34:0.52,dy=kind==="dagger"?-0.24:kind==="fist"?-0.04:-0.14;   /* 11/29 なぐる手が体に隠れたので、遠く・高く */
    const back=[Sh[0]+side*0.06,Sh[1]+dy,Sh[2]-0.12],front=[Sh[0]-side*0.04,Sh[1]+dy+0.04,Sh[2]+reach],ez=e=>e*e*(3-2*e);
    const H=st==="windup"?back.map((v,i)=>old[i]+(v-old[i])*ez(k)):st==="strike"?back.map((v,i)=>v+(front[i]-v)*ez(Math.min(1,k*1.6))):front.map((v,i)=>v+(old[i]-v)*ez(k));
    const E=[(Sh[0]+H[0])/2+side*0.12,(Sh[1]+H[1])/2-0.1,(Sh[2]+H[2])/2-0.05];J[h-1]=E;J[h]=H;const dl=sub(H,old);
@@ -16691,14 +16691,16 @@ window.__labProps3={list:{},make(h3,fb3){const P=[],N=[],C=[],I=[],RK=[];let see
   const dx=tg[0]-S[0],dy=tg[1]-S[1],dz=tg[2]-S[2],dl=Math.hypot(dx,dy,dz)||1e-6,d=Math.min(dl,(L1+L2)*0.995),u=[dx/dl,dy/dl,dz/dl];
   const a=(L1*L1-L2*L2+d*d)/(2*d),hh=Math.sqrt(Math.max(0,L1*L1-a*a)),pl=nrm(sub(pole,u.map(v=>v*dot(u,pole))));J[e]=[S[0]+u[0]*a+pl[0]*hh,S[1]+u[1]*a+pl[1]*hh,S[2]+u[2]*a+pl[2]*hh];J[h]=[S[0]+u[0]*d,S[1]+u[1]*d,S[2]+u[2]*d];};
  /* 吸血鬼・屍の伯爵の攻撃（実装チャットの頼み 11/28「殴らず、手をかざすと何か起きる」）：ためで右手を顔の前へ持ち上げ、当てるで前へまっすぐ突き出して止める（てのひらを相手へ）。左手は体のわきのまま */
- const drainPose=(R0,st,k,root)=>{const J=R0.J.map(v=>v&&v.slice());const S=J[6],E=J[7],H=J[8];if(!S||!H||S[1]<-5)return R0;
+ const drainPose=(R0,st,k,root)=>{const J=R0.J.map(v=>v&&v.slice());const S=J[6],E=J[7],H=J[8];if(!S||!H||S[1]<-5)return R0;   /* 11/29 大きく：ため＝両腕を広げてマントを開き、身を引く／当てる＝のり出して片手でつかみかかる */
   const Lt=Math.hypot(...sub(E,S))+Math.hypot(...sub(H,E)),sg=Math.sign(S[0]-J[0][0])||1,rest=H.slice();
-  const back=[S[0]-sg*0.3*Lt,S[1]+0.42*Lt,S[2]+0.42*Lt],out=[S[0]-sg*0.12*Lt,S[1]+0.1*Lt,S[2]+1.0*Lt];
-  const L=(A,B,t)=>A.map((v,i)=>v+(B[i]-v)*t);let tg,pole;
-  if(st==="windup"){const e=ease(k);tg=L(rest,back,e);pole=[sg*1,-0.8,-0.3];root.pitch=-0.1*e;root.dz=-0.08*e;root.roll=0.05*sg*e;}
-  else if(st==="strike"){const e=ease(Math.min(1,k*2.2));tg=L(back,out,e);pole=[sg*0.9,-1,-0.2];root.pitch=0.1*e;root.dz=0.16*e;root.roll=-0.03*sg*e;}
-  else{const e=ease(k);tg=L(out,rest,e);pole=[sg*0.9,-1,-0.4];root.pitch=0.1*(1-e);root.dz=0.16*(1-e);}
-  armTo(J,6,7,8,tg,pole);return Object.assign({},R0,{J});};
+  const back=[S[0]+sg*0.85*Lt,S[1]+0.55*Lt,S[2]-0.1*Lt],out=[S[0]-sg*0.15*Lt,S[1]+0.15*Lt,S[2]+1.05*Lt];
+  const L=(A,B,t)=>A.map((v,i)=>v+(B[i]-v)*t);let tg,pole,w;
+  if(st==="windup"){const e=ease(k);tg=L(rest,back,e);pole=[sg*0.6,-1,-0.6];w=e;root.pitch=-0.18*e;root.dz=-0.14*e;root.dy=0.04*e;root.roll=0.04*sg*e;}
+  else if(st==="strike"){const e=ease(Math.min(1,k*2.2));tg=L(back,out,e);pole=[sg*0.9,-1,-0.2];w=1-0.4*e;root.pitch=-0.18+0.42*e;root.dz=-0.14+0.5*e;root.dy=0.04*(1-e);root.roll=-0.04*sg*e;}
+  else{const e=ease(k);tg=L(out,rest,e);pole=[sg*0.9,-1,-0.4];w=0.6*(1-e);root.pitch=0.24*(1-e);root.dz=0.36*(1-e);}
+  armTo(J,6,7,8,tg,pole);
+  const S2=J[3],H2=J[5];if(S2&&H2&&S2[1]>-5&&H2[1]>-5){const sg2=-sg,wide=[S2[0]+sg2*0.9*Lt,S2[1]+0.45*Lt,S2[2]-0.15*Lt];armTo(J,3,4,5,L(H2.slice(),wide,w),[sg2*0.6,-1,-0.6]);}   /* 反対の腕も広げる（マントが開く） */
+  return Object.assign({},R0,{J});};
  /* 系統ごとの攻撃の形（実装チャットの頼み 11/28 14時の表）。種族名 → 系統 */
  const ATKF30={vampire:"drain",count:"drain",lich:"bone",bonewarden:"bone",bonedragon:"bone",ghost:"cold",ghostslime:"cold",salamander:"fire",ifrit:"fire",firebat:"fire",lavaslime:"fire",emberskel:"fire",flamechimera:"fire",dragon:"fire",elderdragon:"fire",
   golem:"quake",fortgolem:"quake",gargoyle:"quake",vaultkeeper:"quake",spider:"web",nightspider:"web",stonespider:"web",eyespider:"web",webgoblin:"web",myconid:"spore",fungus:"spore",sporerat:"spore",sporewraith:"spore",rotlord:"spore",
