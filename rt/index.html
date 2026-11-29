@@ -7520,7 +7520,7 @@ document.addEventListener("click", ev => {
 { const _oc2 = openChest19; openChest19 = function (S, c) { if (c.kind !== "lvall") return _oc2(S, c); if (!S.mons.length) return _oc2(S, c);
   return { text: "👑 覚醒", sub: "Lv+3 する子を1体えらんでね", sp: null, feed: 1, awaken: true, evos: [] }; }; }
 
-const VER20 = "層144／No.350（11/25 00:49）";
+const VER20 = "層145／No.350（11/25 00:49）";
 // ================= proto20：ダンジョンを見る画面と、配置する画面を分ける =================
 // ・ダンジョン画面：洞窟を大きく。部屋をタップ → 部屋ボード（全画面）
 // ・🧭育成：育てる→稼ぐ／守るの流れで見る。卒業Lv・毎朝おまかせ
@@ -14839,7 +14839,7 @@ function fpOpen30(){
      目の前のコウモリが画面の3分の1をふさいでいた（3Dでも、目の前の子は体の中が切れて見える）。とても近い（その6割）ときはもっと薄く。
      薄さは SEE_ON37 と同じ a.see37 を使い、同じ2回目の描き方で描く（夜の俯瞰では SEE_ON37、歩く画面ではこちら） */
   const NEAR38_ = false;   /* スイッチ：作業中 false。window.__near38=true/false で試せる */
-  const near38 = (E, now) => { const on = window.__near38 != null ? !!window.__near38 : NEAR38_; if (!on || window.__ovh30) return false; let any = false;
+  const near38 = (E, now) => { const on = window.__near38 != null ? !!window.__near38 : NEAR38_; if (!on || window.__ovh30) return false; window.__eye38 = E; let any = false;   /* __eye38：検査用（目の位置） */
     try { const SZ = window.__labSize || {}, c0 = Math.max(0, curRoom - 1), c1 = Math.min(n - 1, curRoom + 1);
       for (let i = c0; i <= c1; i++) { const R = rooms[i]; (R.acts || []).forEach(a => { if (a.hero || a.hide || a.al30 === 0) { a.see37 = 1; return; }
         const h = (SZ[a.sp] || 1) * 1.82, cy = R.Y + floorY(R, a.x, a.z) + (a.y || 0) + (DHOV25[a.sp] ? 0.8 : 0) + h * 0.5, d = Math.hypot(a.x - E[0], cy - E[1], R.Z + a.z - E[2]), rad = h * 0.5 + 0.8;
@@ -16330,9 +16330,10 @@ function br37call(N0, m, G, ph, inHall, bd, onRoute, D, pc) {
    ・fame：むずかしいの勇者の強さの倍率（DIFF15[1].fame。前は2.0）
    ・eh/em：序盤3回の傷の倍率（fp30 の early30H＝勇者が与える・early30M＝魔物が与える）を難易度ごとに。前はどの難易度も 勇者×0.45→0.63→0.82・魔物×1.2→1.12→1.06
    window.__bal37v = {fame, eh:{難易度:[3つ]}, em:{…}} で試せる */
-// BAL_ON37 の決めた値（11/30 朝）：fame 1.4 だと bot の通しで魔物が3回とも圧勝、1.6 だと2〜4回目に勇者が圧勝（4回目に主が0%）→ あいだの 1.5。序盤の表は、1回目（勇者2人）だけ強め、2回目からなだらかに1へ
+// BAL_ON37 の決めた値（11/30 朝）：fame 1.4 だと bot の通しで魔物が3回とも圧勝、1.6 だと2〜4回目に勇者が圧勝（4回目に主が0%）→ あいだの 1.5。序盤の表は、1回目（勇者2人）だけ強め、2回目からなだらかに1へ。
+//   むずかしいの4回目（12日目、隊が3→4人に増える回）で勇者が魔物を全滅させ主が0%になる崖が残ったので、4回目だけ勇者×0.62・魔物×1.15 に下げ/上げ、そこから1へ（bot 4本：主は4本とも12日目まで残る。前の版は9日目・12日目に終わり）
 var BAL_ON37 = (typeof window !== "undefined" && window.__bal37 != null) ? !!window.__bal37 : true;
-const BAL37 = Object.assign({ fame: 1.5, eh: { 0: [0.75, 0.6, 0.65, 0.72, 0.8, 0.88, 0.95], 1: [1.0, 0.7, 0.72, 0.76, 0.8, 0.85, 0.9, 0.95] }, em: { 0: [1.1, 1.05, 1.0], 1: [1.0] } }, (typeof window !== "undefined" && window.__bal37v) || {});
+const BAL37 = Object.assign({ fame: 1.5, eh: { 0: [0.75, 0.6, 0.65, 0.72, 0.8, 0.88, 0.95], 1: [1.0, 0.7, 0.72, 0.62, 0.66, 0.72, 0.8, 0.88, 0.95] }, em: { 0: [1.1, 1.05, 1.0], 1: [1.0, 1.0, 1.0, 1.15, 1.12, 1.08, 1.04] } }, (typeof window !== "undefined" && window.__bal37v) || {});
 /* NAP_ON37（エージェントR 11/30）：眠っている魔物で夜が止まる件の直し（下の「眠りから起きる」と、勇者が足を止める条件）。BRAWL_ON37 から分けた */
 var NAP_ON37 = (typeof window !== "undefined" && window.__nap37 != null) ? !!window.__nap37 : true;
 if (BAL_ON37) { try { DIFF15[1].fame = BAL37.fame; } catch (e) {} }
@@ -18922,8 +18923,16 @@ const RTK27 = (typeof window !== "undefined" && window.__rtk27) || { h: 2.0, m: 
    h2・m0.6 をそのままかけると「魔物5体全滅・主の間まで」と悲観に外れた。リアルタイムで勇者が強く出るのは、隊が大きくて回りこみ・とどめ・交代が効くとき。
    なので勇者2人以下は倍率1、6人以上で RTK27 そのまま、そのあいだはなめらかに（2点で合わせただけ。人数の中間は測っていない） */
 const rtK27 = N2 => { const n = (N2 && N2.heroes && N2.heroes.length) || 0, t = Math.max(0, Math.min(1, (n - 2) / 4)); return { h: 1 + (RTK27.h - 1) * t, m: 1 + (RTK27.m - 1) * t }; };
-{ const _hm = hitMon5; hitMon5 = function (S2, N2, m, d, h) { if (S && S.rtk27 && h && d > 0) d *= rtK27(N2).h; return _hm.call(this, S2, N2, m, d, h); }; }
-{ const _hh = hurtHero5; hurtHero5 = function (S2, N2, h, d, k) { if (S && S.rtk27 && k && k !== N2.lord && !k.lord && d > 0) d = Math.round(d * rtK27(N2).m); return _hh.call(this, S2, N2, h, d, k); }; }
+{ const _hm = hitMon5; hitMon5 = function (S2, N2, m, d, h) { if (S && S.rtk27 && h && d > 0) d *= rtK27(N2).h * ((S.jit27 && S.jit27.h) || 1); return _hm.call(this, S2, N2, m, d, h); }; }
+{ const _hh = hurtHero5; hurtHero5 = function (S2, N2, h, d, k) { if (S && S.rtk27 && d > 0 && S.jit27 && (!k || k === N2.lord || k.lord)) d = Math.round(d * S.jit27.l); if (S && S.rtk27 && k && k !== N2.lord && !k.lord && d > 0) d = Math.round(d * rtK27(N2).m * ((S.jit27 && S.jit27.m) || 1)); return _hh.call(this, S2, N2, h, d, k); }; }
+/* ---------- 試算の夜に「その夜の運」を入れる（エージェントL 11/30 朝。スイッチ JIT27） ----------
+   本当の夜（リアルタイム）は、同じ並び・同じ勇者でも、入口で勝って魔物3体で済む夜と、入口が崩れて18体倒れ主が残り1になる夜に分かれる（late30 の1、11/29）。
+   試算の夜は戦いの乱数だけがちがうので、8回ためしても8回とも同じ側に倒れ、「🔴 8回中8回 主が倒れる」と言い切っていた。
+   本当は勝つ夜（層142 むずかしい9日目：3/3倒して主 232/300）にも、準備を全部しても🔴のまま数字が動かなかった（Q）。
+   そこで1回目（おまかせが探すときに使う夜）はそのままにして、2回目からは夜ごとに 勇者の傷・魔物の傷・主のまわりの傷を、ふだんの±25%ほどの幅でゆらす。
+   どちらにも転びうる夜は「8回中3〜5回」のように割れて出て、準備の効き目も回数に出る */
+var JIT27 = (typeof window !== "undefined" && window.__jit27 != null) ? +window.__jit27 : 0.25;
+const jit27 = (seed, t) => { if (!JIT27 || !t) return null; const r = rng23(seed + t * 104729), z = () => { let s = 0; for (let k = 0; k < 3; k++) s += r() * 2 - 1; return s / 1.73; };   /* 平均0・幅1くらいの山なり */ const a = z(), b = z(); return { h: Math.exp(JIT27 * a), m: Math.exp(JIT27 * b), l: Math.exp(JIT27 * 0.6 * (b - a)) }; };   /* l：主・罠の傷（勇者が強い夜は主の側が押される） */
 /* ---------- 試算の夜を小分けに回す（エージェントL 11/29 夕） ----------
    本人「おまかせ押すとすぐ反応しなくなる」（層134）：試算の夜1回は、後半＋勇者が奥まで来る今の見積もりで、遅いスマホだと0.5〜1.5秒（CPU 4倍遅くした検査）。
    おまかせはそれを何十回、予報は8＋6回、続けて回していて、そのあいだ画面が止まっていた。
@@ -18934,7 +18943,7 @@ function* dngGen27(opt) {
   const S0 = S, base = JSON.stringify(S0), U0 = UID5, res = [], R0 = Math.random, seed0 = S0.raidSeed23 || (S0.seed || 1) * 31 + S0.day, n = opt.n || 8, sl = opt.slice || Infinity, now = () => performance.now();
   let t0 = now(), sw = false, Sr = S0, Rr = R0, Ur = U0;   /* 区切りから戻るときの「元」：区切りのあいだに本物の S が入れかわっても（つづきから・先回りの写し）、そのときの S へ戻す */
   const out = () => { Math.random = Rr; S = Sr; UID5 = Ur; sw = false; }, back = () => { Sr = S; Rr = Math.random; Ur = UID5; t0 = now(); sw = true; };
-  try { for (let t = 0; t < n; t++) { sw = true; S = JSON.parse(base); S.sim23 = 1; if (rtOn27()) S.rtk27 = 1; S.fc = S0.fc ? JSON.parse(JSON.stringify(S0.fc)) : null; if (opt.noDaily) { try { afc19(S).daily = false; } catch (e) {} } if (opt.prep) S.prep23 = opt.prep;
+  try { for (let t = 0; t < n; t++) { sw = true; S = JSON.parse(base); S.sim23 = 1; if (rtOn27()) { S.rtk27 = 1; S.jit27 = jit27(seed0, t); } S.fc = S0.fc ? JSON.parse(JSON.stringify(S0.fc)) : null; if (opt.noDaily) { try { afc19(S).daily = false; } catch (e) {} } if (opt.prep) S.prep23 = opt.prep;
       const g0 = rng23(seed0); Math.random = g0;
       if (opt.morning && daysToRaid9(S) === 0) { try { if (afc19(S).daily) autoAll19(S); } catch (e) {} try { dayJobs9(S, newRep9()); } catch (e) {} }
       const N2 = startRaid9(S, g0);
