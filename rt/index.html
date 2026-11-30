@@ -7523,7 +7523,7 @@ document.addEventListener("click", ev => {
 { const _oc2 = openChest19; openChest19 = function (S, c) { if (c.kind !== "lvall") return _oc2(S, c); if (!S.mons.length) return _oc2(S, c);
   return { text: "👑 覚醒", sub: "Lv+3 する子を1体えらんでね", sp: null, feed: 1, awaken: true, evos: [] }; }; }
 
-const VER20 = "層163／No.350（11/25 00:49）";
+const VER20 = "層164／No.350（11/25 00:49）";
 // ================= proto20：ダンジョンを見る画面と、配置する画面を分ける =================
 // ・ダンジョン画面：洞窟を大きく。部屋をタップ → 部屋ボード（全画面）
 // ・🧭育成：育てる→稼ぐ／守るの流れで見る。卒業Lv・毎朝おまかせ
@@ -14613,7 +14613,7 @@ function fpOpen30(){
   function* layerMeshBG47(Rm, NEW){ const F = layerField(Rm), { NX, r, x0 } = F, P = [], C = [], I = [], ISO = 0.5, i0 = Rm.i, nx = rooms[i0 + 1], CR = CORR[i0];   /* yield 0 の所で止めて続きから回せる（先読みで1コマ8msずつ）。答えは同じ */
     const zTop = Rm.Z + F.zt, zFieldBot = Rm.Z + F.zt - (F.NZ - 1) * r, zBot = !nx ? zFieldBot : nx.classic ? CR.zB0 - 3.0 : nx.Z + layerField(nx).zt;
     const ZS = []; for (let z = zTop; z > zBot + 0.05; z -= r) ZS.push(z); ZS.push(zBot); const NZ = ZS.length;
-    const occ = new Float32Array(NX * NZ); for (let j = 0; j < NZ; j++) { yield 0; for (let i = 0; i < NX; i++) occ[j * NX + i] = worldOcc(x0 + i * r, ZS[j]); }
+    const occ = new Float32Array(NX * NZ); for (let j = 0; j < NZ; j++) { yield 1; for (let i = 0; i < NX; i++) occ[j * NX + i] = worldOcc(x0 + i * r, ZS[j]); }
     const vtx = (x, yw, zw, col, amp, ao = 1) => { const q = jit(x, yw, zw, amp == null ? AMP(yw - worldFloor(zw)) : amp), sh = (0.8 + 0.4 * (nz(x * 3, yw * 3, zw * 3, 4) + 0.5)) * ao; P.push(q[0], q[1] - Rm.Y, q[2] - Rm.Z); C.push(...col.map(c => Math.min(255, c * sh))); return P.length / 3 - 1; };
     const aoF = (x, z) => { const f = worldOcc(x, z); const t = Math.max(0, Math.min(1, (f - 0.5) / 0.45)); return 0.5 + 0.5 * t * t * (3 - 2 * t); };   /* 壁ぎわの床は暗く（のっぺりして見えた） */
     const FC = [124, 100, 74], CC = [52, 52, 60], WC = [104, 98, 98];
@@ -14674,7 +14674,7 @@ function fpOpen30(){
           P.push(x, y - Rm.Y, z - Rm.Z); C.push(...WC.map((c, q) => Math.min(255, (c * sh * (1 - cvx) + CC[q] * 0.75 * cvx) * tint[q]))); row.push(P.length / 3 - 1); WN[P.length / 3 - 1] = n2; }
         ids.push(row); }
       for (let m = 0; m < M; m++) for (let v = 0; v < ids[m].length - 1; v++) { const p0 = ids[m][v], p1 = ids[m + 1][v], q0 = ids[m][v + 1], q1 = ids[m + 1][v + 1]; I.push(p0, q0, p1, p1, q0, q1); } };   /* 洞窟：壁は灰色の岩、床は土の茶色、天井は暗い色 */
-    for (let j = 0; j < NZ - 1; j++) for (let i = 0; i < NX - 1; i++) { if ((i & 3) === 0) yield 0; const X = [x0 + i * r, x0 + (i + 1) * r, x0 + (i + 1) * r, x0 + i * r], Z = [ZS[j], ZS[j], ZS[j + 1], ZS[j + 1]], V = [occ[j * NX + i], occ[j * NX + i + 1], occ[(j + 1) * NX + i + 1], occ[(j + 1) * NX + i]];
+    for (let j = 0; j < NZ - 1; j++) for (let i = 0; i < NX - 1; i++) { yield 2; const X = [x0 + i * r, x0 + (i + 1) * r, x0 + (i + 1) * r, x0 + i * r], Z = [ZS[j], ZS[j], ZS[j + 1], ZS[j + 1]], V = [occ[j * NX + i], occ[j * NX + i + 1], occ[(j + 1) * NX + i + 1], occ[(j + 1) * NX + i]];
       const poly = [], cross = []; for (let k = 0; k < 4; k++) { const k2 = (k + 1) % 4; if (V[k] >= ISO) poly.push([X[k], Z[k]]); if ((V[k] >= ISO) !== (V[k2] >= ISO)) { const t = (ISO - V[k]) / (V[k2] - V[k]), p = [X[k] + (X[k2] - X[k]) * t, Z[k] + (Z[k2] - Z[k]) * t]; poly.push(p); cross.push(p); } }
       const qcx = (X[0] + X[1]) / 2, qcz = (Z[0] + Z[2]) / 2, QH = (x, z) => worldFHq(qcx, qcz, x, z);   /* このマス目の床の高さ（崖：マスごとに平ら。ROOMS_ON36 の主の間だけ 0 でない） */
       if (poly.length >= 3) { const fl = poly.map(p => { const g0 = QH(p[0], p[1]), sl = Math.min(1, Math.abs(QH(p[0], p[1] + 0.3) - QH(p[0], p[1] - 0.3)) * 0.9);
@@ -14690,13 +14690,13 @@ function fpOpen30(){
         if (Math.max(Math.abs(hA[0] - hB[0]), Math.abs(hA[1] - hB[1])) < 0.05) return; const f0 = worldFloor(e0[1]), f1 = worldFloor(e1[1]), K = 4, ids = [];
         for (let k = 0; k <= K; k++) { const t = k / K, ao = 0.55 + 0.35 * t; ids.push([vtx(e0[0], f0 + hA[0] + (hB[0] - hA[0]) * t, e0[1], WC, 0.1, ao), vtx(e1[0], f1 + hA[1] + (hB[1] - hA[1]) * t, e1[1], WC, 0.1, ao)]); }
         for (let k = 0; k < K; k++) { const [p0, p1] = ids[k], [q0, q1] = ids[k + 1]; I.push(p0, q0, p1, p1, q0, q1, p0, p1, q0, p1, q1, q0); } }); }
-    if (nx && nx.classic) { /* 主の間の門：坂の行き止まりの岩の壁に、門の形の穴（門の縁が洞窟に浮いて見えた） */ const zc = CR.zB0, yb = nx.Y, HW = 2.28, HH = 2.18, AR = 0.6, OX = 3.9, OY = yb + 4.3, out = [];
+    yield 12; if (nx && nx.classic) { /* 主の間の門：坂の行き止まりの岩の壁に、門の形の穴（門の縁が洞窟に浮いて見えた） */ const zc = CR.zB0, yb = nx.Y, HW = 2.28, HH = 2.18, AR = 0.6, OX = 3.9, OY = yb + 4.3, out = [];
       for (let k = 0; k <= 6; k++) out.push([HW, yb - 0.3 + (HH + 0.3) * k / 6, OX, null]); for (let k = 1; k < 12; k++) { const t = k / 12, x = HW - 2 * HW * t; out.push([x, yb + HH + AR * (1 - (x / HW) ** 2), x * OX / HW, OY]); } for (let k = 6; k >= 0; k--) out.push([-HW, yb - 0.3 + (HH + 0.3) * k / 6, -OX, null]);
       const ring = out.map(([x, y, ox, oy]) => { const p1 = [x, y], p3 = oy == null ? [ox, y] : [ox, oy], p2 = [(p1[0] + p3[0]) / 2, (p1[1] + p3[1]) / 2]; return [p1, p2, p3]; });
       const vv = ring.map((rg, k) => rg.map((p, q) => { const q2 = q ? jit(p[0], p[1], zc, 0.25 * q) : [p[0], p[1], zc]; P.push(q2[0], q2[1] - Rm.Y, zc - Rm.Z + (q ? nz(p[0], p[1], 3, 5) * 0.3 : 0)); C.push(...WC.map(c => c * (0.85 + 0.3 * (nz(p[0], p[1], zc, 4) + 0.5)))); return P.length / 3 - 1; }));
       for (let k = 0; k + 1 < vv.length; k++) for (let q = 0; q < 2; q++) { const a = vv[k][q], b = vv[k][q + 1], c2 = vv[k + 1][q], d = vv[k + 1][q + 1]; I.push(a, c2, b, b, c2, d); }
       /* 角（右上・左上）のすき間も岩で埋める */ const cornerFill = (sx) => { const a = vv[sx > 0 ? 6 : vv.length - 7][2], b = vv[sx > 0 ? 7 : vv.length - 8][2]; P.push(sx * OX, OY - Rm.Y, zc - Rm.Z); C.push(...WC); const c2 = P.length / 3 - 1; I.push(a, b, c2); }; cornerFill(1); cornerFill(-1); }
-    if (Rm.lord36 && NEW) {   /* ROOMS_ON36（lab 11/29 本人「玉座欲しい」）：奥に石の壇・玉座・赤いじゅうたん・紫の火の台 */
+    yield 13; if (Rm.lord36 && NEW) {   /* ROOMS_ON36（lab 11/29 本人「玉座欲しい」）：奥に石の壇・玉座・赤いじゅうたん・紫の火の台 */
       /* エージェントP：lab の壇は坂のマスまでかぶさっていて（坂の上に高さ3.7mの石の箱・宙に浮いた段）、歩くと主が坂の途中で3.7m跳んだ。壇は玉座のマス（坂の上の段）だけに置き、坂の上はしから一段上がる形にした */
       const G0 = Rm.G30, zR = THR36.zR(Rm), FF = layerField(Rm), fy = Rm.Y + FF.fh(0, zR - 2.2), Z0 = Rm.Z, v0 = P.length / 3, i0 = I.length;   /* zR：坂の上はし（玉座のマスの手前のふち） */
       const box = (cx, y0, cz, hx, hy, hz, col, rot = 0) => { const cr = Math.cos(rot), sr = Math.sin(rot), pt = (x, y, z) => [cx + x * cr + z * sr, y0 + y, cz - x * sr + z * cr];
@@ -14718,21 +14718,21 @@ function fpOpen30(){
       const tb = (A, T) => { const b2 = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b2); gl.bufferData(gl.ARRAY_BUFFER, new T(A), gl.STATIC_DRAW); return b2; };
       const ib2 = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib2); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(I2), gl.STATIC_DRAW); Rm.thr = { pb: tb(P2, Float32Array), cb: tb(C2, Uint8Array), ib: ib2, n: I2.length, det: 2, fy: 0, nb: null };
     }
-    yield 0; const pb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, pb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(P), gl.STATIC_DRAW);
-    yield 0; const cb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, cb); gl.bufferData(gl.ARRAY_BUFFER, new Uint8Array(C), gl.STATIC_DRAW); yield 0;
+    yield 3; const pb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, pb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(P), gl.STATIC_DRAW);
+    yield 4; const cb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, cb); gl.bufferData(gl.ARRAY_BUFFER, new Uint8Array(C), gl.STATIC_DRAW); yield 5;
     const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(I), gl.STATIC_DRAW); let nb = null; if (NEW) { const NV = P.length / 3, Nn = new Float32Array(NV * 3), key = new Map(), rep = new Int32Array(NV);
-      for (let i = 0; i < NV; i++) { if ((i & 2047) === 2047) yield 0; const k = (WN[i] ? "w" : "f") + Math.round(P[i * 3] * 50) + "," + Math.round(P[i * 3 + 1] * 50) + "," + Math.round(P[i * 3 + 2] * 50); if (!key.has(k)) key.set(k, i); rep[i] = key.get(k); }   /* 同じ場所の点はまとめて、継ぎ目でも陰がなめらかに */
-      for (let t = 0; t < I.length; t += 3) { if (t % 6144 === 6141) yield 0; const a = I[t], b = I[t + 1], c = I[t + 2], ux = P[b * 3] - P[a * 3], uy = P[b * 3 + 1] - P[a * 3 + 1], uz = P[b * 3 + 2] - P[a * 3 + 2], vx = P[c * 3] - P[a * 3], vy = P[c * 3 + 1] - P[a * 3 + 1], vz = P[c * 3 + 2] - P[a * 3 + 2];
+      for (let i = 0; i < NV; i++) { if ((i & 511) === 511) yield 6; const k = (WN[i] ? "w" : "f") + Math.round(P[i * 3] * 50) + "," + Math.round(P[i * 3 + 1] * 50) + "," + Math.round(P[i * 3 + 2] * 50); if (!key.has(k)) key.set(k, i); rep[i] = key.get(k); }   /* 同じ場所の点はまとめて、継ぎ目でも陰がなめらかに */
+      for (let t = 0; t < I.length; t += 3) { if (t % 6144 === 6141) yield 7; const a = I[t], b = I[t + 1], c = I[t + 2], ux = P[b * 3] - P[a * 3], uy = P[b * 3 + 1] - P[a * 3 + 1], uz = P[b * 3 + 2] - P[a * 3 + 2], vx = P[c * 3] - P[a * 3], vy = P[c * 3 + 1] - P[a * 3 + 1], vz = P[c * 3 + 2] - P[a * 3 + 2];
         let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz2 = ux * vy - uy * vx; const w = WN[a]; if (w ? nx * w[0] + nz2 * w[1] < 0 : ny < 0) { nx = -nx; ny = -ny; nz2 = -nz2; }   /* 壁は部屋の内側、床は上を向くようにそろえる */
         [a, b, c].forEach(v => { const r = rep[v]; Nn[r * 3] += nx; Nn[r * 3 + 1] += ny; Nn[r * 3 + 2] += nz2; }); }
-      for (let i = 0; i < NV; i++) { const r = rep[i]; Nn[i * 3] = Nn[r * 3]; Nn[i * 3 + 1] = Nn[r * 3 + 1]; Nn[i * 3 + 2] = Nn[r * 3 + 2]; }
-      nb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, nb); gl.bufferData(gl.ARRAY_BUFFER, Nn, gl.STATIC_DRAW); if (PR) PR.done(Rm); }
+      yield 9; for (let i = 0; i < NV; i++) { const r = rep[i]; Nn[i * 3] = Nn[r * 3]; Nn[i * 3 + 1] = Nn[r * 3 + 1]; Nn[i * 3 + 2] = Nn[r * 3 + 2]; }
+      yield 10; nb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, nb); gl.bufferData(gl.ARRAY_BUFFER, Nn, gl.STATIC_DRAW); yield 11; if (PR) PR.done(Rm); }
     return { pb, cb, ib, n: I.length, det: 1, fy: 0, nb }; }
   /* 当たり判定（0.25m）：場が0.62より濃い所だけ歩ける */
   /* layerGrid は、夜に絵のない層の当たり判定を作るとき（NAV30 の地図のため）は数コマに分けて作る（1回で20ms以上かかった）。ふだんは一度に */
   function layerGrid(Rm){ const it = layerGridGen30(Rm); let r; while (!(r = it.next()).done); return r.value; }
-  function* layerGridGen30(Rm){ const F = layerField(Rm), G = Rm.G30, CS = Rm.CS, mid = (G.W - 1) / 2, c = 0.25, x0 = -(mid + 0.5) * CS, z0 = -(G.H - 0.5) * CS, W = Math.round(G.W * CS / c), H = Math.round(G.H * CS / c), fl = new Uint8Array(W * H).fill(255), cl = new Uint8Array(W * H);
-    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { if (i === 0 && j % 16 === 15) yield 0; const x = x0 + (i + 0.5) * c, zl = z0 + (j + 0.5) * c; if (F.f(x, zl) < 0.55) continue; let nearW = 0; for (let k = 0; k < 8 && !nearW; k++) { const an = k * 0.785; if (F.f(x + Math.cos(an) * 0.45, zl + Math.sin(an) * 0.45) < 0.5) nearW = 1; } if (nearW) continue;   /* 壁から必ず離れて立つ（壁の岩はでこぼこなので、近づくと岩の裏の暗闇が見えた） */ fl[j * W + i] = 50; cl[j * W + i] = Math.round(F.h(x, zl) * 20); }
+  function* layerGridGen30(Rm, fine){ const F = layerField(Rm), G = Rm.G30, CS = Rm.CS, mid = (G.W - 1) / 2, c = 0.25, x0 = -(mid + 0.5) * CS, z0 = -(G.H - 0.5) * CS, W = Math.round(G.W * CS / c), H = Math.round(G.H * CS / c), fl = new Uint8Array(W * H).fill(255), cl = new Uint8Array(W * H);
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { if (i === 0 && (fine ? j % 4 === 3 : j % 16 === 15)) yield 0;   /* fine（SLICE_ON47 の先読み）：4行ずつ。夜の navOf30 は今までどおり16行ずつ */ const x = x0 + (i + 0.5) * c, zl = z0 + (j + 0.5) * c; if (F.f(x, zl) < 0.55) continue; let nearW = 0; for (let k = 0; k < 8 && !nearW; k++) { const an = k * 0.785; if (F.f(x + Math.cos(an) * 0.45, zl + Math.sin(an) * 0.45) < 0.5) nearW = 1; } if (nearW) continue;   /* 壁から必ず離れて立つ（壁の岩はでこぼこなので、近づくと岩の裏の暗闇が見えた） */ fl[j * W + i] = 50; cl[j * W + i] = Math.round(F.h(x, zl) * 20); }
     /* 置き物は通りぬけない（魔物や自分が置き物にめりこんでいた） */ const pr = Rm.props || {}, blk = (px, pz, rr) => { for (let j = Math.max(0, Math.floor((pz - rr - z0) / c)); j <= Math.min(H - 1, Math.ceil((pz + rr - z0) / c)); j++) for (let i = Math.max(0, Math.floor((px - rr - x0) / c)); i <= Math.min(W - 1, Math.ceil((px + rr - x0) / c)); i++) { const x = x0 + (i + 0.5) * c, zl = z0 + (j + 0.5) * c; if (Math.hypot(x - px, zl - pz) < rr) fl[j * W + i] = 255; } };
     (pr.up || []).forEach(q => { if (q.solid) blk(q.x, q.z, q.k === "cart" ? q.w * 0.55 : Math.max(0.3, q.w * 0.35)); }); (pr.veins || []).forEach(v => blk(v.x - v.nx * 0.1, v.z - v.nz * 0.1, 0.75));
     /* ROOMS_ON36：崖は通れない（主の間だけ h30 がある）。段のちがうマスのさかい目の両がわ 0.35m を通れなくする。坂（r30）は前後だけ通れる。歩く・NAV30 の道・okAt がこの地図を使う */
@@ -14748,10 +14748,11 @@ function fpOpen30(){
   /* SLICE_ON47（P3 12/1）：昼の先読み（LAYER_ON46）を少しずつ。当たり判定（layerGridGen30）と形（layerMeshBG47）を yield の所で止め、1コマ ms までに分ける。
      LOD_ON43＋LAYER_ON46 のときの layerMesh と同じもの（新しい形だけ）を作る。途中で形が変わったら（掘った・層の場 F が作り直された）捨てる。こわれたら前と同じ loadRoom に任せる */
   let SL47 = null;
-  function* loadRoomGen47(R){ const ck = R.G30.c, gg = layerGridGen30(R); let r; while (!(r = gg.next()).done) yield 0; const G = r.value; const B = yield* layerMeshBG47(R, true); return { ck, G, B }; }
+  function* loadRoomGen47(R){ const ck = R.G30.c, gg = layerGridGen30(R, true); let r; while (!(r = gg.next()).done) yield 8; const G = r.value; const B = yield* layerMeshBG47(R, true); return { ck, G, B }; }
   function slice47(R, ms){ if (!SL47 || SL47.R !== R) SL47 = { R, it: loadRoomGen47(R), ck: R.G30.c, F: rooms.map(x => x.F), n: 0, t: 0, mx: 0 };
     const S = SL47; if (R.mb || R.G30.c !== S.ck || rooms.some((x, k) => S.F[k] && x.F !== S.F[k])) { SL47 = null; return true; }
-    const t0 = performance.now(); try { for (;;) { const r = S.it.next(); if (r.done) { SL47 = null; const v = r.value; R.ck = v.ck; R.G = v.G; R.mb = Object.assign({}, v.B, { alt: v.B }); S.t += performance.now() - t0; S.n++; window.__sl47 = { i: R.i, n: S.n, t: +S.t.toFixed(1), mx: +Math.max(S.mx, performance.now() - t0).toFixed(1) }; return true; }
+    const t0 = performance.now(); try { for (;;) { const ts = performance.now(), r = S.it.next(), te = performance.now(), sk = (S.lb || 0) + ">" + (r.done ? "end" : r.value); S.lb = r.value; S.sm = S.sm || {}; if (!(te - ts <= S.sm[sk])) S.sm[sk] = +(te - ts).toFixed(1);   /* 1歩の長さ（どこからどこまで：yield の番号）を調べる用 */
+        if (r.done) { SL47 = null; const v = r.value; R.ck = v.ck; R.G = v.G; R.mb = Object.assign({}, v.B, { alt: v.B }); S.t += performance.now() - t0; S.n++; window.__sl47 = { i: R.i, n: S.n, t: +S.t.toFixed(1), mx: +Math.max(S.mx, performance.now() - t0).toFixed(1), sm: S.sm }; return true; }
         if (ms != null && performance.now() - t0 > ms) break; } }
     catch (e) { SL47 = null; console.error(e); if (!R.mb) loadRoom(R); return true; }
     rooms.forEach((x, k) => { if (!S.F[k]) S.F[k] = x.F; }); const d = performance.now() - t0; S.t += d; S.n++; if (d > S.mx) S.mx = d; return false; }
@@ -14992,8 +14993,8 @@ function fpOpen30(){
        夜に勇者を追って次の層へ入るたび、層の形を作るので 0.35秒前後止まっていた（後半の重いセーブ）。作った層は今までどおり残る（前後1層だけ描く） */
     if (typeof LAYER_ON46 !== "undefined" && LAYER_ON46) { const L46 = loop.l46 || (loop.l46 = { x: P.x, z: P.z, yaw: P.yaw, pit: P.pit, t: now, last: 0 });
       if (P.x !== L46.x || P.z !== L46.z || P.yaw !== L46.yaw || P.pit !== L46.pit) { L46.x = P.x; L46.z = P.z; L46.yaw = P.yaw; L46.pit = P.pit; L46.t = now; }
-      else if ((typeof N === "undefined" || !N) && now - L46.t > 1500 && (now - L46.last > 1500 || (SL47 && typeof SLICE_ON47 !== "undefined" && SLICE_ON47))) { const SL = typeof SLICE_ON47 !== "undefined" && SLICE_ON47 && typeof LOD_ON43 !== "undefined" && LOD_ON43;
-        const R46 = SL && SL47 && !SL47.R.mb ? SL47.R : rooms.find(R => !R.classic && !R.mb && !R.err); if (R46) { if (SL) { if (slice47(R46, 6)) L46.last = now; } else { L46.last = now; loadRoom(R46); } } } }   /* SLICE_ON47：1コマ約6ms（1歩ぶんのはみ出しを入れて8ms まで）ずつ。できあがったら次の層は1.5秒あと（前と同じ間） */
+      else if ((typeof N === "undefined" || !N) && now - L46.t > 1500 && (now - L46.last > 1500 || (typeof SLICE_ON47 !== "undefined" && SLICE_ON47 && typeof LOD_ON43 !== "undefined" && LOD_ON43))) { const SL = typeof SLICE_ON47 !== "undefined" && SLICE_ON47 && typeof LOD_ON43 !== "undefined" && LOD_ON43;
+        const R46 = SL && SL47 && !SL47.R.mb ? SL47.R : rooms.find(R => !R.classic && !R.mb && !R.err); if (R46) { if (SL) { if (slice47(R46, 5)) L46.last = now; } else { L46.last = now; loadRoom(R46); } } } }   /* SLICE_ON47：1コマ約5ms（1歩ぶんのはみ出しを入れて8ms まで）ずつ。1コマが軽いので、層と層のあいだの1.5秒は空けずに続けて作る（夜までに全部の層ができているように） */
     nightSync(dt, now); try { sep30(dt); } catch (e) {}
     if (msg.isConnected && R0.mb) msg.remove(); if (R0.err) msg.textContent = R0.err;
     if (window.__nodraw30) return;   /* 検査用：絵を描かずに中身だけ回す（sim30） */
@@ -16456,6 +16457,25 @@ const BAL37 = Object.assign({ fame: 1.5, eh: { 0: [0.75, 0.6, 0.65, 0.72, 0.8, 0
 /* NAP_ON37（エージェントR 11/30）：眠っている魔物で夜が止まる件の直し（下の「眠りから起きる」と、勇者が足を止める条件）。BRAWL_ON37 から分けた */
 var NAP_ON37 = (typeof window !== "undefined" && window.__nap37 != null) ? !!window.__nap37 : true;
 if (BAL_ON37) { try { DIFF15[1].fame = BAL37.fame; } catch (e) {} }
+/* NORM_ON48（エージェントBL 12/1）：ふつうの釣り合い。本人の目安「ふつうは大体クリアできる。むずかしいはちゃんとやらんと。試練からは引き継ぎがないと厳しい」。
+   はじめての人の流れ（first38、ふつう）を素直に遊ぶと（おまかせ・店で1体・掘る）、12日目（4回目、隊が3→4人に増える回）に勇者がだれも倒れずに主の間まで来て主が倒れた。
+   ・fame：ふつうの勇者の強さの倍率（DIFF15[0].fame。前は1）
+   ・eh/em：ふつうの序盤の傷の倍率（BAL37 の表のふつうの段を置きかえる）
+   window.__norm48＝0/1 で切りかえ、window.__norm48v = {fame, eh:[…], em:[…]} で試せる。むずかしい以上は触らない */
+var NORM_ON48 = (typeof window !== "undefined" && window.__norm48 != null) ? !!window.__norm48 : false;
+const NORM48 = Object.assign({ fame: 1, eh: [0.75, 0.6, 0.65, 0.72, 0.8, 0.88, 0.95], em: [1.1, 1.05, 1.0], pFrom: 99, pDel: 0, wv: 0 }, (typeof window !== "undefined" && window.__norm48v) || {});
+/* wv：ふつうだけ、隊の強さの目安（logic19 の「3人ずつの組×組の数」）を、組の数（切り上げ）でなく人数÷3 で数える。
+   前は3人→4人になった回（12日目・ボスの騎士が加わる15日目）に組が1→2になり、4人の隊が6人ぶんの強さに引き上げられていた（勇者の力 449→1069、Lv3→6.3）。それが12日目・15日目の崖 */
+if (NORM_ON48) startRaid9 = (prev => function (S0) { if (!NORM48.wv || (S0 && S0.diff) || ((S0 && S0.contract && S0.contract.lv) || 1) > 1) return prev.apply(this, arguments);
+  let k = 3; try { k = partySize5(S0) + (isBossRaid9(S0) ? 1 : 0); } catch (e) {} const w = Math.max(1, Math.ceil(k / 3)), f = Math.max(1, k / 3) / w;
+  if (f >= 0.999) return prev.apply(this, arguments); const R0 = ROOMK19; ROOMK19 = n => R0(n) * f; try { return prev.apply(this, arguments); } finally { ROOMK19 = R0; } })(startRaid9);
+/* 昼の予報のLv（estLv17）も同じ数え方に（予報と本番のLvがずれないように） */
+if (NORM_ON48) estLv17 = (prev => function (S0, fc) { if (!NORM48.wv || (S0 && S0.diff) || ((S0 && S0.contract && S0.contract.lv) || 1) > 1 || !fc || !fc.jobs) return prev.apply(this, arguments);
+  const k = fc.jobs.length, w = Math.max(1, Math.ceil(k / 3)), f = Math.max(1, k / 3) / w; if (f >= 0.999) return prev.apply(this, arguments);
+  const R0 = ROOMK19; ROOMK19 = n => R0(n) * f; try { return prev.apply(this, arguments); } finally { ROOMK19 = R0; } })(estLv17);
+if (NORM_ON48) { try { DIFF15[0].fame = NORM48.fame; BAL37.eh[0] = NORM48.eh; BAL37.em[0] = NORM48.em; } catch (e) {} }
+/* 人数：ふつうだけ、pFrom 回目（0から）の襲撃から pDel 人少なく（2人より少なくはしない） */
+if (NORM_ON48) partySize5 = (prev => S0 => { const v = prev(S0); try { if (S0 && !(S0.diff || 0) && ((S0.contract && S0.contract.lv) || 1) <= 1 && (S0.raidNo || 0) >= NORM48.pFrom) return Math.max(2, v - NORM48.pDel); } catch (e) {} return v; })(partySize5);
 /* 序盤の倍率（n＝何回目の襲撃、0から）。表の長さより先は1。表にない難易度（試練〜）は null＝fp30 のいつもの式 */
 function bal37early(k, n) { if (!BAL_ON37) return null; try { const d = (S && S.diff) || 0, T = BAL37[k][d]; return T ? (n < T.length ? T[n] : 1) : null; } catch (e) { return null; } }
 // 部屋の手前の罠（R.trap24）は層の中のマスへ移したので、通路（階段）の計算からは外す
@@ -18613,7 +18633,7 @@ function drawSkin(o,M,X,Y,Z,yaw,S,R,R0,slime,hideW,RT){const {gl,PB,PM,EYE,VP}=o
   const fz=o.fist&&!FIST30.has(o.sp);if(fz&&!M.P0f&&!M.pt&&!slime)fistP0(M,R0);   /* 武器を持つ子：指を握った形の網を使う（11/29 本人「持ってない」→「手を握った形で作り直す」） */
   const g=M.g,pos=g.pos,nor=g.nor,cy=Math.cos(yaw),sy=Math.sin(yaw),P0=fz&&M.P0f?M.P0f:M.P0,N0=fz&&M.N0f?M.N0f:M.N0;
   const SKF=skF30(o.now),SKd=Math.hypot(X0-EYE[0],Z0-EYE[2]),SKk=SKd<9?1:SKd<16?2:3,SKa=o.a,SKC=SKa&&(SKa.__sk30&&SKa.__sk30.M===M?SKa.__sk30:(SKa.__sk30={M,bp:new Float32Array(M.NV*3),bn:new Float32Array(M.NV*3),f:-99}));
-  const GS=typeof GSKIN_ON47!=="undefined"&&GSKIN_ON47&&typeof SKIN_ON46!=="undefined"&&SKIN_ON46&&MP.gs&&MP.ab>=0&&!slime&&!M.pt;   /* GSKIN_ON47：人型（スライム・四つ足以外）は骨も GPU で */
+  const GS=typeof GSKIN_ON47!=="undefined"&&GSKIN_ON47&&typeof SKIN_ON46!=="undefined"&&SKIN_ON46&&MP.gs&&MP.ab>=0&&!slime&&!M.pt&&!o.bk30;   /* GSKIN_ON47：人型（スライム・四つ足以外）は骨も GPU で。遠くの子の絵を焼くとき（bk30）は前のまま CPU（1回きりの計算なので） */
   const GR=GS?(SKC?(SKC.g47||(SKC.g47={B:new Float32Array(156),q:new Float32Array(4),j5:new Float32Array(3),j8:new Float32Array(3),fz:false})):GR47):null;
   if(GS){window.__gsk47st.gpu++;if(SKC&&SKC.gk&&SKF-SKC.f<SKk&&SKF>=SKC.f)window.__gsk47st.hit++;else{window.__gsk47st.miss++;gsk47calc(GR,R,R0,hideW,fz);if(SKC){SKC.f=SKF;SKC.gk=1;}}}else window.__gsk47st.cpu++;   /* 前に計算した骨（同じ回 SKC.f）を使い回すのは CPU のときと同じ決まり */
   const PF=(!GS&&typeof PERF_ON45!=="undefined"&&PERF_ON45&&SKC&&!o.bk30&&window.__pf45inst)?window.__pf45inst(gl,SKa,M,g):null,SK46=typeof SKIN_ON46!=="undefined"&&SKIN_ON46,PFk=PF?(SK46?PF.key(0,0,0,0,1,null,null):PF.key(X0,Y0,Z0,yaw0,S0,RT,rootM(RT))):null,PFs=!!(PF&&SKF-SKC.f<SKk&&SKF>=SKC.f&&PF.same(SKC,PFk));   /* PERF_ON45（perf45）：子ごとの入れ物。前のコマと同じ形（同じ骨の計算・同じ位置と向き）なら計算も送り直しもしない */
@@ -20150,7 +20170,7 @@ setTimeout(() => { try { if (REOPEN_ON46 && window.__faceAtlas46) window.__faceA
       層の当たり判定と形（fp30 の layerGridGen30・layerMeshBG47）を少しずつ進める形にして、1コマ8ms までに分ける。答えは同じ（途中で止めて続きから回すだけ）。
       途中で層が掘られた・その層が今すぐ要る、などのときは：今すぐ要るならその場で最後まで作る、形が変わったら捨てて作り直す。
    スイッチ：false で前のまま。?p3g=0/1・?p3s=0/1 で試せる */
-var GSKIN_ON47 = false, SLICE_ON47 = false;   /* 作業中 */
+var GSKIN_ON47 = true, SLICE_ON47 = true;   /* 12/1 P3：本人のパソコン（Iris・844×390）で off/on を測り、絵の比べ（全種族×9つの動き）と層の中身の比べが同じだったので true */
 try { const a = /[?&]p3g=(\d)/.exec(location.search), b = /[?&]p3s=(\d)/.exec(location.search); if (a) GSKIN_ON47 = a[1] !== "0"; if (b) SLICE_ON47 = b[1] !== "0"; } catch (e) {}
 
 // ================= 第6回テストのあと：壊れの修正 =================
