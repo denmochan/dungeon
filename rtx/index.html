@@ -7523,7 +7523,7 @@ document.addEventListener("click", ev => {
 { const _oc2 = openChest19; openChest19 = function (S, c) { if (c.kind !== "lvall") return _oc2(S, c); if (!S.mons.length) return _oc2(S, c);
   return { text: "👑 覚醒", sub: "Lv+3 する子を1体えらんでね", sp: null, feed: 1, awaken: true, evos: [] }; }; }
 
-const VER20 = "層x0209／No.350（11/25 00:49）";
+const VER20 = "層x0224／No.350（11/25 00:49）";
 // ================= proto20：ダンジョンを見る画面と、配置する画面を分ける =================
 // ・ダンジョン画面：洞窟を大きく。部屋をタップ → 部屋ボード（全画面）
 // ・🧭育成：育てる→稼ぐ／守るの流れで見る。卒業Lv・毎朝おまかせ
@@ -14607,7 +14607,8 @@ function fpOpen30(){
     for (let k = 0; k + 1 < n; k++) { const C = CORR[k]; if (C && zw <= C.zA0 + 0.01 && zw >= C.zB0 - 3.4) return C.HT(zw); } return 3.8; }
   /* 床の段の高さ（主の間の崖・坂。ROOMS_ON36 のときだけ。ほかは 0） */
   function worldFHq(cx, cz, xw, zw){ for (let k = 0; k < n; k++) { const Rk = rooms[k]; if (Rk.classic) continue; const F = layerField(Rk), zl = cz - Rk.Z; if (zl <= F.zt + 0.01 && zl >= F.zt - (F.NZ - 1) * F.r - 0.01) return F.fhq ? F.fhq(cx, zl, xw, zw - Rk.Z) : 0; } return 0; }
-  function layerMesh(Rm){ const A = layerMeshB(Rm, false); let B = null; try { B = layerMeshB(Rm, true); } catch (e) { console.error(e); } if (B) A.alt = B; return A; }
+  function layerMesh(Rm){ if (typeof LAYER_ON46 !== "undefined" && LAYER_ON46 && typeof LOD_ON43 !== "undefined" && LOD_ON43) { let B = null; try { B = layerMeshB(Rm, true); } catch (e) { console.error(e); } if (B) return Object.assign({}, B, { alt: B }); }   /* LAYER_ON46（P2 12/1）：LOD_ON43 では __R2 がずっと 2 で、描くのは新しい形（alt）だけ。古い形も毎回作っていて、層に入るたびに本人のパソコンで0.3〜0.45秒止まっていた（勇者が層を移るとき）。新しい形だけ作る */
+    const A = layerMeshB(Rm, false); let B = null; try { B = layerMeshB(Rm, true); } catch (e) { console.error(e); } if (B) A.alt = B; return A; }
   function layerMeshB(Rm, NEW){ const F = layerField(Rm), { NX, r, x0 } = F, P = [], C = [], I = [], ISO = 0.5, i0 = Rm.i, nx = rooms[i0 + 1], CR = CORR[i0];
     const zTop = Rm.Z + F.zt, zFieldBot = Rm.Z + F.zt - (F.NZ - 1) * r, zBot = !nx ? zFieldBot : nx.classic ? CR.zB0 - 3.0 : nx.Z + layerField(nx).zt;
     const ZS = []; for (let z = zTop; z > zBot + 0.05; z -= r) ZS.push(z); ZS.push(zBot); const NZ = ZS.length;
@@ -20070,9 +20071,11 @@ window.__pf45q = (() => { let gl0 = null, P = null, buf = null, arr = new Float3
       あわせて体の計算（人型の骨）を、同じ式のまま速い書き方に（骨を平らな数の列に・hypot をやめて sqrt）。
    3) TOOL_ON46（SKIN_ON46 が要る）：道具（剣・盾・弓・杖）の形を毎コマ作り直していたのを、体を計算し直したコマだけにする（体と同じ行列を GPU でかける）。
    REOPEN_ON46 は朝に歩く画面を閉じない（fp30 の夜明け）も含む。
-   スイッチ：false で前のまま。?p2r=0/1・?p2s=0/1・?p2t=0/1 で試せる */
-var REOPEN_ON46 = false, SKIN_ON46 = false, TOOL_ON46 = false;
-try { const a = /[?&]p2r=(\d)/.exec(location.search), b = /[?&]p2s=(\d)/.exec(location.search), c = /[?&]p2t=(\d)/.exec(location.search); if (a) REOPEN_ON46 = a[1] !== "0"; if (b) SKIN_ON46 = b[1] !== "0"; if (c) TOOL_ON46 = c[1] !== "0"; } catch (e) {}
+   4) LAYER_ON46：層の形（fp30 の layerMesh）は古い形と新しい形を2つ作っていたが、LOD_ON43 では新しい形しか描かない。新しい形だけ作る。
+      夜に勇者を追ってカメラが次の層へ行くたびに 0.3〜0.45秒止まっていた（後半の重いセーブ）のが軽くなる。開き直しも軽くなる。
+   スイッチ：false で前のまま。?p2r=0/1・?p2s=0/1・?p2t=0/1・?p2l=0/1 で試せる */
+var REOPEN_ON46 = false, SKIN_ON46 = false, TOOL_ON46 = false, LAYER_ON46 = false;
+try { const a = /[?&]p2r=(\d)/.exec(location.search), b = /[?&]p2s=(\d)/.exec(location.search), c = /[?&]p2t=(\d)/.exec(location.search), d = /[?&]p2l=(\d)/.exec(location.search); if (a) REOPEN_ON46 = a[1] !== "0"; if (b) SKIN_ON46 = b[1] !== "0"; if (c) TOOL_ON46 = c[1] !== "0"; if (d) LAYER_ON46 = d[1] !== "0"; } catch (e) {}
 /* 顔の絵をタイトルの間に作っておく（最初に魔物を描いたコマで 0.44秒止まらないように）。すでにあれば何もしない */
 setTimeout(() => { try { if (REOPEN_ON46 && window.__faceAtlas46) window.__faceAtlas46(); } catch (e) {} }, 900);
 
