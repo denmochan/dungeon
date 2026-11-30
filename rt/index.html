@@ -7523,7 +7523,7 @@ document.addEventListener("click", ev => {
 { const _oc2 = openChest19; openChest19 = function (S, c) { if (c.kind !== "lvall") return _oc2(S, c); if (!S.mons.length) return _oc2(S, c);
   return { text: "👑 覚醒", sub: "Lv+3 する子を1体えらんでね", sp: null, feed: 1, awaken: true, evos: [] }; }; }
 
-const VER20 = "層162／No.350（11/25 00:49）";
+const VER20 = "層163／No.350（11/25 00:49）";
 // ================= proto20：ダンジョンを見る画面と、配置する画面を分ける =================
 // ・ダンジョン画面：洞窟を大きく。部屋をタップ → 部屋ボード（全画面）
 // ・🧭育成：育てる→稼ぐ／守るの流れで見る。卒業Lv・毎朝おまかせ
@@ -14609,10 +14609,11 @@ function fpOpen30(){
   function worldFHq(cx, cz, xw, zw){ for (let k = 0; k < n; k++) { const Rk = rooms[k]; if (Rk.classic) continue; const F = layerField(Rk), zl = cz - Rk.Z; if (zl <= F.zt + 0.01 && zl >= F.zt - (F.NZ - 1) * F.r - 0.01) return F.fhq ? F.fhq(cx, zl, xw, zw - Rk.Z) : 0; } return 0; }
   function layerMesh(Rm){ if (typeof LAYER_ON46 !== "undefined" && LAYER_ON46 && typeof LOD_ON43 !== "undefined" && LOD_ON43) { let B = null; try { B = layerMeshB(Rm, true); } catch (e) { console.error(e); } if (B) return Object.assign({}, B, { alt: B }); }   /* LAYER_ON46（P2 12/1）：LOD_ON43 では __R2 がずっと 2 で、描くのは新しい形（alt）だけ。古い形も毎回作っていて、層に入るたびに本人のパソコンで0.3〜0.45秒止まっていた（勇者が層を移るとき）。新しい形だけ作る */
     const A = layerMeshB(Rm, false); let B = null; try { B = layerMeshB(Rm, true); } catch (e) { console.error(e); } if (B) A.alt = B; return A; }
-  function layerMeshB(Rm, NEW){ const F = layerField(Rm), { NX, r, x0 } = F, P = [], C = [], I = [], ISO = 0.5, i0 = Rm.i, nx = rooms[i0 + 1], CR = CORR[i0];
+  function layerMeshB(Rm, NEW){ const it = layerMeshBG47(Rm, NEW); let r; while (!(r = it.next()).done); return r.value; }   /* SLICE_ON47（P3 12/1）：中身は下の layerMeshBG47。ふだんは一度に最後まで回す（前と同じ） */
+  function* layerMeshBG47(Rm, NEW){ const F = layerField(Rm), { NX, r, x0 } = F, P = [], C = [], I = [], ISO = 0.5, i0 = Rm.i, nx = rooms[i0 + 1], CR = CORR[i0];   /* yield 0 の所で止めて続きから回せる（先読みで1コマ8msずつ）。答えは同じ */
     const zTop = Rm.Z + F.zt, zFieldBot = Rm.Z + F.zt - (F.NZ - 1) * r, zBot = !nx ? zFieldBot : nx.classic ? CR.zB0 - 3.0 : nx.Z + layerField(nx).zt;
     const ZS = []; for (let z = zTop; z > zBot + 0.05; z -= r) ZS.push(z); ZS.push(zBot); const NZ = ZS.length;
-    const occ = new Float32Array(NX * NZ); for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) occ[j * NX + i] = worldOcc(x0 + i * r, ZS[j]);
+    const occ = new Float32Array(NX * NZ); for (let j = 0; j < NZ; j++) { yield 0; for (let i = 0; i < NX; i++) occ[j * NX + i] = worldOcc(x0 + i * r, ZS[j]); }
     const vtx = (x, yw, zw, col, amp, ao = 1) => { const q = jit(x, yw, zw, amp == null ? AMP(yw - worldFloor(zw)) : amp), sh = (0.8 + 0.4 * (nz(x * 3, yw * 3, zw * 3, 4) + 0.5)) * ao; P.push(q[0], q[1] - Rm.Y, q[2] - Rm.Z); C.push(...col.map(c => Math.min(255, c * sh))); return P.length / 3 - 1; };
     const aoF = (x, z) => { const f = worldOcc(x, z); const t = Math.max(0, Math.min(1, (f - 0.5) / 0.45)); return 0.5 + 0.5 * t * t * (3 - 2 * t); };   /* 壁ぎわの床は暗く（のっぺりして見えた） */
     const FC = [124, 100, 74], CC = [52, 52, 60], WC = [104, 98, 98];
@@ -14673,7 +14674,7 @@ function fpOpen30(){
           P.push(x, y - Rm.Y, z - Rm.Z); C.push(...WC.map((c, q) => Math.min(255, (c * sh * (1 - cvx) + CC[q] * 0.75 * cvx) * tint[q]))); row.push(P.length / 3 - 1); WN[P.length / 3 - 1] = n2; }
         ids.push(row); }
       for (let m = 0; m < M; m++) for (let v = 0; v < ids[m].length - 1; v++) { const p0 = ids[m][v], p1 = ids[m + 1][v], q0 = ids[m][v + 1], q1 = ids[m + 1][v + 1]; I.push(p0, q0, p1, p1, q0, q1); } };   /* 洞窟：壁は灰色の岩、床は土の茶色、天井は暗い色 */
-    for (let j = 0; j < NZ - 1; j++) for (let i = 0; i < NX - 1; i++) { const X = [x0 + i * r, x0 + (i + 1) * r, x0 + (i + 1) * r, x0 + i * r], Z = [ZS[j], ZS[j], ZS[j + 1], ZS[j + 1]], V = [occ[j * NX + i], occ[j * NX + i + 1], occ[(j + 1) * NX + i + 1], occ[(j + 1) * NX + i]];
+    for (let j = 0; j < NZ - 1; j++) for (let i = 0; i < NX - 1; i++) { if ((i & 3) === 0) yield 0; const X = [x0 + i * r, x0 + (i + 1) * r, x0 + (i + 1) * r, x0 + i * r], Z = [ZS[j], ZS[j], ZS[j + 1], ZS[j + 1]], V = [occ[j * NX + i], occ[j * NX + i + 1], occ[(j + 1) * NX + i + 1], occ[(j + 1) * NX + i]];
       const poly = [], cross = []; for (let k = 0; k < 4; k++) { const k2 = (k + 1) % 4; if (V[k] >= ISO) poly.push([X[k], Z[k]]); if ((V[k] >= ISO) !== (V[k2] >= ISO)) { const t = (ISO - V[k]) / (V[k2] - V[k]), p = [X[k] + (X[k2] - X[k]) * t, Z[k] + (Z[k2] - Z[k]) * t]; poly.push(p); cross.push(p); } }
       const qcx = (X[0] + X[1]) / 2, qcz = (Z[0] + Z[2]) / 2, QH = (x, z) => worldFHq(qcx, qcz, x, z);   /* このマス目の床の高さ（崖：マスごとに平ら。ROOMS_ON36 の主の間だけ 0 でない） */
       if (poly.length >= 3) { const fl = poly.map(p => { const g0 = QH(p[0], p[1]), sl = Math.min(1, Math.abs(QH(p[0], p[1] + 0.3) - QH(p[0], p[1] - 0.3)) * 0.9);
@@ -14717,11 +14718,11 @@ function fpOpen30(){
       const tb = (A, T) => { const b2 = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b2); gl.bufferData(gl.ARRAY_BUFFER, new T(A), gl.STATIC_DRAW); return b2; };
       const ib2 = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib2); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(I2), gl.STATIC_DRAW); Rm.thr = { pb: tb(P2, Float32Array), cb: tb(C2, Uint8Array), ib: ib2, n: I2.length, det: 2, fy: 0, nb: null };
     }
-    const pb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, pb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(P), gl.STATIC_DRAW);
-    const cb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, cb); gl.bufferData(gl.ARRAY_BUFFER, new Uint8Array(C), gl.STATIC_DRAW);
+    yield 0; const pb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, pb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(P), gl.STATIC_DRAW);
+    yield 0; const cb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, cb); gl.bufferData(gl.ARRAY_BUFFER, new Uint8Array(C), gl.STATIC_DRAW); yield 0;
     const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(I), gl.STATIC_DRAW); let nb = null; if (NEW) { const NV = P.length / 3, Nn = new Float32Array(NV * 3), key = new Map(), rep = new Int32Array(NV);
-      for (let i = 0; i < NV; i++) { const k = (WN[i] ? "w" : "f") + Math.round(P[i * 3] * 50) + "," + Math.round(P[i * 3 + 1] * 50) + "," + Math.round(P[i * 3 + 2] * 50); if (!key.has(k)) key.set(k, i); rep[i] = key.get(k); }   /* 同じ場所の点はまとめて、継ぎ目でも陰がなめらかに */
-      for (let t = 0; t < I.length; t += 3) { const a = I[t], b = I[t + 1], c = I[t + 2], ux = P[b * 3] - P[a * 3], uy = P[b * 3 + 1] - P[a * 3 + 1], uz = P[b * 3 + 2] - P[a * 3 + 2], vx = P[c * 3] - P[a * 3], vy = P[c * 3 + 1] - P[a * 3 + 1], vz = P[c * 3 + 2] - P[a * 3 + 2];
+      for (let i = 0; i < NV; i++) { if ((i & 2047) === 2047) yield 0; const k = (WN[i] ? "w" : "f") + Math.round(P[i * 3] * 50) + "," + Math.round(P[i * 3 + 1] * 50) + "," + Math.round(P[i * 3 + 2] * 50); if (!key.has(k)) key.set(k, i); rep[i] = key.get(k); }   /* 同じ場所の点はまとめて、継ぎ目でも陰がなめらかに */
+      for (let t = 0; t < I.length; t += 3) { if (t % 6144 === 6141) yield 0; const a = I[t], b = I[t + 1], c = I[t + 2], ux = P[b * 3] - P[a * 3], uy = P[b * 3 + 1] - P[a * 3 + 1], uz = P[b * 3 + 2] - P[a * 3 + 2], vx = P[c * 3] - P[a * 3], vy = P[c * 3 + 1] - P[a * 3 + 1], vz = P[c * 3 + 2] - P[a * 3 + 2];
         let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz2 = ux * vy - uy * vx; const w = WN[a]; if (w ? nx * w[0] + nz2 * w[1] < 0 : ny < 0) { nx = -nx; ny = -ny; nz2 = -nz2; }   /* 壁は部屋の内側、床は上を向くようにそろえる */
         [a, b, c].forEach(v => { const r = rep[v]; Nn[r * 3] += nx; Nn[r * 3 + 1] += ny; Nn[r * 3 + 2] += nz2; }); }
       for (let i = 0; i < NV; i++) { const r = rep[i]; Nn[i * 3] = Nn[r * 3]; Nn[i * 3 + 1] = Nn[r * 3 + 1]; Nn[i * 3 + 2] = Nn[r * 3 + 2]; }
@@ -14742,7 +14743,18 @@ function fpOpen30(){
   function open2(Rm, x, y){ const G = Rm.G30, mid = (G.W - 1) / 2; return (y < 0 && x === mid && Rm.i > 0) || (y >= G.H && x === mid && Rm.i < n - 1); }
   const loadRoom = R => { if (R.classic) { if (R.mb || R.loading) return; R.loading = 1; fpGrid26(R.kind).then(g => { R.G = g; }).catch(() => {}); fpMesh26(R.kind).then(m => { const pb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, pb); gl.bufferData(gl.ARRAY_BUFFER, m.pos, gl.STATIC_DRAW);
     const cb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, cb); gl.bufferData(gl.ARRAY_BUFFER, m.col, gl.STATIC_DRAW); const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, m.idx, gl.STATIC_DRAW); R.mb = { pb, cb, ib, n: m.T * 3, classic: 1 }; }).catch(e => { R.err = String(e.message || e); }); return; }
-    if (R.mb) return; try { R.ck = R.G30.c; R.G = layerGrid(R); R.mb = layerMesh(R); } catch (e) { R.err = String(e.message || e); console.error(e); } };
+    if (R.mb) return; if (SL47 && SL47.R === R) { slice47(R, null); if (R.mb) return; }   /* SLICE_ON47：先読みの途中の層が今すぐ要る → 続きを最後まで回す（形が変わっていたら捨てて、下で作り直す） */
+    try { R.ck = R.G30.c; R.G = layerGrid(R); R.mb = layerMesh(R); } catch (e) { R.err = String(e.message || e); console.error(e); } };
+  /* SLICE_ON47（P3 12/1）：昼の先読み（LAYER_ON46）を少しずつ。当たり判定（layerGridGen30）と形（layerMeshBG47）を yield の所で止め、1コマ ms までに分ける。
+     LOD_ON43＋LAYER_ON46 のときの layerMesh と同じもの（新しい形だけ）を作る。途中で形が変わったら（掘った・層の場 F が作り直された）捨てる。こわれたら前と同じ loadRoom に任せる */
+  let SL47 = null;
+  function* loadRoomGen47(R){ const ck = R.G30.c, gg = layerGridGen30(R); let r; while (!(r = gg.next()).done) yield 0; const G = r.value; const B = yield* layerMeshBG47(R, true); return { ck, G, B }; }
+  function slice47(R, ms){ if (!SL47 || SL47.R !== R) SL47 = { R, it: loadRoomGen47(R), ck: R.G30.c, F: rooms.map(x => x.F), n: 0, t: 0, mx: 0 };
+    const S = SL47; if (R.mb || R.G30.c !== S.ck || rooms.some((x, k) => S.F[k] && x.F !== S.F[k])) { SL47 = null; return true; }
+    const t0 = performance.now(); try { for (;;) { const r = S.it.next(); if (r.done) { SL47 = null; const v = r.value; R.ck = v.ck; R.G = v.G; R.mb = Object.assign({}, v.B, { alt: v.B }); S.t += performance.now() - t0; S.n++; window.__sl47 = { i: R.i, n: S.n, t: +S.t.toFixed(1), mx: +Math.max(S.mx, performance.now() - t0).toFixed(1) }; return true; }
+        if (ms != null && performance.now() - t0 > ms) break; } }
+    catch (e) { SL47 = null; console.error(e); if (!R.mb) loadRoom(R); return true; }
+    rooms.forEach((x, k) => { if (!S.F[k]) S.F[k] = x.F; }); const d = performance.now() - t0; S.t += d; S.n++; if (d > S.mx) S.mx = d; return false; }
   // 魔物（部屋ごと）
   const mkActs = R => { const ms = S.mons.filter(m => m.home === R.i).slice(0, 10); let cast = [];
     /* 仕事どおりに置く：掘る子は岩の前、稽古の子は打ちこみ台のまわり、休む子は寝床（昼の見下ろしと同じ） */
@@ -14980,7 +14992,8 @@ function fpOpen30(){
        夜に勇者を追って次の層へ入るたび、層の形を作るので 0.35秒前後止まっていた（後半の重いセーブ）。作った層は今までどおり残る（前後1層だけ描く） */
     if (typeof LAYER_ON46 !== "undefined" && LAYER_ON46) { const L46 = loop.l46 || (loop.l46 = { x: P.x, z: P.z, yaw: P.yaw, pit: P.pit, t: now, last: 0 });
       if (P.x !== L46.x || P.z !== L46.z || P.yaw !== L46.yaw || P.pit !== L46.pit) { L46.x = P.x; L46.z = P.z; L46.yaw = P.yaw; L46.pit = P.pit; L46.t = now; }
-      else if ((typeof N === "undefined" || !N) && now - L46.t > 1500 && now - L46.last > 1500) { const R46 = rooms.find(R => !R.classic && !R.mb && !R.err); if (R46) { L46.last = now; loadRoom(R46); } } }
+      else if ((typeof N === "undefined" || !N) && now - L46.t > 1500 && (now - L46.last > 1500 || (SL47 && typeof SLICE_ON47 !== "undefined" && SLICE_ON47))) { const SL = typeof SLICE_ON47 !== "undefined" && SLICE_ON47 && typeof LOD_ON43 !== "undefined" && LOD_ON43;
+        const R46 = SL && SL47 && !SL47.R.mb ? SL47.R : rooms.find(R => !R.classic && !R.mb && !R.err); if (R46) { if (SL) { if (slice47(R46, 6)) L46.last = now; } else { L46.last = now; loadRoom(R46); } } } }   /* SLICE_ON47：1コマ約6ms（1歩ぶんのはみ出しを入れて8ms まで）ずつ。できあがったら次の層は1.5秒あと（前と同じ間） */
     nightSync(dt, now); try { sep30(dt); } catch (e) {}
     if (msg.isConnected && R0.mb) msg.remove(); if (R0.err) msg.textContent = R0.err;
     if (window.__nodraw30) return;   /* 検査用：絵を描かずに中身だけ回す（sim30） */
@@ -18567,18 +18580,45 @@ window.__labProps3={list:{},make(h3,fb3){const P=[],N=[],C=[],I=[],RK=[];let see
   const K=PM&&PM.lt39;if(K&&K.now===o.now&&!o.LT)return LZ30.v={LT:K.LT,LF:K.LF,LC:K.LC};   /* fp30 が今コマ決めた灯り（GPU を待たない） */
   return LZ30.v=rd();}
  const SKM46={m:new Float32Array(16),n:new Float32Array(9),a:null,f:-1};let BF46=new Float64Array(0),BK46=new Uint8Array(0);   /* SKIN_ON46：魔物ごとの「位置・向き・大きさ・root」の行列（GPU でかける） */
+ /* GSKIN_ON47（P3 12/1）：人型の体の「骨で曲げる」計算も GPU で。骨13本の行列（3行×4）を uniform BN で送り、頂点ごとの骨の番号と重み（ab）・印（ax：乗り物スライム／手の武器／輪郭の太さ）は
+    はじめに1回だけ固定の入れ物に入れる。式は CPU（SKIN_ON46 の書き方）と同じ：2本の骨の重み和→乗り物スライム（MOUNT）→ふくらむ（puff）→焼いた武器を手に隠す（WP）→向きを長さ1に。
+    輪郭の殻（OW>0）のときだけ向きに OWS をかける（コボルトの鼻づら）。GSK=0 のときは VS3 と同じ計算（前のまま） */
+ const VS47=VS3.replace("attribute vec3 af;","attribute vec3 af;attribute vec4 ab;attribute vec3 ax;uniform float GSK;uniform vec4 BN[39];uniform vec4 GQ;uniform vec3 J5;uniform vec3 J8;")
+  .replace("void main(){vec3 p0=ap,n0=an;if(MON>0.5){p0=(MM*vec4(ap,1.0)).xyz;n0=MN*an;}",
+   "vec3 bp47(int j,vec3 p){vec4 a=BN[j*3],b=BN[j*3+1],c=BN[j*3+2];return vec3(dot(a.xyz,p)+a.w,dot(b.xyz,p)+b.w,dot(c.xyz,p)+c.w);}vec3 bn47(int j,vec3 p){return vec3(dot(BN[j*3].xyz,p),dot(BN[j*3+1].xyz,p),dot(BN[j*3+2].xyz,p));}"+
+   "void main(){vec3 p0=ap,n0=an;if(GSK>0.5){int j0=int(ab.x+0.5),j1=int(ab.y+0.5);vec3 x=vec3(0.0),N=vec3(0.0);if(ab.z>0.0){x+=ab.z*bp47(j0,ap);N+=ab.z*bn47(j0,an);}if(ab.w>0.0){x+=ab.w*bp47(j1,ap);N+=ab.w*bn47(j1,an);}"+
+   "if(ax.x>0.5){float q2=GQ.x,w2=inversesqrt(q2);x=vec3(ap.x*w2,ap.y*q2,ap.z*w2+GQ.y*ap.y*q2);N=vec3(an.x*q2,an.y*w2-GQ.y*an.z,an.z*q2);}if(GQ.z>0.0){x.x*=GQ.z;x.z*=GQ.z;x.y*=1.0+(GQ.z-1.0)*0.6;}"+
+   "if(ax.y>0.5&&GQ.w>-1.5&&(GQ.w<-0.5||abs(ab.x-GQ.w)<0.5))x=abs(ab.x-4.0)<0.5?J5:J8;float l=length(N);if(l>0.0)N/=l;if(OW>0.0)N*=ax.z;p0=x;n0=N;}if(MON>0.5){p0=(MM*vec4(p0,1.0)).xyz;n0=MN*n0;}");
+ window.__gsk47st={gpu:0,cpu:0,hit:0,miss:0,err:null};
+ /* 体ごとの固定の入れ物（休みの形・向き・骨の番号と重み・印）。M.g に入れる（文脈が失われたら M.g ごと作り直し） */
+ function gsk47buf(gl,M,g,fz){if(!g.gab){const NV=M.NV,ab=new Float32Array(NV*4),ax=new Float32Array(NV*3),B=M.B,W=M.W,WP=M.WP,MO=M.MOUNT,OWS=M.OWS,nb=SEG.length;
+   for(let i=0;i<NV;i++){const w0=W[i]/255,w1=1-w0,j0=B[i*2],j1=B[i*2+1];ab[i*4]=j0<nb?j0:0;ab[i*4+1]=j1<nb?j1:0;ab[i*4+2]=(w0<0.004||j0>=nb)?0:w0;ab[i*4+3]=(w1<0.004||j1>=nb)?0:w1;ax[i*3]=MO&&MO[i]?1:0;ax[i*3+1]=WP&&WP[i]?1:0;ax[i*3+2]=OWS?OWS[i]:1;}
+   const mk=a=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,a,gl.STATIC_DRAW);return b;};g.gab=mk(ab);g.gax=mk(ax);g.gp0=mk(M.P0);g.gn0=mk(M.N0);g.gmk=mk;}
+  if(fz&&M.P0f&&!g.gp0f){g.gp0f=g.gmk(M.P0f);g.gn0f=g.gmk(M.N0f||M.N0);}
+  return fz&&M.P0f?[g.gp0f,g.gn0f]:[g.gp0,g.gn0];}
+ /* その子の骨の数（13本×3行×4）と、乗り物スライム・ふくらむ・隠す手の数。遠い子は CPU と同じく2〜3コマに1回だけ計算し直す（SKC.f） */
+ function gsk47calc(rec,R,R0,hideW,fz){const T=bones(R,R0),U=rec.B;for(let j=0;j<T.length&&j<13;j++){const b=T[j],o=j*12;if(!b){for(let k=0;k<12;k++)U[o+k]=0;continue;}const m=b.M,a=b.a;
+   for(let r=0;r<3;r++){U[o+r*4]=m[r][0];U[o+r*4+1]=m[r][1];U[o+r*4+2]=m[r][2];U[o+r*4+3]=b.b[r]-(m[r][0]*a[0]+m[r][1]*a[1]+m[r][2]*a[2]);}}
+  rec.q[0]=R.sq||1;rec.q[1]=R.sh||0;rec.q[2]=R.puff||0;rec.q[3]=(hideW===true||hideW===1)?-1:(hideW?+hideW:-2);
+  const J5=R.J[5]||[0,0,0],J8=R.J[8]||[0,0,0];rec.j5[0]=J5[0];rec.j5[1]=J5[1];rec.j5[2]=J5[2];rec.j8[0]=J8[0];rec.j8[1]=J8[1];rec.j8[2]=J8[2];rec.fz=fz;}
+ const GR47={B:new Float32Array(156),q:new Float32Array(4),j5:new Float32Array(3),j8:new Float32Array(3),fz:false};   /* 子の入れ物がないとき（焼くときなど）用 */
  let SKF30=0,SKN30=-1;const skF30=now=>{if(now!==SKN30){SKN30=now;SKF30++;}return SKF30;};
 function drawSkin(o,M,X,Y,Z,yaw,S,R,R0,slime,hideW,RT){const {gl,PB,PM,EYE,VP}=o;const X0=X,Y0=Y,Z0=Z,yaw0=yaw,S0=S;X=0;Y=0;Z=0;yaw=0;S=1;   /* まず体の空間で作り、最後に root・向き・大きさ・位置をまとめてかける */
   if(!MP){const mk=(t,src)=>{const x=gl.createShader(t);gl.shaderSource(x,src);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));return x;};
-   const p=gl.createProgram();gl.attachShader(p,mk(gl.VERTEX_SHADER,VS3));gl.attachShader(p,mk(gl.FRAGMENT_SHADER,FS3));gl.linkProgram(p);const U={};MP={p,U:k=>k in U?U[k]:(U[k]=gl.getUniformLocation(p,k)),ap:gl.getAttribLocation(p,"ap"),an:gl.getAttribLocation(p,"an"),ac:gl.getAttribLocation(p,"ac"),af:gl.getAttribLocation(p,"af")};}
+   let p=null,gs=false;try{p=gl.createProgram();gl.attachShader(p,mk(gl.VERTEX_SHADER,VS47));gl.attachShader(p,mk(gl.FRAGMENT_SHADER,FS3));gl.bindAttribLocation(p,6,"ab");gl.bindAttribLocation(p,7,"ax");gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));gs=true;}catch(e){window.__gsk47st.err=String(e&&e.message||e).slice(0,200);p=null;}   /* GSKIN_ON47：骨も GPU でできるシェーダー（GSK=0 なら VS3 と同じ）。作れなければ前の VS3 */
+   if(!p){p=gl.createProgram();gl.attachShader(p,mk(gl.VERTEX_SHADER,VS3));gl.attachShader(p,mk(gl.FRAGMENT_SHADER,FS3));gl.linkProgram(p);}
+   const U={};MP={p,U:k=>k in U?U[k]:(U[k]=gl.getUniformLocation(p,k)),ap:gl.getAttribLocation(p,"ap"),an:gl.getAttribLocation(p,"an"),ac:gl.getAttribLocation(p,"ac"),af:gl.getAttribLocation(p,"af"),gs,ab:gs?gl.getAttribLocation(p,"ab"):-1,ax:gs?gl.getAttribLocation(p,"ax"):-1};}
   if(!M.g){const NV=M.NV,g={pb:gl.createBuffer(),nb:gl.createBuffer(),cb:gl.createBuffer(),ib:gl.createBuffer(),pos:new Float32Array(NV*3),nor:new Float32Array(NV*3)};const col=new Float32Array(NV*3);for(let i=0;i<NV*3;i++)col[i]=M.C[i]/255;
    gl.bindBuffer(gl.ARRAY_BUFFER,g.cb);gl.bufferData(gl.ARRAY_BUFFER,col,gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,g.ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,M.I,gl.STATIC_DRAW);M.g=g;}
   const fz=o.fist&&!FIST30.has(o.sp);if(fz&&!M.P0f&&!M.pt&&!slime)fistP0(M,R0);   /* 武器を持つ子：指を握った形の網を使う（11/29 本人「持ってない」→「手を握った形で作り直す」） */
   const g=M.g,pos=g.pos,nor=g.nor,cy=Math.cos(yaw),sy=Math.sin(yaw),P0=fz&&M.P0f?M.P0f:M.P0,N0=fz&&M.N0f?M.N0f:M.N0;
   const SKF=skF30(o.now),SKd=Math.hypot(X0-EYE[0],Z0-EYE[2]),SKk=SKd<9?1:SKd<16?2:3,SKa=o.a,SKC=SKa&&(SKa.__sk30&&SKa.__sk30.M===M?SKa.__sk30:(SKa.__sk30={M,bp:new Float32Array(M.NV*3),bn:new Float32Array(M.NV*3),f:-99}));
-  const PF=(typeof PERF_ON45!=="undefined"&&PERF_ON45&&SKC&&!o.bk30&&window.__pf45inst)?window.__pf45inst(gl,SKa,M,g):null,SK46=typeof SKIN_ON46!=="undefined"&&SKIN_ON46,PFk=PF?(SK46?PF.key(0,0,0,0,1,null,null):PF.key(X0,Y0,Z0,yaw0,S0,RT,rootM(RT))):null,PFs=!!(PF&&SKF-SKC.f<SKk&&SKF>=SKC.f&&PF.same(SKC,PFk));   /* PERF_ON45（perf45）：子ごとの入れ物。前のコマと同じ形（同じ骨の計算・同じ位置と向き）なら計算も送り直しもしない */
-  if(!PFs){
-  if(SKC&&SKF-SKC.f<SKk&&SKF>=SKC.f){pos.set(SKC.bp);nor.set(SKC.bn);}else{
+  const GS=typeof GSKIN_ON47!=="undefined"&&GSKIN_ON47&&typeof SKIN_ON46!=="undefined"&&SKIN_ON46&&MP.gs&&MP.ab>=0&&!slime&&!M.pt;   /* GSKIN_ON47：人型（スライム・四つ足以外）は骨も GPU で */
+  const GR=GS?(SKC?(SKC.g47||(SKC.g47={B:new Float32Array(156),q:new Float32Array(4),j5:new Float32Array(3),j8:new Float32Array(3),fz:false})):GR47):null;
+  if(GS){window.__gsk47st.gpu++;if(SKC&&SKC.gk&&SKF-SKC.f<SKk&&SKF>=SKC.f)window.__gsk47st.hit++;else{window.__gsk47st.miss++;gsk47calc(GR,R,R0,hideW,fz);if(SKC){SKC.f=SKF;SKC.gk=1;}}}else window.__gsk47st.cpu++;   /* 前に計算した骨（同じ回 SKC.f）を使い回すのは CPU のときと同じ決まり */
+  const PF=(!GS&&typeof PERF_ON45!=="undefined"&&PERF_ON45&&SKC&&!o.bk30&&window.__pf45inst)?window.__pf45inst(gl,SKa,M,g):null,SK46=typeof SKIN_ON46!=="undefined"&&SKIN_ON46,PFk=PF?(SK46?PF.key(0,0,0,0,1,null,null):PF.key(X0,Y0,Z0,yaw0,S0,RT,rootM(RT))):null,PFs=!!(PF&&SKF-SKC.f<SKk&&SKF>=SKC.f&&PF.same(SKC,PFk));   /* PERF_ON45（perf45）：子ごとの入れ物。前のコマと同じ形（同じ骨の計算・同じ位置と向き）なら計算も送り直しもしない */
+  if(GS){}else if(!PFs){   /* GSKIN_ON47：CPU の計算はしない（上で骨だけ計算した） */
+  if(SKC&&!SKC.gk&&SKF-SKC.f<SKk&&SKF>=SKC.f){pos.set(SKC.bp);nor.set(SKC.bn);}else{
   if(slime){const sx=R.J[1][0]/0.55,sy2=R.J[1][1]/0.44,sz=R.J[1][2]/0.5,lift=Math.max(0,R.J[0][1]-0.34);   /* スライム：つぶれて、のびて、はねる */
    for(let i=0,NV=M.NV;i<NV;i++){const x=P0[i*3]*sx,y=P0[i*3+1]*sy2+lift,z=P0[i*3+2]*sz;pos[i*3]=X+(x*cy+z*sy)*S;pos[i*3+1]=Y+y*S;pos[i*3+2]=Z+(-x*sy+z*cy)*S;let nx=N0[i*3]/sx,ny=N0[i*3+1]/sy2,nz=N0[i*3+2]/sz;const l=Math.hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l;nor[i*3]=nx*cy+nz*sy;nor[i*3+1]=ny;nor[i*3+2]=-nx*sy+nz*cy;}}
   else if(M.pt){const B=M.B,W=M.W,hj=R.J[1]&&R.J[1][1]>-5?1:0,MH=mt(rows(R.HR),rows(R0.HR)),GL=R.gait!=null?gaitLegs(M,R.gait,R.gaitAmp||1):null,bob=GL?R.J[0][1]-R0.J[0][1]:0;   /* 人の形でない子：近い関節について動く。頭は頭の回転で回す */
@@ -18621,7 +18661,7 @@ function drawSkin(o,M,X,Y,Z,yaw,S,R,R0,slime,hideW,RT){const {gl,PB,PM,EYE,VP}=o
     if(R.puff){const q=R.puff;x*=q;z*=q;y*=1+(q-1)*0.6;}   /* ふくらむ（胞子の攻撃） */
     if(WP&&WP[i]&&(hideW===true||hideW===1||B[i*2]===hideW)){const hh=B[i*2]===4?5:8;x=R.J[hh][0];y=R.J[hh][1];z=R.J[hh][2];}   /* 焼きこんだ武器を隠す（作りこんだ武器に持ちかえるとき）。4＝左手・6＝右手・1＝全部 */   /* 掘るときは持っている武器をしまう */
     pos[i*3]=X+(x*cy+z*sy)*S;pos[i*3+1]=Y+y*S;pos[i*3+2]=Z+(-x*sy+z*cy)*S;const l=Math.hypot(NX,NY,NZ)||1;nor[i*3]=(NX*cy+NZ*sy)/l;nor[i*3+1]=NY/l;nor[i*3+2]=(-NX*sy+NZ*cy)/l;}}
-  if(SKC){SKC.bp.set(pos);SKC.bn.set(nor);SKC.f=SKF;}}
+  if(SKC){SKC.bp.set(pos);SKC.bn.set(nor);SKC.f=SKF;SKC.gk=0;}}
   if(!SK46){const RM=rootM(RT),c2=Math.cos(yaw0),s2=Math.sin(yaw0);for(let i=0,NV=M.NV;i<NV;i++){let x=pos[i*3],y=pos[i*3+1],z=pos[i*3+2],nx=nor[i*3],ny=nor[i*3+1],nz=nor[i*3+2];
     if(RM){const a=RM[0]*x+RM[1]*y+RM[2]*z+RT.dx,b=RM[3]*x+RM[4]*y+RM[5]*z+RT.dy,c=RM[6]*x+RM[7]*y+RM[8]*z+RT.dz;x=a;y=b;z=c;const d=RM[0]*nx+RM[1]*ny+RM[2]*nz,e=RM[3]*nx+RM[4]*ny+RM[5]*nz,f=RM[6]*nx+RM[7]*ny+RM[8]*nz;nx=d;ny=e;nz=f;}
     pos[i*3]=X0+(x*c2+z*s2)*S0;pos[i*3+1]=Y0+y*S0;pos[i*3+2]=Z0+(-x*s2+z*c2)*S0;nor[i*3]=nx*c2+nz*s2;nor[i*3+1]=ny;nor[i*3+2]=-nx*s2+nz*c2;}}
@@ -18633,7 +18673,11 @@ function drawSkin(o,M,X,Y,Z,yaw,S,R,R0,slime,hideW,RT){const {gl,PB,PM,EYE,VP}=o
    const MM=SKM46.m,MN=SKM46.n;for(let r=0;r<3;r++)for(let c=0;c<3;c++){MM[c*4+r]=A[r*3+c]*S0;MN[c*3+r]=A[r*3+c];}MM[12]=X0+T[0]*S0;MM[13]=Y0+T[1]*S0;MM[14]=Z0+T[2]*S0;MM[15]=1;MM[3]=MM[7]=MM[11]=0;
    gl.uniformMatrix4fv(MP.U("MM"),false,MM);gl.uniformMatrix3fv(MP.U("MN"),false,MN);gl.uniform1f(MP.U("MON"),1);SKM46.a=o.bk30?null:o.a;SKM46.f=SKC?SKC.f:-1;}else{gl.uniform1f(MP.U("MON"),0);SKM46.a=null;}   /* SKM46.a・f：この行列がどの子の・どの体の計算のものか（すぐあとの monTool が使う） */
   try{const LZ=(typeof LZC_ON39!=="undefined"&&!LZC_ON39)?(LZ30.now===o.now&&LZ30.v?LZ30.v:(LZ30.now=o.now,LZ30.v={LT:[0,1,2,3,4,5].map(i=>o.LT?o.LT[i]:gl.getUniform(PM.p,PM.U("LT["+i+"]"))||[0,-999,0]),LF:[0,1,2,3,4,5].map(i=>o.LF?o.LF[i]:gl.getUniform(PM.p,PM.U("LF["+i+"]"))||0),LC:o.LC||gl.getUniform(PM.p,PM.U("LC"))||[1,0.56,0.24]})):lz30(o);for(let i=0;i<6;i++){gl.uniform3fv(MP.U("LT["+i+"]"),LZ.LT[i]);gl.uniform1f(MP.U("LF["+i+"]"),LZ.LF[i]);}gl.uniform3fv(MP.U("LC"),LZ.LC);}catch(e){}
-  if(PF){if(!PFs)PF.up(gl,pos,nor,SKC,PFk);gl.bindBuffer(gl.ARRAY_BUFFER,PF.pb);gl.enableVertexAttribArray(MP.ap);gl.vertexAttribPointer(MP.ap,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,PF.nb);gl.enableVertexAttribArray(MP.an);gl.vertexAttribPointer(MP.an,3,gl.FLOAT,false,0,0);}else{   /* PERF_ON45：変わった所だけ送る（perf45 の up） */
+  if(MP.gs)gl.uniform1f(MP.U("GSK"),GS?1:0);
+  if(GS){const BB=gsk47buf(gl,M,g,GR.fz);gl.uniform4fv(MP.U("BN"),GR.B);gl.uniform4fv(MP.U("GQ"),GR.q);gl.uniform3fv(MP.U("J5"),GR.j5);gl.uniform3fv(MP.U("J8"),GR.j8);   /* GSKIN_ON47：休みの形をそのまま送り（固定）、骨は uniform */
+   gl.bindBuffer(gl.ARRAY_BUFFER,BB[0]);gl.enableVertexAttribArray(MP.ap);gl.vertexAttribPointer(MP.ap,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,BB[1]);gl.enableVertexAttribArray(MP.an);gl.vertexAttribPointer(MP.an,3,gl.FLOAT,false,0,0);
+   gl.bindBuffer(gl.ARRAY_BUFFER,g.gab);gl.enableVertexAttribArray(MP.ab);gl.vertexAttribPointer(MP.ab,4,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,g.gax);gl.enableVertexAttribArray(MP.ax);gl.vertexAttribPointer(MP.ax,3,gl.FLOAT,false,0,0);}
+  else if(PF){if(!PFs)PF.up(gl,pos,nor,SKC,PFk);gl.bindBuffer(gl.ARRAY_BUFFER,PF.pb);gl.enableVertexAttribArray(MP.ap);gl.vertexAttribPointer(MP.ap,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,PF.nb);gl.enableVertexAttribArray(MP.an);gl.vertexAttribPointer(MP.an,3,gl.FLOAT,false,0,0);}else{   /* PERF_ON45：変わった所だけ送る（perf45 の up） */
   gl.bindBuffer(gl.ARRAY_BUFFER,g.pb);gl.bufferData(gl.ARRAY_BUFFER,pos,gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(MP.ap);gl.vertexAttribPointer(MP.ap,3,gl.FLOAT,false,0,0);
   gl.bindBuffer(gl.ARRAY_BUFFER,g.nb);gl.bufferData(gl.ARRAY_BUFFER,nor,gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(MP.an);gl.vertexAttribPointer(MP.an,3,gl.FLOAT,false,0,0);}
   gl.bindBuffer(gl.ARRAY_BUFFER,g.cb);gl.enableVertexAttribArray(MP.ac);gl.vertexAttribPointer(MP.ac,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,g.ib);
@@ -18643,9 +18687,9 @@ function drawSkin(o,M,X,Y,Z,yaw,S,R,R0,slime,hideW,RT){const {gl,PB,PM,EYE,VP}=o
     gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,gl.__facet3);gl.uniform1i(MP.U("FT"),3);gl.uniform1f(MP.U("FI"),M.FI);gl.activeTexture(gl.TEXTURE0);}
    else{gl.disableVertexAttribArray(MP.af);gl.vertexAttrib3f(MP.af,0,0,0);gl.uniform1f(MP.U("FI"),-1);}}
   const sa37=o.see37>0&&o.see37<0.99?o.see37:0;   /* SEE_ON37（fp30）：カメラと戦いの間に入った大きい子は薄く描く（11/29夜 竜の翼が勇者を隠した。エージェントS） */
-  if(!o.alpha&&!sa37){if(M.OWS&&PF){PF.upO(gl,M.OWS);gl.vertexAttribPointer(MP.an,3,gl.FLOAT,false,0,0);}else if(M.OWS){if(!g.ob)g.ob=gl.createBuffer();const ob=g.obA||(g.obA=new Float32Array(M.NV*3));for(let i=0;i<M.NV;i++){const k=M.OWS[i];ob[i*3]=nor[i*3]*k;ob[i*3+1]=nor[i*3+1]*k;ob[i*3+2]=nor[i*3+2]*k;}gl.bindBuffer(gl.ARRAY_BUFFER,g.ob);gl.bufferData(gl.ARRAY_BUFFER,ob,gl.DYNAMIC_DRAW);gl.vertexAttribPointer(MP.an,3,gl.FLOAT,false,0,0);}   /* 輪郭を細くする所（コボルトの鼻づら：顔の中に黒い線が出た） */
+  if(!o.alpha&&!sa37){if(GS){}else if(M.OWS&&PF){   /* GSKIN_ON47：輪郭の細い所はシェーダーで（ax.z） */PF.upO(gl,M.OWS);gl.vertexAttribPointer(MP.an,3,gl.FLOAT,false,0,0);}else if(M.OWS){if(!g.ob)g.ob=gl.createBuffer();const ob=g.obA||(g.obA=new Float32Array(M.NV*3));for(let i=0;i<M.NV;i++){const k=M.OWS[i];ob[i*3]=nor[i*3]*k;ob[i*3+1]=nor[i*3+1]*k;ob[i*3+2]=nor[i*3+2]*k;}gl.bindBuffer(gl.ARRAY_BUFFER,g.ob);gl.bufferData(gl.ARRAY_BUFFER,ob,gl.DYNAMIC_DRAW);gl.vertexAttribPointer(MP.an,3,gl.FLOAT,false,0,0);}   /* 輪郭を細くする所（コボルトの鼻づら：顔の中に黒い線が出た） */
    gl.cullFace(gl.FRONT);gl.uniform1f(MP.U("OUT"),1);gl.uniform1f(MP.U("OW"),0.018*Math.sqrt(S0));gl.drawElements(gl.TRIANGLES,M.NT*3,gl.UNSIGNED_SHORT,0);
-   if(M.OWS){gl.bindBuffer(gl.ARRAY_BUFFER,PF?PF.nb:g.nb);gl.vertexAttribPointer(MP.an,3,gl.FLOAT,false,0,0);}}   /* すける子は輪郭の殻を描かない（中から黒く見える） */
+   if(M.OWS&&!GS){gl.bindBuffer(gl.ARRAY_BUFFER,PF?PF.nb:g.nb);gl.vertexAttribPointer(MP.an,3,gl.FLOAT,false,0,0);}}   /* すける子は輪郭の殻を描かない（中から黒く見える） */
   if(sa37){gl.cullFace(gl.BACK);gl.uniform1f(MP.U("OUT"),0);gl.uniform1f(MP.U("OW"),0);gl.uniform1f(MP.U("AL"),0);
    /* 薄く描く：先に奥行きだけ描いて（色は描かない）、同じ形を LEQUAL で一番手前の面だけ色を重ねる。そのまま半透明で描くと、
       翼の裏・反対の翼・体の中が重なって透けて、ぐちゃっと見える。輪郭の殻は描かない（薄い体に黒い線だけ残る）。
@@ -18657,6 +18701,7 @@ function drawSkin(o,M,X,Y,Z,yaw,S,R,R0,slime,hideW,RT){const {gl,PB,PM,EYE,VP}=o
   gl.cullFace(gl.BACK);gl.uniform1f(MP.U("OUT"),0);gl.uniform1f(MP.U("OW"),0);gl.drawElements(gl.TRIANGLES,M.NT*3,gl.UNSIGNED_SHORT,0);gl.disable(gl.CULL_FACE);gl.uniform1f(MP.U("AL"),0);if(al)gl.disable(gl.BLEND);}
   if(MP.af>=0&&MP.af!==lq){gl.disableVertexAttribArray(MP.af);gl.vertexAttrib3f(MP.af,0,0,0);}
   if(SK46)gl.uniform1f(MP.U("MON"),0);   /* SKIN_ON46：道具（toolDraw）も同じプログラムで、世界の座標のまま送るので戻す */
+  if(GS){gl.uniform1f(MP.U("GSK"),0);[MP.ab,MP.ax].forEach(a=>{if(a!==lq)gl.disableVertexAttribArray(a);});}   /* GSKIN_ON47：道具は骨なし。骨の入れ物は外す（道具の点の数と合わない） */
   [MP.ap,MP.an,MP.ac].forEach(a=>{if(a!==lq)gl.disableVertexAttribArray(a);});if(PB){gl.useProgram(PB.p);gl.bindBuffer(gl.ARRAY_BUFFER,qbuf);gl.enableVertexAttribArray(lq);gl.vertexAttribPointer(lq,2,gl.FLOAT,false,0,0);}}
  /* 魔物の道具：剣（ゴブリンと同じ作り込みの剣）と、つるはし。リグの道具の関節に合わせる */
  const TB={};function toolDraw(q,V,N,O,C,n,mm){const {gl,PB}=q;if(!n)return;if(!TB.pb){TB.pb=gl.createBuffer();TB.nb=gl.createBuffer();TB.ob=gl.createBuffer();TB.cb=gl.createBuffer();}
@@ -20095,6 +20140,18 @@ var REOPEN_ON46 = true, SKIN_ON46 = true, TOOL_ON46 = true, LAYER_ON46 = true;  
 try { const a = /[?&]p2r=(\d)/.exec(location.search), b = /[?&]p2s=(\d)/.exec(location.search), c = /[?&]p2t=(\d)/.exec(location.search), d = /[?&]p2l=(\d)/.exec(location.search); if (a) REOPEN_ON46 = a[1] !== "0"; if (b) SKIN_ON46 = b[1] !== "0"; if (c) TOOL_ON46 = c[1] !== "0"; if (d) LAYER_ON46 = d[1] !== "0"; } catch (e) {}
 /* 顔の絵をタイトルの間に作っておく（最初に魔物を描いたコマで 0.44秒止まらないように）。すでにあれば何もしない */
 setTimeout(() => { try { if (REOPEN_ON46 && window.__faceAtlas46) window.__faceAtlas46(); } catch (e) {} }, 900);
+
+/* p3_47：P2 の残り2つ（エージェントP3 12/1 夜中）
+   1) GSKIN_ON47：夜の重さの主役は勇者（約12000頂点×最大9人）。近い子は毎コマ、体の形（骨で曲げる）を CPU で全部の頂点について計算して GPU へ送っていた。
+      骨13本の行列だけを uniform で送り、頂点ごとの骨の番号と重みは最初に1回だけ固定の入れ物に入れて、曲げる計算を頂点シェーダーでする（lab3d30 の VS47・gsk47buf・gsk47calc）。
+      一緒に GPU へ：乗り物スライム（MOUNT）・ふくらむ技（puff）・焼いた武器を手に隠す（WP/hideW）・輪郭の太さ（OWS）。式は CPU と同じ。
+      人型だけ（スライム・四つ足は今までどおり CPU）。遠い子を2〜3コマに1回だけ計算し直す決まり（SKC.f）も同じ。SKIN_ON46 が要る。
+   2) SLICE_ON47：昼に立ち止まると、まだ作っていない層を先に作る（LAYER_ON46）ところで 0.16〜0.27秒止まっていた。
+      層の当たり判定と形（fp30 の layerGridGen30・layerMeshBG47）を少しずつ進める形にして、1コマ8ms までに分ける。答えは同じ（途中で止めて続きから回すだけ）。
+      途中で層が掘られた・その層が今すぐ要る、などのときは：今すぐ要るならその場で最後まで作る、形が変わったら捨てて作り直す。
+   スイッチ：false で前のまま。?p3g=0/1・?p3s=0/1 で試せる */
+var GSKIN_ON47 = false, SLICE_ON47 = false;   /* 作業中 */
+try { const a = /[?&]p3g=(\d)/.exec(location.search), b = /[?&]p3s=(\d)/.exec(location.search); if (a) GSKIN_ON47 = a[1] !== "0"; if (b) SLICE_ON47 = b[1] !== "0"; } catch (e) {}
 
 // ================= 第6回テストのあと：壊れの修正 =================
 // ---------- 1) 夜のとちゅうで閉じたら、閉じたところから続ける（前は夜が最初からになっていた） ----------
