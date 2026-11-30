@@ -7520,7 +7520,7 @@ document.addEventListener("click", ev => {
 { const _oc2 = openChest19; openChest19 = function (S, c) { if (c.kind !== "lvall") return _oc2(S, c); if (!S.mons.length) return _oc2(S, c);
   return { text: "👑 覚醒", sub: "Lv+3 する子を1体えらんでね", sp: null, feed: 1, awaken: true, evos: [] }; }; }
 
-const VER20 = "層150／No.350（11/25 00:49）";
+const VER20 = "層151／No.350（11/25 00:49）";
 // ================= proto20：ダンジョンを見る画面と、配置する画面を分ける =================
 // ・ダンジョン画面：洞窟を大きく。部屋をタップ → 部屋ボード（全画面）
 // ・🧭育成：育てる→稼ぐ／守るの流れで見る。卒業Lv・毎朝おまかせ
@@ -17842,23 +17842,42 @@ try { new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if 
 .y30l,.y30r{display:flex;flex-direction:column;align-items:center;gap:12px;min-width:0}
 .y30n{display:flex;flex-direction:column;align-items:center;gap:4px}.y30b{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 12px}.y30b>*{margin:0!important}
 .buy23 .y30{gap:6px}.buy23 .y30l,.buy23 .y30r{gap:6px}
-@media (orientation:landscape) and (max-height:600px){
-  .stage:has(>.y30),.stage:has(>.ch19>.y30){padding:12px 20px;overflow:hidden}   /* 動かすのは右の列だけ（画面ごと動くと絵が上へ消えた） */
-  .stage>.y30,.stage>.ch19:has(>.y30),.ch19>.y30{max-height:100%;min-height:0}
-  .y30{flex-direction:row;justify-content:center;gap:clamp(16px,4vw,40px);max-width:840px;margin:0 auto}
-  .y30l{flex:0 0 auto;width:min(38vw,290px);justify-content:center;position:relative}   /* 光の筋（rays19）は絵より大きく、はみ出すと画面ごとスクロールしていた → 画面（.stage）のほうで切る。左の列で切ると四角い切れ目が見えた */
-  .y30r{flex:0 1 460px;gap:8px;max-height:calc(100vh - 28px);max-height:calc(100dvh - 28px);overflow-y:auto;overscroll-behavior:contain;padding:2px 4px;scrollbar-width:none}
-  .y30r>button:last-child{position:sticky;bottom:0;flex:0 0 auto;box-shadow:0 -8px 14px 2px #0a0610c0}
-  .stage .y30l .bigsp{width:min(220px,56vh);height:min(220px,56vh)}
-  .stage .y30l .bigsp .rays19{width:min(400px,100vh);height:min(400px,100vh);margin:calc(min(400px,100vh) / -2) 0 0 calc(min(400px,100vh) / -2)}
-  .y30n{flex-direction:row;gap:12px;flex-wrap:wrap;justify-content:center}
-  .y30r .t1{margin:0}.y30r .egsk{max-width:100%}.y30r .quote,.y30r .hint{max-width:100%!important}
-  .ch19:has(>.y30){max-width:840px}
-  .ch19>.y30 .chsp img,.ch19>.y30 .chsp .sp{width:min(170px,44vh)!important;height:min(170px,44vh)!important}
-  .ch19>.y30 .y30l .rays19{left:50%;top:50%}
-  .buy23 .y30{flex-direction:row;gap:36px;width:auto}.buy23 .y30l .sp,.buy23 .y30l img{width:min(170px,44vh)!important;height:min(170px,44vh)!important}
-  .buy23 .y30r{max-height:none;overflow:visible;align-items:flex-start;text-align:left}
-}`; document.head.appendChild(st); })();
+/* 11/30 V：「横長なら」横に並べる。前は (orientation:landscape) and (max-height:600px) で決めていたが、縦持ち（アプリ内ブラウザが縦のまま）だと
+   main30 の land30 が体ごと90度まわすので、画面は横長に見えるのに縦長と判定され、縦に積んだまま「やった！」が画面の外へ出て進めなかった（友達の11日目の進化）。
+   vh・vw も まわした画面では縦横が逆になるので、見えている高さ・幅（--yh30・--yw30）を使う。:has() のない古いブラウザでも効くよう、印は class で付ける */
+html.yk30 .stage.y30s{padding:12px 20px;overflow:hidden;justify-content:center!important}   /* 動かすのは右の列だけ（画面ごと動くと絵が上へ消えた） */
+html.yk30 .stage.y30s::before,html.yk30 .stage.y30s::after{display:none!important}   /* 下の空き（main30 の72px）で、ボタンが下へ押し出されていた */
+html.yk30 .stage.y30s>.y30{margin:auto 0!important}
+html.yk30 .stage>.y30,html.yk30 .stage>.ch19.y30c,html.yk30 .ch19>.y30{max-height:100%;min-height:0}
+html.yk30 .y30{flex-direction:row;justify-content:center;gap:clamp(16px,calc(var(--yw30,100vw) * .04),40px);max-width:840px;margin:0 auto}
+html.yk30 .y30l{flex:0 0 auto;width:min(calc(var(--yw30,100vw) * .38),290px);justify-content:center;position:relative}   /* 光の筋（rays19）は絵より大きく、はみ出すと画面ごとスクロールしていた → 画面（.stage）のほうで切る。左の列で切ると四角い切れ目が見えた */
+html.yk30 .y30r{flex:0 1 460px;gap:8px;max-height:calc(var(--yh30,100vh) - 28px);overflow-y:auto;overscroll-behavior:contain;padding:2px 4px;scrollbar-width:none}
+html.yk30 .y30r>button:last-child{position:sticky;bottom:0;flex:0 0 auto;box-shadow:0 -8px 14px 2px #0a0610c0}
+html.yk30 .stage .y30l .bigsp{width:min(220px,calc(var(--yh30,100vh) * .56));height:min(220px,calc(var(--yh30,100vh) * .56))}
+html.yk30 .stage .y30l .bigsp .rays19{width:min(400px,var(--yh30,100vh));height:min(400px,var(--yh30,100vh));margin:calc(min(400px,var(--yh30,100vh)) / -2) 0 0 calc(min(400px,var(--yh30,100vh)) / -2)}
+html.yk30 .y30n{flex-direction:row;gap:12px;flex-wrap:wrap;justify-content:center}
+html.yk30 .y30r .t1{margin:0}html.yk30 .y30r .egsk{max-width:100%}html.yk30 .y30r .quote,html.yk30 .y30r .hint{max-width:100%!important}
+html.yk30 .ch19.y30c{max-width:840px}
+html.yk30 .ch19>.y30 .chsp img,html.yk30 .ch19>.y30 .chsp .sp{width:min(170px,calc(var(--yh30,100vh) * .44))!important;height:min(170px,calc(var(--yh30,100vh) * .44))!important}
+html.yk30 .ch19>.y30 .y30l .rays19{left:50%;top:50%}
+html.yk30 .buy23 .y30{flex-direction:row;gap:36px;width:auto}html.yk30 .buy23 .y30l .sp,html.yk30 .buy23 .y30l img{width:min(170px,calc(var(--yh30,100vh) * .44))!important;height:min(170px,calc(var(--yh30,100vh) * .44))!important}
+html.yk30 .buy23 .y30r{max-height:none;overflow:visible;align-items:flex-start;text-align:left}
+.stage .tap30v{font-size:12px;color:#cbb;opacity:.8;margin-top:2px}
+`; document.head.appendChild(st); })();
+/* 横長かどうか・見えている高さと幅：まわしている（land30）ときは innerWidth が見えている高さ */
+function yk30() { try { const H = document.documentElement, rot = H.classList.contains("land30"), w = rot ? innerHeight : innerWidth, h = rot ? innerWidth : innerHeight;
+  H.classList.toggle("yk30", w > h); H.style.setProperty("--yh30", h + "px"); H.style.setProperty("--yw30", w + "px"); } catch (e) {} }
+addEventListener("resize", () => setTimeout(yk30, 0)); addEventListener("orientationchange", () => setTimeout(yk30, 250)); setTimeout(yk30, 0); setInterval(yk30, 1000);
+/* 描いたあと：並べ直した画面に印（.stage.y30s・.ch19.y30c）。閉じ方の一言を足す */
+{ const _r = render; render = function () { const v = _r.apply(this, arguments); try { yk30(); const st = document.querySelector(".stage");
+  if (st) { st.classList.toggle("y30s", !!st.querySelector(":scope>.y30,:scope>.ch19>.y30")); st.querySelectorAll(".ch19").forEach(c => c.classList.toggle("y30c", !!c.querySelector(":scope>.y30")));
+    if (tapClose30() && !st.querySelector(".tap30v")) { const b = st.querySelector('[data-a="stagenext"]'); if (b) b.insertAdjacentHTML("beforebegin", '<div class="tap30v">どこをタップしても閉じる</div>'); }   /* ボタンの前に（ボタンは右の列の最後＝下に貼りつく） */ } } catch (e) {} return v; }; }
+/* 進化・生まれた子の画面は、どこをタップしても閉じる（ボタンが画面の外に出ても進めるように）。出てすぐ（0.6秒）は、前の画面のタップが続けて当たらないよう止める */
+function tapClose30() { return !!(stage && ((stage.k === "evo" && stage.step >= 1) || (stage.k === "egg" && stage.step >= 3))); }
+{ let key = null, t0 = 0; const chk = () => { const k = stage ? stage.k + ":" + stage.step + ":" + ((stage.m && stage.m.id) || "") : null; if (k !== key) { key = k; t0 = performance.now(); } };
+  const _r = render; render = function () { const v = _r.apply(this, arguments); try { chk(); } catch (e) {} return v; };
+  document.addEventListener("click", ev => { try { chk(); if (!tapClose30() || ev.target.closest("button,[data-a],a,input,select")) return; if (!ev.target.closest(".stage")) return;
+    if (performance.now() - t0 < 600) return; ev.stopPropagation(); nextStage(); } catch (e) {} }, true); }
 
 /* ================= prep37：歩く画面だけで遊ぶときの「襲撃の前の1枚」と「朝のふりかえり1枚」（エージェントT 11/29夜） =================
    Q のテストプレー：昼を歩く画面だけで遊ぶようになって（main30 で「🗺 見下ろしへ」を隠した）、2Dの画面にある
