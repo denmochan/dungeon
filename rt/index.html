@@ -3638,7 +3638,8 @@ function stepNight5(S, N) {
       if (h.st !== "in") return;
       if (m.fx.net && rnd() < m.fx.net) h.stuck = Math.max(h.stuck, 1);
       if (sk.might && rnd() < 0.12 * sk.might) { h.stuck = Math.max(h.stuck, 1); if (!F["knock" + m.ref.id]) { F["knock" + m.ref.id] = 1; say5(N, h.name, "うっ…重い一撃だ", h.pos); } }
-      if (m.fx.scare && !h.boss && !h.flee && rnd() < m.fx.scare) { h.flee = true; say5(N, h.name, pick(HERO_LINES5.scared, rnd), h.pos); }
+      if (m.fx.scare && typeof fear40 === "function") fear40(N, m, h, rnd);   /* 恐怖は hero30 の fear40 へ（この stepNight5 は logic11 の同名で上書きされていて今は使われない。そろえておくだけ） */
+      else if (m.fx.scare && !h.boss && !h.flee && rnd() < m.fx.scare) { h.flee = true; say5(N, h.name, pick(HERO_LINES5.scared, rnd), h.pos); }
     });
     if (rnd() < 0.08) { const l = monLine(m, "go"); if (l) say5(N, m.ref.nick, l, m.pos); }
   });
@@ -4073,7 +4074,9 @@ function stepNight5(S, N) {
       if (m.fx.steal) m.hp = Math.min(m.max, m.hp + Math.round(d * m.fx.steal));
       if (h.st !== "in") return;
       if (m.fx.net && rnd() < m.fx.net) h.stuck = Math.max(h.stuck, 1);
-      if (m.fx.scare && !h.boss && !h.flee && rnd() < m.fx.scare) { h.flee = true; say5(N, h.name, pick(HERO_LINES5.scared, rnd), h.pos); }
+      /* 恐怖：hero30 の fear40（FEAR_ON40 で「逃げる」→「すくむ」）。リアルタイムで戦っている部屋は fp30 の一撃の側で当てるので、ここでは当てない（FEAR_ON40 のときだけ。エージェントF 11/30） */
+      if (m.fx.scare && typeof fear40 === "function") { if (!(FEAR_ON40 && typeof rtOn30 === "function" && rtOn30(N, m.pos))) fear40(N, m, h, rnd); }
+      else if (m.fx.scare && !h.boss && !h.flee && rnd() < m.fx.scare) { h.flee = true; say5(N, h.name, pick(HERO_LINES5.scared, rnd), h.pos); }
     });
     if (rnd() < 0.08) { const l = monLine(m, "go"); if (l) say5(N, m.ref.nick, l, m.pos); }
   });
@@ -7520,7 +7523,7 @@ document.addEventListener("click", ev => {
 { const _oc2 = openChest19; openChest19 = function (S, c) { if (c.kind !== "lvall") return _oc2(S, c); if (!S.mons.length) return _oc2(S, c);
   return { text: "👑 覚醒", sub: "Lv+3 する子を1体えらんでね", sp: null, feed: 1, awaken: true, evos: [] }; }; }
 
-const VER20 = "層155／No.350（11/25 00:49）";
+const VER20 = "層156／No.350（11/25 00:49）";
 // ================= proto20：ダンジョンを見る画面と、配置する画面を分ける =================
 // ・ダンジョン画面：洞窟を大きく。部屋をタップ → 部屋ボード（全画面）
 // ・🧭育成：育てる→稼ぐ／守るの流れで見る。卒業Lv・毎朝おまかせ
@@ -15100,6 +15103,10 @@ function fpOpen30(){
           if (ev === "clash") { noise16(0, 0.05, 0.04 * vol, 2200); tone16(1250 + Math.random() * 200, 0, 0.06, "square", 0.015 * vol, 0.7); }
           if (ev === "thud") { tone16(55, 0, 0.18, "triangle", 0.09 * vol, 0.7); noise16(0, 0.1, 0.05 * vol, 120); } });
         if (!P.drip || Tn > P.drip) { if (P.drip) { const f = 1500 + Math.random() * 900; tone16(f, 0, 0.05, "sine", 0.018, 0.55); tone16(f * 0.8, 0.09, 0.05, "sine", 0.008, 0.55); } P.drip = Tn + 5 + Math.random() * 9; } }
+      /* すくんでいる勇者（FEAR_ON40）の頭に、青いしずく3つがまわる。文字は出さない（夜の文字すくなめ CL39 の方針。本人 11/30「フリーズとかじゃダメなん？」） */
+      { const tn = performance.now(); (R.acts || []).forEach(a => { if (!a.frz40 || tn > a.frz40 || a.hide) return; const wx = a.x, wz = R.Z + a.z, d = Math.hypot(wx - P.x, wz - P.z); if (d > 18 || !los(wx, wz)) return; const s = toScr(wx, R.Y + (a.y || 0) + (a.H || 1.8) + 0.25, wz); if (!s) return;
+        const u = Math.max(0.7, Math.min(2.2, 7 / Math.max(2, d))), T = tn / 1000, al = Math.min(1, (a.frz40 - tn) / 300); g.save(); g.globalAlpha = al; g.fillStyle = "rgba(110,185,255,.95)"; g.strokeStyle = "rgba(10,30,70,.8)"; g.lineWidth = 1.2;
+        for (let j = 0; j < 3; j++) { const an = T * 4 + j * 2.094, x = s[0] + Math.cos(an) * 13 * u, y = s[1] + Math.sin(an) * 4 * u; g.beginPath(); g.moveTo(x, y - 7 * u); g.quadraticCurveTo(x + 4.5 * u, y, x, y + 3.5 * u); g.quadraticCurveTo(x - 4.5 * u, y, x, y - 7 * u); g.fill(); g.stroke(); } g.restore(); }); }
       /* 気づいた子の頭に ♪（1.6秒） */
       (R.acts || []).forEach(a => { if (!a.nt || !a.m) return; const t = (performance.now() - a.nt) / 1600; if (t > 1) return; const wx = a.x, wz = R.Z + a.z; if (!los(wx, wz)) return; const s = toScr(wx, R.Y + (a.y || 0) + (a.H || 2) + 0.2, wz); if (!s) return; g.save(); g.globalAlpha = Math.min(1, (1 - t) * 3); g.font = "bold 20px system-ui"; g.fillStyle = "#ffd98a"; g.strokeStyle = "rgba(40,20,10,.8)"; g.lineWidth = 3; const yy = s[1] - 18 - Math.sin(Math.min(1, t * 4) * Math.PI) * 10; g.strokeText("♪", s[0] + 12, yy); g.fillText("♪", s[0] + 12, yy); g.restore(); });
       /* 宙をただようほこり（明かりのまわりで光る）。部屋の空気が見えるように */
@@ -15330,7 +15337,7 @@ function fpOpen30(){
       else if (A.hero) { const h = oa, sk = h.sk || {}; let d = h.atk * r * pace * (1 + 0.15 * (sk.sword || 0)) * mul; const fam = (MON[ot.sp] || {}).fam; if (sk.holy && fam === "undead") d *= 1.3 + 0.3 * sk.holy;
         if (sk.fire) { (Rm.acts || []).forEach(o => { if (o !== T && o.rt && o.rt.side === 1 && o.rt.o && Math.hypot(o.x - T.x, o.z - T.z) < 2.3 && spl39(Rm, T.x, T.z, o)) hitMon5(S, N, o.rt.o, d * 0.7, h); }); } hitMon5(S, N, ot, d, h); }
       else { const m = oa; let d = m.atk * r * pace * mul; if (m.first) { m.first = false; d *= (m.fx.first || 1) * (m.quick || 1); } const tgts = m.aoe ? (Rm.acts || []).filter(o => o.rt && o.rt.side === 0 && o.rt.o && Math.hypot(o.x - T.x, o.z - T.z) < 2.3 && (o === T || spl39(Rm, T.x, T.z, o))).map(o => o.rt.o) : [ot];
-        tgts.forEach(h => { monHit11(S, N, m, h, d * (m.aoe || 1)); if (m.fx.steal) m.hp = Math.min(m.max, m.hp + Math.round(d * m.fx.steal)); if (h.st === "in" && m.fx.net && Math.random() < m.fx.net) h.stuck = Math.max(h.stuck, 1); if (h.st === "in" && m.fx.scare && !h.boss && !h.flee && Math.random() < m.fx.scare) h.flee = true; }); } } catch (e) {}
+        tgts.forEach(h => { monHit11(S, N, m, h, d * (m.aoe || 1)); if (m.fx.steal) m.hp = Math.min(m.max, m.hp + Math.round(d * m.fx.steal)); if (h.st === "in" && m.fx.net && Math.random() < m.fx.net) h.stuck = Math.max(h.stuck, 1); if (h.st === "in" && m.fx.scare) { if (typeof fear40 === "function") fear40(N, m, h, Math.random, h === ot ? T : ((Rm.acts || []).find(o => o.rt && o.rt.o === h) || T), now); else if (!h.boss && !h.flee && Math.random() < m.fx.scare) h.flee = true; } }); } } catch (e) {}   /* 恐怖：FEAR_ON40 なら、当たった子の体をその場ですくませる（hero30 の fear40。巻きぞえの子はその子の体） */
     N._rt30 = 0; const H = N.hit25 || []; for (let k = H.length - 1; k >= 0 && k >= H.length - 6; k--) if (H[k].rtq == null) H[k].rtq = 1;
     if (tag) POPS30.push({ x: T.x, y: Rm.Y + 2.9, z: Rm.Z + T.z, txt: tag, col: "#ffcf70", big: 0, t: now });
     const kx = T.x - A.x, kz = T.z - A.z, KL = Math.hypot(kx, kz) || 1, kb = Math.min(2.2 * (A.wzKB || 1), (A.wzKB || 1) * 0.28 * mulK * ua.b.str / Math.max(0.3, ut.b.size)); T.kb30 = { vx: kx / KL * kb / 0.2, vz: kz / KL * kb / 0.2, u: now + 200 };   /* ノックバックは0.2秒かけて押し出す（一瞬で2mも飛んで、瞬間移動に見えた） */ if (kb > 1.1) { T.stag30 = now + 350; POPS30.push({ x: T.x, y: Rm.Y + 2.6, z: Rm.Z + T.z, txt: "吹っ飛んだ！", col: "#ffd27a", big: 0, t: now }); } }   /* 力の強い子が小さい子を叩くと吹き飛ぶ */
@@ -15634,7 +15641,7 @@ const hm30 = (S, N, o, d, h) => { const p = N._rt30; N._rt30 = 1; try { hitMon5(
         const hpR = u.o.hp / (u.o.max || 1), brv = b.brave * Math.max(0.5, Math.min(1.5, u.mor || 1)); if (!u.scare && hpR < 0.3 && brv < 1.1 && Math.random() < dt * (1.2 - brv)) { u.scare = now + 3500; AI30("scare"); POPS30.push({ x: a.x, y: Rm.Y + 3.4, z: Rm.Z + a.z, txt: u.side ? "ひっ…！" : "む、無理だ…！", col: "#e8e0ff", big: 0, t: now, cue: 1, life: 1400 }); if (u.side === 0 && !u.o.boss) u.o.flee = true; }
         if (u.scare && now > u.scare) u.scare = 0; const T = u.scare ? null : u.tg; if (u.scare && u.tg) { const dx0 = a.x - u.tg.x, dz0 = a.z - u.tg.z, L0 = Math.hypot(dx0, dz0) || 1; gx = a.x + dx0 / L0 * 3; gz = a.z + dz0 / L0 * 3; }
         if (a.kb30) { if (now < a.kb30.u) { step30(Rm, a, a.kb30.vx * dt, a.kb30.vz * dt); a.walking = false; u.vx = u.vz = 0; return; } a.kb30 = null; }   /* 吹き飛ばされている最中は、自分では動かない */
-        if (a.stag30 && now < a.stag30) { a.walking = false; u.vx = u.vz = 0; return; }
+        if (a.stag30 && now < a.stag30) { a.walking = false; u.vx = u.vz = 0; if (u.side === 0 && a.frz40 && now < a.frz40) u.o.rtBusy30 = performance.now(); return; }   /* すくんでいる勇者（FEAR_ON40）：1手の計算でも先へ進めない（戦い中の印を切らさない） */
         /* 逃げる勇者は、出口へ向かって走る（その場に立ったまま、ふっと消えていた：録画で発見）。入口の階段へ上がってよい */ const fleeH = u.side === 0 && u.o.flee; if (fleeH) { const at = heroAt(u.o); if (at && at.i === Rm.i) { gx = at.x; gz = at.z; up = true; } }
         if (u.side === 0 && b.heal) { const low = Hs.filter(o => o.rt.o.hp / o.rt.o.max < 0.6).sort((p, q) => p.rt.o.hp / p.rt.o.max - q.rt.o.hp / q.rt.o.max)[0]; if (low && low !== a && dist(low, a) > 3.5 && (!nav || NAV30.lineClear(nav, a.x, a.z, low.x, low.z, 0.24, false) || dist(low, a) > 5)) { gx = low.x; gz = low.z; } }   /* 回復役は弱った仲間のそばへ */
         /* 網・足止め（stuck）は、ふだんは1手ごとに1ずつ減る。リアルタイムで戦っている勇者は1手の計算から外れるので減らず、
@@ -15696,7 +15703,7 @@ const hm30 = (S, N, o, d, h) => { const p = N._rt30; N._rt30 = 1; try { hitMon5(
                 if (nav ? NAV30.lineClear(nav, T.x, T.z, ex, ez, tnav, false) : okAt(Rm, ex, ez)) tu.ev = { x: ex, z: ez, t: now + u.tw * 1000 + 150 }; } } } } });   /* 跳ぶ先まで体の幅で通れるときだけ（壁ぎわでは跳ばない） */
       /* 3Dの戦闘のポーズ（lab3d30 の __labPose）：振りかぶる・当てる・戻す・よける・吹っ飛ぶ・よろける・息が上がる。弓は引く・放つ */
       U.forEach(a => { const u = a.rt, bw = u.b.ranged && !u.b.magic; let st = null, k = 0;
-        if (a.kb30 && now < a.kb30.u) { st = "knock"; k = 1 - (a.kb30.u - now) / 200; } else if (a.stag30 && now < a.stag30) { st = "stagger"; k = 0.5; } else if (u.ev && now < u.ev.t) { st = "dodge"; k = 0.5; }
+        if (a.kb30 && now < a.kb30.u) { st = "knock"; k = 1 - (a.kb30.u - now) / 200; } else if (a.frz40 && now < a.frz40) { st = "stagger"; k = 0.15 + 0.1 * Math.sin(now / 26); }   /* すくむ（FEAR_ON40）：よろけの姿勢を小さく速くゆらして、身をすくめて震える */ else if (a.stag30 && now < a.stag30) { st = "stagger"; k = 0.5; } else if (u.ev && now < u.ev.t) { st = "dodge"; k = 0.5; }
         else if (u.ph === "wind") { st = bw ? "bowdraw" : "windup"; k = 1 - u.tw / (u.twT || 0.4); } else if (u.stT && now - u.stT < 170) { st = bw ? "bowshoot" : "strike"; k = (now - u.stT) / 170; } else if (u.stT && now - u.stT < 520) { st = "recover"; k = (now - u.stT - 170) / 350; }
         else if ((u.fat || 0) > 0.25 && !a.walking) st = "tired";
         a.bst = st; a.bk = Math.max(0, Math.min(1, k)); a.bside = u.side ? -1 : 1; });
@@ -15742,7 +15749,7 @@ const hm30 = (S, N, o, d, h) => { const p = N._rt30; N._rt30 = 1; try { hitMon5(
       else a = { m: M.ref, sp: M.ref.sp, evo: M.ref.evos || 0, x, z, r: 0, hx: x, hz: z, tx: x, tz: z, wait: 99, ph: Math.random() * 6, walking: false, dist: 0, mode: "idle", y: 0, stay: true, mk30: 1 };   /* 昼の画面に体がなかった子（1層10体まで）も、ここで作る（夜が明けたら消す） */
       if (a.home30 == null && !a.mk30) a.home30 = o[1].i;
       if (M.pos !== M.home && M.post30 && M.post30.p === M.home && !M.hc30) M.hc30 = M.post30.c.slice();   /* 住みかの持ち場を覚えておく（night30 は層が変わると持ち場を今のマスで上書きする） */
-      Object.assign(a, { x, z, tx: x, tz: z, r: top ? 3.14 : 0, rt: null, rt30: 0, bt: null, wq: [], wp30: null, nw30: null, M30: null, kb30: null, stag30: 0, hide: 0, walking: false, mode: "idle", stay: true, look: null, rk: null, __wr: 0 });
+      Object.assign(a, { x, z, tx: x, tz: z, r: top ? 3.14 : 0, rt: null, rt30: 0, bt: null, wq: [], wp30: null, nw30: null, M30: null, kb30: null, stag30: 0, frz40: 0, hide: 0, walking: false, mode: "idle", stay: true, look: null, rk: null, __wr: 0 });
       M.c30 = c.slice(); if (M.pos === M.home && M.hc30) { M.post30 = { p: M.pos, c: M.hc30 }; M.hc30 = null; }
       (Rm.acts = Rm.acts || []).push(a); if (o) own.set(M.ref.id, [a, Rm]); }); }
   /* 夜が明けたら、ほかの層へ移した体を住みかへ戻す（昼の画面は住みかの層に体がある前提） */
@@ -16975,8 +16982,29 @@ mid27 = (prev => function (S2, N2) { const st = N2 && N2.heroes ? N2.heroes.filt
    相談で決めたもの（勝てない・傷・仲間を失った・臆病・深手）は相談の所で付けた。ほかの道（魔物の恐怖 fx.scare、リアルタイムの「む、無理だ…」、宝箱、盗み、
    臆病の深手）は、逃げ出した次の手でそのときの様子から付ける。最後まで逃げていない子（夜明け・主を倒したつもり）は夜の終わりに付ける */
 const WHY30 = { thr: "😨 勝てないと見て引き返した", hp: "🩸 傷が深くて逃げた", lost: "💀 仲間を失って引き返した", coward: "🐔 臆病で逃げ出した", scare: "😱 こわくなって逃げた",
-  rob: "💰 魔石を盗んで満足して帰った", chest: "📦 宝箱を持って帰った", time: "🌅 夜が明けて帰った", lord: "👑 主を倒したと思って帰った" };
-function why30of(h) { if (h.loot) return "chest"; if (h.rob30) return "rob"; if (h.coward && h.hp < h.max * 0.25) return "coward"; if (h.hp < h.max * 0.35) return "hp"; return "scare"; }
+  rob: "💰 魔石を盗んで満足して帰った", chest: "📦 宝箱を持って帰った", time: "🌅 夜が明けて帰った", lord: "👑 主を倒したと思って帰った", etc: "🏃 引き返した" };
+/* FEAR_ON40 のときは恐怖で逃げる子がいないので、残りは「etc」（相談の外で逃げた、ほかの理由。めったに出ない。出たら理由の付け忘れ） */
+function why30of(h) { if (h.loot) return "chest"; if (h.rob30) return "rob"; if (h.coward && h.hp < h.max * 0.25) return "coward"; if (h.hp < h.max * 0.35) return "hp"; return FEAR_ON40 ? "etc" : "scare"; }
+/* ---------- FEAR_ON40（エージェントF 11/30 夕）：恐怖は「逃げる」から「すくむ」へ ----------
+   本人（11/30 16:34）「弱める？フリーズとかじゃダメなん？」。前はゴーストなどの恐怖（fx.scare：視線・咆哮・特性の「悪夢」「雄叫び」）が当たると、その場で逃げ出した。
+   ふつうでも入口のゴースト2体に勇者が次々おびえ、体力満タンのまま全員逃げて💎を2割持ち逃げ、魔物も勇者もだれも倒れない夜になっていた（late30 の0・Y2 の9日目と12日目。T2 の「逃げたわけ」で😱×4）。
+   いまは、当たった子はその場で数秒すくんで動けない（振らない・歩かない・よけない）。解けたら戦いに戻る。同じ子が続けてすくまないよう、解けてから8秒は効かない。
+   逃げるのは今までどおり、傷が深い・相談で引き返す・臆病・宝箱・盗みのときだけ。
+   ・リアルタイムの夜（fp30 の rtHit から A＝体が来る）：体を2.5秒止める（stag30 と同じ止め方）。見た目は fp30 で震え＋頭の上の青いしずく（文字は出さない：夜の文字すくなめ CL39）
+   ・1手の計算（予報・おまかせの試算 fix27、rt版でない夜。A なし）：足止め（stuck）3手。stuck の子は1手の計算で歩かず振らない（logic11）。間は8手
+   リアルタイムの部屋では1手の計算の恐怖は使わない（logic11 の側で外す）：前は両方から当たっていて、1回の殴りで2度おびえる機会があった
+   false にすると前のまま（当たったら逃げる。乱数の使い方も前と同じ） */
+var FEAR_ON40 = (typeof window !== "undefined" && window.__fear40 != null) ? !!window.__fear40 : true;
+const FZ40 = { ms: 2500, cd: 8000, t: 3, tcd: 8 };   /* すくむ長さ（リアルタイム ms／1手の計算 手）・解けてから効かない間 */
+function fear40(N0, m, h, r, A, now) {
+  if (!m || !m.fx || !m.fx.scare || !h || h.boss || h.flee || h.st !== "in") return false;
+  if (!FEAR_ON40) { if (r() < m.fx.scare) { h.flee = true; N0.scF40 = (N0.scF40 || 0) + 1; if (!A) try { say5(N0, h.name, pick(HERO_LINES5.scared, r), h.pos); } catch (e) {} return true; } return false; }   /* 前のまま */
+  if (A) { if (now < (h.fzCd40 || 0) || r() >= m.fx.scare) return false; h.fzCd40 = now + FZ40.ms + FZ40.cd; A.frz40 = now + FZ40.ms; A.stag30 = Math.max(A.stag30 || 0, now + FZ40.ms);
+    try { if (typeof mise30add === "function") mise30add("fear", { who: (m.ref && m.ref.nick) || m.name || "" }); } catch (e) {} }
+  else { if (N0.t < (h.fzT40 || 0) || r() >= m.fx.scare) return false; h.fzT40 = N0.t + FZ40.t + FZ40.tcd; h.stuck = Math.max(h.stuck || 0, FZ40.t); }
+  N0.frz40 = (N0.frz40 || 0) + 1; h.fz40n = (h.fz40n || 0) + 1;
+  if (h.fz40n === 1) try { say5(N0, h.name, "う…足が、動かない…", h.pos); } catch (e) {}   /* 記録（ログ）に1夜1人1回だけ。夜の画面には文字を出さない */
+  return true; }
 stepNight5 = (prev => function (S0, N0) { const r = prev.apply(this, arguments); try { if (N0 && N0.heroes) N0.heroes.forEach(h => { if (h.flee && !h.wy30 && h.st !== "dead") { h.wy30 = why30of(h); if (h.wy30 === "scare") { const f = (N0.mons || []).filter(m => m.pos === h.pos && m.fx && m.fx.scare > 0 && !m.down && m.hp > 0).sort((a, b) => b.fx.scare - a.fx.scare)[0]; if (f) h.wyBy30 = (f.ref && f.ref.nick) || f.name; } } });   /* おびえさせた魔物（恐怖のスキル：ゴーストなど） */ } catch (e) {} return r; })(stepNight5);
 { const _er = endRaid9; endRaid9 = function (S0, N0) { try { if (N0 && !N0.scout && !(S0 && S0.sim23) && N0.heroes) { const ld = !!(N0.lastStand23 || (N0.lord && N0.lord.down)), E = N0.heroes.filter(h => h.st === "escaped" || h.st === "in" || h.st === "wait");
       const c = {}, by = []; E.forEach(h => { const k = h.flee ? (h.wy30 || why30of(h)) : ld ? "lord" : "time"; c[k] = (c[k] || 0) + 1; if (k === "scare" && h.wyBy30 && !by.includes(h.wyBy30)) by.push(h.wyBy30); });
@@ -17556,6 +17584,7 @@ function mise30pick(ev) { const out = [], by = k => ev.filter(e => e.k === k), x
   const sk = k => MISESK30[k] || ["⚔", "一撃"], hs = j => MISEHS30[j] || ["⚔", "技"], job = j => MISEJOB30[j] || "勇者";
   const kills = by("sys").filter(e => e.kill); if (kills.length) { const [w, n] = top(kills, e => e.who), e = kills.find(q => q.who === w), [ic, nm] = sk(e.sk); out.push({ p: 10, t: `${ic} ${w}の${nm}で勇者をたおした${x(n)}` }); }
   const st = by("stone"); if (st.length) { const [w, n] = top(st, e => e.who); out.push({ p: 8 + n * 0.3, t: `🗿 ${w}が勇者を石にした${x(n)}` }); }
+  const fz = by("fear"); if (fz.length) { const [w, n] = top(fz, e => e.who); out.push({ p: 6.8 + n * 0.1, t: `😱 ${w}の恐怖で勇者がすくんだ${x(n)}` }); }   /* FEAR_ON40（hero30 の fear40）：恐怖は逃げさせず、すくませる。前の「😱 こわくなって逃げた」の代わりに、見せ場の1行に出す（エージェントF 11/30） */
   const cm = by("cutM"); if (cm.length) out.push({ p: 7, t: `🪨 地鳴りで罠と光の壁をこわした${x(cm.length)}` });
   const ch = by("cutH"); if (ch.length) { const fire = ch.filter(e => /web|spore/.test(e.kinds)).length, holy = ch.length - fire; out.push({ p: 6.5, t: fire >= holy ? `🔥 火球で巣と胞子を焼かれた${x(fire)}` : `✨ 聖域で骨の陣と霜を消された${x(holy)}` }); }
   const hk = by("hsk").filter(e => e.kill); if (hk.length) { const [j, n] = top(hk, e => e.j), [ic, nm] = hs(j); out.push({ p: 6.2, t: `${ic} ${job(j)}の${nm}でやられた${x(n)}` }); }
