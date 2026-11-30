@@ -7523,7 +7523,7 @@ document.addEventListener("click", ev => {
 { const _oc2 = openChest19; openChest19 = function (S, c) { if (c.kind !== "lvall") return _oc2(S, c); if (!S.mons.length) return _oc2(S, c);
   return { text: "👑 覚醒", sub: "Lv+3 する子を1体えらんでね", sp: null, feed: 1, awaken: true, evos: [] }; }; }
 
-const VER20 = "層160／No.350（11/25 00:49）";
+const VER20 = "層161／No.350（11/25 00:49）";
 // ================= proto20：ダンジョンを見る画面と、配置する画面を分ける =================
 // ・ダンジョン画面：洞窟を大きく。部屋をタップ → 部屋ボード（全画面）
 // ・🧭育成：育てる→稼ぐ／守るの流れで見る。卒業Lv・毎朝おまかせ
@@ -19901,7 +19901,7 @@ body.no2d44 #fp26 .dig30{inset:max(10px,5%) max(14px,8%)!important;border-radius
    4) 足もとの影・たいまつの炎：1つずつ描いていた（影20・炎13回）のを、同じ絵・同じ重ね方のまま1回の命令で描く（並び順も同じ）。
       魔物の輪郭（体と別に、裏返して太らせた殻を描く）はまとめると描き方が変わるので、そのまま。
    スイッチ：PERF_ON45（false で前のまま。?perf45=0 / ?perf45=1 で試せる）。数え方：window.__pf45st（使い回した回数など）。検査 scratchpad/PF/prof.js */
-var PERF_ON45 = false;
+var PERF_ON45 = true;   /* 11/30 エージェントPF：precheck が通ったので true */
 try { const q = /[?&]perf45(?:=(\d))?/.exec(location.search); if (q) PERF_ON45 = q[1] !== "0"; if (window.__perf45 != null) PERF_ON45 = !!window.__perf45; } catch (e) {}
 window.__pf45st = { dHit: 0, dMiss: 0, hHit: 0, hMiss: 0, fHit: 0, fMiss: 0, bHit: 0, bMiss: 0, upSkip: 0, upSub: 0, upFull: 0, upB: 0, q: 0, qn: 0, rafChk: 0 };
 
@@ -19981,6 +19981,18 @@ window.__pf45inst = (() => { const ST = window.__pf45st, REG = new Set(); let la
   return (gl, A, M, g) => { const now = performance.now(); let I = A.__pf45i; if (!I || I.dead || I.M !== M || I.g !== g || I.gl !== gl || I.NV !== M.NV) { if (I && !I.dead) free(I); I = mk(gl, A, M, g); } I.t = now;
     if (now - lastSweep > 5000) { lastSweep = now; REG.forEach(J => { if (now - J.t > 15000) free(J); }); }   /* 15秒使っていない子の入れ物は返す */
     return I; }; })();
+
+/* 道具（toolDraw：剣・弓・杖・つるはし）：4つの入れ物（位置・色・輪郭の向き・向き）を子ごとに。前のコマと同じ所は送らない（色はふつう毎コマ同じ） */
+window.__pf45tool = (() => { const ST = window.__pf45st, REG = new Set(); let lastSweep = 0;
+  const free = T => { try { T.b.forEach(x => T.gl.deleteBuffer(x)); } catch (e) {} T.dead = 1; REG.delete(T); };
+  const mk = (gl, A) => { const T = { gl, b: [gl.createBuffer(), gl.createBuffer(), gl.createBuffer(), gl.createBuffer()], last: [null, null, null, null], t: 0,
+    use(gl, i, a) { const b = this.b[i], L = this.last[i]; gl.bindBuffer(gl.ARRAY_BUFFER, b);
+      if (!L || L.length !== a.length) { gl.bufferData(gl.ARRAY_BUFFER, a, gl.DYNAMIC_DRAW); this.last[i] = new Float32Array(a); ST.upFull++; ST.upB += a.byteLength; return; }
+      const n = a.length; let i0 = 0; while (i0 < n && a[i0] === L[i0]) i0++; if (i0 === n) { ST.upSkip++; return; } let i1 = n - 1; while (i1 > i0 && a[i1] === L[i1]) i1--;
+      const s = a.subarray(i0, i1 + 1); gl.bufferSubData(gl.ARRAY_BUFFER, i0 * 4, s); L.set(s, i0); ST.upSub++; ST.upB += s.byteLength; } };
+    REG.add(T); Object.defineProperty(A, "__pf45t", { value: T, writable: true, configurable: true, enumerable: false }); return T; };
+  return (gl, A) => { const now = performance.now(); let T = A.__pf45t; if (!T || T.dead || T.gl !== gl) { if (T && !T.dead) free(T); T = mk(gl, A); } T.t = now;
+    if (now - lastSweep > 5000) { lastSweep = now; REG.forEach(J => { if (now - J.t > 15000) free(J); }); } return T; }; })();
 
 /* ---------- 4) 同じ絵の四角（足もとの影・たいまつの炎）を1回で描く ----------
    fp30 の PB（板の絵）と同じ計算：位置 = C + R*(Q.x+aq.x*Q.z) + UPV*(Q.y+aq.y*Q.w)、色 = 絵の色×LB（AM=1：薄い所は捨てる・重ね方はそのまま）。
