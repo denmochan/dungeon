@@ -7523,7 +7523,7 @@ document.addEventListener("click", ev => {
 { const _oc2 = openChest19; openChest19 = function (S, c) { if (c.kind !== "lvall") return _oc2(S, c); if (!S.mons.length) return _oc2(S, c);
   return { text: "👑 覚醒", sub: "Lv+3 する子を1体えらんでね", sp: null, feed: 1, awaken: true, evos: [] }; }; }
 
-const VER20 = "層157／No.350（11/25 00:49）";
+const VER20 = "層158／No.350（11/25 00:49）";
 // ================= proto20：ダンジョンを見る画面と、配置する画面を分ける =================
 // ・ダンジョン画面：洞窟を大きく。部屋をタップ → 部屋ボード（全画面）
 // ・🧭育成：育てる→稼ぐ／守るの流れで見る。卒業Lv・毎朝おまかせ
@@ -17644,6 +17644,8 @@ window.__mise30 = { pick: () => mise30pick(MISE30.ev), ev: () => MISE30.ev, M: M
   let busy = false, qnAt = 0;
   nextDay = (prev => function () {
     try {
+      /* ND 11/30：夜の幕がないのに busy のまま（幕が消された・朝の処理が途中で止まった）なら、もう二度と日が進まない。押しなおせるように戻す（友達「次の日へで必ず止まる」への備え） */
+      if (busy && !document.getElementById("qn30")) { busy = false; window.__qnMorning30 = null; window.__qn30 = null; console.warn("yoru30: 夜の幕がないのに busy だったので戻した"); }
       if (busy) { if (window.__qnMorning30 && performance.now() - qnAt > 1200) window.__qnMorning30(); return; }   /* 夜のあいだに「次の日へ」を押した＝朝にする。ただし押した直後の2回目の呼び出しは無視（1回のタップで nextDay が2回呼ばれ、夜が一瞬で終わっていた：本人「夜来んかった」） */
       const fp = document.getElementById("fp26");
       const quiet = S && !S.ended && !S.contractDone && !N && !isRaid9(S) && S.scoutDay !== S.day && !(typeof tutOn === "function" && tutOn()) && !window.__noqn30;   /* 歩く画面でなくても夜にする（2Dの画面から押すと夜が来なかった） */
@@ -19661,7 +19663,7 @@ const ssLine42 = L => L.length ? `<div class="kp42"><b>⚠ 👑★5（${L.slice(
 lordModal = (prev => function () { const h = prev.apply(this, arguments); if (!KEEP_ON42) return h;
   try { const i = h.indexOf('<div class="pk">'); const j = i >= 0 ? h.indexOf("</div>", i) : -1; return j >= 0 ? h.slice(0, j + 6) + KEEPL42 + h.slice(j + 6) : h.replace("</h2>", "</h2>" + KEEPL42); } catch (e) { return h; } })(lordModal);
 monCard = (prev => function (id) { const h = prev.apply(this, arguments); if (!KEEP_ON42) return h;
-  try { const m = S.mons.find(o => o.id === id); if (!m || (MON[m.sp] || {}).rank !== 3) return h; return h.replace("</h2>", '</h2><div class="kp42"><b>⚠ ★5はこの周回だけ</b><small>転生すると消える（保管庫に入れられない）</small></div>'); } catch (e) { return h; } })(monCard);
+  try { const m = S.mons.find(o => o.id === id); if (!m || (MON[m.sp] || {}).rank !== 3) return h; return '<div class="kp42"><b>⚠ ★5はこの周回だけ</b><small>転生すると消える（保管庫に入れられない）</small></div>' + h; }   /* 魔物の画面には見出し（h2）がないので、いちばん上に */ catch (e) { return h; } })(monCard);
 rebirthModal = (prev => function () { const h = prev.apply(this, arguments); if (!KEEP_ON42) return h;
   try { return h.replace('<button class="main" data-a="rebirth"', `<div class="kp42"><b>⚠ 主のLv（強化）は1にもどる</b><small>持っていける：🏺保管庫の1体・👻魂・🔮刻印・図鑑</small></div>${ssLine42(ss42())}<button class="main" data-a="rebirth"`); } catch (e) { return h; } })(rebirthModal);
 /* 自分で転生する確かめ（ui9 の giveup は窓の中身をその場の矢印関数で作るので、押したあとで包む。ui9 の受け口より後に登録されるので、後に走る） */
@@ -19669,6 +19671,53 @@ document.addEventListener("click", ev => { try { if (!KEEP_ON42 || !ev.target.cl
   const m0 = modal; const f = function () { const h = m0.apply(this, arguments); return /<h2>転生する？<\/h2>/.test(h) && h.indexOf("kp42") < 0 ? h.replace('<div class="pk"><button class="main" data-a="rebirth"', KEEPL42.replace("主（魔王）の強化は転生で消える", `主（魔王）の強化 Lv${S.lord.lv}は消えて Lv1から`) + ssLine42(ss42()) + '<div class="pk"><button class="main" data-a="rebirth"') : h; };
   f.kp42 = 1; modal = f; render(); } catch (e) { console.warn("keep42", e); } });
 { const st = document.createElement("style"); st.textContent = `.kp42{margin:6px 0;padding:5px 8px;border-radius:8px;background:rgba(200,60,40,.16);border:1px solid rgba(230,100,80,.45);font-size:12px;line-height:1.35}.kp42 b{color:#ffb4a0;font-weight:700}.kp42 small{display:block;color:var(--dim,#bba);font-size:11px}`; document.head.appendChild(st); }
+
+/* day42：日を進めるボタンの逃げ道と見張り（エージェントND 11/30）
+   友達（チューリップ・層151・LINE のアプリ内ブラウザ・縦のまま回して遊ぶ）「次の日やったら絶対バグる。襲撃までスキップならバグらん。
+   1日寝たら次の日は襲撃までスキップができんくて、そこで詰む」。こちらの headless Chrome では層151・156とも再現しなかった（1〜25日目・転生のあとも）。
+   原因が分からないので、詰まないための備えを入れる（まとめ役の指示）：
+   1) ⏩ 襲撃の日まで を、襲撃まで残り1日でも出す（前は2日以上のときだけ。残り1日だと「次の日へ」しか道がなかった）。押すと襲撃の日の朝へ（静かな夜はない）
+   2) 見張り：「次の日へ／⏩／☀朝にする／迎え撃つ」を押して3秒たっても、日も進まず・夜も窓も出ていなければ、小さく知らせて、もう一度押せるようにする
+      （yoru30 の夜の幕が消えて busy のまま、などは yoru30 の側でも戻す）
+   3) 押してから15秒のあいだのエラー（日の処理の console.error・warn と、ページのエラー）は、画面の左下に小さく出す（友達のスクショで何が起きたか分かるように）。
+      直近の5件は localStorage（err42）にも残す
+   スイッチ：DAY_ON42（?day42=0 で前のまま） */
+var DAY_ON42 = true;
+try { const q = /[?&]day42(?:=(\d))?/.exec(location.search); if (q) DAY_ON42 = q[1] !== "0"; } catch (e) {}
+(() => {
+  if (!DAY_ON42) return;
+  /* ---------- 1) 残り1日でも ⏩ ---------- */
+  dayHead = (prev => function () { const h = prev.apply(this, arguments);
+    try { if (h.indexOf('data-a="skipraid"') >= 0 || daysToRaid9(S) !== 1 || (typeof tutOn === "function" && tutOn()) || S.ended || S.contractDone) return h;
+      return h.replace(/(<div class="dayl"><b>📅 \d+日目<\/b>)/, '$1<button class="skipb" data-a="skipraid">⏩ 襲撃の日まで</button>'); } catch (e) { return h; } })(dayHead);
+
+  /* ---------- 3) エラーを小さく出す ---------- */
+  let watchT = 0; const box = () => { let b = document.getElementById("err42"); if (!b) { b = document.createElement("div"); b.id = "err42"; (document.body || document.documentElement).appendChild(b); } return b; };
+  const show = (msg, kind) => { try { const b = box(), d = document.createElement("div"); d.textContent = (kind === "stuck" ? "⏳ " : "⚠ ") + String(msg).slice(0, 140); b.appendChild(d); while (b.childNodes.length > 3) b.firstChild.remove();
+      setTimeout(() => d.remove(), 12000);
+      try { const L = JSON.parse(localStorage.getItem("err42") || "[]"); L.push([new Date().toLocaleString("ja-JP"), (S && S.day) || 0, String(msg).slice(0, 200)]); localStorage.setItem("err42", JSON.stringify(L.slice(-5))); } catch (e) {} } catch (e) {} };
+  const live = () => performance.now() - watchT < 15000;
+  const txt = a => [...a].map(x => x && x.stack ? String(x.message || x) : typeof x === "object" ? (() => { try { return JSON.stringify(x); } catch (e) { return String(x); } })() : String(x)).join(" ");
+  ["error", "warn"].forEach(k => { const o = console[k]; console[k] = function () { try { if (live()) { const t = txt(arguments); if (k === "error" || /yoru30|dup39|prep37/.test(t)) show(t); } } catch (e) {} return o.apply(this, arguments); }; });
+  addEventListener("error", ev => { if (live()) show((ev.message || "error") + (ev.lineno ? " @" + ev.lineno : "")); });
+  addEventListener("unhandledrejection", ev => { if (live()) show("promise: " + ((ev.reason && ev.reason.message) || ev.reason)); });
+
+  /* ---------- 2) 押したあと3秒の見張り ---------- */
+  const SEL = '#fp26 .dm30 [data-d="nextday"], .dmx30 [data-d="skipraid"], [data-a="nextday"], [data-a="skipraid"], [data-a="go37"], #qn30 .k, [data-n="nextday"]';
+  let tm = 0;
+  const moved = w => { try { return S.day !== w.day || ((S.meta && S.meta.runs) || 0) !== w.runs || (typeof N !== "undefined" && N) || document.getElementById("qn30") || modal || (typeof stage !== "undefined" && stage) || (typeof title !== "undefined" && title) || S.ended || S.contractDone; } catch (e) { return true; } };
+  document.addEventListener("click", ev => { try { const b = ev.target.closest && ev.target.closest(SEL); if (!b || typeof S === "undefined" || !S) return;
+    watchT = performance.now(); const w = { day: S.day, runs: (S.meta && S.meta.runs) || 0, qn: !!document.getElementById("qn30") };
+    clearTimeout(tm); tm = setTimeout(() => { try { if (moved(w)) return;
+      /* 進まなかった：もう一度押せるように、止めていそうなものを外す（選んでいる子・部屋の選択）。何が止めたかの手がかりも出す */
+      let why = []; try { if (typeof tutOn === "function" && tutOn()) why.push("案内中"); if (w.qn) why.push("夜の幕のあと"); if (document.querySelector(".kk25ov")) why.push("かけら"); if (typeof queue !== "undefined" && queue.length) why.push("待ち" + queue.length); } catch (e) {}
+      try { roomSel = roomOpen = null; addPick = null; if (typeof SW19 !== "undefined") SW19 = null; } catch (e) {}
+      show(`日が進まなかった（${S.day}日目${why.length ? "・" + why.join("・") : ""}）。もう一度押してね`, "stuck"); console.warn("day42: 押して3秒たっても日が進まなかった", S.day, why.join(","));
+      try { render(); } catch (e) {} } catch (e) {} }, 3000); } catch (e) {} }, true);
+
+  const st = document.createElement("style"); st.textContent = `#err42{position:fixed;left:max(6px,env(safe-area-inset-left));bottom:max(6px,env(safe-area-inset-bottom));z-index:9600;max-width:min(70vw,460px);pointer-events:none;display:flex;flex-direction:column;gap:3px}
+#err42>div{background:rgba(40,10,8,.88);color:#ffcbbd;border:1px solid rgba(230,110,90,.6);border-radius:6px;padding:2px 7px;font:11px/1.35 "Noto Sans JP",sans-serif;word-break:break-all}`; document.head.appendChild(st);
+})();
 
 // ================= 第6回テストのあと：壊れの修正 =================
 // ---------- 1) 夜のとちゅうで閉じたら、閉じたところから続ける（前は夜が最初からになっていた） ----------
