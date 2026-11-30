@@ -7523,7 +7523,7 @@ document.addEventListener("click", ev => {
 { const _oc2 = openChest19; openChest19 = function (S, c) { if (c.kind !== "lvall") return _oc2(S, c); if (!S.mons.length) return _oc2(S, c);
   return { text: "👑 覚醒", sub: "Lv+3 する子を1体えらんでね", sp: null, feed: 1, awaken: true, evos: [] }; }; }
 
-const VER20 = "層x0401／No.350（11/25 00:49）";
+const VER20 = "層x0413／No.350（11/25 00:49）";
 // ================= proto20：ダンジョンを見る画面と、配置する画面を分ける =================
 // ・ダンジョン画面：洞窟を大きく。部屋をタップ → 部屋ボード（全画面）
 // ・🧭育成：育てる→稼ぐ／守るの流れで見る。卒業Lv・毎朝おまかせ
@@ -14993,8 +14993,8 @@ function fpOpen30(){
        夜に勇者を追って次の層へ入るたび、層の形を作るので 0.35秒前後止まっていた（後半の重いセーブ）。作った層は今までどおり残る（前後1層だけ描く） */
     if (typeof LAYER_ON46 !== "undefined" && LAYER_ON46) { const L46 = loop.l46 || (loop.l46 = { x: P.x, z: P.z, yaw: P.yaw, pit: P.pit, t: now, last: 0 });
       if (P.x !== L46.x || P.z !== L46.z || P.yaw !== L46.yaw || P.pit !== L46.pit) { L46.x = P.x; L46.z = P.z; L46.yaw = P.yaw; L46.pit = P.pit; L46.t = now; }
-      else if ((typeof N === "undefined" || !N) && now - L46.t > 1500 && (now - L46.last > 1500 || (SL47 && typeof SLICE_ON47 !== "undefined" && SLICE_ON47))) { const SL = typeof SLICE_ON47 !== "undefined" && SLICE_ON47 && typeof LOD_ON43 !== "undefined" && LOD_ON43;
-        const R46 = SL && SL47 && !SL47.R.mb ? SL47.R : rooms.find(R => !R.classic && !R.mb && !R.err); if (R46) { if (SL) { if (slice47(R46, 5)) L46.last = now; } else { L46.last = now; loadRoom(R46); } } } }   /* SLICE_ON47：1コマ約5ms（1歩ぶんのはみ出しを入れて8ms まで）ずつ。できあがったら次の層は1.5秒あと（前と同じ間） */
+      else if ((typeof N === "undefined" || !N) && now - L46.t > 1500 && (now - L46.last > 1500 || (typeof SLICE_ON47 !== "undefined" && SLICE_ON47 && typeof LOD_ON43 !== "undefined" && LOD_ON43))) { const SL = typeof SLICE_ON47 !== "undefined" && SLICE_ON47 && typeof LOD_ON43 !== "undefined" && LOD_ON43;
+        const R46 = SL && SL47 && !SL47.R.mb ? SL47.R : rooms.find(R => !R.classic && !R.mb && !R.err); if (R46) { if (SL) { if (slice47(R46, 5)) L46.last = now; } else { L46.last = now; loadRoom(R46); } } } }   /* SLICE_ON47：1コマ約5ms（1歩ぶんのはみ出しを入れて8ms まで）ずつ。1コマが軽いので、層と層のあいだの1.5秒は空けずに続けて作る（夜までに全部の層ができているように） */
     nightSync(dt, now); try { sep30(dt); } catch (e) {}
     if (msg.isConnected && R0.mb) msg.remove(); if (R0.err) msg.textContent = R0.err;
     if (window.__nodraw30) return;   /* 検査用：絵を描かずに中身だけ回す（sim30） */
@@ -16463,7 +16463,16 @@ if (BAL_ON37) { try { DIFF15[1].fame = BAL37.fame; } catch (e) {} }
    ・eh/em：ふつうの序盤の傷の倍率（BAL37 の表のふつうの段を置きかえる）
    window.__norm48＝0/1 で切りかえ、window.__norm48v = {fame, eh:[…], em:[…]} で試せる。むずかしい以上は触らない */
 var NORM_ON48 = (typeof window !== "undefined" && window.__norm48 != null) ? !!window.__norm48 : false;
-const NORM48 = Object.assign({ fame: 1, eh: [0.75, 0.6, 0.65, 0.72, 0.8, 0.88, 0.95], em: [1.1, 1.05, 1.0], pFrom: 99, pDel: 0 }, (typeof window !== "undefined" && window.__norm48v) || {});
+const NORM48 = Object.assign({ fame: 1, eh: [0.75, 0.6, 0.65, 0.72, 0.8, 0.88, 0.95], em: [1.1, 1.05, 1.0], pFrom: 99, pDel: 0, wv: 0 }, (typeof window !== "undefined" && window.__norm48v) || {});
+/* wv：ふつうだけ、隊の強さの目安（logic19 の「3人ずつの組×組の数」）を、組の数（切り上げ）でなく人数÷3 で数える。
+   前は3人→4人になった回（12日目・ボスの騎士が加わる15日目）に組が1→2になり、4人の隊が6人ぶんの強さに引き上げられていた（勇者の力 449→1069、Lv3→6.3）。それが12日目・15日目の崖 */
+if (NORM_ON48) startRaid9 = (prev => function (S0) { if (!NORM48.wv || (S0 && S0.diff) || ((S0 && S0.contract && S0.contract.lv) || 1) > 1) return prev.apply(this, arguments);
+  let k = 3; try { k = partySize5(S0) + (isBossRaid9(S0) ? 1 : 0); } catch (e) {} const w = Math.max(1, Math.ceil(k / 3)), f = Math.max(1, k / 3) / w;
+  if (f >= 0.999) return prev.apply(this, arguments); const R0 = ROOMK19; ROOMK19 = n => R0(n) * f; try { return prev.apply(this, arguments); } finally { ROOMK19 = R0; } })(startRaid9);
+/* 昼の予報のLv（estLv17）も同じ数え方に（予報と本番のLvがずれないように） */
+if (NORM_ON48) estLv17 = (prev => function (S0, fc) { if (!NORM48.wv || (S0 && S0.diff) || ((S0 && S0.contract && S0.contract.lv) || 1) > 1 || !fc || !fc.jobs) return prev.apply(this, arguments);
+  const k = fc.jobs.length, w = Math.max(1, Math.ceil(k / 3)), f = Math.max(1, k / 3) / w; if (f >= 0.999) return prev.apply(this, arguments);
+  const R0 = ROOMK19; ROOMK19 = n => R0(n) * f; try { return prev.apply(this, arguments); } finally { ROOMK19 = R0; } })(estLv17);
 if (NORM_ON48) { try { DIFF15[0].fame = NORM48.fame; BAL37.eh[0] = NORM48.eh; BAL37.em[0] = NORM48.em; } catch (e) {} }
 /* 人数：ふつうだけ、pFrom 回目（0から）の襲撃から pDel 人少なく（2人より少なくはしない） */
 if (NORM_ON48) partySize5 = (prev => S0 => { const v = prev(S0); try { if (S0 && !(S0.diff || 0) && ((S0.contract && S0.contract.lv) || 1) <= 1 && (S0.raidNo || 0) >= NORM48.pFrom) return Math.max(2, v - NORM48.pDel); } catch (e) {} return v; })(partySize5);
