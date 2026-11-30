@@ -7520,7 +7520,7 @@ document.addEventListener("click", ev => {
 { const _oc2 = openChest19; openChest19 = function (S, c) { if (c.kind !== "lvall") return _oc2(S, c); if (!S.mons.length) return _oc2(S, c);
   return { text: "👑 覚醒", sub: "Lv+3 する子を1体えらんでね", sp: null, feed: 1, awaken: true, evos: [] }; }; }
 
-const VER20 = "層153／No.350（11/25 00:49）";
+const VER20 = "層154／No.350（11/25 00:49）";
 // ================= proto20：ダンジョンを見る画面と、配置する画面を分ける =================
 // ・ダンジョン画面：洞窟を大きく。部屋をタップ → 部屋ボード（全画面）
 // ・🧭育成：育てる→稼ぐ／守るの流れで見る。卒業Lv・毎朝おまかせ
@@ -19127,7 +19127,7 @@ body.pan30 .fg38{left:auto;right:calc(max(10px,env(safe-area-inset-right)) + 4px
     { t: () => raid() ? "⚔<b>迎え撃つ</b>を押そう" : "☀️<b>次の日へ</b>を押そう", hl: () => dmb("nextday"), done: () => S.day > sd() || !!N },
     { day: 2, t: () => "🛒<b>店</b>で仲間を呼べる", hl: () => dmb("shop"), done: () => false, clk: "shop" },
     /* T3 11/30（Y2：掘るの窓が出た瞬間に案内が消え、そのまま終わった。掘った部屋は空のまま）：掘る → 型を選んで掘る → 空いた部屋に入れる → 次の日へ、を1行ずつ */
-    { day: 2, t: () => "⛏<b>掘る</b>で部屋をふやそう", hl: () => dmb("dig"), done: () => digOn(), skipIf: () => S.path.length >= MAX_PATH, clk: "dig" },
+    { day: 2, t: () => "⛏<b>掘る</b>で部屋をふやそう", hl: () => dmb("dig"), done: () => digOn(), skipIf: () => S.path.length >= MAX_PATH },   /* clk は付けない：押したときの next と、窓が開いた done の next が重なって、次の1行（型を選んで掘る）を飛ばした */
     { day: 2, md: 1, t: () => "型を選んで <b>⛏ 掘る</b>（迷ったら<b>稼ぐ部屋</b>）", hl: () => document.querySelector('.mbox [data-a="dig13"]'), done: () => dens() > (F38().n0 ?? 99), back: () => !digOn() },
     { day: 2, t: () => `新しい部屋は空っぽ → <button class="go38">🏚 魔物を入れる</button>`, done: () => !fillPlanT2(S).length },
     { day: 2, t: () => raid() ? "⚔ 勇者が来た！ <b>迎え撃つ</b>" : "☀️<b>次の日へ</b>。3日目の夜に<b>勇者</b>が来る", hl: () => dmb("nextday"), done: () => S.day > sd() || !!N },
