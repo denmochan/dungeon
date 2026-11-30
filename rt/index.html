@@ -7520,7 +7520,7 @@ document.addEventListener("click", ev => {
 { const _oc2 = openChest19; openChest19 = function (S, c) { if (c.kind !== "lvall") return _oc2(S, c); if (!S.mons.length) return _oc2(S, c);
   return { text: "👑 覚醒", sub: "Lv+3 する子を1体えらんでね", sp: null, feed: 1, awaken: true, evos: [] }; }; }
 
-const VER20 = "層152／No.350（11/25 00:49）";
+const VER20 = "層153／No.350（11/25 00:49）";
 // ================= proto20：ダンジョンを見る画面と、配置する画面を分ける =================
 // ・ダンジョン画面：洞窟を大きく。部屋をタップ → 部屋ボード（全画面）
 // ・🧭育成：育てる→稼ぐ／守るの流れで見る。卒業Lv・毎朝おまかせ
@@ -14182,7 +14182,7 @@ const NAV30 = (() => {
      4) 魔物の前衛の待ち伏せ：勇者が近づいてくるとき、近くの柱の陰（勇者のだれからも見えない所）で待ち、来たら横から出る（最初の一撃 ×1.25。文字は出さず小さな光と音）
      5) 影：柱のそばの暗い所の魔物は、勇者に見つかるのが1.5秒遅れる（盗賊・狩人は0.6秒）。回復も柱ごしには届かない（本人 11/30 14:46：待ち伏せと影を入れる）
    検査用：URL に ?cover39（=0 で切る）、または window.__cover39 = true/false。数は window.__cv39（sim30 の行の cv39） */
-var COVER_ON39 = false;
+var COVER_ON39 = true;   /* 11/30 15:40 エージェントX2：試練1の測り直しで重さ・釣り合いに問題なし → true（precheck 通過が条件） */
 try { const q = /[?&]cover39(?:=(\d))?/.exec(location.search); if (q) COVER_ON39 = q[1] !== "0"; if (window.__cover39 != null) COVER_ON39 = !!window.__cover39; } catch (e) {}
 function bfs30(G, a, b){ const W = G.W, H = G.H, k = (x, y) => y * W + x, prev = new Int32Array(W * H).fill(-2); if (!g30at(G, a[0], a[1])) return null; const q = [k(a[0], a[1])]; prev[q[0]] = -1;
   while (q.length) { const c = q.shift(), x = c % W, y = (c / W) | 0; if (x === b[0] && y === b[1]) { const out = []; let t = c; while (t >= 0) { out.unshift([t % W, (t / W) | 0]); t = prev[t]; } return out; }
@@ -14861,7 +14861,7 @@ function fpOpen30(){
      すくなめかどうかは clean39.js が #fp26 に付ける .cl39 で決める（設定「夜の文字」とスイッチ CLEAN_ON39 はそちら） */
   const TAP39 = { x: 0, y: 0, t: -1e9, done: 1 };
   const TOPR37 = { t: -1e9, r: [] }, topR37 = (lc, now) => { if (now - TOPR37.t < 400) return TOPR37.r; TOPR37.t = now;   /* 帯の場所は 0.4秒ごとに測り直す（毎コマ測ると、画面の組み直しを待たせて重い） */
-    try { const c = lc.getBoundingClientRect(); TOPR37.r = [wrap.querySelector(".ncs30"), document.getElementById("ff30")].filter(e => e && e.isConnected && !e.hidden && e.style.display !== "none").map(e => e.getBoundingClientRect()).filter(b => b.width > 0 && b.height > 0).map(b => [b.left - c.left - 4, b.top - c.top - 2, b.width + 8, b.height + 4]); } catch (e) { TOPR37.r = []; }
+    try { const c = lc.getBoundingClientRect(); TOPR37.r = [wrap.querySelector(".ncs30"), document.getElementById("ff30")].filter(e => e && e.isConnected && !e.hidden && e.style.display !== "none").map(e => e.getBoundingClientRect()).filter(b => b.width > 0 && b.height > 0).map(b => document.documentElement.classList.contains("land30") ? [b.top - c.top - 4, c.right - b.right - 2, b.height + 8, b.width + 4] : [b.left - c.left - 4, b.top - c.top - 2, b.width + 8, b.height + 4]); } catch (e) { TOPR37.r = []; }   /* T3 11/30：android 縦（main30 の land30＝body を rotate(90deg)）では、画面の上下が絵の左右。回したまま測ると帯の場所がずれ、「20!!」が帯にかぶった（Y2 shots/44） */
     return TOPR37.r; };
   const see37 = (E, T, now) => { const OVH = window.__ovh30, on = window.__see37 != null ? !!window.__see37 : SEE_ON37; if (!on || !OVH || !window.__labExt37) return false; let any = false;
     try { const SZ = window.__labSize || {}, c0 = Math.max(0, curRoom - 1), c1 = Math.min(n - 1, curRoom + 1), PT = [[T[0], T[1], T[2], 1]];
@@ -15116,7 +15116,10 @@ function fpOpen30(){
       const BX30 = [], free30 = (x, y, w, h) => { for (let k = 0; k < 5; k++) { if (!BX30.some(r => x < r[0] + r[2] && x + w > r[0] && y < r[1] + r[3] && y + h > r[1])) break; y -= h + 3; } BX30.push([x, y, w, h]); return y; };   /* 吹き出し・文字が重なって読めなかった（録画で発見）→ 重なる分だけ上へずらす */
       POPS30.forEach(q => { if (CL39 && (q.cue || !/^\+?\d+!*$/.test(q.txt) || /^\+?0+!*$/.test(q.txt))) return;   /* CLEAN39：吹き出しと文字は出さない。傷・回復の数字だけ（0 は出さない：W2 の撮影で、戦いの上に「0」だけ浮いていた） */ const t = (now - q.t) / ((q.life || 900) * (CL39 ? 0.6 : 1)); if (t > 1) return;   /* CLEAN39：数字は短く（0.54秒） */ const s = toScr(q.x, q.y + (q.cue ? Math.min(t, 0.15) * 1.5 : t * 0.8), q.z); if (!s) return; g.save(); g.globalAlpha = Math.min(1, (1 - t) * (q.cue ? 4 : 2)); if (q.cue) { g.font = "800 16px system-ui"; const w = g.measureText(q.txt).width + 18, x0 = s[0] - w / 2; let y0 = free30(x0, s[1] - 20, w, 34);
         if (UIFIX37) { const hit = (y, L) => L.some(r => x0 < r[0] + r[2] && x0 + w > r[0] && y < r[1] + r[3] && y + 34 > r[1]), bad = y => y < 2 || hit(y, TOPR);   /* UIFIX37：上へずらした吹き出しが、上の帯（残り・早送り中）や画面の外に出たら（Q のテストプレーで発見）、 */
-          if (bad(y0)) { BX30.pop(); y0 = Math.max(2, s[1] - 20); for (let k = 0; k < 4 && (bad(y0) || hit(y0, BX30)); k++) y0 += 37; if (bad(y0) || hit(y0, BX30)) { g.restore(); return; } BX30.push([x0, y0, w, 34]); } }   /* 下へ向かって空いた所に置き直す（ほかの吹き出しにも重ねない。4段下げても空きがなければ、その吹き出しは出さない：戦いを吹き出しで埋めない） */ const dy = y0 - (s[1] - 20); s[1] += dy; g.fillStyle = "rgba(20,12,8,.88)"; g.strokeStyle = q.col; g.lineWidth = 2; g.beginPath(); g.roundRect ? g.roundRect(x0, y0, w, 26, 9) : g.rect(x0, y0, w, 26); g.fill(); g.stroke(); g.beginPath(); g.moveTo(s[0] - 6, y0 + 26); g.lineTo(s[0], y0 + 33); g.lineTo(s[0] + 6, y0 + 26); g.fill(); g.fillStyle = q.col; g.textAlign = "center"; g.fillText(q.txt, s[0], y0 + 18); g.restore(); if (UIFIX38) LBL.push([x0, y0, w, 34]); return; }   /* 駆け引きの声は吹き出しで、少し長く出す */ const low = !q.big && (q.num30 != null ? q.num30 < 15 : LOWPOP30.test(q.txt)); if (low) g.globalAlpha *= 0.62; const bz = 1 + 0.8 * Math.max(0, 1 - t * 6) + (q.bump ? 0.35 * Math.max(0, 1 - (now - q.bump) / 160) : 0), base = q.big === 2 ? 30 : q.big ? 24 : low ? 13 : 18; g.textAlign = "center"; g.font = `${low ? 700 : 900} ${Math.round(base * bz)}px system-ui`; { const fs = Math.round(base * bz), w = g.measureText(q.txt).width; s[1] = free30(s[0] - w / 2, s[1] - fs, w, fs) + fs; } g.lineWidth = 3; g.strokeStyle = "rgba(20,10,5,.85)"; g.fillStyle = q.col; g.strokeText(q.txt, s[0], s[1]); g.fillText(q.txt, s[0], s[1]); g.restore(); });
+          if (bad(y0)) { BX30.pop(); y0 = Math.max(2, s[1] - 20); for (let k = 0; k < 4 && (bad(y0) || hit(y0, BX30)); k++) y0 += 37; if (bad(y0) || hit(y0, BX30)) { g.restore(); return; } BX30.push([x0, y0, w, 34]); } }   /* 下へ向かって空いた所に置き直す（ほかの吹き出しにも重ねない。4段下げても空きがなければ、その吹き出しは出さない：戦いを吹き出しで埋めない） */ const dy = y0 - (s[1] - 20); s[1] += dy; g.fillStyle = "rgba(20,12,8,.88)"; g.strokeStyle = q.col; g.lineWidth = 2; g.beginPath(); g.roundRect ? g.roundRect(x0, y0, w, 26, 9) : g.rect(x0, y0, w, 26); g.fill(); g.stroke(); g.beginPath(); g.moveTo(s[0] - 6, y0 + 26); g.lineTo(s[0], y0 + 33); g.lineTo(s[0] + 6, y0 + 26); g.fill(); g.fillStyle = q.col; g.textAlign = "center"; g.fillText(q.txt, s[0], y0 + 18); g.restore(); if (UIFIX38) LBL.push([x0, y0, w, 34]); return; }   /* 駆け引きの声は吹き出しで、少し長く出す */ const low = !q.big && (q.num30 != null ? q.num30 < 15 : LOWPOP30.test(q.txt)); if (low) g.globalAlpha *= 0.62; const cr39 = CL39 && q.big === 1, tx39 = cr39 ? q.txt.replace(/!+$/, "") : q.txt;   /* T3 11/30：すくなめの夜は、会心の大きい「20!!」を出さない（ふつうの数字の大きさで「20」）。Y2 shots/44 で上の帯と3Dにかぶっていた */
+        const bz = cr39 ? 1 : 1 + 0.8 * Math.max(0, 1 - t * 6) + (q.bump ? 0.35 * Math.max(0, 1 - (now - q.bump) / 160) : 0), base = cr39 ? 18 : q.big === 2 ? 30 : q.big ? 24 : low ? 13 : 18; g.textAlign = "center"; g.font = `${low ? 700 : 900} ${Math.round(base * bz)}px system-ui`; { const fs = Math.round(base * bz), w = g.measureText(tx39).width; s[1] = free30(s[0] - w / 2, s[1] - fs, w, fs) + fs;
+          /* T3 11/30：数字も上の帯（残り・⚔・👑・早送り中）を避ける。free30 は重なると上へずらすので、帯にかかったら帯の下へ置き直す */ const TB = topR37(lc, now), x0 = s[0] - w / 2, onTB = y => TB.find(r => x0 < r[0] + r[2] && x0 + w > r[0] && y - fs < r[1] + r[3] && y > r[1]); let rb = onTB(s[1]); for (let k = 0; k < 3 && rb; k++) { s[1] = rb[1] + rb[3] + fs + 2; rb = onTB(s[1]); } if (s[1] - fs < 0) s[1] = fs + 2; }
+        g.lineWidth = 3; g.strokeStyle = "rgba(20,10,5,.85)"; g.fillStyle = q.col; g.strokeText(tx39, s[0], s[1]); g.fillText(tx39, s[0], s[1]); g.restore(); });
       for (let j = POPS30.length - 1; j >= 0; j--) if (now - POPS30[j].t > (POPS30[j].life || 900)) POPS30.splice(j, 1);
       g.font = "bold 12px system-ui,sans-serif";
       (R.acts || []).slice().sort((p, q) => Math.hypot(p.x - P.x, R.Z + p.z - P.z) - Math.hypot(q.x - P.x, R.Z + q.z - P.z)).forEach(a => { if (!a.m) return; if (CL39 && !(now - (a.tap39 || -1e9) < 2000)) return;   /* CLEAN39：すくなめでは、タップした子の名札だけ2秒 */ if (UIFIX37 && (a.hide || a.al30 === 0)) return;   /* UIFIX37：倒れて消えた子・別の所へ行った子の名札は出さない（体のない所に名札だけ残っていた。Q のテストプレーで発見） */ const wx = a.x, wz = R.Z + a.z, d = Math.hypot(wx - P.x, wz - P.z); const s = toScr(wx, R.Y + (a.y || 0) + (a.H || 2) + 0.45, wz);
@@ -19043,6 +19046,7 @@ body.f38s #fp26 .dm30,body.f38s #fp26 .f26top,body.f38s #fp26 .f26hint,body.f38s
   background:#fff8e6;color:#2a1c0e;border-radius:12px;padding:7px 8px 7px 12px;font:15px/1.4 "Noto Sans JP",sans-serif;box-shadow:0 4px 16px #000a;animation:fg38in .35s ease-out}
 .fg38 b{color:#a0400a}.fg38 .k{font-size:18px}.fg38 .sk{flex:0 0 auto;border:0;background:#0000;color:#8a6a4a;font-size:20px;padding:0 4px;min-width:0;min-height:0;line-height:1}
 @keyframes fg38in{from{opacity:0;transform:translate(-50%,-8px)}}
+.fg38.md38{top:calc(4px + env(safe-area-inset-top,0px));z-index:99999}.fg38 .go38{flex:0 0 auto;background:#a0400a;color:#fff;border:0;border-radius:9px;padding:5px 10px;font:700 14px "Noto Sans JP",sans-serif;min-height:0}
 body.pan30 .fg38{left:auto;right:calc(max(10px,env(safe-area-inset-right)) + 4px);top:auto;bottom:10px;transform:none;animation:none}
 .hl38{box-shadow:0 0 0 3px #ffd36a,0 0 14px 4px #ffb340!important;animation:hl38 1s ease-in-out infinite!important;position:relative;z-index:3}
 @keyframes hl38{50%{box-shadow:0 0 0 3px #ffd36a,0 0 4px 1px #ffb34055!important}}
@@ -19120,38 +19124,58 @@ body.pan30 .fg38{left:auto;right:calc(max(10px,env(safe-area-inset-right)) + 4px
     { t: () => "左下で<b>歩ける</b>。▲<b>上の層へ</b> をタップでも", hl: () => fpq(".f26stick"), done: () => { try { const P = window.__fp26.P; if (F38().p0 == null) { F38().p0 = [P.x, P.z]; return false; } return Math.hypot(P.x - F38().p0[0], P.z - F38().p0[1]) > 3; } catch (e) { return false; } }, end: ungreet },
     { t: () => "🏠<b>部屋</b>で、魔物の役目を変えられる", hl: () => dmb("room30"), done: () => document.body.classList.contains("pan30"), skipIf: () => document.body.classList.contains("pan30") },
     { t: () => { const b = backB(); return `見たら <b>${b ? esc(b.textContent.trim()) : "✕"}</b> で戻る`; }, hl: () => backB(), done: () => !document.body.classList.contains("pan30"), inPan: 1 },
-    { t: () => raid() ? "⚔<b>迎え撃つ</b>を押そう" : "☀️<b>次の日へ</b>を押そう", hl: () => dmb("nextday"), done: () => S.day >= 2 || !!N },
+    { t: () => raid() ? "⚔<b>迎え撃つ</b>を押そう" : "☀️<b>次の日へ</b>を押そう", hl: () => dmb("nextday"), done: () => S.day > sd() || !!N },
     { day: 2, t: () => "🛒<b>店</b>で仲間を呼べる", hl: () => dmb("shop"), done: () => false, clk: "shop" },
-    { day: 2, t: () => "⛏<b>掘る</b>と層がふえる。3日目の夜に<b>勇者</b>が来る", hl: () => dmb("dig"), done: () => S.day >= 3, clk: "dig" },
-    { day: 3, raid: 1, t: () => "⚔ 勇者が来た！ <b>迎え撃つ</b>", hl: () => dmb("nextday"), done: () => !!N || S.raidsWon > 0 || S.day > 3 },
+    /* T3 11/30（Y2：掘るの窓が出た瞬間に案内が消え、そのまま終わった。掘った部屋は空のまま）：掘る → 型を選んで掘る → 空いた部屋に入れる → 次の日へ、を1行ずつ */
+    { day: 2, t: () => "⛏<b>掘る</b>で部屋をふやそう", hl: () => dmb("dig"), done: () => digOn(), skipIf: () => S.path.length >= MAX_PATH, clk: "dig" },
+    { day: 2, md: 1, t: () => "型を選んで <b>⛏ 掘る</b>（迷ったら<b>稼ぐ部屋</b>）", hl: () => document.querySelector('.mbox [data-a="dig13"]'), done: () => dens() > (F38().n0 ?? 99), back: () => !digOn() },
+    { day: 2, t: () => `新しい部屋は空っぽ → <button class="go38">🏚 魔物を入れる</button>`, done: () => !fillPlanT2(S).length },
+    { day: 2, t: () => raid() ? "⚔ 勇者が来た！ <b>迎え撃つ</b>" : "☀️<b>次の日へ</b>。3日目の夜に<b>勇者</b>が来る", hl: () => dmb("nextday"), done: () => S.day > sd() || !!N },
+    { day: 3, raid: 1, t: () => "⚔ 勇者が来た！ <b>迎え撃つ</b>", hl: () => dmb("nextday"), done: () => !!N || S.raidsWon > 0 || S.day > sd() },
     { day: 3, t: () => "わからない時は <b>⋯ほか → ❓遊び方</b>", hl: () => dmb("more30"), done: () => false, clk: "more30", auto: 7000 },
   ];
   let chip = null, hlEl = null, shownAt = 0;
   const unhl = () => { if (hlEl) hlEl.classList.remove("hl38"); hlEl = null; };
   const hide = () => { unhl(); if (chip) { chip.remove(); chip = null; } };
-  const next = () => { const F = F38(); if (!F) return; const st0 = STEPS[F.i]; if (st0 && st0.end) try { st0.end(); } catch (e) {} F.i++; F.k = 0; sv(); hide(); };
+  const next = () => { const F = F38(); if (!F) return; const st0 = STEPS[F.i]; if (st0 && st0.end) try { st0.end(); } catch (e) {} F.i++; F.k = 0; F.sd = null; F.n0 = dens(); sv(); hide(); };
+  /* T3：その案内が出はじめた日（「次の日へ」が済んだかを、1日目かどうかでなく、出はじめた日から見る。16日目に案内をもう一度見ても飛ばされない） */
+  function sd() { const F = F38(); return F && F.sd != null ? F.sd : S.day; }
+  function dens() { try { return S.path.filter(r => r && r.kind === "den").length; } catch (e) { return 0; } }
+  function digOn() { return typeof digModal !== "undefined" && modal === digModal; }
+  /* 🏚 魔物を入れる：おまかせの結果にある「空いた部屋に入れる案」（fix27 の fillPlanT2・押した所の fillT2）と同じことをする */
+  function fill38() { try { const b = document.createElement("button"); b.dataset.a = "fillT2"; b.hidden = true; document.body.appendChild(b); b.click(); b.remove(); } catch (e) { console.warn("first38", e); } }
   /* 案内の札を押したら、その案内はとばす（押せない・分からないで止まらないように） */
   document.addEventListener("click", ev => { const d = ev.target.closest && ev.target.closest(".dm30 [data-d]"); const F = F38(); if (!d || !F || F.done) return; const st = STEPS[F.i]; if (st && st.clk === d.dataset.d) setTimeout(next, 0); }, true);
   setInterval(() => { try {
     const F = F38(); if (!FIRST_ON38 || !F || F.done || !F.sum || typeof S === "undefined" || !S) { hide(); return; }
     if (F.i >= STEPS.length) { F.done = 1; sv(); hide(); return; }
     const st = STEPS[F.i], fp = document.getElementById("fp26"), pan = document.body.classList.contains("pan30");
+    if (F.sd == null) { F.sd = S.day; if (F.n0 == null) F.n0 = dens(); }
     if (st.done()) { next(); return; }
-    if (st.skipIf && st.skipIf()) { F.i++; sv(); hide(); return; }
+    if (st.skipIf && st.skipIf()) { F.i++; F.sd = null; sv(); hide(); return; }
+    if (st.back && st.back() && !N) { F.i--; F.sd = null; sv(); hide(); return; }   /* 掘るの窓を「やめる」で閉じた：もう一度「⛏掘る」から */
     /* 出さないとき：夜・ほかの画面（報告・店・宝箱…）が上にある・2Dの画面・まだその日でない */
-    const busy = !fp || N || (typeof title !== "undefined" && title) || modal || (typeof stage !== "undefined" && stage) || (typeof queue !== "undefined" && queue.length) || document.querySelector(".kk25ov,#qn30,.hp30e,.dmx30,.fs38,.prep37,.lj30") || (pan && !st.inPan) || (!pan && st.inPan) || (st.day && S.day < st.day) || (st.raid && !raid()) || (F.i > 0 && vis(fpq(".f26menu")));   /* 話している窓の上には重ねない */
+    const busy = !fp || N || (typeof title !== "undefined" && title) || (modal && !(st.md && digOn())) || (typeof stage !== "undefined" && stage) || (typeof queue !== "undefined" && queue.length) || document.querySelector(".kk25ov,#qn30,.hp30e,.dmx30,.fs38,.prep37,.lj30") || (pan && !st.inPan) || (!pan && st.inPan) || (st.day && S.day < st.day) || (st.raid && !raid()) || (F.i > 0 && vis(fpq(".f26menu")));   /* 話している窓の上には重ねない */
     if (busy) { hide(); return; }
     const html = `<span class="k">🦇</span><span>${st.t()}</span><button class="sk" aria-label="とばす">›</button>`;
     if (!chip) { chip = document.createElement("div"); chip.className = "fg38"; document.body.appendChild(chip); shownAt = Date.now(); chip.dataset.h = "";
-      chip.addEventListener("pointerdown", e => e.stopPropagation()); chip.addEventListener("click", e => { e.stopPropagation(); if (Date.now() - shownAt < 600) return; next(); }); }
+      chip.addEventListener("pointerdown", e => e.stopPropagation()); chip.addEventListener("click", e => { e.stopPropagation(); if (e.target.closest && e.target.closest(".go38")) { fill38(); return; } if (Date.now() - shownAt < 600) return; next(); }); }
+    chip.classList.toggle("md38", !!st.md);   /* 掘るの窓の上：窓の見出し（⛏ 大部屋を掘る）の所に出す */
     if (chip.dataset.h !== html) { chip.dataset.h = html; chip.innerHTML = html; }
     const h = st.hl && st.hl(); if (h !== hlEl) { unhl(); if (h) { h.classList.add("hl38"); hlEl = h; } }
     if (st.auto) { F.k = (F.k || 0) + 400; if (F.k > st.auto) next(); }
   } catch (e) { console.warn("first38", e); } }, 400);
 
   /* ❓遊び方の「キキの案内をもう一度」：召喚から始めた人には、歩く画面の案内をもう一度（2Dの案内は今は遊ばない画面の説明なので） */
-  document.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest('.hp30e [data-h="tut"]'); const F = F38(); if (!b || !F) return;
-    ev.stopImmediatePropagation(); ev.preventDefault(); const ov = b.closest(".hp30e"); if (ov) ov.remove(); F.i = 0; F.done = 0; F.k = 0; sv(); }, true);
+  /* T3 11/30（Y2：16日目の人が ❓遊び方・タイトルの「チュートリアルをもう一度」を押すと、昔の2Dのキキの案内が「新しい主さま」で始まった）：
+     召喚から始めた人もそうでない人も、この1行の案内を最初から（2Dの案内はもう出さない）。タイトルからなら、歩く画面へ入って出す。
+     難易度をまだ選んでいない（周回の始め）ときは、タイトルの流れ（難易度・保管庫）を飛ばさないよう、案内の用意だけして「▶ はじめる」を待つ */
+  document.addEventListener("click", ev => { const b = ev.target.closest && (ev.target.closest('.hp30e [data-h="tut"]') || ev.target.closest('[data-a="tut"]')); if (!b || !S) return;
+    ev.stopImmediatePropagation(); ev.preventDefault(); const ov = b.closest(".hp30e"); if (ov) ov.remove();
+    S.first38 = Object.assign(S.first38 || {}, { i: 0, done: 0, k: 0, sum: 1, sd: null, n0: null, p0: null });
+    S.tut = typeof TUT !== "undefined" ? TUT.length : 99; try { kk25(S).pro = 1; } catch (e) {}
+    try { if (typeof title !== "undefined" && title) { if (typeof freshRun15 === "function" && freshRun15(S) && !S.diffOk23) { sv(); toast("▶ はじめる のあとで、案内が出る"); return; } enterGame(); } else { modal = null; render(); } } catch (e) { console.warn("first38", e); }
+    sv(); }, true);
 
   /* ---------- 3) ⋯ほか → 🏠 タイトル（難易度・データを消す・バックアップ・引き継ぎ…はタイトルから） ---------- */
   if (typeof DM30X !== "undefined" && !DM30X.some(x => x[0] === "title38")) DM30X.push(["title38", "🏠", "タイトル（設定・データ）"]);
@@ -19183,8 +19207,9 @@ try { const q = /[?&]land39(?:=(\d))?/.exec(location.search); if (q) LAND_ON39 =
   function go() { if (busy || tries >= 2 || off() || app() || fsEl() || !can()) return; busy = true; tries++;
     const d = document.documentElement, rq = d.requestFullscreen ? () => d.requestFullscreen({ navigationUI: "hide" }) : () => d.webkitRequestFullscreen();
     let p; try { p = rq(); } catch (e) { busy = false; return; }
-    /* 描き直すのは、全画面か横の固定が本当に効いたときだけ（失敗しても描き直していて、開いた窓のスクロールが毎回先頭にもどった：V2） */
-    let ok = false; Promise.resolve(p).then(() => { ok = true; return screen.orientation.lock("landscape"); }).catch(() => {}).then(() => { busy = false; if (!ok && !fsEl()) return; setTimeout(() => { try { land30(); } catch (e) {} try { yk30(); } catch (e) {} try { render(); } catch (e) {} }, 300); }); }
+    /* 描き直し（render）はしない：最初のタップのすぐあとに窓を作り直して、そのタップ（「閉じる」など）が消えていた・開いた窓のスクロールが先頭にもどった（V2）。
+       並びは CSS（land30・yk30 の印）で変わるので、印だけ付け直す（向きが変われば resize でも付け直る） */
+    let ok = false; Promise.resolve(p).then(() => { ok = true; return screen.orientation.lock("landscape"); }).catch(() => {}).then(() => { busy = false; if (!ok && !fsEl()) return; setTimeout(() => { try { land30(); } catch (e) {} try { yk30(); } catch (e) {} }, 300); }); }
   /* click はタップの「ユーザーの操作」に数えられる（全画面はその中でしか開けない）。ゲームの操作はそのまま通す */
   document.addEventListener("click", () => { try { go(); } catch (e) { busy = false; } }, true);
   document.addEventListener("fullscreenchange", () => { try { if (!fsEl() && screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {} });
@@ -19279,6 +19304,19 @@ var FLOWBTN_ON39 = true;
       bs.forEach(b => { const pk = b.parentElement && b.parentElement.classList.contains("pk") && b.parentElement.children.length === 1 ? b.parentElement : null; f.appendChild(pk ? b : b); if (pk) pk.remove(); });
       m.appendChild(f); } catch (e) { console.warn("fb39", e); }
     return v; }; }
+
+/* ---------- 回して見せているとき（html.land30）は、3Dと文字の板を細かく描きすぎない（エージェントV2 11/30） ----------
+   友達（はち）のスクショ：縦のままの Android（dpr 2.75）で夜が「カクカク」。歩く画面は min(2, dpr) 倍で描くので、704×393 の画面を 1408×786（約110万点）で毎コマ描き、
+   名札などの文字の板（f26lab・2D）も同じ大きさで毎コマ消して描き直していた。回して見せるのはアプリ内ブラウザなど「全画面にも横にもできない」端末＝ふつうは強くない端末。
+   回しているあいだだけ、絵を描く倍率（devicePixelRatio）を LOWDPR39 までに抑える（3D・文字の板・小さい地図がみな同じ値を見るので、1か所で効く）。
+   画面の文字やボタン（HTML）は今までどおりくっきり（ブラウザの中の倍率は変えない）。fp30 の自動の画質下げ（FPQ）はそのまま上にかかる。
+   スイッチ：LOWRES_ON39（?lowres39=0 で前のまま、?lowres39=1 で試せる）・LOWDPR39（?lowdpr39=1.25 などで試せる） */
+var LOWRES_ON39 = true, LOWDPR39 = 1.5;
+try { const q = /[?&]lowres39(?:=(\d))?/.exec(location.search); if (q) LOWRES_ON39 = q[1] !== "0"; const d = /[?&]lowdpr39=([\d.]+)/.exec(location.search); if (d) LOWDPR39 = +d[1]; } catch (e) {}
+(() => { try { const own = Object.getOwnPropertyDescriptor(window, "devicePixelRatio"), pro = Object.getOwnPropertyDescriptor(Window.prototype, "devicePixelRatio"), d = (own && own.get) ? own : pro;
+  if (!d || !d.get) return; const get = d.get;
+  Object.defineProperty(window, "devicePixelRatio", { configurable: true, enumerable: true, get() { const v = get.call(window); return LOWRES_ON39 && document.documentElement.classList.contains("land30") ? Math.min(v, LOWDPR39) : v; }, set(v) {} });
+} catch (e) { console.warn("lowres39", e); } })();
 
 /* clean39：夜の文字「すくなめ」（エージェントW→W2 11/30）
    本人 11/30 12:56「戦闘画面、文字量多い。せっかく3Dで色々作ったのに戦闘見えん。なんならほとんどいらんまである」。
@@ -20496,8 +20534,21 @@ function bigSummon29(S0) { const c = bigCost29(S0); if (S0.dp < c) return null; 
   S0.big29 = { n: ((S0.big29 && S0.big29.n) || 0) + 1 }; save(); return m; }
 shopModal = (prev => function () { let h = prev(); try { const c = bigCost29(S);
   h = h.replace('<div class="pk">', `<div class="big29"><button class="main" data-a="big29" ${S.dp < c ? "disabled" : ""}>📯 大物を呼ぶ <b>💎${fmt8(c)}</b><small>SR以上が確定・群れの平均Lvで来る（呼ぶたびに+500）</small></button></div><div class="pk">`); } catch (e) {} return h; })(shopModal);
+/* 11/30 エージェントT3（Y2：💎600 が1回押しただけで払われた。来た子が主の間行きなのも、買う前に分からない）：
+   押したら確かめを1枚。住む所は、来るかもしれない子（bigCands29）を1体ずつ buyRoom9 で見積もる（買ったときと同じ決め方）。
+   みんな同じ所ならその名前、ばらばらなら「○○ か 👑主の間（来た子の大きさしだい）」。横持ちで1画面に収まるよう、文は2行・ボタンは下 */
+function bigWhere29(S0) { const P = new Map(); try { bigCands29(S0).forEach(sp => { const h = buyRoom9(S0, sp, { sp, sk: {}, lv: 1, evos: 0, plus: 0, quirk: "brave", exp: 0 }); P.set(h === undefined ? null : h, 1); }); } catch (e) {}
+  const li = lordIdx(S0), nm = i => i == null ? "🪑控え" : i === li ? "👑主の間" : roomTitle(S0, i), K = [...P.keys()];
+  if (!K.length) return "空いている層（満員なら👑主の間）";
+  if (K.length === 1) return nm(K[0]) + (K[0] === li ? (typeof tooBig31 === "function" && tooBig31(S0, { sp: bigCands29(S0)[0] }) ? "（大物は層の天井に入らない）" : "（層が満員）") : "");
+  const den = K.filter(i => i != null && i !== li);
+  return (den.length ? den.slice(0, 2).map(nm).join("・") + " か " : "") + (K.includes(li) ? "👑主の間" : "🪑控え") + "（来た子の大きさしだい）"; }
+const bigAsk29 = () => { const c = bigCost29(S); return `<h2>📯 大物を呼ぶ</h2><div class="box big29ask"><div>💎<b>${fmt8(c)}</b> で大物を呼ぶ（手持ち 💎${fmt8(S.dp)}）</div><div class="hint">住む所：<b>${esc(bigWhere29(S))}</b></div></div>
+  <div class="mixbtn18"><button data-a="shop">やめる</button><button class="main" data-a="big29" data-ok="1" ${S.dp < c ? "disabled" : ""}>📯 💎${fmt8(c)} で呼ぶ</button></div>`; };
 addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest('[data-a="big29"]'); if (!b || !S) return; ev.stopImmediatePropagation(); ev.preventDefault();
-  const m = bigSummon29(S); if (!m) { toast("💎が足りない"); return; }
+  if (!b.dataset.ok) { if (S.dp < bigCost29(S)) { toast("💎が足りない"); return; } modal = bigAsk29; render(); return; }
+  modal = shopModal;   /* 来た画面を閉じたら店にもどる */
+  const m = bigSummon29(S); if (!m) { toast("💎が足りない"); render(); return; }
   try { if (m.home == null && typeof buyRoom9 === "function") m.home = buyRoom9(S, m.sp, m); } catch (e) {}   /* 層が満員なら主の間へ（ui9 の buyRoom9） */
   try { sfx16("win"); } catch (e) {}
   /* 何が来たかを大きく見せる（前はトースト1行だけで、💎600払ったのに見のがした：Q）。配合で生まれたときと同じ画面（割る前を飛ばす）。閉じると店にもどる（エージェントT） */
