@@ -7523,7 +7523,7 @@ document.addEventListener("click", ev => {
 { const _oc2 = openChest19; openChest19 = function (S, c) { if (c.kind !== "lvall") return _oc2(S, c); if (!S.mons.length) return _oc2(S, c);
   return { text: "👑 覚醒", sub: "Lv+3 する子を1体えらんでね", sp: null, feed: 1, awaken: true, evos: [] }; }; }
 
-const VER20 = "層x0238／No.350（11/25 00:49）";
+const VER20 = "層x0254／No.350（11/25 00:49）";
 // ================= proto20：ダンジョンを見る画面と、配置する画面を分ける =================
 // ・ダンジョン画面：洞窟を大きく。部屋をタップ → 部屋ボード（全画面）
 // ・🧭育成：育てる→稼ぐ／守るの流れで見る。卒業Lv・毎朝おまかせ
@@ -18720,6 +18720,9 @@ function drawSkin(o,M,X,Y,Z,yaw,S,R,R0,slime,hideW,RT){const {gl,PB,PM,EYE,VP}=o
   const rc=c=>{if(same)return c;if(c[0]>0.5&&c[0]-c[2]>0.25)return mul(PL.trim,c[0]/0.86);if(c[2]>=c[0]-0.03&&c[2]>0.25)return mul(PL.blade,lum(c)/0.62);return mul(PL.grip,Math.max(0.6,lum(c)/0.25));};
   const wsc=Math.max(0.9,Math.min(1.3,((q.R0h)||1.4)/1.4));   /* 体の高さで武器の大きさ */
   const drawW=(key,o,ex,ey,ez,sc,orb)=>{const G=WPM30[key];if(!G)return false;const CL=wpCol30(PL,WT,orb),P=G.P,Nn=G.N,I=G.I;
+   if(T46){for(let f=0,nf=G.NT*3;f<nf;f++){const i=I[f],i3=i*3,c=CL[G.Mt[i]]||CL[0],k=G.Sh[i]/200,a=P[i3],b=P[i3+1],d=P[i3+2],na=Nn[i3],nb=Nn[i3+1],nd=Nn[i3+2];   /* TOOL_ON46：体の空間で作るときは W・WN が何もしない（そのまま）ので、配列を作らずに直接入れる（同じ数） */
+     const nx=ex[0]*na+ey[0]*nb+ez[0]*nd,ny=ex[1]*na+ey[1]*nb+ez[1]*nd,nz=ex[2]*na+ey[2]*nb+ez[2]*nd;
+     V.push(o[0]+(ex[0]*a+ey[0]*b+ez[0]*d)*sc,o[1]+(ex[1]*a+ey[1]*b+ez[1]*d)*sc,o[2]+(ex[2]*a+ey[2]*b+ez[2]*d)*sc);N.push(nx,ny,nz);O.push(nx,ny,nz);C.push(Math.min(1,c[0]*k),Math.min(1,c[1]*k),Math.min(1,c[2]*k));}return true;}
    const tp=i=>[o[0]+(ex[0]*P[i*3]+ey[0]*P[i*3+1]+ez[0]*P[i*3+2])*sc,o[1]+(ex[1]*P[i*3]+ey[1]*P[i*3+1]+ez[1]*P[i*3+2])*sc,o[2]+(ex[2]*P[i*3]+ey[2]*P[i*3+1]+ez[2]*P[i*3+2])*sc],
     tn=i=>[ex[0]*Nn[i*3]+ey[0]*Nn[i*3+1]+ez[0]*Nn[i*3+2],ex[1]*Nn[i*3]+ey[1]*Nn[i*3+1]+ez[1]*Nn[i*3+2],ex[2]*Nn[i*3]+ey[2]*Nn[i*3+1]+ez[2]*Nn[i*3+2]];
    for(let f=0;f<G.NT*3;f++){const i=I[f],c=CL[G.Mt[i]]||CL[0],k=G.Sh[i]/200,n=tn(i);push(tp(i),n,n,[Math.min(1,c[0]*k),Math.min(1,c[1]*k),Math.min(1,c[2]*k)]);}return true;};
@@ -20088,7 +20091,7 @@ window.__pf45q = (() => { let gl0 = null, P = null, buf = null, arr = new Float3
       昼に立ち止まっている間（1.5秒）に、まだ作っていない層を1つずつ先に作っておく（fp30 の loop）。
       岩・つらら（lab3d30 の drawProps）は、行った層の分を全部毎コマ描いていたので、層と同じく前後1層だけにする。
    スイッチ：false で前のまま。?p2r=0/1・?p2s=0/1・?p2t=0/1・?p2l=0/1 で試せる */
-var REOPEN_ON46 = false, SKIN_ON46 = false, TOOL_ON46 = false, LAYER_ON46 = false;
+var REOPEN_ON46 = true, SKIN_ON46 = true, TOOL_ON46 = true, LAYER_ON46 = true;   /* 12/1 P2：本人のパソコンで off/on を測り、precheck を通したので true */
 try { const a = /[?&]p2r=(\d)/.exec(location.search), b = /[?&]p2s=(\d)/.exec(location.search), c = /[?&]p2t=(\d)/.exec(location.search), d = /[?&]p2l=(\d)/.exec(location.search); if (a) REOPEN_ON46 = a[1] !== "0"; if (b) SKIN_ON46 = b[1] !== "0"; if (c) TOOL_ON46 = c[1] !== "0"; if (d) LAYER_ON46 = d[1] !== "0"; } catch (e) {}
 /* 顔の絵をタイトルの間に作っておく（最初に魔物を描いたコマで 0.44秒止まらないように）。すでにあれば何もしない */
 setTimeout(() => { try { if (REOPEN_ON46 && window.__faceAtlas46) window.__faceAtlas46(); } catch (e) {} }, 900);
