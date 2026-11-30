@@ -7523,7 +7523,7 @@ document.addEventListener("click", ev => {
 { const _oc2 = openChest19; openChest19 = function (S, c) { if (c.kind !== "lvall") return _oc2(S, c); if (!S.mons.length) return _oc2(S, c);
   return { text: "👑 覚醒", sub: "Lv+3 する子を1体えらんでね", sp: null, feed: 1, awaken: true, evos: [] }; }; }
 
-const VER20 = "層158／No.350（11/25 00:49）";
+const VER20 = "層159／No.350（11/25 00:49）";
 // ================= proto20：ダンジョンを見る画面と、配置する画面を分ける =================
 // ・ダンジョン画面：洞窟を大きく。部屋をタップ → 部屋ボード（全画面）
 // ・🧭育成：育てる→稼ぐ／守るの流れで見る。卒業Lv・毎朝おまかせ
@@ -12359,7 +12359,7 @@ function dspr25(sp, evo){ const k = sp + ":" + evo; if (D3.spr[k] !== undefined)
   // 大型は細かく焼いた絵（S px のマス）を使う。大きさ・足もとは 128 のマスに直して持つ
   const HI = typeof HI25 !== "undefined" && HI25[k], hs = HI ? HI.S / 128 : 1;
   const im = new Image(); const o = { im, ok: false, ppu: HI ? HI.ppu / hs : (PPU25[k] || PPU25[sp + ":0"] || [36])[0], bip: dbip25(sp), foot: 122, hs };
-  im.onload = () => { try { const N = Math.round(128 * hs), c = document.createElement("canvas"); c.width = c.height = N; const g = c.getContext("2d"); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, N, N).data; let b = 0, t = N; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (d[(y * N + x) * 4 + 3] > 128) { b = y; if (y < t) t = y; } o.foot = b / hs; o.top = t / hs; } catch (e) {} o.ok = true; };
+  im.onload = () => { try { const N = Math.round(128 * hs), c = document.createElement("canvas"); c.width = c.height = N; const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, N, N).data; let b = 0, t = N;   /* willReadFrequently（エージェントLD 11/30）：GPU の板から読み戻すと、夜の始めに勇者の絵を読むたび大きく止まっていた（CPU 4倍遅くで夜の最初40秒の8割） */ for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (d[(y * N + x) * 4 + 3] > 128) { b = y; if (y < t) t = y; } o.foot = b / hs; o.top = t / hs; } catch (e) {} o.ok = true; };
   im.src = HI ? "hi/" + sp + "_" + evo + "_i.webp?v=" + HI.v : L[Math.min(L.length - 1, evo)] || L[0]; return D3.spr[k] = o; }
 // ---- 魔物の軽いAI：仲間とからむ（寄って話す・強い子についていく）＋仕事の流れ（鉱石を運ぶ・訓練の合間に休む） ----
 const TALK25 = [["今日も掘ったな", "腕がパンパンだ"], ["勇者、また来るかな", "来たら返り討ちだ"], ["腹へった…", "あとで鍋だな"], ["主さま、こわいよな", "しっ、聞こえるぞ"],
@@ -12481,7 +12481,7 @@ const WAD25 = { ghost: 0.13, eye: 0.11, mindlord: 0.09, noble: 0.07, mimic: 0.1,
 const HOP25 = { slime: [0, 0.15, 0.65, 1.0, 0.6, 0.1], mimic: [0, 0.15, 0.7, 1.0, 0.55, 0.1], myconid: [0, 0.15, 0.65, 1.0, 0.55, 0.1], gargoyle: [0, 0.15, 0.7, 1.0, 0.55, 0.1], eye: [0.5, 0.9, 1, 0.5, 0.1, 0], ghost: [0.5, 0.9, 1, 0.5, 0.1, 0], mindlord: [0.5, 0.9, 1, 0.5, 0.1, 0] };
 // 歩く18コマ（正面6・背中6・横6）
 function dwalk25(sp, evo){ const k = "walk:" + sp + ":" + evo; if (D3.spr[k] !== undefined) return D3.spr[k]; const L = typeof CHRWALK25 !== "undefined" && CHRWALK25[sp], HI = typeof HI25 !== "undefined" && HI25[sp + ":" + evo]; const e = HI && HI.w ? ["hi/" + sp + "_" + evo + "_w.webp?v=" + HI.v, ...HI.w] : L && (L[evo] || L[0]); if (!e) return D3.spr[k] = null;
-  const A = Array.isArray(e) ? e : [e, 128, 128, 0, 0], im = new Image(), o = D3.spr[k] = { im, ok: false, cw: A[1], ch: A[2], ox: A[3], oy: A[4], hs: HI && HI.w ? (HI.wS || HI.S) / 128 : 1 }; im.onload = () => { try { const c = document.createElement("canvas"); c.width = im.width; c.height = im.height; const g = c.getContext("2d"); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, im.width, im.height).data, B = [];
+  const A = Array.isArray(e) ? e : [e, 128, 128, 0, 0], im = new Image(), o = D3.spr[k] = { im, ok: false, cw: A[1], ch: A[2], ox: A[3], oy: A[4], hs: HI && HI.w ? (HI.wS || HI.S) / 128 : 1 }; im.onload = () => { try { const c = document.createElement("canvas"); c.width = im.width; c.height = im.height; const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, im.width, im.height).data, B = [];   /* willReadFrequently：上と同じ（エージェントLD） */
     for (let r = 0; r < 13; r++) { let b = -1; for (let y = 0; y < o.ch; y++) for (let x = 0; x < o.cw; x++) if (d[((r * o.ch + y) * im.width + x) * 4 + 3] > 128) b = y; if (b >= 0) B.push(b); } B.sort((a, b) => a - b); if (B.length) o.foot = (o.oy + B[B.length >> 1]) / o.hs; } catch (e) {} o.ok = true; }; im.src = A[0]; return o; }
 // 掘るコマ（横向き4コマ）：つるはしの当たる点 hx,hy（絵の中の位置）つき
 function dmine25(sp, evo){ const k = "mine:" + sp + ":" + evo; if (D3.spr[k] !== undefined) return D3.spr[k]; const L = typeof CHRMINE25 !== "undefined" && CHRMINE25[sp]; const e = L && (L[evo] || L[0]); if (!e) return D3.spr[k] = null;
@@ -14784,6 +14784,11 @@ function fpOpen30(){
   /* ROOMS_ON36：主の間の段（崖・坂）と玉座の壇の高さを足す（主・魔物・勇者・自分が段を上り下りする）。ほかの層は 0 */
   const dais36 = (R, x, zl) => { if (!R.lord36 || !R.F || !R.F.fh) return 0; const zR = THR36.zR(R), fy = R.F.fh(0, zR - 2.2), A = THR36.lo, B = THR36.hi; if (Math.abs(x) < B.hx && Math.abs(zl - (zR + B.zc)) < B.hz) return fy + 1.24; if (Math.abs(x) < A.hx && Math.abs(zl - (zR + A.zc)) < A.hz) return fy + 0.64; return 0; };
   const floorY = (R, x, zl) => { const up = !R.classic && R.F && R.F.fh ? Math.max(R.F.fh(x, zl), dais36(R, x, zl)) : 0; return up + floorY0(R, x, zl); };
+  /* GR 11/30（本人スクショ：主の間の坂の上で、スライムの体の手前半分が坂に埋まった）：足もとの真ん中の高さだけで立たせると、坂（36°）では上り側の体が坂の中に入る。
+     坂のマスでは、体の前後のはし（坂の向き＝z）の床も見て、高いほうに足もとを合わせる（3D・焼いた絵・前の2Dの絵とも）。横は崖なので見ない */
+  const footY36 = (R, a) => { const y0 = floorY(R, a.x, a.z), F = R.F; if (!R.lord36 || !F || !F.RMP || !F.RMP.size || !F.cellOf || !R.G30) return y0;
+    let rr = Math.min(0.9, Math.max(0.3, (a.H || 1.6) * 0.3)); try { const X = window.__labExt37 && window.__labExt37(a.sp); if (X) rr = Math.min(0.9, Math.max(X.hx, X.hz) * 0.8); } catch (e) {}
+    let y = y0; for (const dz of [rr, -rr]) { const c = F.cellOf(a.x, a.z + dz); if (F.RMP.has(c[1] * R.G30.W + c[0])) y = Math.max(y, floorY(R, a.x, a.z + dz)); } return y; };
   const sepOK = (R, a, x, zl, useT) => (R.acts || []).every(b => b === a || b === a.pt || Math.hypot((useT ? b.tx : b.x) - x, (useT ? b.tz : b.z) - zl) >= 0.45 + ((a.H || 1.6) + (b.H || 1.6)) * 0.22);   /* ほかの子と重ならない */
   const fitsM = (R, a, x, zl) => { if (Math.abs(x) < 1.8 && (zl > R.ZS - 2 || zl < R.ZE + 2)) return false;   /* 出入口のトンネルには入らない（通り道をふさいで進めなかった） */ const G = R.G; if (!G) return floorOK(R, x, zl); return gFree(G, x, zl, Math.max(0.3, (a.H || 1.6) * 0.3), (a.H || 1.6) * 0.9 + (DHOV25[a.sp] ? 0.9 : 0)); };
   const floorOK = (R, x, zl, me) => { if (R.G) return gFree(R.G, x, zl, me ? 0.4 : 0.5, me ? P.eye + 0.2 : 1.5); return false;   /* 壁の手前で止まる（顔が壁にくっついて茶色一色になった） */ const sd = shapeSd25(R.SH, x / SW25[0], -zl / SW25[1]); return sd < -0.2 && (!R.OBS.some(([ox, oz, or]) => Math.hypot(x - ox, -zl - oz) < or + 0.55)); };   /* 部屋の形の前後は、主が進む向きと逆（門が手前・玉座が奥） */   /* 主は真ん中の道（入口→奥の坑道）なら柵もまたいで通れる */
@@ -14897,7 +14902,7 @@ function fpOpen30(){
       const t = OVH.yt30 || 0, c = OVH.yo30 || 0; OVH.yo30 = c + Math.max(-0.03, Math.min(0.03, t - c)); return by + OVH.yo30; } catch (e) { return by; } };
   const FF30 = now => { try { const on = typeof N !== "undefined" && N && !N.done && !N.scout && RTON30 && !window.__eng30 && now - (NW30 && NW30.rtAny || 0) > 1200 && !(N.rtL30t && performance.now() - N.rtL30t < 1500) && N.heroes.some(h => h.st === "in" || h.walk != null);
       const el = document.getElementById("ff30"); if (on && !el) { const d = document.createElement("div"); d.id = "ff30"; d.textContent = "⏩ 早送り中"; d.style.cssText = "position:fixed;left:50%;top:calc(46px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:60;background:rgba(20,12,8,.8);color:#ffe9b0;font:700 12px system-ui;padding:3px 10px;border-radius:9px;pointer-events:none"; document.body.appendChild(d); } else if (!on && el) el.remove(); return on; } catch (e) { return false; } };
-  const LOD30 = (fps, now) => { if (window.__nolod30) return; const L = window.__lod30 || (window.__lod30 = { lv: 0, lo: 0, hi: 0, t: now }); const dt = Math.min(0.2, (now - L.t) / 1000); L.t = now; if (!isFinite(fps)) return;
+  const LOD30 = (fps, now) => { if (window.__lod43 && window.__lod43.on()) { window.__lod43.tick(fps, now); return; }   /* LOD_ON43：重さで絵を切りかえない（lod43 が重さを数えるだけ。描き方は夜の始めに決めたまま） */ if (window.__nolod30) return; const L = window.__lod30 || (window.__lod30 = { lv: 0, lo: 0, hi: 0, t: now }); const dt = Math.min(0.2, (now - L.t) / 1000); L.t = now; if (!isFinite(fps)) return;
     if (fps < 26) { L.lo += dt; L.hi = 0; } else if (fps > 45) { L.hi += dt; L.lo = 0; } else { L.lo = Math.max(0, L.lo - dt); L.hi = Math.max(0, L.hi - dt); }
     if (L.lo > 4 && L.lv < 3) { L.lv++; L.lo = 0; } else if (L.hi > 8 && L.lv > 0) { L.lv--; L.hi = 0; }
     window.__R2 = L.lv >= 3 ? 0 : 2; };
@@ -14972,8 +14977,8 @@ function fpOpen30(){
     for (let i = Math.max(0, curRoom - 1); i <= Math.min(n - 1, curRoom + 1); i++) { loadRoom(rooms[i]); stepActs(rooms[i], dt); } nightSync(dt, now); try { sep30(dt); } catch (e) {}
     if (msg.isConnected && R0.mb) msg.remove(); if (R0.err) msg.textContent = R0.err;
     if (window.__nodraw30) return;   /* 検査用：絵を描かずに中身だけ回す（sim30） */
-    if (ft.length >= 20) { const fps = ft.length / ft.reduce((x, y) => x + y, 0); FPQ.t += dt; if (FPQ.t > 1.5) { FPQ.t = 0; if (fps < 26 && FPQ.q > 0.5) FPQ.q = Math.max(0.5, FPQ.q - 0.15); else if (fps > 50 && FPQ.q < 1) FPQ.q = Math.min(1, FPQ.q + 0.1); } }   /* 重い端末では自動で解像度を下げる（なめらかさを優先） */
-    const dpr = Math.min(2, window.devicePixelRatio || 1) * FPQ.q, r = { width: cv.clientWidth, height: cv.clientHeight }; W = Math.round(r.width * dpr); H = Math.round(r.height * dpr); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    if (ft.length >= 20) { const fps = ft.length / ft.reduce((x, y) => x + y, 0); if (window.__lod43 && window.__lod43.on()) window.__lod43.fpq(FPQ, fps, dt); else { FPQ.t += dt; if (FPQ.t > 1.5) { FPQ.t = 0; if (fps < 26 && FPQ.q > 0.5) FPQ.q = Math.max(0.5, FPQ.q - 0.15); else if (fps > 50 && FPQ.q < 1) FPQ.q = Math.min(1, FPQ.q + 0.1); } } }   /* 重い端末では自動で解像度を下げる（なめらかさを優先）。LOD_ON43 のときは lod43.fpq：小さいきざみでゆっくり（夜の途中で目立たないように） */
+    const dpr = Math.min(window.__lod43 && window.__lod43.on() ? window.__lod43.dprMax() : 2, window.devicePixelRatio || 1) * FPQ.q   /* LOD_ON43：スマホ（指で触る端末）は 1.5 まで（iPhone は 2 で描いていた。文字・ボタンの HTML はくっきりのまま） */, r = { width: cv.clientWidth, height: cv.clientHeight }; W = Math.round(r.width * dpr); H = Math.round(r.height * dpr); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
     gl.viewport(0, 0, W, H); gl.clearColor(...(window.__ovh30 ? [0.2, 0.16, 0.135] : [0.17, 0.135, 0.13]), 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     P.walk = (P.walk || 0) + ((mv.x || mv.y) ? Math.hypot(mv.x, mv.y) * dt * 8 : 0); const bob = (mv.x || mv.y) ? Math.sin(P.walk * 1.9) * 0.07 : 0; EYE = [P.x, P.y + P.eye + bob + SHK * Math.sin(now / 1000 * 47), P.z]; SHK *= Math.pow(0.02, dt); const dir = [Math.sin(P.yaw) * Math.cos(P.pit), Math.sin(P.pit), -Math.cos(P.yaw) * Math.cos(P.pit)];
     const OVH = window.__ovh30; let TGT = [EYE[0] + dir[0], EYE[1] + dir[1], EYE[2] + dir[2]]; TGT0 = TGT; if (OVH) { const by = OVH.yaw != null ? OVH.yaw : P.yaw, back0 = OVH.back || 7.5, up0 = OVH.up || 11; let tq = (NW30 && NW30.tgt) || [P.x, P.y, P.z]; if (OVH.free && OVH.t) tq = OVH.t; const ZM = OVH.free ? (OVH.z || 1) : 1, CLS = OVH.free && rooms[OVH.li ?? curRoom] && rooms[OVH.li ?? curRoom].classic;   /* 主の間は上から見下ろし気味に（手前の子が大きく映って見えなかった） */ if (OVH.fix && typeof N !== "undefined" && N) { const hh = N.heroes.find(h => h.st === "in" || h.st === "hold30"), li = hh ? hh.pos : (OVH._li || 0); OVH._li = li; const R0 = rooms[li]; if (R0) { const G0 = g30(S, li); tq = [0, R0.Y, R0.Z - (G0.H - 1) / 2 * L30.CS]; } }   /* 動画用：層ぜんたいを真上から、動かさずに見る */ TGT = [tq[0], tq[1] + 0.8, tq[2]]; const by2 = camYaw30(by, tq, now, OVH); { const by = by2; const st30 = OVH.free && !CLS ? 1 : 0, back = back0 * ZM * (CLS ? 0.55 : st30 ? 0.78 : 1), up = up0 * ZM * (CLS ? 1.45 : st30 ? 1.18 : 1);   /* 夜は少し真上寄りから（手前の岩が画面にかぶっていた） */ EYE = [tq[0] - Math.sin(by) * back, tq[1] + up, tq[2] + Math.cos(by) * back]; } if (ROOMS_ON36 && OVH.free) EYE = camAvoid36(EYE, TGT, dt, OVH); }   /* 俯瞰：天井と壁の上を切って、上から見下ろす */
@@ -14998,7 +15003,7 @@ function fpOpen30(){
     // 足もとの影（ドット絵が浮いて見えた）
     gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.uniform1f(PB.U("AM"), 1); gl.uniform1f(PB.U("FL"), 0); gl.uniform4f(PB.U("UR"), 0, 0, 1, 1); gl.uniform1f(PB.U("LB"), 1);
     gl.activeTexture(gl.TEXTURE0); gl.uniform1f(PB.U("OL"), 0); gl.bindTexture(gl.TEXTURE_2D, texOf(SHADOW)); gl.uniform1i(PB.U("tx"), 0); gl.uniform3f(PB.U("UPV"), 0, 0, 1); gl.uniform3f(PB.U("R"), 1, 0, 0);
-    for (let i = Math.max(0, curRoom - 1); i <= Math.min(n - 1, curRoom + 1); i++) { const R = rooms[i]; (R.acts || []).forEach(a => { const ss = Math.max(1, (a.H || 1.6) * 0.42) * (DHOV25[a.sp] ? 0.7 : 1);   /* 飛ぶ子にも床に影（宙に立っているように見えた） */ gl.uniform3f(PB.U("C"), a.x, R.Y + floorY(R, a.x, a.z) + 0.05, R.Z + a.z); gl.uniform4f(PB.U("Q"), -0.9 * ss, -0.5 * ss, 1.8 * ss, 1.0 * ss); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }); }
+    for (let i = Math.max(0, curRoom - 1); i <= Math.min(n - 1, curRoom + 1); i++) { const R = rooms[i]; (R.acts || []).forEach(a => { if (window.__lod43 && window.__lod43.on()) { const s43 = toScr(a.x, R.Y, R.Z + a.z), m43 = 60 + (a.H || 2) * VH() / Math.max(1, s43 ? s43[2] : 1); if (s43 ? (s43[0] < -m43 || s43[0] > VW() + m43 || s43[1] < -m43 || s43[1] > VH() + m43) : Math.hypot(a.x - EYE[0], R.Z + a.z - EYE[2]) > (a.H || 2) + 3) return; }   /* LOD_ON43：画面の外の子の影は描かない */ const ss = Math.max(1, (a.H || 1.6) * 0.42) * (DHOV25[a.sp] ? 0.7 : 1);   /* 飛ぶ子にも床に影（宙に立っているように見えた） */ gl.uniform3f(PB.U("C"), a.x, R.Y + floorY(R, a.x, a.z) + 0.05, R.Z + a.z); gl.uniform4f(PB.U("Q"), -0.9 * ss, -0.5 * ss, 1.8 * ss, 1.0 * ss); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }); }
     if (window.__labGob) try { window.__labGob({ gl, PB, PM, texOf, SHADOW, EYE, P, now, R: rooms[0], floorY, gFree, Rr, VP }); } catch (e) { window.__labErr = String(e && e.stack || e); }
     /* 通路の罠：床の絵（毒はゆらゆら光る） */
     for (let i = Math.max(0, curRoom - 1); i <= Math.min(n - 1, curRoom + 1); i++) (rooms[i].traps || []).forEach(tp => { const tx = TRT[tp.k]; if (!tx) return; const d = Math.hypot(tp.x - P.x, tp.z - P.z), sz = tp.k === "pit" ? 3.4 : tp.k === "net" ? 2.6 : 3.0;
@@ -15013,7 +15018,7 @@ function fpOpen30(){
       if (tp.k === "spike") { gl.uniform3f(PB.U("C"), tp.x, tp.y, tp.z); gl.uniform4f(PB.U("Q"), -1.3, 0, 2.6, 0.55 + 0.15 * tp.lv); }
       else { gl.uniform3f(PB.U("C"), tp.x, tp.y, tp.z); gl.uniform4f(PB.U("Q"), -1.4, 1.1, 2.8, 2.2); }
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); });
-    if (window.__labBakeStep) try { window.__labBakeStep({ gl, PB, PM, budget: 8 }); } catch (e) { window.__labErr = "bake " + e; }   /* 重いとき用の「3Dから焼いた絵」を、1コマ8msまで少しずつ焼く（lab3d30。エージェントO） */
+    if (window.__labBakeStep) try { window.__labBakeStep(window.__ld43miss ? (window.__ld43miss = 0, { gl, PB, PM, budget: 120, rows: 40 }) : { gl, PB, PM, budget: 8 }); }   /* LOD_ON43 の「軽い（2D）」で、前のコマに焼けていない子がいたら、このコマで急いで焼く（その子が出てくる最初の一瞬だけ） */ catch (e) { window.__labErr = "bake " + e; }   /* 重いとき用の「3Dから焼いた絵」を、1コマ8msまで少しずつ焼く（lab3d30。エージェントO） */
     const SEE37 = see37(EYE, TGT0, now) || near38(EYE, now); SEEP37 = 0;   /* SEE_ON37：薄くする大きい子があれば、魔物を2回に分けて描く（下の drawActs37 を2回呼ぶ） */
     const drawActs37 = () => { for (let i = Math.max(0, curRoom - 1); i <= Math.min(n - 1, curRoom + 1); i++) { const R = rooms[i];
       if (!window.__labNoSign && SEEP37 !== 1) { const d = Math.hypot(R.sx - P.x, R.Z + R.sz - P.z); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texOf(R.sign)); gl.uniform1i(PB.U("tx"), 0); gl.uniform1f(PB.U("FL"), 0); gl.uniform4f(PB.U("UR"), 0, 0, 1, 1); gl.uniform1f(PB.U("LB"), 0.55 + 0.6 * Math.exp(-d / 6));
@@ -15031,7 +15036,7 @@ function fpOpen30(){
         if (a.mode === "mine" && a.rk && !a.rkSet && !o.bip && a.mult) { a.rkSet = 1; const [cx, cz, hw, hz] = a.rk, dx = a.x - cx, dz = a.z - cz, e = Math.hypot(dx / hw, dz / hz) || 1, L = Math.hypot(dx, dz) || 1, off = 0.35 + (a.H || 1) * 0.25; a.x = cx + dx / e * 1.25 + dx / L * off; a.z = cz + dz / e * 1.25 + dz / L * off; a.look = [cx, cz]; }   /* 手のない子も岩のそばへ */
         if (a.mode === "duel" && a.pt) a.look = [a.pt.x, a.pt.z];
         if (a.look && !a.walking && a.mode !== "idle") a.r = Math.atan2(a.look[0] - a.x, a.look[1] - a.z);   /* 仕事の相手の方を向く（13方向の絵で正しく見えるように） */
-        const gy = floorY(R, a.x, a.z); const wx = a.x, wz = R.Z + a.z, WS = dwalk25(a.sp, a.evo), view = Math.atan2(EYE[0] - wx, EYE[2] - wz); let rel = ((a.r - view) % 6.2832 + 9.4248) % 6.2832 - 3.1416;
+        const gy = footY36(R, a); const wx = a.x, wz = R.Z + a.z, WS = dwalk25(a.sp, a.evo), view = Math.atan2(EYE[0] - wx, EYE[2] - wz); let rel = ((a.r - view) % 6.2832 + 9.4248) % 6.2832 - 3.1416;
         const ai = Math.min(12, Math.round(Math.abs(rel) / Math.PI * 12)), flip = rel < 0 && ai > 0 && ai < 12, ppu = o.ppu || 36; let im, cx, cy, cw, ch, hs, foot, ox = 0, oy = 0, bob = 0;
         /* 仕事中の子：横向きの「掘る」「打ちこむ」「寝る」コマ。向きは相手（岩・台）が画面の右か左かで決める */
         const T = now / 1000 + a.ph, lx = a.look ? a.look[0] : a.x + Math.sin(a.r), lz = a.look ? a.look[1] : a.z + Math.cos(a.r), s1 = toScr(a.x, R.Y + 0.8, R.Z + a.z), s2 = toScr(lx, R.Y + 0.8, R.Z + lz), side = s1 && s2 ? s2[0] < s1[0] : (lx - a.x) * Rr[0] + (lz - a.z) * Rr[2] < 0;   /* 相手が画面の左なら左を向く（真正面・真うしろのときに向きをまちがえた） */
@@ -15056,8 +15061,12 @@ function fpOpen30(){
         if (a.kb) { const t = (now - a.kb.t0) / 420; if (t < 1) { const f = Math.sin(Math.min(1, t * 2.2) * Math.PI / 2) * (1 - t * 0.7); jx += a.kb.dx * f * a.kb.k; jz += a.kb.dz * f * a.kb.k; bob += a.kb.k > 1 ? 0.9 * Math.sin(t * Math.PI) : 0.12 * Math.sin(t * Math.PI); } else a.kb = null; }   /* 受ける側はふっとぶ */
         if (a.pit30) { const q = (now - a.pit30) / 1300; if (q >= 0 && q < 1) bob -= 1.3 * Math.sin(Math.min(1, q * 1.7) * Math.PI / 2) * (q < 0.6 ? 1 : (1 - q) / 0.4); else a.pit30 = 0; }   /* 落とし穴：沈んで、はい上がる */
         if (a.dis30) { const q = (now - a.dis30) / 1200; if (q >= 0 && q < 1) bob -= 0.35 * Math.sin(q * Math.PI); else a.dis30 = 0; }   /* 罠を外す：しゃがむ */
-        if (window.__labMonDraw && !window.__no3d30 && (!window.__lod30 || window.__lod30.lv < 2) && !(window.__lod30 && window.__lod30.lv === 1 && Math.hypot(wx - EYE[0], wz - EYE[2]) > 10)) { let done = false; if (a.m && !a.hero && !a.lord && a.ref !== a.m && a.m.sp) { a.ref = a.m; try { if (typeof wp30 === "function") wp30(a.m); } catch (e) {} }   /* 1匹ずつの武器の型と段（a.ref.wp30）を3Dに渡す。まだ武器のない子・使えない武器の子（前のセーブで剣の魔王）はここで決め直す */ try { done = window.__labMonDraw({ gl, PB, PM, EYE, VP, a, R, X: wx + jx, Y: R.Y + gy + (a.y || 0) + bob, Z: wz + jz, now, see: SEEP37 === 1 ? a.see37 : 0 }); } catch (e) { window.__labErr = "mon " + e; } if (done && window.__labBakeWant && ((typeof N !== "undefined" && N && !N.scout) || (window.__lod30 && window.__lod30.lv >= 1))) window.__labBakeWant({ gl, a, EYE, X: wx + jx, Y: R.Y + gy + (a.y || 0) + bob, Z: wz + jz }); if (done) return; }
-        else if (window.__labBakeDraw && !window.__no3d30) { if (a.m && !a.hero && !a.lord && a.ref !== a.m && a.m.sp) { a.ref = a.m; try { if (typeof wp30 === "function") wp30(a.m); } catch (e) {} } let ok = false; try { ok = window.__labBakeDraw({ gl, PB, EYE, Rr, a, X: wx + jx, Y: R.Y + gy + (a.y || 0) + bob, Z: wz + jz, LB: a.fl && now < a.fl ? 3.4 : 1, see: SEEP37 === 1 ? a.see37 : 0 }); } catch (e) { window.__labErr = "bake " + e; } if (ok) return; }   /* 重くて2Dにするとき（LOD）は、3Dから焼いた絵で描く。焼けるまでは下の前の2Dの絵（本人 11/29「魔物も3Dから焼いた絵に」。エージェントO） */   /* 3Dの形がある種族は3Dで描く（lab3d30：企画チャットの試し場から取りこみ） */
+        /* LOD_ON43（エージェントLD 11/30。本人「戦闘中とかに絵が切り替わるの嫌すぎる」）：描き方は lod43 が決める（夜の始めに決めたまま夜明けまで・昼も途中で変えない）。
+           "3d"＝3D／"bake"＝焼いた絵／"old"＝前の2Dの絵（3Dの形がない種族・キャラ3D OFF）／"hide"＝3Dの形を読みこみ中（前の2Dを一瞬出すと入れかわって見えるので、描かずに待つ）。null は前の動き（LOD30） */
+        const md43 = window.__lod43 && window.__lod43.on() ? window.__lod43.pick(a) : null, see43 = window.__ld43see || (() => {}); if (md43 === "hide") { see43(a, "hide"); return; }
+        if (md43 && !a.lord) { const s43 = toScr(wx, R.Y + gy + (a.H || 2) * 0.5, wz), m43 = 80 + (a.H || 2) * VH() / Math.max(1, s43 ? s43[2] : 1); if (s43 ? (s43[0] < -m43 || s43[0] > VW() + m43 || s43[1] < -m43 || s43[1] > VH() + m43) : Math.hypot(wx - EYE[0], wz - EYE[2]) > (a.H || 2) + 3) { if (window.__ld43st) window.__ld43st.cull = (window.__ld43st.cull || 0) + 1; return; } }   /* LOD_ON43：画面の外の子は描かない（体の大きさぶん余裕を見る。見えている絵は変わらない） */
+        if (window.__labMonDraw && !window.__no3d30 && (md43 ? md43 === "3d" : ((!window.__lod30 || window.__lod30.lv < 2) && !(window.__lod30 && window.__lod30.lv === 1 && Math.hypot(wx - EYE[0], wz - EYE[2]) > 10)))) { let done = false; if (a.m && !a.hero && !a.lord && a.ref !== a.m && a.m.sp) { a.ref = a.m; try { if (typeof wp30 === "function") wp30(a.m); } catch (e) {} }   /* 1匹ずつの武器の型と段（a.ref.wp30）を3Dに渡す。まだ武器のない子・使えない武器の子（前のセーブで剣の魔王）はここで決め直す */ try { done = window.__labMonDraw({ gl, PB, PM, EYE, VP, a, R, X: wx + jx, Y: R.Y + gy + (a.y || 0) + bob, Z: wz + jz, now, see: SEEP37 === 1 ? a.see37 : 0 }); } catch (e) { window.__labErr = "mon " + e; } if (done && !md43 && window.__labBakeWant && ((typeof N !== "undefined" && N && !N.scout) || (window.__lod30 && window.__lod30.lv >= 1))) window.__labBakeWant({ gl, a, EYE, X: wx + jx, Y: R.Y + gy + (a.y || 0) + bob, Z: wz + jz }); if (done) { see43(a, "3d"); return; } if (md43) { see43(a, "hide"); return; } }   /* LOD_ON43：3Dのままなので、先に焼いておく（1コマ8ms）のはやめる＝軽くなる */
+        else if (window.__labBakeDraw && !window.__no3d30 && (!md43 || md43 === "bake")) { if (a.m && !a.hero && !a.lord && a.ref !== a.m && a.m.sp) { a.ref = a.m; try { if (typeof wp30 === "function") wp30(a.m); } catch (e) {} } let ok = false; try { ok = window.__labBakeDraw({ gl, PB, EYE, Rr, a, X: wx + jx, Y: R.Y + gy + (a.y || 0) + bob, Z: wz + jz, LB: a.fl && now < a.fl ? 3.4 : 1, see: SEEP37 === 1 ? a.see37 : 0 }); } catch (e) { window.__labErr = "bake " + e; } if (ok) { if (md43) window.__lod43.bakeOk(a); see43(a, "bake"); return; } if (md43) { window.__lod43.bakeMiss(a, now); see43(a, "hide"); window.__ld43miss = 1; return; } } see43(a, "old");   /* LOD_ON43 の「軽い（2D）」で まだ焼けていない子は、前の2Dを出さずに待つ（次のコマで急いで焼く） */   /* 重くて2Dにするとき（LOD）は、3Dから焼いた絵で描く。焼けるまでは下の前の2Dの絵（本人 11/29「魔物も3Dから焼いた絵に」。エージェントO） */   /* 3Dの形がある種族は3Dで描く（lab3d30：企画チャットの試し場から取りこみ） */
         const br = a.walking || jobF ? 1 : 1 + 0.018 * Math.sin(now / 1000 * 2.3 + a.ph), k = (a.mult || 1) / ppu, w = cw / hs, h = ch / hs, x0 = fl2 ? 64 - ox - w : ox - 64, d = Math.hypot(wx - P.x, wz - P.z);
         gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texOf(im)); gl.uniform1i(PB.U("tx"), 0); gl.uniform1f(PB.U("OL"), im.__lin ? 1 : 0); gl.uniform2f(PB.U("TS"), 1 / im.width, 1 / im.height); gl.uniform1f(PB.U("FL"), fl2 ? 1 : 0); gl.uniform4f(PB.U("UR"), cx / im.width, cy / im.height, cw / im.width, ch / im.height); gl.uniform1f(PB.U("LB"), a.fl && now < a.fl ? 3.4 : 0.5 + 0.7 * Math.exp(-d / 7));
         gl.uniform3f(PB.U("C"), wx + jx, R.Y + gy + (a.y || 0) + (DHOV25[a.sp] ? 0.8 + 0.14 * Math.sin(now / 1000 * 2.6 + (a.ph || 0) * 7) : 0) + bob, wz + jz); { const vk = window.__ovh30 && window.__ovh30.big && !a.lord ? window.__ovh30.big : 1; gl.uniform4f(PB.U("Q"), x0 * k * vk, (foot - (oy + h)) * k * br * vk, w * k * vk, h * k * br * vk);
@@ -15076,7 +15085,7 @@ function fpOpen30(){
     { const R = rooms[curRoom], fx = Math.sin(P.yaw), fz = -Math.cos(P.yaw); let best = null; (R.acts || []).forEach(a => { if (!a.m || a.hero || a.hide || a.lord) return; const dx = a.x - P.x, dz = R.Z + a.z - P.z, d = Math.hypot(dx, dz); if (d < 5.5 + (a.H || 0) * 0.6 && (dx * fx + dz * fz) / (d || 1) > 0.3 && (!best || d < best.d)) best = { a, d }; });
       const tb = wrap.querySelector(".f26talk"); if (best && menu.hidden) { tb.hidden = false; if (tb.dataset.id != best.a.m.id) { tb.dataset.id = best.a.m.id; tb.textContent = `💬 ${best.a.m.nick || ""}に話しかける`; tb.onclick = () => monMenu(best.a, R, VW() / 2, VH() * 0.55); } } else tb.hidden = true; }
     // 名前の札（近くの子）。画面の外にいる子は、端に矢印
-    { const lc = wrap.querySelector(".f26lab"), dp = Math.min(2, window.devicePixelRatio || 1); if (lc.width !== Math.round(VW() * dp)) { lc.width = Math.round(VW() * dp); lc.height = Math.round(VH() * dp); } const g = lc.getContext("2d"); g.setTransform(dp, 0, 0, dp, 0, 0); g.clearRect(0, 0, VW(), VH()); g.textAlign = "center"; g.font = "bold 12px system-ui,sans-serif"; const DOORS = window.__fpDoor26 = [], LBL = [], lfree = (x, y, w, h) => !LBL.some(r => x < r[0] + r[2] && x + w > r[0] && y < r[1] + r[3] && y + h > r[1]);   /* 名札どうしが重ならないように */
+    { const lc = wrap.querySelector(".f26lab"), on43 = window.__lod43 && window.__lod43.on(), dp = Math.min(on43 ? window.__lod43.dprMax() : 2, window.devicePixelRatio || 1); if (lc.width !== Math.round(VW() * dp)) { lc.width = Math.round(VW() * dp); lc.height = Math.round(VH() * dp); } const g = lc.getContext("2d"); g.setTransform(dp, 0, 0, dp, 0, 0); if (!on43 || window.__lod43.labDirty(lc, g)) g.clearRect(0, 0, VW(), VH());   /* LOD_ON43：前のコマに何も描いていなければ消さない（夜の文字すくなめで何も無いコマは、板に触らない＝画面へ送り直さない） */ g.textAlign = "center"; g.font = "bold 12px system-ui,sans-serif"; const DOORS = window.__fpDoor26 = [], LBL = [], lfree = (x, y, w, h) => !LBL.some(r => x < r[0] + r[2] && x + w > r[0] && y < r[1] + r[3] && y + h > r[1]);   /* 名札どうしが重ならないように */
       UIFIX37 = window.__uifix37 != null ? !!window.__uifix37 : UIFIX37_; UIFIX38 = window.__uifix38 != null ? !!window.__uifix38 : UIFIX38_; const TOPR = UIFIX37 ? topR37(lc, now) : []; TOPR.forEach(r => LBL.push(r));   /* UIFIX37：上の帯（残り・早送り中）も「ふさがっている所」に入れて、名札がかぶらないように */
       const R = rooms[curRoom], CL39 = wrap.classList.contains("cl39");   /* CLEAN39：夜の文字すくなめ */
       if (CL39 && !TAP39.done && now - TAP39.t < 2000) { TAP39.done = 1; let bt = null, bd = 44; (R.acts || []).forEach(a => { if (!a.m || a.hide || (a.al30 ?? 1) <= 0) return; const s = toScr(a.x, R.Y + (a.y || 0) + (a.H || 2) * 0.6, R.Z + a.z); if (!s) return; const d = Math.hypot(s[0] - TAP39.x, s[1] - TAP39.y); if (d < bd) { bd = d; bt = a; } }); if (bt) bt.tap39 = now; }   /* タップした所にいちばん近い子（44px以内）の名札を2秒出す */
@@ -15110,7 +15119,7 @@ function fpOpen30(){
       /* 気づいた子の頭に ♪（1.6秒） */
       (R.acts || []).forEach(a => { if (!a.nt || !a.m) return; const t = (performance.now() - a.nt) / 1600; if (t > 1) return; const wx = a.x, wz = R.Z + a.z; if (!los(wx, wz)) return; const s = toScr(wx, R.Y + (a.y || 0) + (a.H || 2) + 0.2, wz); if (!s) return; g.save(); g.globalAlpha = Math.min(1, (1 - t) * 3); g.font = "bold 20px system-ui"; g.fillStyle = "#ffd98a"; g.strokeStyle = "rgba(40,20,10,.8)"; g.lineWidth = 3; const yy = s[1] - 18 - Math.sin(Math.min(1, t * 4) * Math.PI) * 10; g.strokeText("♪", s[0] + 12, yy); g.fillText("♪", s[0] + 12, yy); g.restore(); });
       /* 宙をただようほこり（明かりのまわりで光る）。部屋の空気が見えるように */
-      { if (!window.__fpDust26) window.__fpDust26 = Array.from({ length: 46 }, () => ({ x: 0, y: 0, z: 0, p: Math.random() * 9, dead: 1 })); const T = now / 1000;
+      if (!(CL39 && on43)) /* LOD_ON43：夜の文字すくなめ（夜のあいだずっと）では、ほこりも描かない（夜の始めから夜明けまで同じ） */ { if (!window.__fpDust26) window.__fpDust26 = Array.from({ length: 46 }, () => ({ x: 0, y: 0, z: 0, p: Math.random() * 9, dead: 1 })); const T = now / 1000;
         g.save(); window.__fpDust26.forEach(q => { if (q.dead || Math.hypot(q.x - P.x, q.z - P.z) > 9) { const an = Math.random() * 6.28, r = 1.5 + Math.random() * 7; q.x = P.x + Math.cos(an) * r; q.z = P.z + Math.sin(an) * r; q.y = P.y + 0.4 + Math.random() * 3.4; q.dead = 0; }
           q.x += Math.sin(T * 0.3 + q.p) * 0.004; q.y += Math.sin(T * 0.21 + q.p * 2) * 0.002 - 0.0008; q.z += Math.cos(T * 0.27 + q.p) * 0.004; if (q.y < P.y + 0.1) q.dead = 1;
           let lt = 0; TORCH.forEach(t => { const d2 = (t[0] - q.x) ** 2 + (t[1] - q.y) ** 2 + (t[2] - q.z) ** 2; if (d2 < 30) lt = Math.max(lt, 1 - d2 / 30); }); const s = toScr(q.x, q.y, q.z); if (!s) return; const dd = Math.hypot(q.x - EYE[0], q.y - EYE[1], q.z - EYE[2]);
@@ -18932,12 +18941,15 @@ const pf=W?1-0.1*e:S?(k<0.3?0.9+0.32*(k/0.3):1.22-0.22*Math.min(1,(k-0.3)/0.45))
   if(E.di>=BKD){E.done++;E.dm=null;if(E.done>=BKR)E.ok=1;}};
  window.__labBakeStep=o=>{const gl=o.gl;glKeep30(gl);if(!BK30.q.length||window.__labBakeOff)return;const t0=bkNow(),bud=o.budget||8;let n=0;
   /* gl.getParameter（GPU を待たせる）は使わない：戻す画面の大きさは描く面の大きさ。clearColor は fp30 が毎コマのはじめに決め直す */
-  try{while(BK30.q.length&&n<3){const E=BK30.q[0];if(E.gl!==gl){BK30.q.shift();continue;}const s=bkNow(),fresh=!E.tex,nd=E.di===0?1:0,kk=E.k||2;bkRow(o,E);const d=bkNow()-s;BK30.st.n++;BK30.st.ms+=d;BK30.st.max=Math.max(BK30.st.max,d);if(d>50){BK30.st.over=(BK30.st.over||0)+1;const L=BK30.st.slow||(BK30.st.slow=[]);if(L.length<30)L.push([E.key,Math.round(d),fresh?"new":nd?"pose":"dir",kk]);}
+  try{while(BK30.q.length&&n<(o.rows||3)){const E=BK30.q[0];   /* o.rows：1コマに焼く回の上限（LOD_ON43 の「軽い（2D）」で、まだ焼けていない子がいるときだけ多くする。lod43） */if(E.gl!==gl){BK30.q.shift();continue;}const s=bkNow(),fresh=!E.tex,nd=E.di===0?1:0,kk=E.k||2;bkRow(o,E);const d=bkNow()-s;BK30.st.n++;BK30.st.ms+=d;BK30.st.max=Math.max(BK30.st.max,d);if(d>50){BK30.st.over=(BK30.st.over||0)+1;const L=BK30.st.slow||(BK30.st.slow=[]);if(L.length<30)L.push([E.key,Math.round(d),fresh?"new":nd?"pose":"dir",kk]);}
     if(E.ok||E.bad)BK30.q.shift();n++;if(bkNow()-t0>bud)break;}}
   catch(e){window.__labErr="bake "+e;const E=BK30.q.shift();if(E)E.bad=1;}
   finally{gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.disable(gl.SCISSOR_TEST);gl.viewport(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight);}};
+ window.__lab3dSt=s0=>{const sp=baseSp(s0),M=MS[sp]||loadMon(sp);return M.ok?"ok":M.bad?"bad":"load";};   /* LOD_ON43：その種族の3Dの形が「ok（描ける）・load（読みこみ中）・bad（ない）」か。読みこみ中は前の2Dの絵を出さずに待つ（lod43） */
  window.__labBakeWant=q=>{if(window.__labBakeOff)return;try{bkGet(q.a,q.EYE,q.X,q.Y,q.Z,q.gl);}catch(e){}};   /* 3Dで描いている間に、先に焼いておく（重くなって2Dに切りかわったとき、もう焼けているように） */
- window.__labBakeDraw=q=>{if(window.__labBakeOff)return false;const {gl,PB,EYE,Rr,a,X,Y,Z}=q;glKeep30(gl);let E=null;try{E=bkGet(a,EYE,X,Y,Z,gl);}catch(e){}if(!E||!E.ok||E.bad||!E.tex)return false;
+ window.__labBakeDraw=q=>{if(window.__labBakeOff)return false;const {gl,PB,EYE,Rr,a,X,Y,Z}=q;glKeep30(gl);let E=null;try{E=bkGet(a,EYE,X,Y,Z,gl);}catch(e){}
+  if(E&&(!E.ok||E.bad||!E.tex)&&window.__ld43alt){const pre=E.key.slice(0,E.key.lastIndexOf("|")+1);let E2=null;BK30.m.forEach(x=>{if(x!==E&&x.ok&&!x.bad&&x.tex&&x.key.startsWith(pre)&&(!E2||Math.abs(x.eb-E.eb)<Math.abs(E2.eb-E.eb)))E2=x;});if(E2){E2.use=++BK30.use;E2.sc=E.sc;E=E2;}}   /* LOD_ON43（エージェントLD 11/30）：見下ろす角度が変わって新しい絵を焼いている間は、同じ子の別の角度の焼いた絵で描きつづける（前は焼けるまで前の2Dの絵に入れかわっていた） */
+  if(!E||!E.ok||E.bad||!E.tex)return false;
   const view=Math.atan2(EYE[0]-X,EYE[2]-Z),i=((Math.round(((a.r||0)-view)/(2*Math.PI/BKD))%BKD)+BKD)%BKD,cy=E.cyc,row=a.walking&&!a.bst?1+Math.floor((((a.dist||0)%cy+cy)%cy)/cy*4)%4:0;
   const el=E.eb*Math.PI/12,fx=X-EYE[0],fz=Z-EYE[2],fl=Math.hypot(fx,fz)||1,ce=Math.cos(el),se=Math.sin(el),F=E.F*E.sc,c=E.cell;
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,E.tex);gl.uniform1i(PB.U("tx"),0);gl.uniform1f(PB.U("OL"),0);gl.uniform1f(PB.U("AM"),0);gl.uniform1f(PB.U("DK"),0);gl.uniform1f(PB.U("FL"),0);
@@ -19108,11 +19120,16 @@ body.pan30 .fg38{left:auto;right:calc(max(10px,env(safe-area-inset-right)) + 4px
   function greet() { try { const F = window.__fp26, L = lordIdx(S), R = F.rooms[L], la = (R.acts || []).find(a => a.lord); if (!la || G38) return;
     const R0 = F.rooms.find(r => r.i !== L && (r.acts || []).some(a => a.m && !a.lord && !a.hero)); if (!R0) return;
     const a = R0.acts.find(a => a.m && !a.lord && !a.hero && a.mode !== "sleep") || R0.acts.find(a => a.m && !a.lord && !a.hero); if (!a) return;
-    const z = la.z + 9, keep = { x: a.x, z: a.z, hx: a.hx, hz: a.hz, tx: a.tx, tz: a.tz, stay: a.stay, mode: a.mode, look: a.look, fixd: a.fixd };
+    /* GR 11/30：坂・壇の上でなく、壇の前の下の平らな床に立たせる（前後1.5mが同じ高さの所。主の間の形が変わって la.z+9 が坂にかかっても） */
+    const fh = (zz) => { try { return R.F && R.F.fh ? R.F.fh(la.x, zz) : 0; } catch (e) { return 0; } }, flat = zz => { const h = fh(zz); return Math.abs(fh(zz - 1.5) - h) < 0.01 && Math.abs(fh(zz + 1.5) - h) < 0.01 && (!F.where || F.where(la.x, R.Z + zz)); };
+    let z = la.z + 9; for (let d = 0; d <= 12; d += 0.5) { const zz = la.z + 9 + d; if (fh(zz) < 0.01 && flat(zz)) { z = zz; break; } }
+    const keep = { x: a.x, z: a.z, hx: a.hx, hz: a.hz, tx: a.tx, tz: a.tz, stay: a.stay, mode: a.mode, look: a.look, fixd: a.fixd };
     R0.acts.splice(R0.acts.indexOf(a), 1); R.acts.push(a);
-    Object.assign(a, { x: la.x, z, hx: la.x, hz: z, tx: la.x, tz: z, stay: true, walking: false, wait: 999, mode: "idle", look: [la.x, la.z + 3], fixd: 1 });
+    Object.assign(a, { x: la.x, z, hx: la.x, hz: z, tx: la.x, tz: z, stay: true, walking: false, wait: 999, mode: "idle", look: [la.x, la.z + 3], fixd: 1, keep29: 1, l30: null });
+    /* GR 11/30：keep29＝昼の動き（life30）に引き受けさせない。前は 0.25秒後に life30 が stay を外し、迎えの子が主の間を歩き回って
+       主（坂の上）に寄ってきた。坂（36°）の上で坂を上る向きに立つと、体の手前の半分が坂に埋まった（本人スクショ 11/30 20:23） */
     G38 = { a, R, R0, keep }; } catch (e) { console.warn("first38", e); } }
-  function ungreet() { if (!G38) return; try { Object.assign(G38.a, { stay: false, wait: 2, fixd: 0, look: null }); } catch (e) {} REL38 = G38; G38 = null; }   /* 放すだけ（目の前で消えると変なので、主の間を少し歩いて、主の間を出たらもとの層へ） */
+  function ungreet() { if (!G38) return; try { Object.assign(G38.a, { stay: false, wait: 2, fixd: 0, look: null, keep29: 0 }); } catch (e) {} REL38 = G38; G38 = null; }   /* 放すだけ（目の前で消えると変なので、主の間を少し歩いて、主の間を出たらもとの層へ） */
   /* 11/30 V（本人「主人の間におるやつ動かせない」）：放した子は、歩く画面を開いているあいだずっと主の間に立っていた（住みかは入口の層のまま）。
      話しかけて「部屋を変える」を押しても住みかの層は出ず「行ける部屋がない」になった。主の間を出たら（見えない所で）住みかの層へ戻す */
   let REL38 = null;
@@ -19717,6 +19734,147 @@ try { const q = /[?&]day42(?:=(\d))?/.exec(location.search); if (q) DAY_ON42 = q
 
   const st = document.createElement("style"); st.textContent = `#err42{position:fixed;left:max(6px,env(safe-area-inset-left));bottom:max(6px,env(safe-area-inset-bottom));z-index:9600;max-width:min(70vw,460px);pointer-events:none;display:flex;flex-direction:column;gap:3px}
 #err42>div{background:rgba(40,10,8,.88);color:#ffcbbd;border:1px solid rgba(230,110,90,.6);border-radius:6px;padding:2px 7px;font:11px/1.35 "Noto Sans JP",sans-serif;word-break:break-all}`; document.head.appendChild(st);
+})();
+
+/* lod43：絵を途中で入れかえない（エージェントLD 11/30）
+   本人 11/30 20:21（層158を遊んで）「やっぱりなんか戦闘中とかに絵が切り替わるの嫌すぎる」。
+   前：fp30 の LOD30 が重さで段を上げ下げしていた（26fps を4秒切ると1段軽く＝遠い子→全員を2Dの焼いた絵、45fps が8秒で1段戻す）。
+       夜の戦いの途中で、同じ子が3D→2D→3Dと入れかわって見えた。昼の歩く画面も同じ。
+   今：
+   1) 描き方は「いつも3D」（既定）と「軽い（2D）」の2つだけ。夜のあいだは変えない＝夜の始めに決めた描き方のまま夜明けまで。
+      昼の歩く画面も、途中で勝手には変えない（⋯ほか で自分で変えたときだけ。夜に変えたら次の夜から）。
+   2) 重さには「描く細かさ」で合わせる。どれも途中で見た目が入れかわらないものだけ：
+      ・描く倍率の上限：スマホ（指で触る端末）は 1.5（前は 2。iPhone 横持ちで 1688×780 → 1266×585＝描く点が 44% 減る）。文字・ボタンの HTML はくっきりのまま
+      ・自動の画質下げ（FPQ）：夜の途中・歩いている途中では変えない。重さを数えておいて、夜の始め・夜明け・歩く画面を開き直したときに1段だけ（下げ 0.15・上げ 0.1、0.5まで）
+        （前は 1.5秒ごとに上げ下げ。キャンバスの大きさを変えると描く面を作り直すので、そのたびにぼやけ方が変わり、重い端末ではそのコマが止まった）
+      ・画面の外の子（体と足もとの影）は描かない。3Dのままなので「重くなったとき用に先に焼いておく」（1コマ8ms）もやめる
+      ・文字の板（名札など）は、前のコマに何も描いていなければ消さない（夜の文字すくなめでは、ほこりも描かない）
+      ・勇者の絵を読みこむときの getImageData を willReadFrequently に（day3d25。夜の始めの大きな止まりの原因だった）
+   3) それでも重い端末のために ⋯ほか →「🧊 絵：いつも3D／軽い（2D）」。軽い（2D）は全員を3Dから焼いた絵（lab3d30）で描く。
+      まだ焼けていない子は、前の2Dの絵を出さずに一瞬待つ（次のコマで急いで焼く）。見下ろす角度が変わって焼き直す間は、同じ子の別の角度の焼いた絵のまま。
+      自動で変えるのは「昼に1回だけ聞く」まで：前の夜の半分以上が 20fps 未満だったら、昼の歩く画面で「重いので軽い（2D）にしますか？」。断ったら もう聞かない。
+   4) 3Dの形を読みこんでいる一瞬は、前の2Dの絵を出さずに待つ（3Dの形がない種族・キャラ3D OFF は、ずっと前の2Dの絵）。
+      待つ時間を短くするため、歩く画面を開いたら 自分の魔物の全種族と勇者6職の3Dの形を先に読みはじめる。
+   種族ごとの描き方は、決めたら その夜（昼なら歩く画面を閉じるか設定を変えるまで）変えない。
+   数え方：window.__ld43st（sw＝描き方が入れかわった回数 夜/昼、fr＝描いたコマの数）。検査 scratchpad/LD/ld.js
+   スイッチ：LOD_ON43（false で前の LOD30 のまま。?lod43=0 / ?lod43=1 で試せる） */
+var LOD_ON43 = true;   /* 11/30 エージェントLD：precheck が通ったので true */
+try { const q = /[?&]lod43(?:=(\d))?/.exec(location.search); if (q) LOD_ON43 = q[1] !== "0"; } catch (e) {}
+(() => {
+  const KEY = "dm43pic", ASK = "dm43ask";   /* KEY："2d"＝軽い（2D）・それ以外＝いつも3D。ASK："no"＝もう聞かない */
+  let pref = "3d"; try { pref = localStorage.getItem(KEY) === "2d" ? "2d" : "3d"; } catch (e) {}
+  const isNight = () => typeof N !== "undefined" && N && !N.scout && !N.done;
+  const L = window.__lod43 = { cur: null, on: () => !!LOD_ON43, sp: {}, night: false, hv: { t: 0, slow: 0 }, last: null, askDay: -1, lt: 0, gen: 1 };
+  if (LOD_ON43) window.__ld43alt = true;   /* lab3d30：焼き直しの間は別の角度の焼いた絵で描きつづける */
+  const LBL = () => "絵：" + (pref === "2d" ? "軽い（2D）" : "いつも3D") + "（押すと切りかえ）";
+
+  /* 夜と昼の切りかわり・設定の反映（fp30 の LOD30 の代わりに毎コマ呼ばれる） */
+  L.tick = (fps, now) => { if (L.lt && now - L.lt > 5000 && !isNight()) qStep(); const dt = L.lt ? Math.min(0.2, (now - L.lt) / 1000) : 0; L.lt = now; const ni = isNight();   /* 昼に5秒以上コマが来なかった＝歩く画面を閉じて開き直した（画面が出なおすところで倍率を変える） */
+    if (ni !== L.night) { qStep(); if (!ni && L.hv.t > 20) L.last = { t: L.hv.t, slow: L.hv.slow }; L.hv = { t: 0, slow: 0 }; L.night = ni; L.sp = {}; L.gen++; }   /* 夜の始め・終わりで種族ごとの決めを捨てる */
+    if (!ni && L.cur !== pref) { L.cur = pref; L.sp = {}; L.gen++; }   /* 設定は昼のあいだだけ反映（夜は夜の始めの描き方のまま） */
+    if (L.cur == null) L.cur = pref;
+    if (!L.pre && window.__lab3dSt) { L.pre = 1; try { [...new Set([...(typeof S !== "undefined" && S && S.mons || []).map(m => m.sp), "warrior", "knight", "thief", "hunter", "mage", "priest"])].forEach(s => window.__lab3dSt(s)); } catch (e) {} }   /* 3Dの形を先に読む */
+    if (ni && isFinite(fps) && dt > 0 && !document.hidden) { L.hv.t += dt; if (fps < 20) L.hv.slow += dt; }
+    if (!ni) ask(); };
+
+  /* 1体ごとの描き方。種族（と描き方）ごとに1回決めたら、その夜は変えない */
+  L.pick = a => { if (L.cur == null) L.cur = pref; if (window.__no3d30) return "old";
+    const key = String(a.sp || "").replace(/\d+$/, ""), S0 = L.sp[key] || (L.sp[key] = { k: null, t0: performance.now() }); if (S0.k) return S0.k;
+    const st = window.__lab3dSt ? window.__lab3dSt(a.sp) : "ok";
+    if (st === "load") return "hide";   /* 読みこみは必ず ok か bad で終わる。時間で「前の2D」に決めると（15秒・60秒で試した）、CPU 4倍遅くの検査で間に合わず、あとで3Dへ入れかわっていた */
+    S0.k = st === "bad" ? "old" : L.cur === "2d" ? (window.__labBakeOff ? "old" : "bake") : "3d"; return S0.k; };
+  /* 軽い（2D）：1体ごとに、はじめて描くときに「焼いた絵」か「3D」かを決めて、その夜（昼は設定を変えるまで）変えない。
+     焼けるまで最大1.5秒は描かずに待つ（急いで焼く。ふつうのスマホで約0.25秒）。それでも焼けなければ、その子はその夜ずっと3D（入れかえるよりよい） */
+  const kOf = (a, k) => a.k43g === L.gen ? a.k43 : k;
+  const pick0 = L.pick; L.pick = a => { const k = pick0(a); return k === "bake" ? kOf(a, "bake") : k; };
+  L.bakeOk = a => { if (a.k43g !== L.gen) { a.k43 = "bake"; a.k43g = L.gen; } };
+  L.bakeMiss = (a, now) => { if (a.k43g === L.gen) return; if (a.k43tg !== L.gen) { a.k43tg = L.gen; a.k43t = now; } if (now - a.k43t > 1500) { a.k43 = "3d"; a.k43g = L.gen; st.b3d = (st.b3d || 0) + 1; } };
+
+  /* 描く倍率（fp30 の FPQ の代わり）：夜の途中・歩いている途中では変えない。重さを数えておき、夜の始め・夜明け・歩く画面を開き直したときにだけ1段変える。
+     はじめは 0.05 きざみで夜の途中にゆっくり下げたが、キャンバスの大きさを変えるたびに描く面を作り直すので、CPU 4倍遅くの検査でそのコマが大きく止まった（27秒のコマ）。 */
+  const QS = { t: 0, slow: 0, fast: 0 };
+  L.fpq = (FPQ, fps, dt) => { QS.t += dt; if (fps < 26) QS.slow += dt; else if (fps > 50) QS.fast += dt; };
+  const qStep = () => { const F = window.__FPQ29; if (F && QS.t > 8) { const q0 = F.q; if (QS.slow > QS.t * 0.5) F.q = Math.max(0.5, Math.round((F.q - 0.15) * 100) / 100); else if (QS.fast > QS.t * 0.7) F.q = Math.min(1, Math.round((F.q + 0.1) * 100) / 100); if (F.q !== q0) st.q = (st.q || 0) + 1; } QS.t = QS.slow = QS.fast = 0; };
+
+  /* 描く倍率の上限：スマホ（指で触る端末）は 1.5、ほかは 2（前はどれも 2。iPhone の横持ち 844×390 で 1688×780 を毎コマ描いていた）。開いたときに1回決めて変えない */
+  let DM = 2; try { if (matchMedia("(pointer: coarse)").matches) DM = 1.5; const q = /[?&]dpr43=([\d.]+)/.exec(location.search); if (q) DM = +q[1]; } catch (e) {}
+  L.dprMax = () => DM;
+  /* 文字の板（fp30 の .f26lab）：前のコマに何か描いたときだけ消す。描く命令を包んで「描いた」の印をつける */
+  L.labDirty = (lc, g) => { if (!g.__w43) { g.__w43 = 1; for (const k of ["fillText", "strokeText", "fill", "stroke", "fillRect", "strokeRect", "drawImage", "putImageData"]) { const f = g[k]; if (typeof f === "function") g[k] = function () { lc.__d43 = 1; if (st.ops) st.ops[k] = (st.ops[k] || 0) + 1; return f.apply(this, arguments); };   /* st.ops：検査のときだけ（window.__ld43st.ops = {} で数える） */ } }
+    const d = lc.__d43 !== 0; lc.__d43 = 0; if (st) st[d ? "labClr" : "labSkip"] = (st[d ? "labClr" : "labSkip"] || 0) + 1; return d; };
+
+  /* 数え方（検査用・軽い）：描き方が前のコマと変わった回数（読みこみ中の hide は数えない） */
+  const st = window.__ld43st = { sw: { night: 0, day: 0 }, fr: {}, log: [] }, lastK = new WeakMap();
+  window.__ld43see = (a, k) => { st.fr[k] = (st.fr[k] || 0) + 1; if (k === "hide") return; const p = lastK.get(a); if (p && p !== k) { const ni = isNight(); st.sw[ni ? "night" : "day"]++; if (st.log.length < 40) st.log.push([(a.hero ? "H:" : "M:") + a.sp, p, k, ni ? "n" : "d"]); } lastK.set(a, k); };
+
+  const setPref = v => { pref = v; try { localStorage.setItem(KEY, v); } catch (e) {} const X = typeof DM30X !== "undefined" && DM30X.find(x => x[0] === "pic43"); if (X) X[2] = LBL(); };
+  /* ⋯ほか に切りかえ */
+  if (typeof DM30X !== "undefined" && LOD_ON43 && !DM30X.some(x => x[0] === "pic43")) DM30X.push(["pic43", "🧊", LBL()]);
+  document.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest('.dmx30 [data-d="pic43"]'); if (!b) return; ev.stopImmediatePropagation(); ev.preventDefault();
+    try { const m = b.closest(".dmx30"); if (m) m.remove(); } catch (e) {}
+    setPref(pref === "2d" ? "3d" : "2d"); try { toast((pref === "2d" ? "絵：軽い（2D）" : "絵：いつも3D") + (isNight() ? "。次の夜から" : "")); } catch (e) {} }, true);
+
+  /* 昼に1回だけ聞く（前の夜の半分以上が 20fps 未満だったとき） */
+  { const s = document.createElement("style"); s.textContent = `.ask43{position:fixed;left:50%;bottom:calc(64px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:95;background:rgba(24,14,9,.94);color:#ffe9c8;border:1px solid rgba(255,200,120,.6);border-radius:12px;padding:8px 12px;font:600 13px system-ui,sans-serif;display:flex;gap:8px;align-items:center;max-width:92vw}
+.ask43 button{font:700 13px system-ui,sans-serif;border-radius:8px;padding:5px 10px;border:1px solid #c9965a;background:#5a3a1e;color:#fff}.ask43 button.n{background:transparent;color:#d8c0a0}`; document.head.appendChild(s); }
+  function ask(){ try { if (!LOD_ON43 || pref !== "3d" || !L.last || L.last.slow < L.last.t * 0.5 || document.querySelector(".ask43")) return;
+      if (localStorage.getItem(ASK) === "no") return; const day = typeof S !== "undefined" && S ? S.day : 0; if (L.askDay === day) return;
+      const fp = document.getElementById("fp26"); if (!fp || document.querySelector(".modal")) return; L.askDay = day; L.last = null;
+      const d = document.createElement("div"); d.className = "ask43"; d.innerHTML = `<span>重くてカクついています。絵を軽く（2D）しますか？</span><button data-k="y">軽くする</button><button class="n" data-k="n">このまま</button>`;
+      d.onclick = e => { const k = e.target.dataset && e.target.dataset.k; if (!k) return; if (k === "y") { setPref("2d"); try { toast("絵：軽い（2D）。⋯ほか で戻せる"); } catch (x) {} } else { try { localStorage.setItem(ASK, "no"); } catch (x) {} } d.remove(); };
+      document.body.appendChild(d); setTimeout(() => d.remove(), 15000); } catch (e) {} }
+})();
+
+/* ================= no2d44：2Dのダンジョン画面を出さない（エージェントDG 11/30） =================
+   本人（11/30 20:59、層158を iPhone 横持ちで）：「ちょいちょい2Dのダンジョンが出てくるのもだるい」
+   遊ぶのは歩く画面（#fp26）だけ。なのに、歩く画面が閉じている一瞬〜数秒のあいだ、うしろの昔の2Dの画面
+   （見下ろしの地図・層のタブ・day3d25 の昼の3D・右の板・上の帯）がそのまま見えていた。出ていた道（DG の通しで数えた）：
+   ・つづきから／はじめる／転生のあと：fix29 が 1.2秒待ってから歩く画面を開く。報告・窓・かけらが出ていると、閉じるまで最大30秒待つ（その間ずっと2D）
+   ・夜明け・結果・朝の収穫・進化：main30 が「歩く画面の上に2Dの画面ごと重ねて」見せる（PANST30）。最後の1枚を閉じてから重ねを外すまで0.4秒、2Dの地図が出る。
+     結果のあとに窓（本を読ませる・ふりかえり）が続くと、窓のうしろがずっと2Dの地図
+   ・掘る：層が増えたら歩く画面を閉じて作り直す（0.03秒＋組み立て）
+   ・昔の2Dのキキの案内が残っているセーブ（S.tut が途中）：main30 は案内の間は歩く画面を開かない → ずっと2D
+   直し方（ほかの人のファイルはさわらず、ここで足す）
+   1) 2Dの画面の「ダンジョンの部分」（上の帯・地図・右の板）は、遊んでいる間はいつも隠す（visibility）。育成・部屋のページ（pgon20）・結果（.stage）・窓（.modal）・タイトルはそのまま。
+      歩く画面が閉じた一瞬は、2Dでなく暗い画面になる
+   2) 遊んでいる間（タイトル以外）に歩く画面が閉じていたら、0.15秒ごとに見て、すぐ開く（報告・窓・かけらが出ていても待たない：窓は main30 が歩く画面の手前へ移す。報告は PANST30 で重なる）
+   3) 結果・朝の1枚のあとに窓が続いたら、2Dの画面の重ね（pan30）を外して、窓を歩く画面の上に出す
+   4) 昔の2Dのキキの案内は出さない（2Dの画面の説明なので）。途中のセーブは済んだことにする（first38 の1行の案内は ❓遊び方 から出せる）
+   どうしても2Dが要る所：WebGL が使えない端末（歩く画面が開けない）。そのときは隠さず、今までどおり2Dで遊べるようにする（下の can44）
+   スイッチ：NO2D_ON44（?no2d44 / ?no2d44=0 で試せる） */
+var NO2D_ON44 = false;
+try { const q = /[?&]no2d44(?:=(\d))?/.exec(location.search); if (q) NO2D_ON44 = q[1] !== "0"; } catch (e) {}
+
+(() => {
+  if (!NO2D_ON44) return;
+  /* WebGL が使えるか（使えないと歩く画面が開けないので、2Dを隠さない） */
+  let can44 = true; try { const c = document.createElement("canvas"), g = c.getContext("webgl"); can44 = !!g; if (g) { const x = g.getExtension("WEBGL_lose_context"); x && x.loseContext(); } } catch (e) { can44 = false; }
+  if (!can44) { console.warn("no2d44: WebGL なし。2Dの画面のまま"); return; }
+  const st = document.createElement("style"); st.textContent = `
+body.no2d44 #app>.top,body.no2d44 #app>.main-area:not(.pgon20){visibility:hidden!important;pointer-events:none!important}
+body.no2d44 #app:has(>.main-area.pgon20)>.top{visibility:visible!important;pointer-events:auto!important}
+body.no2d44{background:#0c0806}
+body.no2d44 #fp26 .dig30{inset:max(8px,3%) max(10px,4%)!important;border-radius:14px;border:1px solid #6a5444;box-shadow:0 10px 30px #000c;background:rgba(18,13,10,.94)!important}`; document.head.appendChild(st);
+  /* 5) ⋯ほか →「🪤 罠と施設を動かす」（fp30 の digOpen）：層の見下ろしの地図が、歩く画面をまるごと隠す全画面だった → 歩く画面の上の窓にする（まわりに歩く画面が見える）。
+        地図のマスは窓の大きさから決まる（fp30 が ov の幅・高さで CZ を出す）ので、窓を小さくすれば地図も窓に収まる。罠を置くマスを選ぶのに地図は要るので、地図そのものは残す */
+  const inGame = () => typeof S !== "undefined" && S && !(typeof title !== "undefined" && title);
+  let fails = 0, lastTry = 0;
+  setInterval(() => { try {
+    document.body.classList.toggle("no2d44", fails < 4);   /* 4回続けて開けなかったら（壊れた端末）、2Dを見せる */
+    if (!inGame()) return;
+    if (typeof TUT !== "undefined" && typeof S.tut === "number" && S.tut < TUT.length) { S.tut = TUT.length; try { if (typeof tutShown !== "undefined") tutShown = -1; save(); render(); } catch (e) {} }   /* 4)（render でキキの吹き出しも消える） */
+    if (document.getElementById("fp26")) { fails = 0; return; }
+    if (document.getElementById("gal3d")) return;   /* lab3d30 の図鑑（?gallery）は、歩く画面を閉じて1人で描く */
+    if (typeof N !== "undefined" && N && N.done) return;   /* 夜が終わって結果へ移るところ（endRaid を待つ） */
+    if (Date.now() - lastTry < 600) return;   /* 開いている最中（組み立て）にもう一度呼ばない */
+    lastTry = Date.now(); fpOpen26();
+    if (document.getElementById("fp26")) { fails = 0; if (typeof modal !== "undefined" && modal) render(); }   /* 窓を歩く画面の手前へ移す（main30 の render の後ろ） */
+    else fails++;
+  } catch (e) { fails++; console.warn("no2d44", e); } }, 150);
+  /* 3) 結果・朝の収穫が終わって窓だけ残ったら、2Dの重ねを外す（窓は歩く画面の上へ） */
+  setInterval(() => { try { if (!inGame() || !document.body.classList.contains("pan30") || !PANST30) return;
+    if ((typeof stage !== "undefined" && stage) || !(typeof modal !== "undefined" && modal) || (typeof queue !== "undefined" && queue.length) || !document.getElementById("fp26")) return;
+    PANST30 = 0; pan30(false); page20 = null; roomSel = roomOpen = null; render(); } catch (e) {} }, 200);
 })();
 
 // ================= 第6回テストのあと：壊れの修正 =================
