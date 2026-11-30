@@ -7523,7 +7523,7 @@ document.addEventListener("click", ev => {
 { const _oc2 = openChest19; openChest19 = function (S, c) { if (c.kind !== "lvall") return _oc2(S, c); if (!S.mons.length) return _oc2(S, c);
   return { text: "👑 覚醒", sub: "Lv+3 する子を1体えらんでね", sp: null, feed: 1, awaken: true, evos: [] }; }; }
 
-const VER20 = "層164／No.350（11/25 00:49）";
+const VER20 = "層165／No.350（11/25 00:49）";
 // ================= proto20：ダンジョンを見る画面と、配置する画面を分ける =================
 // ・ダンジョン画面：洞窟を大きく。部屋をタップ → 部屋ボード（全画面）
 // ・🧭育成：育てる→稼ぐ／守るの流れで見る。卒業Lv・毎朝おまかせ
@@ -16460,10 +16460,17 @@ if (BAL_ON37) { try { DIFF15[1].fame = BAL37.fame; } catch (e) {} }
 /* NORM_ON48（エージェントBL 12/1）：ふつうの釣り合い。本人の目安「ふつうは大体クリアできる。むずかしいはちゃんとやらんと。試練からは引き継ぎがないと厳しい」。
    はじめての人の流れ（first38、ふつう）を素直に遊ぶと（おまかせ・店で1体・掘る）、12日目（4回目、隊が3→4人に増える回）に勇者がだれも倒れずに主の間まで来て主が倒れた。
    ・fame：ふつうの勇者の強さの倍率（DIFF15[0].fame。前は1）
-   ・eh/em：ふつうの序盤の傷の倍率（BAL37 の表のふつうの段を置きかえる）
-   window.__norm48＝0/1 で切りかえ、window.__norm48v = {fame, eh:[…], em:[…]} で試せる。むずかしい以上は触らない */
-var NORM_ON48 = (typeof window !== "undefined" && window.__norm48 != null) ? !!window.__norm48 : false;
-const NORM48 = Object.assign({ fame: 1, eh: [0.75, 0.6, 0.65, 0.72, 0.8, 0.88, 0.95], em: [1.1, 1.05, 1.0], pFrom: 99, pDel: 0, wv: 0 }, (typeof window !== "undefined" && window.__norm48v) || {});
+   ・eh/em：ふつうの傷の倍率（BAL37 の表のふつうの段を置きかえる。eh＝勇者が魔物に与える・em＝魔物が勇者に与える。10回目＝30日目まで。ボスの来る5回目・10回目は勇者を弱め・魔物を強めに）
+   ・pFrom/pDel：人数の増え方、wv：隊の強さの数え方、lhp：主の体力（下に説明）
+   window.__norm48＝0/1 で切りかえ、window.__norm48v = {fame, eh:[…], em:[…], …} で試せる。むずかしい以上は触らない
+   決めた値（bot の素直な通し、SEED 2〜4本ずつ。表は scratchpad/BL/LOG.md）：fame 0.75（V1）だけでは12・15日目に終わる。人数−1・fame 0.6（V2）でも15日目のボスで終わる回がある。
+   wv（V4）だけでは9日目に終わる回があった（主が Lv1・体力300のまま着かれると必ず倒れる）→ 全部を合わせて主の体力も伸ばす（V6：lhp 0.12、27日目・30日目に終わる）
+   → 終盤（8〜10回目）の勇者をもう少し弱め、主の体力を 0.2 に（V7） */
+var NORM_ON48 = (typeof window !== "undefined" && window.__norm48 != null) ? !!window.__norm48 : true;   /* bot の素直な通し（V7）・precheck が通ったので true（12/1 エージェントBL） */
+const NORM48 = Object.assign({ fame: 0.7, eh: [0.75, 0.6, 0.65, 0.6, 0.5, 0.66, 0.7, 0.72, 0.7, 0.55], em: [1.1, 1.05, 1.0, 1.1, 1.2, 1.08, 1.08, 1.08, 1.08, 1.25], pFrom: 3, pDel: 1, wv: 1, lhp: 0.2 }, (typeof window !== "undefined" && window.__norm48v) || {});
+/* lhp：ふつうだけ、主の最大体力を襲撃1回ごとに＋lhp（割合）。素直に遊ぶ人は主を鍛えない（bot の通しで30日まで主はLv1・体力300のまま）。
+   勇者は日ごとに強くなるのに主だけ変わらず、隊が主の間に着いたら必ず倒れていた。かけらの「主の体力＋」と同じ所（kkFx25 の lhp）に足す */
+if (NORM_ON48) kkFx25 = (prev => function (S0, key) { const v = prev.apply(this, arguments); try { if (key === "lhp" && NORM48.lhp && S0 && !S0.diff && ((S0.contract && S0.contract.lv) || 1) <= 1) return v + NORM48.lhp * (S0.raidNo || 0); } catch (e) {} return v; })(kkFx25);
 /* wv：ふつうだけ、隊の強さの目安（logic19 の「3人ずつの組×組の数」）を、組の数（切り上げ）でなく人数÷3 で数える。
    前は3人→4人になった回（12日目・ボスの騎士が加わる15日目）に組が1→2になり、4人の隊が6人ぶんの強さに引き上げられていた（勇者の力 449→1069、Lv3→6.3）。それが12日目・15日目の崖 */
 if (NORM_ON48) startRaid9 = (prev => function (S0) { if (!NORM48.wv || (S0 && S0.diff) || ((S0 && S0.contract && S0.contract.lv) || 1) > 1) return prev.apply(this, arguments);
@@ -20225,9 +20232,26 @@ const RTK27 = (typeof window !== "undefined" && window.__rtk27) || { h: 2.0, m: 
    late30 の1（15日目・勇者7人）予報 18体全部・主が8回中6回倒れる → 本当 10体・主は無傷・入口で止まる。late30 の9・17（勇者6〜7人）は予報も本当も「全部やられて主が残り1」で合っていた。
    なので勇者3人以上は、上の倍率にさらに RTC41（勇者の傷を減らす・魔物の傷を増やす）を掛ける。2人以下（1日目、bot28_b の4・9）は今までどおり（そこは合っていた）。前後の表は報告に */
 const RTC41 = (typeof window !== "undefined" && window.__rtc41) || [[1, 1], [1, 1], [1, 1], [0.8, 1.2], [0.75, 1.25], [0.7, 1.3]];   /* 勇者の人数ごと [勇者→魔物, 魔物→勇者]。5人以上は最後の値 */
-const rtK27 = N2 => { const n = (N2 && N2.heroes && N2.heroes.length) || 0, t = Math.max(0, Math.min(1, (n - 2) / 4)), c = RTC41[Math.min(n, RTC41.length - 1)] || [1, 1]; return { h: (1 + (RTK27.h - 1) * t) * c[0], m: (1 + (RTK27.m - 1) * t) * c[1] }; };
+const rtK27 = N2 => { const n = (N2 && N2.heroes && N2.heroes.length) || 0, t = Math.max(0, Math.min(1, (n - 2) / 4)), c = fcC49(N2, n, RTC41[Math.min(n, RTC41.length - 1)] || [1, 1]); return { h: (1 + (RTK27.h - 1) * t) * c[0], m: (1 + (RTK27.m - 1) * t) * c[1] }; };
 { const _hm = hitMon5; hitMon5 = function (S2, N2, m, d, h) { if (S && S.rtk27 && h && d > 0) d *= rtK27(N2).h * ((S.jit27 && S.jit27.h) || 1); return _hm.call(this, S2, N2, m, d, h); }; }
 { const _hh = hurtHero5; hurtHero5 = function (S2, N2, h, d, k) { if (S && S.rtk27 && d > 0 && S.jit27 && (!k || k === N2.lord || k.lord)) d = Math.round(d * S.jit27.l); if (S && S.rtk27 && k && k !== N2.lord && !k.lord && d > 0) d = Math.round(d * rtK27(N2).m * ((S.jit27 && S.jit27.m) || 1)); return _hh.call(this, S2, N2, h, d, k); }; }
+/* ---------- 試算の夜の「時間」を本当の夜に合わせる（エージェントFC 12/1 朝。スイッチ FC_ON49） ----------
+   後半（勇者6〜9人）で予報が「8回中8回 主が倒れる」なのに、本当の夜（sim30）は主が無傷の夜がまざる件。勝ち負けの倍率ではなく、夜の時間がずれていた。
+   本当の夜は手数の上限（MAX_T5＝600手＋のばしたぶんで約730手）で明けて終わる。リアルタイムの打ち合い・体の歩き・見た目待ちで手数を食うので、
+   late30 の9・17（25体）では、勇者が主の間に着くのは夜の9割をすぎてから（着いた手 約620〜700／上限 約730）。間に合えば主が倒れ、間に合わなければ主は無傷。
+   試算の夜（1手ずつ）は同じ道を約290手で歩ききって、上限600手のまだ半分で主の間に着くので、毎回 主まで行って倒していた。
+   そこで試算の夜だけ、勇者が中にいるあいだ1手ごとに FC49.k 手ぶん時を進める（主の間に着く手が、夜の長さに対して本当の夜と同じ割合になるように）。
+   勇者が途中で倒れる・逃げる夜（中盤）は上限まで行かないので、ほとんど変わらない。値の決め方と前後の表は scratchpad/FC/ */
+var FC_ON49 = (typeof window !== "undefined" && window.__fc49on != null) ? !!window.__fc49on : true;
+const FC49 = () => (typeof window !== "undefined" && window.__fc49) || { k: 2.2, r0: 1.45, r1: 1.8, c: [1.15, 0.9], kj: 0.3 };   /* 値の決め方（FC 12/1）：k 1.7〜2.2・c [1,1]〜[2,0.5] を late30 の 7・9・14・17 の本当の夜（SEED 1〜4）とくらべて選んだ。k 1.9 では9が8回中8回 主まで届き、2.2 で5回（本当は4夜中2夜） */
+/* もうひとつ：勇者3人以上の倍率 RTC41（OM）は「勇者の人数」で決めていたが、本当の夜とのずれは人数より「勇者と魔物のLvの差」で決まっていた。
+     CMP 6日目（勇者3人 Lv2・魔物 Lv2）本当：勇者が負ける／late30 の1（7人 Lv8.4・魔物 Lv6＝1.4倍）本当：勇者が負ける
+     late30 の7・14（12日目 4人 Lv9〜10・魔物 Lv4.8〜5.4＝1.85倍）本当：魔物を全部倒して主の間まで（予報は「勇者が途中で倒れる・主は無傷 🟡🟠」と逆に外れていた）
+   リアルタイムでは、Lvが上の隊は回りこみ・とどめ・交代で一方的に押し切るが、1手ずつの戦いはその差が小さく出る。
+   なので勇者の平均Lvが魔物の平均Lvの r0 倍をこえたら、RTC41 の弱め分を r1 倍までで FC49.c（弱めない）へなめらかに戻す。r0 以下（人数で合わせた夜）は今までどおり */
+const fcC49 = (N2, n, c) => { if (!FC_ON49 || n < 3 || !N2 || !N2.heroes) return c; try { if (N2.fcw49 == null) { const av = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 1, F = FC49(), r = av(N2.heroes.map(h => h.lv || 1)) / Math.max(1, av((N2.mons || []).map(m => (m.ref && m.ref.lv) || m.lv || 1))); N2.fcr49 = r; N2.fcw49 = Math.max(0, Math.min(1, (r - F.r0) / Math.max(0.01, F.r1 - F.r0))); } const w = N2.fcw49, C = FC49().c; return w ? [c[0] + (C[0] - c[0]) * w, c[1] + (C[1] - c[1]) * w] : c; } catch (e) { return c; } };
+/* 時の進み方も「その夜の運」でゆらす：勇者の傷が大きい夜（jit27.h が大きい）は打ち合いが短く、早く奥へ着く。本当の夜も、主の間に着くか明けるかは紙一重で夜ごとに分かれる（late30 の9：4夜中2夜） */
+{ const _sn = stepNight5; stepNight5 = function (S2, N2) { try { if (FC_ON49 && S2 && S2.sim23 && S2.rtk27 && N2 && !N2.done && !N2.scout && N2.heroes.some(h => h.st === "in")) { N2.fc49 = (N2.fc49 || 0) + FC49().k * Math.pow((S2.jit27 && S2.jit27.h) || 1, -(FC49().kj ?? 0.3)) - 1; while (N2.fc49 >= 1) { N2.t++; N2.fc49--; } } } catch (e) {} return _sn.apply(this, arguments); }; }   /* 上限の判定は「N.t >= MAX_T5」なので、飛ばして進めても越えたところで明ける */
 /* ---------- 試算の夜に「その夜の運」を入れる（エージェントL 11/30 朝。スイッチ JIT27） ----------
    本当の夜（リアルタイム）は、同じ並び・同じ勇者でも、入口で勝って魔物3体で済む夜と、入口が崩れて18体倒れ主が残り1になる夜に分かれる（late30 の1、11/29）。
    試算の夜は戦いの乱数だけがちがうので、8回ためしても8回とも同じ側に倒れ、「🔴 8回中8回 主が倒れる」と言い切っていた。
