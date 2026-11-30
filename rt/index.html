@@ -7523,7 +7523,7 @@ document.addEventListener("click", ev => {
 { const _oc2 = openChest19; openChest19 = function (S, c) { if (c.kind !== "lvall") return _oc2(S, c); if (!S.mons.length) return _oc2(S, c);
   return { text: "👑 覚醒", sub: "Lv+3 する子を1体えらんでね", sp: null, feed: 1, awaken: true, evos: [] }; }; }
 
-const VER20 = "層161／No.350（11/25 00:49）";
+const VER20 = "層162／No.350（11/25 00:49）";
 // ================= proto20：ダンジョンを見る画面と、配置する画面を分ける =================
 // ・ダンジョン画面：洞窟を大きく。部屋をタップ → 部屋ボード（全画面）
 // ・🧭育成：育てる→稼ぐ／守るの流れで見る。卒業Lv・毎朝おまかせ
@@ -14607,7 +14607,8 @@ function fpOpen30(){
     for (let k = 0; k + 1 < n; k++) { const C = CORR[k]; if (C && zw <= C.zA0 + 0.01 && zw >= C.zB0 - 3.4) return C.HT(zw); } return 3.8; }
   /* 床の段の高さ（主の間の崖・坂。ROOMS_ON36 のときだけ。ほかは 0） */
   function worldFHq(cx, cz, xw, zw){ for (let k = 0; k < n; k++) { const Rk = rooms[k]; if (Rk.classic) continue; const F = layerField(Rk), zl = cz - Rk.Z; if (zl <= F.zt + 0.01 && zl >= F.zt - (F.NZ - 1) * F.r - 0.01) return F.fhq ? F.fhq(cx, zl, xw, zw - Rk.Z) : 0; } return 0; }
-  function layerMesh(Rm){ const A = layerMeshB(Rm, false); let B = null; try { B = layerMeshB(Rm, true); } catch (e) { console.error(e); } if (B) A.alt = B; return A; }
+  function layerMesh(Rm){ if (typeof LAYER_ON46 !== "undefined" && LAYER_ON46 && typeof LOD_ON43 !== "undefined" && LOD_ON43) { let B = null; try { B = layerMeshB(Rm, true); } catch (e) { console.error(e); } if (B) return Object.assign({}, B, { alt: B }); }   /* LAYER_ON46（P2 12/1）：LOD_ON43 では __R2 がずっと 2 で、描くのは新しい形（alt）だけ。古い形も毎回作っていて、層に入るたびに本人のパソコンで0.3〜0.45秒止まっていた（勇者が層を移るとき）。新しい形だけ作る */
+    const A = layerMeshB(Rm, false); let B = null; try { B = layerMeshB(Rm, true); } catch (e) { console.error(e); } if (B) A.alt = B; return A; }
   function layerMeshB(Rm, NEW){ const F = layerField(Rm), { NX, r, x0 } = F, P = [], C = [], I = [], ISO = 0.5, i0 = Rm.i, nx = rooms[i0 + 1], CR = CORR[i0];
     const zTop = Rm.Z + F.zt, zFieldBot = Rm.Z + F.zt - (F.NZ - 1) * r, zBot = !nx ? zFieldBot : nx.classic ? CR.zB0 - 3.0 : nx.Z + layerField(nx).zt;
     const ZS = []; for (let z = zTop; z > zBot + 0.05; z -= r) ZS.push(z); ZS.push(zBot); const NZ = ZS.length;
@@ -14974,7 +14975,13 @@ function fpOpen30(){
     if (window.__ovh30 && window.__ovh30.free && window.__ovh30.t) { const O = window.__ovh30, li = O.li ?? curRoom, R = rooms[li]; if (R) O.t[1] += (R.Y - O.t[1]) * Math.min(1, dt * 6); P.x = O.t[0]; P.z = O.t[2]; if (!where(P.x, P.z) && R) curRoom = li; }   /* 夜：見ている所に合わせて、その層を読みこむ */
     const W0 = where(P.x, P.z) || { k: "r", i: curRoom, y: rooms[curRoom].Y, tight: false }; P.y += (W0.y - P.y) * Math.min(1, dt * 10); P.eye += ((W0.tight ? 1.75 : 2.35) - P.eye) * Math.min(1, dt * 4);
     if (W0.k === "r") curRoom = W0.i; const R0 = rooms[curRoom]; whereB.textContent = W0.k === "c" || W0.tight ? "通路" : R0.name; whereS.textContent = `B${R0.f + 1}${R0.sub ? "・" + R0.sub : ""}`;
-    for (let i = Math.max(0, curRoom - 1); i <= Math.min(n - 1, curRoom + 1); i++) { loadRoom(rooms[i]); stepActs(rooms[i], dt); } nightSync(dt, now); try { sep30(dt); } catch (e) {}
+    for (let i = Math.max(0, curRoom - 1); i <= Math.min(n - 1, curRoom + 1); i++) { loadRoom(rooms[i]); stepActs(rooms[i], dt); }
+    /* LAYER_ON46（P2 12/1）：昼に立ち止まっている間（1.5秒動かない）に、まだ作っていない層の形を1つずつ先に作っておく。
+       夜に勇者を追って次の層へ入るたび、層の形を作るので 0.35秒前後止まっていた（後半の重いセーブ）。作った層は今までどおり残る（前後1層だけ描く） */
+    if (typeof LAYER_ON46 !== "undefined" && LAYER_ON46) { const L46 = loop.l46 || (loop.l46 = { x: P.x, z: P.z, yaw: P.yaw, pit: P.pit, t: now, last: 0 });
+      if (P.x !== L46.x || P.z !== L46.z || P.yaw !== L46.yaw || P.pit !== L46.pit) { L46.x = P.x; L46.z = P.z; L46.yaw = P.yaw; L46.pit = P.pit; L46.t = now; }
+      else if ((typeof N === "undefined" || !N) && now - L46.t > 1500 && now - L46.last > 1500) { const R46 = rooms.find(R => !R.classic && !R.mb && !R.err); if (R46) { L46.last = now; loadRoom(R46); } } }
+    nightSync(dt, now); try { sep30(dt); } catch (e) {}
     if (msg.isConnected && R0.mb) msg.remove(); if (R0.err) msg.textContent = R0.err;
     if (window.__nodraw30) return;   /* 検査用：絵を描かずに中身だけ回す（sim30） */
     if (ft.length >= 20) { const fps = ft.length / ft.reduce((x, y) => x + y, 0); if (window.__lod43 && window.__lod43.on()) window.__lod43.fpq(FPQ, fps, dt); else { FPQ.t += dt; if (FPQ.t > 1.5) { FPQ.t = 0; if (fps < 26 && FPQ.q > 0.5) FPQ.q = Math.max(0.5, FPQ.q - 0.15); else if (fps > 50 && FPQ.q < 1) FPQ.q = Math.min(1, FPQ.q + 0.1); } } }   /* 重い端末では自動で解像度を下げる（なめらかさを優先）。LOD_ON43 のときは lod43.fpq：小さいきざみでゆっくり（夜の途中で目立たないように） */
@@ -15005,7 +15012,7 @@ function fpOpen30(){
     gl.activeTexture(gl.TEXTURE0); gl.uniform1f(PB.U("OL"), 0); gl.bindTexture(gl.TEXTURE_2D, texOf(SHADOW)); gl.uniform1i(PB.U("tx"), 0); gl.uniform3f(PB.U("UPV"), 0, 0, 1); gl.uniform3f(PB.U("R"), 1, 0, 0);
     for (let i = Math.max(0, curRoom - 1); i <= Math.min(n - 1, curRoom + 1); i++) { const R = rooms[i]; (R.acts || []).forEach(a => { if (window.__lod43 && window.__lod43.on()) { const s43 = toScr(a.x, R.Y, R.Z + a.z), m43 = 60 + (a.H || 2) * VH() / Math.max(1, s43 ? s43[2] : 1); if (s43 ? (s43[0] < -m43 || s43[0] > VW() + m43 || s43[1] < -m43 || s43[1] > VH() + m43) : Math.hypot(a.x - EYE[0], R.Z + a.z - EYE[2]) > (a.H || 2) + 3) return; }   /* LOD_ON43：画面の外の子の影は描かない */ const ss = Math.max(1, (a.H || 1.6) * 0.42) * (DHOV25[a.sp] ? 0.7 : 1);   /* 飛ぶ子にも床に影（宙に立っているように見えた） */ if (window.__pf45q && window.__pf45q.on()) { window.__pf45q.add(a.x, R.Y + floorY(R, a.x, a.z) + 0.05, R.Z + a.z, -0.9 * ss, -0.5 * ss, 1.8 * ss, 1.0 * ss, 1); return; }   /* PERF_ON45：影はまとめて1回で描く（下の flush。perf45） */ gl.uniform3f(PB.U("C"), a.x, R.Y + floorY(R, a.x, a.z) + 0.05, R.Z + a.z); gl.uniform4f(PB.U("Q"), -0.9 * ss, -0.5 * ss, 1.8 * ss, 1.0 * ss); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }); }
     if (window.__pf45q && window.__pf45q.on()) window.__pf45q.flush(gl, PB, VP, [1, 0, 0], [0, 0, 1], qb, PB.A("aq"));
-    if (window.__labGob) try { window.__labGob({ gl, PB, PM, texOf, SHADOW, EYE, P, now, R: rooms[0], floorY, gFree, Rr, VP }); } catch (e) { window.__labErr = String(e && e.stack || e); }
+    if (window.__labGob) try { window.__labGob({ gl, PB, PM, texOf, SHADOW, EYE, P, now, R: rooms[0], floorY, gFree, Rr, VP, cur30: curRoom }); } catch (e) { window.__labErr = String(e && e.stack || e); }
     /* 通路の罠：床の絵（毒はゆらゆら光る） */
     for (let i = Math.max(0, curRoom - 1); i <= Math.min(n - 1, curRoom + 1); i++) (rooms[i].traps || []).forEach(tp => { const tx = TRT[tp.k]; if (!tx) return; const d = Math.hypot(tp.x - P.x, tp.z - P.z), sz = tp.k === "pit" ? 3.4 : tp.k === "net" ? 2.6 : 3.0;
       gl.bindTexture(gl.TEXTURE_2D, texOf(tx)); gl.uniform1f(PB.U("LB"), (0.45 + 0.8 * Math.exp(-d / 6)) * (tp.k === "poison" ? 0.85 + 0.25 * Math.sin(now / 300 + tp.z) : 1)); gl.uniform3f(PB.U("C"), tp.x, tp.y + 0.03, tp.z); gl.uniform4f(PB.U("Q"), -sz / 2, -sz / 2, sz, sz); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); });
@@ -15766,7 +15773,7 @@ const hm30 = (S, N, o, d, h) => { const p = N._rt30; N._rt30 = 1; try { hitMon5(
   /* 夜が明けたら、ほかの層へ移した体を住みかへ戻す（昼の画面は住みかの層に体がある前提） */
   const homeMon30 = () => rooms.forEach(Rm => { if (Rm.acts) Rm.acts = Rm.acts.filter(a => !a.mk30); const L = (Rm.acts || []).filter(a => a.home30 != null && a.home30 !== Rm.i && rooms[a.home30]); L.forEach(a => { Rm.acts.splice(Rm.acts.indexOf(a), 1); Object.assign(a, { x: a.hx, z: a.hz, tx: a.hx, tz: a.hz, rt: null, bt: null, wq: [], wp30: null, nw30: null }); (rooms[a.home30].acts = rooms[a.home30].acts || []).push(a); }); });
   function nightSync(dt, now){ const on = typeof N !== "undefined" && N && !N.scout; wrap.classList.toggle("night30", !!on);
-    if (!on) { if (NW30) { /* 夜が明けたら、夜の前に立っていた所へ戻す（夜のカメラの位置のまま、壁の中から見ていた） */ if (NW30.p0) { Object.assign(P, NW30.p0); if (NW30.cr != null && rooms[NW30.cr]) curRoom = NW30.cr; } NW30 = null; try { homeMon30(); } catch (e) {} rooms.forEach(Rm => { if (Rm.acts) Rm.acts = Rm.acts.filter(a => !a.g30); }); if (window.__ovh30 && window.__ovh30.free) window.__ovh30 = null; rooms.forEach(Rm => { Rm.acts = (Rm.acts || []).filter(a => !a.hero); (Rm.acts || []).forEach(a => { a.hide = 0; }); }); wrap.querySelector(".nc30") && wrap.querySelector(".nc30").remove(); if (window.__fp30night) { window.__fp30night = 0; setTimeout(close, 300); } } return; }
+    if (!on) { if (NW30) { /* 夜が明けたら、夜の前に立っていた所へ戻す（夜のカメラの位置のまま、壁の中から見ていた） */ if (NW30.p0) { Object.assign(P, NW30.p0); if (NW30.cr != null && rooms[NW30.cr]) curRoom = NW30.cr; } NW30 = null; try { homeMon30(); } catch (e) {} rooms.forEach(Rm => { if (Rm.acts) Rm.acts = Rm.acts.filter(a => !a.g30); }); if (window.__ovh30 && window.__ovh30.free) window.__ovh30 = null; rooms.forEach(Rm => { Rm.acts = (Rm.acts || []).filter(a => !a.hero); (Rm.acts || []).forEach(a => { a.hide = 0; }); }); wrap.querySelector(".nc30") && wrap.querySelector(".nc30").remove(); if (window.__fp30night) { window.__fp30night = 0; if (!(typeof REOPEN_ON46 !== "undefined" && REOPEN_ON46)) setTimeout(close, 300); } } return; }   /* REOPEN_ON46（P2 12/1）：朝に閉じると、main30 の見回りがすぐ開き直して、GL の作り直しで本人のパソコンで1.0〜1.1秒止まっていた。閉じずにそのまま昼の画面にする（魔物の入れかえ・層の変化は昼の見回り sig30／main30 が直す） */
     if (!NW30) { NW30 = { hi: (N.hit25 || []).length, follow: false, p0: { x: P.x, y: P.y, z: P.z, yaw: P.yaw, pit: P.pit, seg: P.seg }, cr: curRoom }; nightCam30(true); if (!document.getElementById("nc30css")) { const st = document.createElement("style"); st.id = "nc30css"; st.textContent = ".night30 .f26stick,.night30 .f26hint{display:none!important}"; document.head.appendChild(st); } try { const JN = { warrior: "戦士", knight: "聖騎士", thief: "盗賊", hunter: "狩人", mage: "魔法使い", priest: "僧侶" }, hs = N.heroes.filter(h => !h.boss || true); const bn = document.createElement("div"); bn.className = "intro30"; bn.innerHTML = `<b>⚔ 勇者が来た</b><div>${hs.map(h => `<span>${JN[h.job] || ""} ${esc(h.name)}<small>Lv${h.lv || 1}</small></span>`).join("")}</div>`; wrap.appendChild(bn); window.__intro30 = performance.now() + 2600; setTimeout(() => { bn.classList.add("out"); setTimeout(() => bn.remove(), 600); }, 2600); try { tone16(220, 0, 0.35, "sawtooth", 0.05); tone16(330, 0.18, 0.35, "sawtooth", 0.05); } catch (e) {} } catch (e) {}   /* 前ぶれ：どんな勇者が来たかを見せてから始める（急に入ってきて、すぐ終わっていた） */ window.__fp30night = 1; const bar = document.createElement("div"); bar.className = "nc30"; bar.innerHTML = `<button data-n="1">×1</button><button data-n="3">×3</button><button data-n="skip">⏭ 最後まで</button><button data-n="f">🎯 勇者の所へ</button>`; { const o2 = wrap.querySelector(".ncs30"); if (o2) o2.remove(); } wrap.appendChild(bar);
       bar.addEventListener("click", ev => { const b = ev.target.closest("[data-n]"); if (!b) return; ev.stopPropagation(); const v = b.dataset.n; if (v === "f") { nightCam30(false); return; } if (v === "skip") { const x = document.querySelector('#app [data-a="skip"]'); if (x) x.click(); return; } speed = +v; try { tick(); } catch (e) {} bar.querySelectorAll("[data-n]").forEach(q => q.classList.toggle("on", q.dataset.n == speed)); }); }
     { let sp = wrap.querySelector(".ncs30"); if (!sp) { sp = document.createElement("div"); sp.className = "ncs30"; wrap.appendChild(sp); } if (sp) sp.textContent = `👤残り${N.heroes.filter(h => h.st === "in" || h.st === "wait").length}・⚔${N.heroes.filter(h => h.st === "dead").length}・👑${Math.round(N.lord.hp)}`; }
@@ -17652,7 +17659,17 @@ window.__mise30 = { pick: () => mise30pick(MISE30.ev), ev: () => MISE30.ev, M: M
 #qn30 .bar{width:160px;height:3px;background:rgba(255,255,255,.15);margin-top:10px;border-radius:2px;overflow:hidden}#qn30 .bar i{display:block;height:100%;width:0;background:#9fb2ff;transition:width linear}
 `; document.head.appendChild(st);
 
-  let busy = false, qnAt = 0;
+  let busy = false, qnAt = 0, dawnAt = -1e9;
+  /* DS 12/1（層161・本人のPC 844×390：4日目「次の日へ」→静かな夜→☀朝にする で、5日目を飛ばして6日目になった）
+     原因：☀朝にする（#qn30 .k、右下）は、歩く画面の「次の日へ」（.dm30、右下）の真上にある。夜は8秒で勝手に明けて、幕は1.2秒で消える。
+     ☀を押すのが少し遅れて（重いPCではコマが1秒止まる）幕が消えたあとに届くと、その1回が下の「次の日へ」に落ちて5日目の夜が始まり、
+     8秒後に勝手に明けて6日目になった（5日目は夜だけ見て終わる）。headless で、朝のあとに☀の場所を1回押すと 4→5→6 になるのを確かめた。
+     直し方：夜が明けてから3秒（幕が消えて1.8秒）は、日を進めるボタン（次の日へ・迎え撃つ・⏩）の押しを捨てる。捨てたら「☀ 朝になった」と小さく出す
+     （3秒より長いと、すぐ次の日へ進みたい人に「押しても反応しない」になる。幕が消えて朝の画面が見えてから押したのは、本当に進めたい押しとみなす） */
+  const DAWN_GUARD = 3000, GSEL = '#fp26 .dm30 [data-d="nextday"], .dmx30 [data-d="skipraid"], [data-a="nextday"], [data-a="skipraid"], [data-n="nextday"]';
+  let DAWN_ON = true; try { DAWN_ON = !/[?&]dawn=0/.test(location.search); } catch (e) {}   /* スイッチ：?dawn=0 で前のまま（試し用） */
+  document.addEventListener("click", ev => { try { if (!DAWN_ON || performance.now() - dawnAt > DAWN_GUARD || !ev.isTrusted) return; const b = ev.target.closest && ev.target.closest(GSEL); if (!b) return;
+    ev.stopImmediatePropagation(); ev.preventDefault(); if (typeof toast === "function") toast("☀ 朝になった"); } catch (e) {} }, true);
   nextDay = (prev => function () {
     try {
       /* ND 11/30：夜の幕がないのに busy のまま（幕が消された・朝の処理が途中で止まった）なら、もう二度と日が進まない。押しなおせるように戻す（友達「次の日へで必ず止まる」への備え） */
@@ -17674,7 +17691,7 @@ window.__mise30 = { pick: () => mise30pick(MISE30.ev), ev: () => MISE30.ev, M: M
         T.sort((p, q) => p.nc - q.nc || p.d - q.d); const L = T.filter((o, i) => T.findIndex(q => q.li === o.li && Math.hypot(q.t[0] - o.t[0], q.t[2] - o.t[2]) < 3) === i).slice(0, 3);
         if (L.length) { let k = 0; const show = () => { const o = L[k++ % L.length]; window.__ovh30 = { free: 1, qn30: 1, yaw: Math.PI, up: 6.5, back: 11, cut: 2.4, big: 1.4, z: 0.6, t: o.t.slice(), li: o.li }; }; show(); camIv = setInterval(show, 2700); } } catch (e) { console.warn("yoru30 cam", e); }
       requestAnimationFrame(() => { el.classList.add("on"); const b = el.querySelector(".bar i"); b.style.transitionDuration = QN_MS + "ms"; b.style.width = "100%"; });
-      let done = false; const morning = () => { if (done) return; done = true; clearTimeout(tm); camOff(); window.__qn30 = null; if (window.__life30kick) window.__life30kick(true);
+      let done = false; const morning = () => { if (done) return; done = true; dawnAt = performance.now(); clearTimeout(tm); camOff(); window.__qn30 = null; if (window.__life30kick) window.__life30kick(true);
         el.classList.add("out"); setTimeout(() => el.remove(), 1200); busy = false;
         try { prev.apply(self, args); } catch (e) { console.warn("yoru30", e); } };
       /* 画面をさわったら（歩く・見回す）時計を止めて、夜のまま歩けるようにする。朝にするのは ☀ ボタンか「次の日へ」 */
@@ -18250,8 +18267,8 @@ window.__labProps3={list:{},make(h3,fb3){const P=[],N=[],C=[],I=[],RK=[];let see
   ball([-0.29,0,0],0.052,(i,j)=>i<3?goldL:(i>5?goldD:gold),1.1);
   return{V,N,C,O,n:V.length};})();
  let GL3=null;
- const VS3=`attribute vec3 ap;attribute vec3 an;attribute vec3 ac;attribute vec3 af;varying vec3 vf;uniform mat4 VP;uniform float OW;varying vec3 vc;varying vec3 vn;varying vec3 vw;
-   void main(){vec3 w=ap+an*OW;gl_Position=VP*vec4(w,1.0);if(OW>0.0)gl_Position.z+=0.0015*gl_Position.w;vc=ac;vn=an;vw=ap;vf=af;}`,FS3=`precision mediump float;varying vec3 vc;varying vec3 vn;varying vec3 vw;varying vec3 vf;uniform sampler2D FT;uniform float FI;uniform float AL;uniform highp vec3 EYE;uniform vec3 LT[6];uniform float LF[6];uniform vec3 LC;uniform float OUT;
+ const VS3=`attribute vec3 ap;attribute vec3 an;attribute vec3 ac;attribute vec3 af;varying vec3 vf;uniform mat4 VP;uniform float OW;varying vec3 vc;varying vec3 vn;varying vec3 vw;uniform mat4 MM;uniform mat3 MN;uniform float MON;
+   void main(){vec3 p0=ap,n0=an;if(MON>0.5){p0=(MM*vec4(ap,1.0)).xyz;n0=MN*an;}vec3 w=p0+n0*OW;gl_Position=VP*vec4(w,1.0);if(OW>0.0)gl_Position.z+=0.0015*gl_Position.w;vc=ac;vn=n0;vw=p0;vf=af;}`,FS3=`precision mediump float;varying vec3 vc;varying vec3 vn;varying vec3 vw;varying vec3 vf;uniform sampler2D FT;uniform float FI;uniform float AL;uniform highp vec3 EYE;uniform vec3 LT[6];uniform float LF[6];uniform vec3 LC;uniform float OUT;
    void main(){float vd=distance(vw,EYE);if(OUT>0.5){gl_FragColor=vec4(mix(vec3(0.09,0.06,0.04),vec3(0.03,0.04,0.07),smoothstep(18.0,52.0,vd)),1.0);return;}
     vec3 n=normalize(vn);vec3 base=vc;if(vf.z>0.01&&FI>-0.5&&vf.x>0.0&&vf.x<2.0&&vf.y>0.0&&vf.y<1.0){vec4 tx=texture2D(FT,vec2((vf.x+FI)/16.0,vf.y));   /* 顔の表は16マス（9番目から先は試し場で足した顔） */base=mix(base,tx.rgb,tx.a*vf.z);}   /* 顔：2Dの顔の絵をそのまま貼る（形の色だけだとぼやけた） */if(base.g>base.r*0.9&&base.b<base.g*0.6)base*=vec3(0.86,1.0,0.82);   /* 肌は少し緑に寄せる（黄色く見えた） */
     float kd=dot(n,normalize(vec3(0.3,0.9,0.35)));float tb=kd>0.42?1.0:(kd>-0.05?0.74:0.52);
@@ -18308,7 +18325,7 @@ window.__labProps3={list:{},make(h3,fb3){const P=[],N=[],C=[],I=[],RK=[];let see
   [Q.ap,Q.an,Q.ac].forEach(a=>{if(a!==lq)gl.disableVertexAttribArray(a);});
   gl.useProgram(PB.p);gl.bindBuffer(gl.ARRAY_BUFFER,qbuf);gl.enableVertexAttribArray(lq);gl.vertexAttribPointer(lq,2,gl.FLOAT,false,0,0);}
  let PT=null;const PB3={};
- function drawProps(o){const {gl,PB,PM,EYE,VP}=o,L=window.__labProps3.list,keys=Object.keys(L);if(!keys.length||(window.__R2||0)<0.5)return;
+ function drawProps(o){const {gl,PB,PM,EYE,VP}=o,L=window.__labProps3.list,keys=Object.keys(L).filter(k=>!(typeof LAYER_ON46!=="undefined"&&LAYER_ON46&&o.cur30!=null&&isFinite(+k)&&Math.abs(+k-o.cur30)>1));if(!keys.length||(window.__R2||0)<0.5)return;   /* LAYER_ON46：岩・つららは、層と同じく今の層と前後1層だけ描く（行った層の分が全部、毎コマ描かれていた） */
   if(!PT){const mk=(t,src)=>{const x=gl.createShader(t);gl.shaderSource(x,src);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));return x;};
    const p=gl.createProgram();gl.attachShader(p,mk(gl.VERTEX_SHADER,VS3));gl.attachShader(p,mk(gl.FRAGMENT_SHADER,FS3));gl.linkProgram(p);const U={};PT={p,U:k=>k in U?U[k]:(U[k]=gl.getUniformLocation(p,k)),ap:gl.getAttribLocation(p,"ap"),an:gl.getAttribLocation(p,"an"),ac:gl.getAttribLocation(p,"ac")};}
   const lq=PB.A("aq"),qbuf=gl.getVertexAttrib(lq,gl.VERTEX_ATTRIB_ARRAY_BUFFER_BINDING);
@@ -18447,13 +18464,18 @@ window.__labProps3={list:{},make(h3,fb3){const P=[],N=[],C=[],I=[],RK=[];let see
    g.lineWidth=0.6*K;g.beginPath();g.moveTo(x+o*2.2*K,y-0.2*K);g.lineTo(x+o*3.1*K,y-0.9*K);g.stroke();
    g.fillStyle="rgba(240,110,110,0.5)";g.beginPath();g.ellipse(x+o*1.0*K,y+3.4*K,2.2*K,1.1*K,0,0,6.283);g.fill();}
   const[mx,my]=P(16,20.6);g.fillStyle="#7a3a2a";g.beginPath();g.ellipse(mx,my,0.9*K,0.7*K,0,0,6.283);g.fill();}
- function faceAtlasSmooth(gl){const K=8,W=512*K,H=32*K,out=new ImageData(W,H),up=(m)=>{const a=document.createElement("canvas");a.width=32;a.height=32;const g0=a.getContext("2d"),im=g0.createImageData(32,32);for(let q=0;q<1024;q++){im.data[q*4]=im.data[q*4+1]=im.data[q*4+2]=255;im.data[q*4+3]=m[q];}g0.putImageData(im,0,0);
+ /* REOPEN_ON46（P2 12/1）：顔の絵（4096×256 をぼかして作る）は GL の文脈と関係ない。文脈ごとに作り直すと、朝に歩く画面を開き直すたびに
+    本人のパソコンで 0.44秒止まっていた（1.07秒の止まりの4割）。できた絵（canvas）を取っておき、新しい文脈には送り直すだけにする */
+ const FA46={cv:null};const faceTex46=(gl,cv)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,cv);[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER].forEach(k=>gl.texParameteri(gl.TEXTURE_2D,k,gl.LINEAR));[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T].forEach(k=>gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE));return t;};
+ window.__faceAtlas46=()=>{if(!FA46.cv)faceAtlasSmooth(null);return FA46.cv;};
+ function faceAtlasSmooth(gl){const ON46=typeof REOPEN_ON46!=="undefined"&&REOPEN_ON46;if(ON46&&FA46.cv)return gl?faceTex46(gl,FA46.cv):null;const K=8,W=512*K,H=32*K,out=new ImageData(W,H),up=(m)=>{const a=document.createElement("canvas");a.width=32;a.height=32;const g0=a.getContext("2d"),im=g0.createImageData(32,32);for(let q=0;q<1024;q++){im.data[q*4]=im.data[q*4+1]=im.data[q*4+2]=255;im.data[q*4+3]=m[q];}g0.putImageData(im,0,0);
    const b=document.createElement("canvas");b.width=32*K;b.height=32*K;const g=b.getContext("2d");g.imageSmoothingEnabled=true;g.imageSmoothingQuality="high";g.filter="blur("+(K*0.35)+"px)";g.drawImage(a,0,0,32*K,32*K);return g.getImageData(0,0,32*K,32*K).data;};
   ["goblin","slime","bat","ghost","imp","myconid","orc","human"].forEach((sp,fi)=>{const F=FACE24[sp],cols={};F.rows.forEach((r,y)=>[...r].forEach((ch,k)=>{if(!F.pal[ch])return;(cols[ch]=cols[ch]||new Uint8Array(1024))[y*32+k]=255;}));
    const all=new Uint8Array(1024);Object.values(cols).forEach(m=>m.forEach((v,q)=>{if(v)all[q]=255;}));const A=up(all),U=Object.keys(cols).map(ch=>[F.pal[ch],up(cols[ch])]);
    for(let y=0;y<32*K;y++)for(let x=0;x<32*K;x++){const q=(y*32*K+x)*4;let best=-1,bc=null;for(const[c,m]of U){if(m[q+3]>best){best=m[q+3];bc=c;}}const o=(y*W+fi*32*K+x)*4,a=A[q+3]/255,t=Math.max(0,Math.min(1,(a-0.4)/0.2));
     if(bc){out.data[o]=bc[0];out.data[o+1]=bc[1];out.data[o+2]=bc[2];}out.data[o+3]=t*t*(3-2*t)*255;}});
   const cv=document.createElement("canvas");cv.width=W;cv.height=H;const g=cv.getContext("2d");g.putImageData(out,0,0);humanFace(g,7*32*K,K);slimeFace(g,1*32*K,K);orcFace(g,6*32*K,K);smugGobFace(g,8*32*K,K);guardSlimeFace(g,9*32*K,K);batFace(g,10*32*K,K);koboldFace(g,11*32*K,K);vampFace(g,12*32*K,K);heroFace(g,13*32*K,K);underFace(g,14*32*K,K);mycoFace(g,15*32*K,K);
+  if(ON46){FA46.cv=cv;if(!gl)return null;}   /* REOPEN_ON46：取っておく（gl なし＝先に作っておくだけ） */
   const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,cv);[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER].forEach(k=>gl.texParameteri(gl.TEXTURE_2D,k,gl.LINEAR));[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T].forEach(k=>gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE));return t;}
  /* ===== 四つ足の歩き（11/28）：ゲームのリグは足を動かさないので、脚ごとに「腰→ひざ→足」の2本の骨を入れて、足を床に止めて歩かせる ===== */
  const rotAB=(a,b)=>{a=nrm(a);b=nrm(b);const v=crs(a,b),c=dot(a,b),s=Math.hypot(v[0],v[1],v[2]);if(s<1e-6)return c>0?[1,0,0,0,1,0,0,0,1]:[-1,0,0,0,1,0,0,0,-1];const k=nrm(v),K=[0,-k[2],k[1],k[2],0,-k[0],-k[1],k[0],0],K2=[0,1,2].map(i=>[0,1,2].map(j=>K[i*3]*K[j]+K[i*3+1]*K[3+j]+K[i*3+2]*K[6+j]));
@@ -18544,6 +18566,7 @@ window.__labProps3={list:{},make(h3,fb3){const P=[],N=[],C=[],I=[],RK=[];let see
   if(o.now==null||(typeof LZC_ON39!=="undefined"&&!LZC_ON39))return rd();if(LZ30.now===o.now&&LZ30.v)return LZ30.v;LZ30.now=o.now;
   const K=PM&&PM.lt39;if(K&&K.now===o.now&&!o.LT)return LZ30.v={LT:K.LT,LF:K.LF,LC:K.LC};   /* fp30 が今コマ決めた灯り（GPU を待たない） */
   return LZ30.v=rd();}
+ const SKM46={m:new Float32Array(16),n:new Float32Array(9),a:null,f:-1};let BF46=new Float64Array(0),BK46=new Uint8Array(0);   /* SKIN_ON46：魔物ごとの「位置・向き・大きさ・root」の行列（GPU でかける） */
  let SKF30=0,SKN30=-1;const skF30=now=>{if(now!==SKN30){SKN30=now;SKF30++;}return SKF30;};
 function drawSkin(o,M,X,Y,Z,yaw,S,R,R0,slime,hideW,RT){const {gl,PB,PM,EYE,VP}=o;const X0=X,Y0=Y,Z0=Z,yaw0=yaw,S0=S;X=0;Y=0;Z=0;yaw=0;S=1;   /* まず体の空間で作り、最後に root・向き・大きさ・位置をまとめてかける */
   if(!MP){const mk=(t,src)=>{const x=gl.createShader(t);gl.shaderSource(x,src);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));return x;};
@@ -18553,14 +18576,20 @@ function drawSkin(o,M,X,Y,Z,yaw,S,R,R0,slime,hideW,RT){const {gl,PB,PM,EYE,VP}=o
   const fz=o.fist&&!FIST30.has(o.sp);if(fz&&!M.P0f&&!M.pt&&!slime)fistP0(M,R0);   /* 武器を持つ子：指を握った形の網を使う（11/29 本人「持ってない」→「手を握った形で作り直す」） */
   const g=M.g,pos=g.pos,nor=g.nor,cy=Math.cos(yaw),sy=Math.sin(yaw),P0=fz&&M.P0f?M.P0f:M.P0,N0=fz&&M.N0f?M.N0f:M.N0;
   const SKF=skF30(o.now),SKd=Math.hypot(X0-EYE[0],Z0-EYE[2]),SKk=SKd<9?1:SKd<16?2:3,SKa=o.a,SKC=SKa&&(SKa.__sk30&&SKa.__sk30.M===M?SKa.__sk30:(SKa.__sk30={M,bp:new Float32Array(M.NV*3),bn:new Float32Array(M.NV*3),f:-99}));
-  const PF=(typeof PERF_ON45!=="undefined"&&PERF_ON45&&SKC&&!o.bk30&&window.__pf45inst)?window.__pf45inst(gl,SKa,M,g):null,PFk=PF?PF.key(X0,Y0,Z0,yaw0,S0,RT,rootM(RT)):null,PFs=!!(PF&&SKF-SKC.f<SKk&&SKF>=SKC.f&&PF.same(SKC,PFk));   /* PERF_ON45（perf45）：子ごとの入れ物。前のコマと同じ形（同じ骨の計算・同じ位置と向き）なら計算も送り直しもしない */
+  const PF=(typeof PERF_ON45!=="undefined"&&PERF_ON45&&SKC&&!o.bk30&&window.__pf45inst)?window.__pf45inst(gl,SKa,M,g):null,SK46=typeof SKIN_ON46!=="undefined"&&SKIN_ON46,PFk=PF?(SK46?PF.key(0,0,0,0,1,null,null):PF.key(X0,Y0,Z0,yaw0,S0,RT,rootM(RT))):null,PFs=!!(PF&&SKF-SKC.f<SKk&&SKF>=SKC.f&&PF.same(SKC,PFk));   /* PERF_ON45（perf45）：子ごとの入れ物。前のコマと同じ形（同じ骨の計算・同じ位置と向き）なら計算も送り直しもしない */
   if(!PFs){
   if(SKC&&SKF-SKC.f<SKk&&SKF>=SKC.f){pos.set(SKC.bp);nor.set(SKC.bn);}else{
   if(slime){const sx=R.J[1][0]/0.55,sy2=R.J[1][1]/0.44,sz=R.J[1][2]/0.5,lift=Math.max(0,R.J[0][1]-0.34);   /* スライム：つぶれて、のびて、はねる */
    for(let i=0,NV=M.NV;i<NV;i++){const x=P0[i*3]*sx,y=P0[i*3+1]*sy2+lift,z=P0[i*3+2]*sz;pos[i*3]=X+(x*cy+z*sy)*S;pos[i*3+1]=Y+y*S;pos[i*3+2]=Z+(-x*sy+z*cy)*S;let nx=N0[i*3]/sx,ny=N0[i*3+1]/sy2,nz=N0[i*3+2]/sz;const l=Math.hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l;nor[i*3]=nx*cy+nz*sy;nor[i*3+1]=ny;nor[i*3+2]=-nx*sy+nz*cy;}}
   else if(M.pt){const B=M.B,W=M.W,hj=R.J[1]&&R.J[1][1]>-5?1:0,MH=mt(rows(R.HR),rows(R0.HR)),GL=R.gait!=null?gaitLegs(M,R.gait,R.gaitAmp||1):null,bob=GL?R.J[0][1]-R0.J[0][1]:0;   /* 人の形でない子：近い関節について動く。頭は頭の回転で回す */
    for(let i=0,NV=M.NV;i<NV;i++){const px=P0[i*3],py=P0[i*3+1],pz=P0[i*3+2],w0=W[i]/255;let x=0,y=0,z=0,NX=N0[i*3],NY=N0[i*3+1],NZ=N0[i*3+2],hw=0;
-    if(GL&&M.LEG[i]>=0){const G=GL[M.LEG[i]],s=M.LS[i],l=G.l,b=Math.max(0,Math.min(1,(s-G.sK)/0.12+0.5)),p=[px,py,pz],n=[NX,NY,NZ];   /* 脚：腰から上の骨と、ひざから下の骨をなめらかにつなぐ */
+    if(GL&&M.LEG[i]>=0&&SK46){const G=GL[M.LEG[i]],s=M.LS[i],l=G.l,b=Math.max(0,Math.min(1,(s-G.sK)/0.12+0.5)),R1=G.R1,R2=G.R2,H=l.H,K=l.K,H2=G.H2,K2=G.K2,bb=bob*(1-s);   /* SKIN_ON46：下と同じ式を、配列を作らずに（頂点ごとに8つ配列を作っていた） */
+     const ux=px-H[0],uy=py-H[1],uz=pz-H[2],vx=px-K[0],vy=py-K[1],vz=pz-K[2];
+     const q1x=H2[0]+(R1[0]*ux+R1[1]*uy+R1[2]*uz),q1y=H2[1]+(R1[3]*ux+R1[4]*uy+R1[5]*uz)+bb,q1z=H2[2]+(R1[6]*ux+R1[7]*uy+R1[8]*uz);
+     const q2x=K2[0]+(R2[0]*vx+R2[1]*vy+R2[2]*vz),q2y=K2[1]+(R2[3]*vx+R2[4]*vy+R2[5]*vz)+bb,q2z=K2[2]+(R2[6]*vx+R2[7]*vy+R2[8]*vz);
+     const n1x=R1[0]*NX+R1[1]*NY+R1[2]*NZ,n1y=R1[3]*NX+R1[4]*NY+R1[5]*NZ,n1z=R1[6]*NX+R1[7]*NY+R1[8]*NZ,n2x=R2[0]*NX+R2[1]*NY+R2[2]*NZ,n2y=R2[3]*NX+R2[4]*NY+R2[5]*NZ,n2z=R2[6]*NX+R2[7]*NY+R2[8]*NZ;
+     x=q1x+(q2x-q1x)*b;y=q1y+(q2y-q1y)*b;z=q1z+(q2z-q1z)*b;NX=n1x+(n2x-n1x)*b;NY=n1y+(n2y-n1y)*b;NZ=n1z+(n2z-n1z)*b;}
+    else if(GL&&M.LEG[i]>=0){const G=GL[M.LEG[i]],s=M.LS[i],l=G.l,b=Math.max(0,Math.min(1,(s-G.sK)/0.12+0.5)),p=[px,py,pz],n=[NX,NY,NZ];   /* 脚：腰から上の骨と、ひざから下の骨をなめらかにつなぐ */
      const a1=mv3(G.R1,sub(p,l.H)),q1=[G.H2[0]+a1[0],G.H2[1]+a1[1]+bob*(1-s),G.H2[2]+a1[2]],a2=mv3(G.R2,sub(p,l.K)),q2=[G.K2[0]+a2[0],G.K2[1]+a2[1]+bob*(1-s),G.K2[2]+a2[2]],n1=mv3(G.R1,n),n2=mv3(G.R2,n);
      x=q1[0]+(q2[0]-q1[0])*b;y=q1[1]+(q2[1]-q1[1])*b;z=q1[2]+(q2[2]-q1[2])*b;NX=n1[0]+(n2[0]-n1[0])*b;NY=n1[1]+(n2[1]-n1[1])*b;NZ=n1[2]+(n2[2]-n1[2])*b;}
     else
@@ -18572,6 +18601,18 @@ function drawSkin(o,M,X,Y,Z,yaw,S,R,R0,slime,hideW,RT){const {gl,PB,PM,EYE,VP}=o
     if(R.puff){const q=R.puff;x*=q;z*=q;y*=1+(q-1)*0.6;}   /* ふくらむ（胞子の攻撃） */
     if(M.WING&&M.WING[i]&&R.flap!=null){const sg=M.WING[i],a=sg*R.flap,ca=Math.cos(a),sa=Math.sin(a),hx=R.J[0][0]+sg*(M.WHX||0.13),hy=R.J[0][1]+0.05,dx=x-hx,dy=y-hy;x=hx+dx*ca-dy*sa;y=hy+dx*sa+dy*ca;const nx=NX*ca-NY*sa,ny=NX*sa+NY*ca;NX=nx;NY=ny;}   /* 羽：肩のちょうつがいで上下にはばたく */
     pos[i*3]=X+(x*cy+z*sy)*S;pos[i*3+1]=Y+y*S;pos[i*3+2]=Z+(-x*sy+z*cy)*S;const l=Math.hypot(NX,NY,NZ)||1;nor[i*3]=(NX*cy+NZ*sy)/l;nor[i*3+1]=NY/l;nor[i*3+2]=(-NX*sy+NZ*cy)/l;}}
+  else if(SK46){const T=bones(R,R0),B=M.B,W=M.W,WP=hideW?M.WP:null,nb=T.length;   /* SKIN_ON46：下と同じ式。骨を平らな数の列にし（m・(p−a)+b ＝ m・p＋(b−m・a)）、長さは hypot でなく sqrt（hypot は遅い） */
+   if(BF46.length<nb*12){BF46=new Float64Array(nb*12);BK46=new Uint8Array(nb);}const F=BF46,OK=BK46;
+   for(let j=0;j<nb;j++){const b=T[j];OK[j]=b?1:0;if(!b)continue;const m=b.M,o=j*12;F[o]=m[0][0];F[o+1]=m[0][1];F[o+2]=m[0][2];F[o+3]=m[1][0];F[o+4]=m[1][1];F[o+5]=m[1][2];F[o+6]=m[2][0];F[o+7]=m[2][1];F[o+8]=m[2][2];
+    F[o+9]=b.b[0]-(m[0][0]*b.a[0]+m[0][1]*b.a[1]+m[0][2]*b.a[2]);F[o+10]=b.b[1]-(m[1][0]*b.a[0]+m[1][1]*b.a[1]+m[1][2]*b.a[2]);F[o+11]=b.b[2]-(m[2][0]*b.a[0]+m[2][1]*b.a[1]+m[2][2]*b.a[2]);}
+   const MO=M.MOUNT,pf=R.puff;
+   for(let i=0,NV=M.NV;i<NV;i++){const i3=i*3,px=P0[i3],py=P0[i3+1],pz=P0[i3+2],nx=N0[i3],ny=N0[i3+1],nz=N0[i3+2],w0=W[i]/255;let x=0,y=0,z=0,NX=0,NY=0,NZ=0;
+    for(let k=0;k<2;k++){const j=B[i*2+k],w=k?1-w0:w0;if(w<0.004||j>=nb||!OK[j])continue;const o=j*12;
+     x+=w*(F[o]*px+F[o+1]*py+F[o+2]*pz+F[o+9]);y+=w*(F[o+3]*px+F[o+4]*py+F[o+5]*pz+F[o+10]);z+=w*(F[o+6]*px+F[o+7]*py+F[o+8]*pz+F[o+11]);NX+=w*(F[o]*nx+F[o+1]*ny+F[o+2]*nz);NY+=w*(F[o+3]*nx+F[o+4]*ny+F[o+5]*nz);NZ+=w*(F[o+6]*nx+F[o+7]*ny+F[o+8]*nz);}
+    if(MO&&MO[i]){const q2=R.sq||1,w2=1/Math.sqrt(q2);x=px*w2;y=py*q2;z=pz*w2+(R.sh||0)*py*q2;NX=nx*q2;NY=ny*w2-(R.sh||0)*nz;NZ=nz*q2;}
+    if(pf){x*=pf;z*=pf;y*=1+(pf-1)*0.6;}
+    if(WP&&WP[i]&&(hideW===true||hideW===1||B[i*2]===hideW)){const hh=B[i*2]===4?5:8;x=R.J[hh][0];y=R.J[hh][1];z=R.J[hh][2];}
+    pos[i3]=x;pos[i3+1]=y;pos[i3+2]=z;const l=Math.sqrt(NX*NX+NY*NY+NZ*NZ)||1;nor[i3]=NX/l;nor[i3+1]=NY/l;nor[i3+2]=NZ/l;}}
   else{const T=bones(R,R0),B=M.B,W=M.W,WP=hideW?M.WP:null;
    for(let i=0,NV=M.NV;i<NV;i++){const px=P0[i*3],py=P0[i*3+1],pz=P0[i*3+2],nx=N0[i*3],ny=N0[i*3+1],nz=N0[i*3+2],w0=W[i]/255;let x=0,y=0,z=0,NX=0,NY=0,NZ=0;
     for(let k=0;k<2;k++){const b=T[B[i*2+k]],w=k?1-w0:w0;if(w<0.004||!b)continue;const m=b.M,dx=px-b.a[0],dy=py-b.a[1],dz=pz-b.a[2];
@@ -18581,12 +18622,16 @@ function drawSkin(o,M,X,Y,Z,yaw,S,R,R0,slime,hideW,RT){const {gl,PB,PM,EYE,VP}=o
     if(WP&&WP[i]&&(hideW===true||hideW===1||B[i*2]===hideW)){const hh=B[i*2]===4?5:8;x=R.J[hh][0];y=R.J[hh][1];z=R.J[hh][2];}   /* 焼きこんだ武器を隠す（作りこんだ武器に持ちかえるとき）。4＝左手・6＝右手・1＝全部 */   /* 掘るときは持っている武器をしまう */
     pos[i*3]=X+(x*cy+z*sy)*S;pos[i*3+1]=Y+y*S;pos[i*3+2]=Z+(-x*sy+z*cy)*S;const l=Math.hypot(NX,NY,NZ)||1;nor[i*3]=(NX*cy+NZ*sy)/l;nor[i*3+1]=NY/l;nor[i*3+2]=(-NX*sy+NZ*cy)/l;}}
   if(SKC){SKC.bp.set(pos);SKC.bn.set(nor);SKC.f=SKF;}}
-  {const RM=rootM(RT),c2=Math.cos(yaw0),s2=Math.sin(yaw0);for(let i=0,NV=M.NV;i<NV;i++){let x=pos[i*3],y=pos[i*3+1],z=pos[i*3+2],nx=nor[i*3],ny=nor[i*3+1],nz=nor[i*3+2];
+  if(!SK46){const RM=rootM(RT),c2=Math.cos(yaw0),s2=Math.sin(yaw0);for(let i=0,NV=M.NV;i<NV;i++){let x=pos[i*3],y=pos[i*3+1],z=pos[i*3+2],nx=nor[i*3],ny=nor[i*3+1],nz=nor[i*3+2];
     if(RM){const a=RM[0]*x+RM[1]*y+RM[2]*z+RT.dx,b=RM[3]*x+RM[4]*y+RM[5]*z+RT.dy,c=RM[6]*x+RM[7]*y+RM[8]*z+RT.dz;x=a;y=b;z=c;const d=RM[0]*nx+RM[1]*ny+RM[2]*nz,e=RM[3]*nx+RM[4]*ny+RM[5]*nz,f=RM[6]*nx+RM[7]*ny+RM[8]*nz;nx=d;ny=e;nz=f;}
     pos[i*3]=X0+(x*c2+z*s2)*S0;pos[i*3+1]=Y0+y*S0;pos[i*3+2]=Z0+(-x*s2+z*c2)*S0;nor[i*3]=nx*c2+nz*s2;nor[i*3+1]=ny;nor[i*3+2]=-nx*s2+nz*c2;}}
   }   /* PERF_ON45：if(!PFs) のおわり */
   const lq=PB?PB.A("aq"):-1,qbuf=PB?gl.getVertexAttrib(lq,gl.VERTEX_ATTRIB_ARRAY_BUFFER_BINDING):null;
   gl.useProgram(MP.p);gl.uniformMatrix4fv(MP.U("VP"),false,new Float32Array(VP));gl.uniform3fv(MP.U("EYE"),EYE);
+  if(SK46){const RM=rootM(RT),c2=Math.cos(yaw0),s2=Math.sin(yaw0),Y=[c2,0,s2,0,1,0,-s2,0,c2],R3=RM||[1,0,0,0,1,0,0,0,1],D=RM?[RT.dx,RT.dy,RT.dz]:[0,0,0],A=new Float32Array(9),T=[0,0,0];   /* SKIN_ON46：上の「まとめてかける」と同じ式を、行列にして GPU でかける（体の空間の形はそのまま送る） */
+   for(let r=0;r<3;r++){for(let c=0;c<3;c++)A[r*3+c]=Y[r*3]*R3[c]+Y[r*3+1]*R3[3+c]+Y[r*3+2]*R3[6+c];T[r]=Y[r*3]*D[0]+Y[r*3+1]*D[1]+Y[r*3+2]*D[2];}
+   const MM=SKM46.m,MN=SKM46.n;for(let r=0;r<3;r++)for(let c=0;c<3;c++){MM[c*4+r]=A[r*3+c]*S0;MN[c*3+r]=A[r*3+c];}MM[12]=X0+T[0]*S0;MM[13]=Y0+T[1]*S0;MM[14]=Z0+T[2]*S0;MM[15]=1;MM[3]=MM[7]=MM[11]=0;
+   gl.uniformMatrix4fv(MP.U("MM"),false,MM);gl.uniformMatrix3fv(MP.U("MN"),false,MN);gl.uniform1f(MP.U("MON"),1);SKM46.a=o.bk30?null:o.a;SKM46.f=SKC?SKC.f:-1;}else{gl.uniform1f(MP.U("MON"),0);SKM46.a=null;}   /* SKM46.a・f：この行列がどの子の・どの体の計算のものか（すぐあとの monTool が使う） */
   try{const LZ=(typeof LZC_ON39!=="undefined"&&!LZC_ON39)?(LZ30.now===o.now&&LZ30.v?LZ30.v:(LZ30.now=o.now,LZ30.v={LT:[0,1,2,3,4,5].map(i=>o.LT?o.LT[i]:gl.getUniform(PM.p,PM.U("LT["+i+"]"))||[0,-999,0]),LF:[0,1,2,3,4,5].map(i=>o.LF?o.LF[i]:gl.getUniform(PM.p,PM.U("LF["+i+"]"))||0),LC:o.LC||gl.getUniform(PM.p,PM.U("LC"))||[1,0.56,0.24]})):lz30(o);for(let i=0;i<6;i++){gl.uniform3fv(MP.U("LT["+i+"]"),LZ.LT[i]);gl.uniform1f(MP.U("LF["+i+"]"),LZ.LF[i]);}gl.uniform3fv(MP.U("LC"),LZ.LC);}catch(e){}
   if(PF){if(!PFs)PF.up(gl,pos,nor,SKC,PFk);gl.bindBuffer(gl.ARRAY_BUFFER,PF.pb);gl.enableVertexAttribArray(MP.ap);gl.vertexAttribPointer(MP.ap,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,PF.nb);gl.enableVertexAttribArray(MP.an);gl.vertexAttribPointer(MP.an,3,gl.FLOAT,false,0,0);}else{   /* PERF_ON45：変わった所だけ送る（perf45 の up） */
   gl.bindBuffer(gl.ARRAY_BUFFER,g.pb);gl.bufferData(gl.ARRAY_BUFFER,pos,gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(MP.ap);gl.vertexAttribPointer(MP.ap,3,gl.FLOAT,false,0,0);
@@ -18611,10 +18656,11 @@ function drawSkin(o,M,X,Y,Z,yaw,S,R,R0,slime,hideW,RT){const {gl,PB,PM,EYE,VP}=o
   else{const al=o.alpha||0;if(al){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);}gl.uniform1f(MP.U("AL"),al);   /* すけて見える子（霊） */
   gl.cullFace(gl.BACK);gl.uniform1f(MP.U("OUT"),0);gl.uniform1f(MP.U("OW"),0);gl.drawElements(gl.TRIANGLES,M.NT*3,gl.UNSIGNED_SHORT,0);gl.disable(gl.CULL_FACE);gl.uniform1f(MP.U("AL"),0);if(al)gl.disable(gl.BLEND);}
   if(MP.af>=0&&MP.af!==lq){gl.disableVertexAttribArray(MP.af);gl.vertexAttrib3f(MP.af,0,0,0);}
+  if(SK46)gl.uniform1f(MP.U("MON"),0);   /* SKIN_ON46：道具（toolDraw）も同じプログラムで、世界の座標のまま送るので戻す */
   [MP.ap,MP.an,MP.ac].forEach(a=>{if(a!==lq)gl.disableVertexAttribArray(a);});if(PB){gl.useProgram(PB.p);gl.bindBuffer(gl.ARRAY_BUFFER,qbuf);gl.enableVertexAttribArray(lq);gl.vertexAttribPointer(lq,2,gl.FLOAT,false,0,0);}}
  /* 魔物の道具：剣（ゴブリンと同じ作り込みの剣）と、つるはし。リグの道具の関節に合わせる */
- const TB={};function toolDraw(q,V,N,O,C,n){const {gl,PB}=q;if(!n)return;if(!TB.pb){TB.pb=gl.createBuffer();TB.nb=gl.createBuffer();TB.ob=gl.createBuffer();TB.cb=gl.createBuffer();}
-  const lq=PB?PB.A("aq"):-1,qbuf=PB?gl.getVertexAttrib(lq,gl.VERTEX_ATTRIB_ARRAY_BUFFER_BINDING):null;gl.useProgram(MP.p);
+ const TB={};function toolDraw(q,V,N,O,C,n,mm){const {gl,PB}=q;if(!n)return;if(!TB.pb){TB.pb=gl.createBuffer();TB.nb=gl.createBuffer();TB.ob=gl.createBuffer();TB.cb=gl.createBuffer();}
+  const lq=PB?PB.A("aq"):-1,qbuf=PB?gl.getVertexAttrib(lq,gl.VERTEX_ATTRIB_ARRAY_BUFFER_BINDING):null;gl.useProgram(MP.p);if(mm)gl.uniform1f(MP.U("MON"),1);   /* mm（TOOL_ON46）：体の空間で作った道具に、体と同じ行列（SKM46）を GPU でかける */
   const PFT=(typeof PERF_ON45!=="undefined"&&PERF_ON45&&q.a&&!q.bk30&&window.__pf45tool)?window.__pf45tool(gl,q.a):null;   /* PERF_ON45（perf45）：子ごとの道具の入れ物。前のコマと同じ所は送らない */
   const bind=PFT?(b,arr,loc)=>{PFT.use(gl,b===TB.pb?0:b===TB.cb?1:b===TB.ob?2:3,arr);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,3,gl.FLOAT,false,0,0);}:(b,arr,loc)=>{gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,arr,gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,3,gl.FLOAT,false,0,0);};
   bind(TB.pb,V,MP.ap);bind(TB.cb,C,MP.ac);bind(TB.ob,O,MP.an);gl.disable(gl.BLEND);gl.depthMask(true);gl.enable(gl.DEPTH_TEST);
@@ -18622,7 +18668,7 @@ function drawSkin(o,M,X,Y,Z,yaw,S,R,R0,slime,hideW,RT){const {gl,PB,PM,EYE,VP}=o
   if(!sa37){gl.uniform1f(MP.U("OUT"),1);gl.uniform1f(MP.U("OW"),0.016);gl.drawArrays(gl.TRIANGLES,0,n);}   /* 道具は裏表がまちまちなので、輪郭は両面で太らせる */
   else{gl.enable(gl.BLEND);gl.blendFunc(gl.CONSTANT_ALPHA,gl.ONE_MINUS_CONSTANT_ALPHA);gl.blendColor(0,0,0,sa37);}
   bind(TB.nb,N,MP.an);gl.uniform1f(MP.U("OUT"),0);gl.uniform1f(MP.U("OW"),0);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(-1,-1);gl.drawArrays(gl.TRIANGLES,0,n);gl.disable(gl.POLYGON_OFFSET_FILL);
-  if(sa37){gl.disable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);}
+  if(sa37){gl.disable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);}if(mm)gl.uniform1f(MP.U("MON"),0);
   [MP.ap,MP.an,MP.ac].forEach(a=>{if(a!==lq)gl.disableVertexAttribArray(a);});if(PB){gl.useProgram(PB.p);gl.bindBuffer(gl.ARRAY_BUFFER,qbuf);gl.enableVertexAttribArray(lq);gl.vertexAttribPointer(lq,2,gl.FLOAT,false,0,0);}}
  /* 道具：剣（ゴブリンと同じ作り込み）・弓（役目が bow／snipe の子）・杖（魔法の子）・つるはし（掘るとき）。リグの空間で作って、体と同じ root・向き・大きさで置く */
  /* ===== 握った手（11/29 夜 本人「手を握った形で作り直す」）：武器を持つ人型は、指の関節を手のひらへ曲げたリグで網を取る（tools/rebuild.sh）。
@@ -18658,7 +18704,12 @@ function drawSkin(o,M,X,Y,Z,yaw,S,R,R0,slime,hideW,RT){const {gl,PB,PM,EYE,VP}=o
   const palm={};for(const h of hands){const e=J[h-1],d=nrm(sub(J[h],e)),P=[J[h][0]+d[0]*0.035,J[h][1]+d[1]*0.035,J[h][2]+d[2]*0.035];palm[h]=P;   /* 手のひら */
 }
   return Object.assign({},R,{J,carry,palm,hj});};
- function monTool(q,R,X,Y,Z,yaw,S,mode,kind,RT,st){const cy=Math.cos(yaw),sy=Math.sin(yaw),RM=rootM(RT),
+ function monTool(q,R,X,Y,Z,yaw,S,mode,kind,RT,st){
+  /* TOOL_ON46（P2 12/1）：道具の形は毎コマ作り直していた（剣・盾の網を骨に合わせて組み、配列を作って送る）。体と同じ行列（SKM46）を GPU でかけることにして、
+     道具は「体の空間」で作る。体の形を計算し直したコマ（遠い子は2〜3コマに1回）だけ作り直し、ほかのコマは前の形をそのまま描く＝体と道具の動きがそろう */
+  const T46=typeof TOOL_ON46!=="undefined"&&TOOL_ON46&&typeof SKIN_ON46!=="undefined"&&SKIN_ON46&&q.a&&!q.bk30&&SKM46.a===q.a,k46=T46?mode+"|"+kind+"|"+(q.shield?1:0)+"|"+(q.fist?1:0)+"|"+(q.sp||""):null;
+  if(T46){const c=q.a.__tl46;if(c&&c.k===k46&&c.f===SKM46.f&&SKM46.f>=0){if(c.n)toolDraw(q,c.V,c.N,c.O,c.C,c.n,1);return;}X=0;Y=0;Z=0;yaw=0;S=1;RT=null;}
+  const cy=Math.cos(yaw),sy=Math.sin(yaw),RM=rootM(RT),
    rt=p=>RM?[RM[0]*p[0]+RM[1]*p[1]+RM[2]*p[2]+RT.dx,RM[3]*p[0]+RM[4]*p[1]+RM[5]*p[2]+RT.dy,RM[6]*p[0]+RM[7]*p[1]+RM[8]*p[2]+RT.dz]:p,rn=n=>RM?[RM[0]*n[0]+RM[1]*n[1]+RM[2]*n[2],RM[3]*n[0]+RM[4]*n[1]+RM[5]*n[2],RM[6]*n[0]+RM[7]*n[1]+RM[8]*n[2]]:n,
    W=p0=>{const p=rt(p0);return[X+(p[0]*cy+p[2]*sy)*S,Y+p[1]*S,Z+(-p[0]*sy+p[2]*cy)*S];},WN=n0=>{const n=rn(n0);return[n[0]*cy+n[2]*sy,n[1],-n[0]*sy+n[2]*cy];};
   const V=[],N=[],O=[],C=[];const push=(p,n,o,c)=>{const w=W(p),a=WN(n),b=WN(o);V.push(...w);N.push(...a);O.push(...b);C.push(...c);};
@@ -18669,6 +18720,9 @@ function drawSkin(o,M,X,Y,Z,yaw,S,R,R0,slime,hideW,RT){const {gl,PB,PM,EYE,VP}=o
   const rc=c=>{if(same)return c;if(c[0]>0.5&&c[0]-c[2]>0.25)return mul(PL.trim,c[0]/0.86);if(c[2]>=c[0]-0.03&&c[2]>0.25)return mul(PL.blade,lum(c)/0.62);return mul(PL.grip,Math.max(0.6,lum(c)/0.25));};
   const wsc=Math.max(0.9,Math.min(1.3,((q.R0h)||1.4)/1.4));   /* 体の高さで武器の大きさ */
   const drawW=(key,o,ex,ey,ez,sc,orb)=>{const G=WPM30[key];if(!G)return false;const CL=wpCol30(PL,WT,orb),P=G.P,Nn=G.N,I=G.I;
+   if(T46){for(let f=0,nf=G.NT*3;f<nf;f++){const i=I[f],i3=i*3,c=CL[G.Mt[i]]||CL[0],k=G.Sh[i]/200,a=P[i3],b=P[i3+1],d=P[i3+2],na=Nn[i3],nb=Nn[i3+1],nd=Nn[i3+2];   /* TOOL_ON46：体の空間で作るときは W・WN が何もしない（そのまま）ので、配列を作らずに直接入れる（同じ数） */
+     const nx=ex[0]*na+ey[0]*nb+ez[0]*nd,ny=ex[1]*na+ey[1]*nb+ez[1]*nd,nz=ex[2]*na+ey[2]*nb+ez[2]*nd;
+     V.push(o[0]+(ex[0]*a+ey[0]*b+ez[0]*d)*sc,o[1]+(ex[1]*a+ey[1]*b+ez[1]*d)*sc,o[2]+(ex[2]*a+ey[2]*b+ez[2]*d)*sc);N.push(nx,ny,nz);O.push(nx,ny,nz);C.push(Math.min(1,c[0]*k),Math.min(1,c[1]*k),Math.min(1,c[2]*k));}return true;}
    const tp=i=>[o[0]+(ex[0]*P[i*3]+ey[0]*P[i*3+1]+ez[0]*P[i*3+2])*sc,o[1]+(ex[1]*P[i*3]+ey[1]*P[i*3+1]+ez[1]*P[i*3+2])*sc,o[2]+(ex[2]*P[i*3]+ey[2]*P[i*3+1]+ez[2]*P[i*3+2])*sc],
     tn=i=>[ex[0]*Nn[i*3]+ey[0]*Nn[i*3+1]+ez[0]*Nn[i*3+2],ex[1]*Nn[i*3]+ey[1]*Nn[i*3+1]+ez[1]*Nn[i*3+2],ex[2]*Nn[i*3]+ey[2]*Nn[i*3+1]+ez[2]*Nn[i*3+2]];
    for(let f=0;f<G.NT*3;f++){const i=I[f],c=CL[G.Mt[i]]||CL[0],k=G.Sh[i]/200,n=tn(i);push(tp(i),n,n,[Math.min(1,c[0]*k),Math.min(1,c[1]*k),Math.min(1,c[2]*k)]);}return true;};
@@ -18750,7 +18804,8 @@ function drawSkin(o,M,X,Y,Z,yaw,S,R,R0,slime,hideW,RT){const {gl,PB,PM,EYE,VP}=o
    ball(P(0,0,0.06),0.055,tierS&&q.wt===3?PL.gem:rim,8);
    if(worn){const dk=[0.16,0.1,0.06];[[0.75,2.3,0.35,3.3],[0.8,2.15,0.4,3.05],[0.7,5.1,0.55,0.4],[0.45,4.2,0.75,4.9]].forEach(([r0,a0,r1,a1])=>tube(P(r0*rr,a0,0.04),P(r1*rr,a1,0.042),0.011,0.007,dk,5,false));   /* かばってついた切り傷 */
     [[0.6,1.0],[0.55,3.9]].forEach(([r,a])=>ball(P(r*rr,a,0.035),0.035,[0.3,0.2,0.12],6));}}   /* へこみ */
-  const n=V.length/3;if(n)toolDraw(q,new Float32Array(V),new Float32Array(N),new Float32Array(O),new Float32Array(C),n);}
+  const n=V.length/3;if(T46){const c=q.a.__tl46||(q.a.__tl46={});c.k=k46;c.f=SKM46.f;c.n=n;c.V=new Float32Array(V);c.N=new Float32Array(N);c.O=new Float32Array(O);c.C=new Float32Array(C);if(n)toolDraw(q,c.V,c.N,c.O,c.C,n,1);return;}   /* TOOL_ON46：作った形を取っておく */
+  if(n)toolDraw(q,new Float32Array(V),new Float32Array(N),new Float32Array(O),new Float32Array(C),n);}
  /* ===== 戦闘のポーズ（実装チャットの頼み 11/28）。window.__labPose(種族, 状態, 進み0〜1, {side}) → {R:リグ, root:{dx,dy,dz,pitch,roll}} =====
    状態：idle 待つ / walk 歩く / run 走る / windup 振りかぶる / strike 当てる / recover 戻す / bowdraw 弓を引く / bowshoot 放つ / dodge 横へ跳ぶ / knock 吹っ飛ぶ / stagger よろける / tired 息が上がる / down 倒れる
    root はリグの外側で体ごと動かす量（足もとを中心に、pitch＝前後に倒す・roll＝左右に倒す、dx・dz は体の向きで右・前） */
@@ -19727,7 +19782,7 @@ try { const q = /[?&]day42(?:=(\d))?/.exec(location.search); if (q) DAY_ON42 = q
   addEventListener("unhandledrejection", ev => { if (live()) show("promise: " + ((ev.reason && ev.reason.message) || ev.reason)); });
 
   /* ---------- 2) 押したあと3秒の見張り ---------- */
-  const SEL = '#fp26 .dm30 [data-d="nextday"], .dmx30 [data-d="skipraid"], [data-a="nextday"], [data-a="skipraid"], [data-a="go37"], #qn30 .k, [data-n="nextday"]';
+  const SEL = '#fp26 .dm30 [data-d="nextday"], .dmx30 [data-d="skipraid"], [data-a="nextday"], [data-a="skipraid"], [data-a="go37"], #qn30:not(.out) .k, [data-n="nextday"]';   /* DS 12/1：消えかけの幕（.out＝もう朝）の☀は何もしないので見張らない（見張ると「日が進まなかった」とまちがって出ていた） */
   let tm = 0;
   const moved = w => { try { return S.day !== w.day || ((S.meta && S.meta.runs) || 0) !== w.runs || (typeof N !== "undefined" && N) || document.getElementById("qn30") || modal || (typeof stage !== "undefined" && stage) || (typeof title !== "undefined" && title) || S.ended || S.contractDone; } catch (e) { return true; } };
   document.addEventListener("click", ev => { try { const b = ev.target.closest && ev.target.closest(SEL); if (!b || typeof S === "undefined" || !S) return;
@@ -20019,6 +20074,27 @@ window.__pf45q = (() => { let gl0 = null, P = null, buf = null, arr = new Float3
         const b = (n - 1) * 8; gl.uniform3f(PB.U("C"), L[b], L[b + 1], L[b + 2]); gl.uniform4f(PB.U("Q"), L[b + 3], L[b + 4], L[b + 5], L[b + 6]); gl.uniform1f(PB.U("LB"), L[b + 7]); L.length = 0; }
       return n; },
     drop() { L.length = 0; } }; })();
+
+/* p2_46：本人のパソコン（Intel Iris Plus）で測って直したかくつき（エージェントP2 12/1 夜中）
+   測り方：アプリ内ブラウザで、rAF を 16.7ms の目盛りで呼ぶものに差しかえ、1コマの JS の時間・longtask・関数ごとの時間を出した（scratchpad/P2/harness.js）。
+   1) REOPEN_ON46：朝（夜が明けて結果のあと）に歩く画面を開き直すと 1.07秒止まっていた（本人が見た「1.1〜1.2秒の止まり」）。
+      中身：顔の絵（lab3d30 の faceAtlasSmooth、4096×256 をぼかして作る）0.44秒＋層の形・シェーダーなど。歩く画面は閉じるときに GL の文脈を捨てるので、
+      新しい文脈で全部作り直していた。顔の絵は GL と関係ないので、できた絵を取っておいて送り直すだけにする。最初の1回もタイトルの間に作っておく。
+   2) SKIN_ON46：魔物を描く（__labMonDraw）が夜の時間の3〜4割。体の形（骨で曲げる）は遠い子は2〜3コマに1回だけ計算しているのに、
+      そのあと「位置・向き・大きさ・root」を全部の頂点に毎コマ CPU でかけて、毎コマ GPU へ送っていた。これを行列1つにして GPU（頂点シェーダー）でかける。
+      体の形が変わらないコマは、計算も送り直しもしない。式は同じ（行列にしただけ）なので見た目は変わらない。
+      あわせて体の計算（人型の骨）を、同じ式のまま速い書き方に（骨を平らな数の列に・hypot をやめて sqrt）。
+   3) TOOL_ON46（SKIN_ON46 が要る）：道具（剣・盾・弓・杖）の形を毎コマ作り直していたのを、体を計算し直したコマだけにする（体と同じ行列を GPU でかける）。
+   REOPEN_ON46 は朝に歩く画面を閉じない（fp30 の夜明け）も含む。
+   4) LAYER_ON46：層の形（fp30 の layerMesh）は古い形と新しい形を2つ作っていたが、LOD_ON43 では新しい形しか描かない。新しい形だけ作る。
+      夜に勇者を追ってカメラが次の層へ行くたびに 0.3〜0.45秒止まっていた（後半の重いセーブ）。古い形をやめただけでは減らなかったので、
+      昼に立ち止まっている間（1.5秒）に、まだ作っていない層を1つずつ先に作っておく（fp30 の loop）。
+      岩・つらら（lab3d30 の drawProps）は、行った層の分を全部毎コマ描いていたので、層と同じく前後1層だけにする。
+   スイッチ：false で前のまま。?p2r=0/1・?p2s=0/1・?p2t=0/1・?p2l=0/1 で試せる */
+var REOPEN_ON46 = true, SKIN_ON46 = true, TOOL_ON46 = true, LAYER_ON46 = true;   /* 12/1 P2：本人のパソコンで off/on を測り、precheck を通したので true */
+try { const a = /[?&]p2r=(\d)/.exec(location.search), b = /[?&]p2s=(\d)/.exec(location.search), c = /[?&]p2t=(\d)/.exec(location.search), d = /[?&]p2l=(\d)/.exec(location.search); if (a) REOPEN_ON46 = a[1] !== "0"; if (b) SKIN_ON46 = b[1] !== "0"; if (c) TOOL_ON46 = c[1] !== "0"; if (d) LAYER_ON46 = d[1] !== "0"; } catch (e) {}
+/* 顔の絵をタイトルの間に作っておく（最初に魔物を描いたコマで 0.44秒止まらないように）。すでにあれば何もしない */
+setTimeout(() => { try { if (REOPEN_ON46 && window.__faceAtlas46) window.__faceAtlas46(); } catch (e) {} }, 900);
 
 // ================= 第6回テストのあと：壊れの修正 =================
 // ---------- 1) 夜のとちゅうで閉じたら、閉じたところから続ける（前は夜が最初からになっていた） ----------
