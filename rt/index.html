@@ -7520,7 +7520,7 @@ document.addEventListener("click", ev => {
 { const _oc2 = openChest19; openChest19 = function (S, c) { if (c.kind !== "lvall") return _oc2(S, c); if (!S.mons.length) return _oc2(S, c);
   return { text: "👑 覚醒", sub: "Lv+3 する子を1体えらんでね", sp: null, feed: 1, awaken: true, evos: [] }; }; }
 
-const VER20 = "層154／No.350（11/25 00:49）";
+const VER20 = "層155／No.350（11/25 00:49）";
 // ================= proto20：ダンジョンを見る画面と、配置する画面を分ける =================
 // ・ダンジョン画面：洞窟を大きく。部屋をタップ → 部屋ボード（全画面）
 // ・🧭育成：育てる→稼ぐ／守るの流れで見る。卒業Lv・毎朝おまかせ
@@ -18921,6 +18921,11 @@ const pf=W?1-0.1*e:S?(k<0.3?0.9+0.32*(k/0.3):1.22-0.22*Math.min(1,(k-0.3)/0.45))
  /* ===== 図鑑（?gallery）：全部の魔物と勇者の3Dを、ポーズを切りかえて見る。?gallery&auto で自動でめぐる（撮影用） ===== */
  const GNOW=()=>window.__galT!=null?window.__galT:performance.now();
  function startGallery(){if(document.getElementById("gal3d"))return;const auto=/auto/.test(location.search);
+  /* 図鑑は1人で描く（エージェントG 11/30）：層150から、セーブのない人はタイトルなしで主の間（歩く画面 fp26）から始まるので、図鑑の裏で歩く画面も3Dを描いていた。
+     3Dの網・シェーダーの置き場（MS・PB3 など）は1つしかなく、2つの文脈が取り合って「よその文脈の物」で全部失敗＝何も映らず、重さも2倍で1秒1〜2コマだった。
+     図鑑を開いたら歩く画面を閉じ、図鑑の間は開き直させない（main30 の「閉じていたら開く」見張りも fpOpen26 を通るので、ここで止まる） */
+  try{const x=document.querySelector('#fp26 [data-f="x"]');if(x)x.click();}catch(e){}
+  if(typeof fpOpen26==="function"&&!window.__galFp30){const f0=fpOpen26;window.__galFp30=1;window.fpOpen26=function(){if(document.getElementById("gal3d"))return;return f0.apply(this,arguments);};}
   const LIST=window.__galList||["goblin",...Object.keys(SIZE30).filter(k=>k!=="goblin"&&k!=="human"&&k!=="gobx")],JA={};try{LIST.forEach(k=>{JA[k]=typeof monName5==="function"?monName5({sp:k,evos:0}):k;});}catch(e){}
   const JOB={warrior:"戦士",knight:"騎士",thief:"盗賊",hunter:"狩人",mage:"魔法使い",priest:"僧侶",lord:"主",noble:"貴族",demon:"悪魔",gobx:"ゴブリン（別）"};
   const wrap=document.createElement("div");wrap.id="gal3d";try{document.getElementById("lab27").style.display="none";}catch(e){}wrap.style.cssText="position:fixed;inset:0;z-index:99999;background:#1c1512;color:#f3e2c0;font:14px sans-serif;touch-action:none";
@@ -18938,11 +18943,11 @@ const pf=W?1-0.1*e:S?(k<0.3?0.9+0.32*(k/0.3):1.22-0.22*Math.min(1,(k-0.3)/0.45))
    mul=(a,b)=>{const r=new Array(16).fill(0);for(let i=0;i<4;i++)for(let j=0;j<4;j++)for(let k=0;k<4;k++)r[j*4+i]+=a[k*4+i]*b[j*4+k];return r;};
   const floorV=[],floorN=[],floorC=[];for(let k=0;k<32;k++){const a0=k/32*6.2832,a1=(k+1)/32*6.2832;[[0,0,0],[Math.cos(a1)*3,0,Math.sin(a1)*3],[Math.cos(a0)*3,0,Math.sin(a0)*3]].forEach(p=>{floorV.push(...p);floorN.push(0,1,0);floorC.push(0.42,0.33,0.24);});}
   let last=GNOW(),autoT=0;
-  const frame=()=>{if(!document.getElementById("gal3d"))return;const now=GNOW(),dt=Math.min(0.1,(now-last)/1000);last=now;
+  const frame=()=>{if(!document.getElementById("gal3d"))return;glKeep30(gl);const now=GNOW(),dt=Math.min(0.1,(now-last)/1000);last=now;   /* 図鑑の文脈を名のる：先に歩く画面が作った網・シェーダーが残っていたら捨てて、図鑑の文脈で作り直す */
    const W=cv.clientWidth*devicePixelRatio,H=cv.clientHeight*devicePixelRatio;if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;}gl.viewport(0,0,W,H);gl.clearColor(0.11,0.08,0.07,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);
    if(auto){autoT+=dt;const order=window.__galOrder||["walk","atk","run","dodge","knock"];const per=window.__galPer||2.2;const ix=Math.floor(autoT/per);if(ix>=order.length){autoT=0;go(1);}else if(pose!==order[ix]){pose=order[ix];t0=now;mark();}}
    if(window.__galLine){const GLN=window.__galLine,list=GLN.list;list.forEach(s2=>{if(!MS[s2])loadMon(s2);});const ready=list.every(s2=>MS[s2]&&(MS[s2].ok||MS[s2].bad));window.__galLineReady=false;   /* 背の順（11/29 本人「背の順で実際の3D絵使って並べて」）：本当の大きさ（SIZE30×1.82m）で横に並べ、正射影で撮る */
-    if(ready){let x=0;const items=[];for(const s2 of list){const M2=MS[s2];if(!M2.ok)continue;if(M2.c==null){let h=0,x0=9,x1=-9,z0=9,z1=-9;for(let i=0;i<M2.NV;i++){if(M2.WP&&M2.WP[i])continue;const xx=M2.P0[i*3],y=M2.P0[i*3+1],z=M2.P0[i*3+2];if(y>h)h=y;if(xx<x0)x0=xx;if(xx>x1)x1=xx;if(z<z0)z0=z;if(z>z1)z1=z;}M2.c=Math.max(h,0.55*Math.max(x1-x0,z1-z0));M2.h=h;M2.L=Math.max(x1-x0,z1-z0);M2.wx=x1-x0;}
+    if(ready){let x=0;const items=[];for(const s2 of list){const M2=MS[s2];if(!M2.ok)continue;if(M2.c==null||M2.h==null){let h=0,x0=9,x1=-9,z0=9,z1=-9;for(let i=0;i<M2.NV;i++){if(M2.WP&&M2.WP[i])continue;const xx=M2.P0[i*3],y=M2.P0[i*3+1],z=M2.P0[i*3+2];if(y>h)h=y;if(xx<x0)x0=xx;if(xx>x1)x1=xx;if(z<z0)z0=z;if(z>z1)z1=z;}M2.c=Math.max(h,0.55*Math.max(x1-x0,z1-z0));M2.h=h;M2.L=Math.max(x1-x0,z1-z0);M2.wx=x1-x0;}
       if(M2.wx==null){let x0=9,x1=-9;for(let i=0;i<M2.NV;i++){if(M2.WP&&M2.WP[i])continue;const xx=M2.P0[i*3];if(xx<x0)x0=xx;if(xx>x1)x1=xx;}M2.wx=x1-x0;}
       const S2=SIZE30[s2]*1.82/M2.c,w=Math.max(0.3,M2.wx*S2*1.05);items.push({s:s2,x:x+w/2,h:M2.h*S2,w});x+=w+(GLN.gap||0.15);}
      const Wt=x,Hm=GLN.hmax,cx=Wt/2,cy=Hm/2,hw=Wt/2+0.1,hh=Hm/2+0.08,EYE=[cx,cy+6,40],tg=[cx,cy,0],O=[1/hw,0,0,0,0,1/hh,0,0,0,0,-2/99.9,0,0,0,-100.1/99.9,1],VP=mul(O,look(EYE,tg,[0,1,0]));
@@ -18955,7 +18960,7 @@ const pf=W?1-0.1*e:S?(k<0.3?0.9+0.32*(k/0.3):1.22-0.22*Math.min(1,(k-0.3)/0.45))
     requestAnimationFrame(frame);return;}
    const sp=LIST[cur],M=MS[sp];const T=(now-t0)/1000;turn+=dt*0.35;
    if(M&&M.bad){title.textContent+="（まだない）";go(1);requestAnimationFrame(frame);return;}
-   if(M&&M.ok){if(M.c==null){let h=0,x0=9,x1=-9,z0=9,z1=-9;for(let i=0;i<M.NV;i++){if(M.WP&&M.WP[i])continue;const x=M.P0[i*3],y=M.P0[i*3+1],z=M.P0[i*3+2];if(y>h)h=y;if(x<x0)x0=x;if(x>x1)x1=x;if(z<z0)z0=z;if(z>z1)z1=z;}M.c=Math.max(h,0.55*Math.max(x1-x0,z1-z0));M.h=h;M.L=Math.max(x1-x0,z1-z0);}
+   if(M&&M.ok){if(M.c==null||M.h==null||M.L==null){let h=0,   /* 11/30 G：歩く画面（__labMonDraw）が先に M.c だけ決めると、M.h・M.L がないまま＝カメラの位置が NaN で何も映らなかった。どれか欠けていたら測り直す（同じ式なので M.c は変わらない） */x0=9,x1=-9,z0=9,z1=-9;for(let i=0;i<M.NV;i++){if(M.WP&&M.WP[i])continue;const x=M.P0[i*3],y=M.P0[i*3+1],z=M.P0[i*3+2];if(y>h)h=y;if(x<x0)x0=x;if(x>x1)x1=x;if(z<z0)z0=z;if(z>z1)z1=z;}M.c=Math.max(h,0.55*Math.max(x1-x0,z1-z0));M.h=h;M.L=Math.max(x1-x0,z1-z0);}
     if(window.__galTurn!=null)turn=window.__galTurn;const Z=window.__galZoom||0,S=1.6/M.c,ht=M.h*S,dist=Math.max(ht*1.05,M.L*S*0.75)*2.9*(Z?0.45:1)*(window.__galFar||1),EYE=[Math.sin(turn)*dist,ht*(Z?(window.__galZy||0.66)+0.06:0.75),Math.cos(turn)*dist],tg=[0,ht*(Z?(window.__galZy||0.66):0.42),0],VP=mul(persp(0.62,W/H,0.1,60),look(EYE,tg,[0,1,0]));
     const L=[[EYE[0]*0.6+1.2,2.6,EYE[2]*0.6+0.8],[-2,1.5,-2],[0,-99,0],[0,-99,0],[0,-99,0],[0,-99,0]],q={gl,PB:null,PM:null,EYE,VP,LT:L,LF:[1.3,0.5,0,0,0,0],LC:[1,0.62,0.32]};
     let st=null,k=0,side=1,dz=0;if(pose==="walk"){st="walk";k=(T*1.25/1.3/0.8)%1;}else if(pose==="run"){st="run";k=(T*2.6/1.3/0.8)%1;}else if(pose==="atk"){const c=T%1.4;if(c<0.45){st="windup";k=c/0.45;}else if(c<0.57){st="strike";k=(c-0.45)/0.12;}else if(c<1.0){st="recover";k=(c-0.57)/0.43;}else st="idle";const Mg=MS[sp];if(Mg&&Mg.ok&&!Mg.pt&&/^(windup|strike|recover)$/.test(st)&&weaponPlan2(sp,Mg,"","idle","windup",null).kind==="bow"){if(st==="windup")st="bowdraw";else if(st==="strike")st="bowshoot";else{st="bowshoot";k=1;}}}
