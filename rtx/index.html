@@ -7523,7 +7523,7 @@ document.addEventListener("click", ev => {
 { const _oc2 = openChest19; openChest19 = function (S, c) { if (c.kind !== "lvall") return _oc2(S, c); if (!S.mons.length) return _oc2(S, c);
   return { text: "👑 覚醒", sub: "Lv+3 する子を1体えらんでね", sp: null, feed: 1, awaken: true, evos: [] }; }; }
 
-const VER20 = "層x0224／No.350（11/25 00:49）";
+const VER20 = "層x0238／No.350（11/25 00:49）";
 // ================= proto20：ダンジョンを見る画面と、配置する画面を分ける =================
 // ・ダンジョン画面：洞窟を大きく。部屋をタップ → 部屋ボード（全画面）
 // ・🧭育成：育てる→稼ぐ／守るの流れで見る。卒業Lv・毎朝おまかせ
@@ -14975,7 +14975,13 @@ function fpOpen30(){
     if (window.__ovh30 && window.__ovh30.free && window.__ovh30.t) { const O = window.__ovh30, li = O.li ?? curRoom, R = rooms[li]; if (R) O.t[1] += (R.Y - O.t[1]) * Math.min(1, dt * 6); P.x = O.t[0]; P.z = O.t[2]; if (!where(P.x, P.z) && R) curRoom = li; }   /* 夜：見ている所に合わせて、その層を読みこむ */
     const W0 = where(P.x, P.z) || { k: "r", i: curRoom, y: rooms[curRoom].Y, tight: false }; P.y += (W0.y - P.y) * Math.min(1, dt * 10); P.eye += ((W0.tight ? 1.75 : 2.35) - P.eye) * Math.min(1, dt * 4);
     if (W0.k === "r") curRoom = W0.i; const R0 = rooms[curRoom]; whereB.textContent = W0.k === "c" || W0.tight ? "通路" : R0.name; whereS.textContent = `B${R0.f + 1}${R0.sub ? "・" + R0.sub : ""}`;
-    for (let i = Math.max(0, curRoom - 1); i <= Math.min(n - 1, curRoom + 1); i++) { loadRoom(rooms[i]); stepActs(rooms[i], dt); } nightSync(dt, now); try { sep30(dt); } catch (e) {}
+    for (let i = Math.max(0, curRoom - 1); i <= Math.min(n - 1, curRoom + 1); i++) { loadRoom(rooms[i]); stepActs(rooms[i], dt); }
+    /* LAYER_ON46（P2 12/1）：昼に立ち止まっている間（1.5秒動かない）に、まだ作っていない層の形を1つずつ先に作っておく。
+       夜に勇者を追って次の層へ入るたび、層の形を作るので 0.35秒前後止まっていた（後半の重いセーブ）。作った層は今までどおり残る（前後1層だけ描く） */
+    if (typeof LAYER_ON46 !== "undefined" && LAYER_ON46) { const L46 = loop.l46 || (loop.l46 = { x: P.x, z: P.z, yaw: P.yaw, pit: P.pit, t: now, last: 0 });
+      if (P.x !== L46.x || P.z !== L46.z || P.yaw !== L46.yaw || P.pit !== L46.pit) { L46.x = P.x; L46.z = P.z; L46.yaw = P.yaw; L46.pit = P.pit; L46.t = now; }
+      else if ((typeof N === "undefined" || !N) && now - L46.t > 1500 && now - L46.last > 1500) { const R46 = rooms.find(R => !R.classic && !R.mb && !R.err); if (R46) { L46.last = now; loadRoom(R46); } } }
+    nightSync(dt, now); try { sep30(dt); } catch (e) {}
     if (msg.isConnected && R0.mb) msg.remove(); if (R0.err) msg.textContent = R0.err;
     if (window.__nodraw30) return;   /* 検査用：絵を描かずに中身だけ回す（sim30） */
     if (ft.length >= 20) { const fps = ft.length / ft.reduce((x, y) => x + y, 0); if (window.__lod43 && window.__lod43.on()) window.__lod43.fpq(FPQ, fps, dt); else { FPQ.t += dt; if (FPQ.t > 1.5) { FPQ.t = 0; if (fps < 26 && FPQ.q > 0.5) FPQ.q = Math.max(0.5, FPQ.q - 0.15); else if (fps > 50 && FPQ.q < 1) FPQ.q = Math.min(1, FPQ.q + 0.1); } } }   /* 重い端末では自動で解像度を下げる（なめらかさを優先）。LOD_ON43 のときは lod43.fpq：小さいきざみでゆっくり（夜の途中で目立たないように） */
@@ -15006,7 +15012,7 @@ function fpOpen30(){
     gl.activeTexture(gl.TEXTURE0); gl.uniform1f(PB.U("OL"), 0); gl.bindTexture(gl.TEXTURE_2D, texOf(SHADOW)); gl.uniform1i(PB.U("tx"), 0); gl.uniform3f(PB.U("UPV"), 0, 0, 1); gl.uniform3f(PB.U("R"), 1, 0, 0);
     for (let i = Math.max(0, curRoom - 1); i <= Math.min(n - 1, curRoom + 1); i++) { const R = rooms[i]; (R.acts || []).forEach(a => { if (window.__lod43 && window.__lod43.on()) { const s43 = toScr(a.x, R.Y, R.Z + a.z), m43 = 60 + (a.H || 2) * VH() / Math.max(1, s43 ? s43[2] : 1); if (s43 ? (s43[0] < -m43 || s43[0] > VW() + m43 || s43[1] < -m43 || s43[1] > VH() + m43) : Math.hypot(a.x - EYE[0], R.Z + a.z - EYE[2]) > (a.H || 2) + 3) return; }   /* LOD_ON43：画面の外の子の影は描かない */ const ss = Math.max(1, (a.H || 1.6) * 0.42) * (DHOV25[a.sp] ? 0.7 : 1);   /* 飛ぶ子にも床に影（宙に立っているように見えた） */ if (window.__pf45q && window.__pf45q.on()) { window.__pf45q.add(a.x, R.Y + floorY(R, a.x, a.z) + 0.05, R.Z + a.z, -0.9 * ss, -0.5 * ss, 1.8 * ss, 1.0 * ss, 1); return; }   /* PERF_ON45：影はまとめて1回で描く（下の flush。perf45） */ gl.uniform3f(PB.U("C"), a.x, R.Y + floorY(R, a.x, a.z) + 0.05, R.Z + a.z); gl.uniform4f(PB.U("Q"), -0.9 * ss, -0.5 * ss, 1.8 * ss, 1.0 * ss); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }); }
     if (window.__pf45q && window.__pf45q.on()) window.__pf45q.flush(gl, PB, VP, [1, 0, 0], [0, 0, 1], qb, PB.A("aq"));
-    if (window.__labGob) try { window.__labGob({ gl, PB, PM, texOf, SHADOW, EYE, P, now, R: rooms[0], floorY, gFree, Rr, VP }); } catch (e) { window.__labErr = String(e && e.stack || e); }
+    if (window.__labGob) try { window.__labGob({ gl, PB, PM, texOf, SHADOW, EYE, P, now, R: rooms[0], floorY, gFree, Rr, VP, cur30: curRoom }); } catch (e) { window.__labErr = String(e && e.stack || e); }
     /* 通路の罠：床の絵（毒はゆらゆら光る） */
     for (let i = Math.max(0, curRoom - 1); i <= Math.min(n - 1, curRoom + 1); i++) (rooms[i].traps || []).forEach(tp => { const tx = TRT[tp.k]; if (!tx) return; const d = Math.hypot(tp.x - P.x, tp.z - P.z), sz = tp.k === "pit" ? 3.4 : tp.k === "net" ? 2.6 : 3.0;
       gl.bindTexture(gl.TEXTURE_2D, texOf(tx)); gl.uniform1f(PB.U("LB"), (0.45 + 0.8 * Math.exp(-d / 6)) * (tp.k === "poison" ? 0.85 + 0.25 * Math.sin(now / 300 + tp.z) : 1)); gl.uniform3f(PB.U("C"), tp.x, tp.y + 0.03, tp.z); gl.uniform4f(PB.U("Q"), -sz / 2, -sz / 2, sz, sz); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); });
@@ -18319,7 +18325,7 @@ window.__labProps3={list:{},make(h3,fb3){const P=[],N=[],C=[],I=[],RK=[];let see
   [Q.ap,Q.an,Q.ac].forEach(a=>{if(a!==lq)gl.disableVertexAttribArray(a);});
   gl.useProgram(PB.p);gl.bindBuffer(gl.ARRAY_BUFFER,qbuf);gl.enableVertexAttribArray(lq);gl.vertexAttribPointer(lq,2,gl.FLOAT,false,0,0);}
  let PT=null;const PB3={};
- function drawProps(o){const {gl,PB,PM,EYE,VP}=o,L=window.__labProps3.list,keys=Object.keys(L);if(!keys.length||(window.__R2||0)<0.5)return;
+ function drawProps(o){const {gl,PB,PM,EYE,VP}=o,L=window.__labProps3.list,keys=Object.keys(L).filter(k=>!(typeof LAYER_ON46!=="undefined"&&LAYER_ON46&&o.cur30!=null&&isFinite(+k)&&Math.abs(+k-o.cur30)>1));if(!keys.length||(window.__R2||0)<0.5)return;   /* LAYER_ON46：岩・つららは、層と同じく今の層と前後1層だけ描く（行った層の分が全部、毎コマ描かれていた） */
   if(!PT){const mk=(t,src)=>{const x=gl.createShader(t);gl.shaderSource(x,src);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));return x;};
    const p=gl.createProgram();gl.attachShader(p,mk(gl.VERTEX_SHADER,VS3));gl.attachShader(p,mk(gl.FRAGMENT_SHADER,FS3));gl.linkProgram(p);const U={};PT={p,U:k=>k in U?U[k]:(U[k]=gl.getUniformLocation(p,k)),ap:gl.getAttribLocation(p,"ap"),an:gl.getAttribLocation(p,"an"),ac:gl.getAttribLocation(p,"ac")};}
   const lq=PB.A("aq"),qbuf=gl.getVertexAttrib(lq,gl.VERTEX_ATTRIB_ARRAY_BUFFER_BINDING);
@@ -18577,7 +18583,13 @@ function drawSkin(o,M,X,Y,Z,yaw,S,R,R0,slime,hideW,RT){const {gl,PB,PM,EYE,VP}=o
    for(let i=0,NV=M.NV;i<NV;i++){const x=P0[i*3]*sx,y=P0[i*3+1]*sy2+lift,z=P0[i*3+2]*sz;pos[i*3]=X+(x*cy+z*sy)*S;pos[i*3+1]=Y+y*S;pos[i*3+2]=Z+(-x*sy+z*cy)*S;let nx=N0[i*3]/sx,ny=N0[i*3+1]/sy2,nz=N0[i*3+2]/sz;const l=Math.hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l;nor[i*3]=nx*cy+nz*sy;nor[i*3+1]=ny;nor[i*3+2]=-nx*sy+nz*cy;}}
   else if(M.pt){const B=M.B,W=M.W,hj=R.J[1]&&R.J[1][1]>-5?1:0,MH=mt(rows(R.HR),rows(R0.HR)),GL=R.gait!=null?gaitLegs(M,R.gait,R.gaitAmp||1):null,bob=GL?R.J[0][1]-R0.J[0][1]:0;   /* 人の形でない子：近い関節について動く。頭は頭の回転で回す */
    for(let i=0,NV=M.NV;i<NV;i++){const px=P0[i*3],py=P0[i*3+1],pz=P0[i*3+2],w0=W[i]/255;let x=0,y=0,z=0,NX=N0[i*3],NY=N0[i*3+1],NZ=N0[i*3+2],hw=0;
-    if(GL&&M.LEG[i]>=0){const G=GL[M.LEG[i]],s=M.LS[i],l=G.l,b=Math.max(0,Math.min(1,(s-G.sK)/0.12+0.5)),p=[px,py,pz],n=[NX,NY,NZ];   /* 脚：腰から上の骨と、ひざから下の骨をなめらかにつなぐ */
+    if(GL&&M.LEG[i]>=0&&SK46){const G=GL[M.LEG[i]],s=M.LS[i],l=G.l,b=Math.max(0,Math.min(1,(s-G.sK)/0.12+0.5)),R1=G.R1,R2=G.R2,H=l.H,K=l.K,H2=G.H2,K2=G.K2,bb=bob*(1-s);   /* SKIN_ON46：下と同じ式を、配列を作らずに（頂点ごとに8つ配列を作っていた） */
+     const ux=px-H[0],uy=py-H[1],uz=pz-H[2],vx=px-K[0],vy=py-K[1],vz=pz-K[2];
+     const q1x=H2[0]+(R1[0]*ux+R1[1]*uy+R1[2]*uz),q1y=H2[1]+(R1[3]*ux+R1[4]*uy+R1[5]*uz)+bb,q1z=H2[2]+(R1[6]*ux+R1[7]*uy+R1[8]*uz);
+     const q2x=K2[0]+(R2[0]*vx+R2[1]*vy+R2[2]*vz),q2y=K2[1]+(R2[3]*vx+R2[4]*vy+R2[5]*vz)+bb,q2z=K2[2]+(R2[6]*vx+R2[7]*vy+R2[8]*vz);
+     const n1x=R1[0]*NX+R1[1]*NY+R1[2]*NZ,n1y=R1[3]*NX+R1[4]*NY+R1[5]*NZ,n1z=R1[6]*NX+R1[7]*NY+R1[8]*NZ,n2x=R2[0]*NX+R2[1]*NY+R2[2]*NZ,n2y=R2[3]*NX+R2[4]*NY+R2[5]*NZ,n2z=R2[6]*NX+R2[7]*NY+R2[8]*NZ;
+     x=q1x+(q2x-q1x)*b;y=q1y+(q2y-q1y)*b;z=q1z+(q2z-q1z)*b;NX=n1x+(n2x-n1x)*b;NY=n1y+(n2y-n1y)*b;NZ=n1z+(n2z-n1z)*b;}
+    else if(GL&&M.LEG[i]>=0){const G=GL[M.LEG[i]],s=M.LS[i],l=G.l,b=Math.max(0,Math.min(1,(s-G.sK)/0.12+0.5)),p=[px,py,pz],n=[NX,NY,NZ];   /* 脚：腰から上の骨と、ひざから下の骨をなめらかにつなぐ */
      const a1=mv3(G.R1,sub(p,l.H)),q1=[G.H2[0]+a1[0],G.H2[1]+a1[1]+bob*(1-s),G.H2[2]+a1[2]],a2=mv3(G.R2,sub(p,l.K)),q2=[G.K2[0]+a2[0],G.K2[1]+a2[1]+bob*(1-s),G.K2[2]+a2[2]],n1=mv3(G.R1,n),n2=mv3(G.R2,n);
      x=q1[0]+(q2[0]-q1[0])*b;y=q1[1]+(q2[1]-q1[1])*b;z=q1[2]+(q2[2]-q1[2])*b;NX=n1[0]+(n2[0]-n1[0])*b;NY=n1[1]+(n2[1]-n1[1])*b;NZ=n1[2]+(n2[2]-n1[2])*b;}
     else
@@ -20072,7 +20084,9 @@ window.__pf45q = (() => { let gl0 = null, P = null, buf = null, arr = new Float3
    3) TOOL_ON46（SKIN_ON46 が要る）：道具（剣・盾・弓・杖）の形を毎コマ作り直していたのを、体を計算し直したコマだけにする（体と同じ行列を GPU でかける）。
    REOPEN_ON46 は朝に歩く画面を閉じない（fp30 の夜明け）も含む。
    4) LAYER_ON46：層の形（fp30 の layerMesh）は古い形と新しい形を2つ作っていたが、LOD_ON43 では新しい形しか描かない。新しい形だけ作る。
-      夜に勇者を追ってカメラが次の層へ行くたびに 0.3〜0.45秒止まっていた（後半の重いセーブ）のが軽くなる。開き直しも軽くなる。
+      夜に勇者を追ってカメラが次の層へ行くたびに 0.3〜0.45秒止まっていた（後半の重いセーブ）。古い形をやめただけでは減らなかったので、
+      昼に立ち止まっている間（1.5秒）に、まだ作っていない層を1つずつ先に作っておく（fp30 の loop）。
+      岩・つらら（lab3d30 の drawProps）は、行った層の分を全部毎コマ描いていたので、層と同じく前後1層だけにする。
    スイッチ：false で前のまま。?p2r=0/1・?p2s=0/1・?p2t=0/1・?p2l=0/1 で試せる */
 var REOPEN_ON46 = false, SKIN_ON46 = false, TOOL_ON46 = false, LAYER_ON46 = false;
 try { const a = /[?&]p2r=(\d)/.exec(location.search), b = /[?&]p2s=(\d)/.exec(location.search), c = /[?&]p2t=(\d)/.exec(location.search), d = /[?&]p2l=(\d)/.exec(location.search); if (a) REOPEN_ON46 = a[1] !== "0"; if (b) SKIN_ON46 = b[1] !== "0"; if (c) TOOL_ON46 = c[1] !== "0"; if (d) LAYER_ON46 = d[1] !== "0"; } catch (e) {}
