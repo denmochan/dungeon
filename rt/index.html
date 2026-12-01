@@ -7523,7 +7523,7 @@ document.addEventListener("click", ev => {
 { const _oc2 = openChest19; openChest19 = function (S, c) { if (c.kind !== "lvall") return _oc2(S, c); if (!S.mons.length) return _oc2(S, c);
   return { text: "👑 覚醒", sub: "Lv+3 する子を1体えらんでね", sp: null, feed: 1, awaken: true, evos: [] }; }; }
 
-const VER20 = "層166／No.350（11/25 00:49）";
+const VER20 = "層167／No.350（11/25 00:49）";
 // ================= proto20：ダンジョンを見る画面と、配置する画面を分ける =================
 // ・ダンジョン画面：洞窟を大きく。部屋をタップ → 部屋ボード（全画面）
 // ・🧭育成：育てる→稼ぐ／守るの流れで見る。卒業Lv・毎朝おまかせ
@@ -15328,7 +15328,7 @@ function fpOpen30(){
      ほかの子は1手の計算どおり（近くで戦いがあれば寄ってくる）に歩いて、着いた順に加わる＝乱戦が小分けになる。window.__rtJoin30 で試せる（0で前と同じ） */
   const RTJ30 = { join: (typeof window !== "undefined" && window.__rtJoin30 != null) ? window.__rtJoin30 : 11, cell: 2 };
   const rtJoin30 = (a, Hs, now) => { if (!RTJ30.join || a.lord) return true; if (a.rt30 && now - a.rt30 < 1500) return true; const M = a.M30;
-    if (typeof BRAWL_ON37 !== "undefined" && BRAWL_ON37) { if (M && M.d30 != null && M.d30 < 99 && M.c37 != null && N.t - M.c37 <= 1) return true; return Hs.some(h => Math.hypot(h.x - a.x, h.z - a.z) < BR37.join); }   /* BRAWL_ON37：向かうと決まった子（1手の計算で駆けつけている子）はすぐ加わる。ほかは勇者が近くに来たときだけ（night30 の BR37） */
+    if (typeof BRAWL_ON37 !== "undefined" && BRAWL_ON37) { if (M && M.d30 != null && M.d30 < 99 && M.c37 != null && N.t - M.c37 <= 1) return true; if (!window.__nh53off && M && M.d30 != null && M.d30 <= 1 && !(M.sleep > 0)) return true;   /* NH_ON53（12/1）：計算でとなり（d30≦1）の子は加わる。勇者は「となりに魔物」で足を止めるので、加わらないと夜明けまでにらみ合った */ return Hs.some(h => Math.hypot(h.x - a.x, h.z - a.z) < BR37.join); }   /* BRAWL_ON37：向かうと決まった子（1手の計算で駆けつけている子）はすぐ加わる。ほかは勇者が近くに来たときだけ（night30 の BR37） */
     if (M && M.d30 != null && M.d30 <= RTJ30.cell) return true; return Hs.some(h => Math.hypot(h.x - a.x, h.z - a.z) < RTJ30.join); };
   /* 層の中（入口・出口のトンネルと階段をのぞく）にいるか。主の間（classic）はどこでも */
   const inHall30 = (Rm, a) => Rm.classic || (a.z < 0.3 && a.z <= (Rm.ZS ?? 0) - 2 && a.z >= (Rm.ZE ?? -1e9) + 2);
@@ -16466,6 +16466,12 @@ if (BAL_ON37) { try { DIFF15[1].fame = BAL37.fame; } catch (e) {} }
    決めた値（bot の素直な通し、SEED 2〜4本ずつ。表は scratchpad/BL/LOG.md）：fame 0.75（V1）だけでは12・15日目に終わる。人数−1・fame 0.6（V2）でも15日目のボスで終わる回がある。
    wv（V4）だけでは9日目に終わる回があった（主が Lv1・体力300のまま着かれると必ず倒れる）→ 全部を合わせて主の体力も伸ばす（V6：lhp 0.12、27日目・30日目に終わる）
    → 終盤（8〜10回目）の勇者をもう少し弱め、主の体力を 0.2 に（V7） */
+/* NH_ON53（12/1）：何日か続けて遊ぶと、夜に勇者が入口で止まったまま夜が明けて帰る（T4 の何もしない遊び方。15・18・21・24日目が「戦う前に夜が明けて帰った」＝勝ち扱い）。
+   計算の上では魔物は勇者のとなり（d30=1）なので、勇者は「戦い中」として1マスも進まない。ところが体どうしは14mほど離れていて（勇者は入口の通路、魔物は広間の持ち場）、
+   リアルタイムの戦いは「広間の中どうし」でしか始まらないので、だれも動かないまま夜が明けた（読みこみ直すと体の位置が変わって起きないことが多い）。
+   直し（下の勇者の1手）：となりに魔物がいて止まっている手が6手つづき、そのあいだリアルタイムの戦いが一度も起きなければ、その手は先へ進む（広間に入れば戦いが始まる）。?nh53=0 で前のまま */
+var NH_ON53 = false;   /* まだ途中（12/1 夜：にらみ合いが半分ほど残る）。?nh53=1 で試せる */
+try { const q = /[?&]nh53(?:=(\d))?/.exec(location.search); if (q) NH_ON53 = q[1] !== "0"; } catch (e) {} try { window.__nh53off = !NH_ON53; } catch (e) {}
 var NORM_ON48 = (typeof window !== "undefined" && window.__norm48 != null) ? !!window.__norm48 : true;   /* bot の素直な通し（V7）・precheck が通ったので true（12/1 エージェントBL） */
 const NORM48 = Object.assign({ fame: 0.7, eh: [0.75, 0.6, 0.65, 0.6, 0.5, 0.66, 0.7, 0.72, 0.7, 0.55], em: [1.1, 1.05, 1.0, 1.1, 1.2, 1.08, 1.08, 1.08, 1.08, 1.25], pFrom: 3, pDel: 1, wv: 1, lhp: 0.2 }, (typeof window !== "undefined" && window.__norm48v) || {});
 /* lhp：ふつうだけ、主の最大体力を襲撃1回ごとに＋lhp（割合）。素直に遊ぶ人は主を鍛えない（bot の通しで30日まで主はLv1・体力300のまま）。
@@ -16541,7 +16547,8 @@ stepNight5 = (prev => function (S0, N0) {
     m.d30 = best ? bd : 99; const blind = ranged && best && bd > 1 && !los30(G, m.c30, best.c30); m.blind30 = !!blind; const hallJoin = inHall && best && bd <= reach + 3;   /* 同じ広間で仲間が戦っているのに棒立ちしない：広間の子は全員でかかる（本人：味方が戦ってるのに棒立ち） */ if (hallJoin && bd > reach) m.d30 = reach; if (hs && (!(best && (bd <= reach || hallJoin)) || blind)) { m.down = true; m._h30 = 1; hid.push(m); } });   /* 勇者のいない層の魔物は隠さない（入ってきた瞬間の待ち伏せ・盗みの判定が効くように） */
   // 勇者：戦う相手がそばにいなければ、1マス進む（道の終わりまで来たら、いつもどおり次の層へ）
   heroes.forEach(h => { if (!h.flee) return; const F = h.p30f; if (F.k < F.path.length - 1) { if (h.stuck > 0) h.stuck--; else F.k++; h.c30 = F.path[F.k]; if (F.k < F.path.length - 1) { h.st = "hold30"; held.push(h); } } });
-  (typeof hxRank30 === "function" ? heroes.slice().sort((a, b) => hxRank30(a) - hxRank30(b) || a.id - b.id) : heroes).forEach(h => { if (h.flee) return; if (h.rtBusy30 && typeof performance !== "undefined" && performance.now() - h.rtBusy30 < 400) { if (h.st === "in") { h.st = "hold30"; held.push(h); } return; }   /* 止めておく（そのまま次の層へ素通りしていた） */   /* リアルタイムで戦っている勇者は先へ進まない */ const P = h.p30, last = P.path.length - 1, near = N0.mons.some(m => !m.down && m.pos === h.pos && m.d30 != null && m.d30 <= T30.range && !(NAP_ON37 && m.sleep > 0) && g30dist(g30(S0, h.pos), h.c30[0], h.c30[1])[m.c30[1] * g30(S0, h.pos).W + m.c30[0]] <= T30.range);
+  (typeof hxRank30 === "function" ? heroes.slice().sort((a, b) => hxRank30(a) - hxRank30(b) || a.id - b.id) : heroes).forEach(h => { if (h.flee) return; if (h.rtBusy30 && typeof performance !== "undefined" && performance.now() - h.rtBusy30 < 400) { if (h.st === "in") { h.st = "hold30"; held.push(h); } return; }   /* 止めておく（そのまま次の層へ素通りしていた） */   /* リアルタイムで戦っている勇者は先へ進まない */ const P = h.p30, last = P.path.length - 1; let near = N0.mons.some(m => !m.down && m.pos === h.pos && m.d30 != null && m.d30 <= T30.range && !(NAP_ON37 && m.sleep > 0) && g30dist(g30(S0, h.pos), h.c30[0], h.c30[1])[m.c30[1] * g30(S0, h.pos).W + m.c30[0]] <= T30.range);
+    if (near && NH_ON53 && N0.rt30t != null && typeof performance !== "undefined" && performance.now() - N0.rt30t < 1500) {   /* リアルタイムで回っている夜だけ（予報の1手ずつの計算は前のまま） */ const busy = (h.rtBusy30 && typeof performance !== "undefined" && performance.now() - h.rtBusy30 < 2000); h.nh53 = busy ? 0 : (h.nh53 || 0) + 1; if (h.nh53 > 6) { near = false; N0.nh53 = (N0.nh53 || 0) + 1; } } else h.nh53 = 0;   /* NH_ON53（12/1）：計算では魔物がとなりなのに、体どうしは離れていて本当の戦いが始まらず、勇者が夜明けまで入口で止まっていた。しばらく戦いが起きなければ先へ進む */
     if (h.flee || near) return;
     if (P.x30 && typeof hero30Step === "function") { if (h.stuck > 0) { h.stuck--; h.st = "hold30"; held.push(h); return; } const r = hero30Step(S0, N0, h); h.c30 = h.p30.path[h.p30.k]; if (r !== "go" && h.st === "in") { h.st = "hold30"; held.push(h); } return; }   /* 勇者AI：先頭は見ていない所を探し、ほかの子は隊列でついていく。"go" は降り口から次の層へ */
     if (P.k >= last) return;
@@ -20405,6 +20412,61 @@ try { const q = /[?&]cm50=(\d)/.exec(location.search); if (q) CM_ON50 = q[1] !==
      __nodraw30 を読む所（fp30 で1か所だけ）で見る所を直す。値はそのまま返す（検査 sim30 が true にする） */
   { let v = window.__nodraw30; try { Object.defineProperty(window, "__nodraw30", { configurable: true, get() { try { frame50(); } catch (e) { console.warn("cm50 cam", e); } return v; }, set(x) { v = x; } }); } catch (e) {} }
 })();
+
+/* rp51：夜の途中で閉じて開き直すと、夜をまるごとやり直せた（T2 やりこみ勢 12/1：主11%・魔物18体倒れた → 主100%・全員元気）
+   prep37 は「襲撃が始まった瞬間の S に戻して、同じ顔ぶれで最初から」。iPhone でタブが落ちたときのための作りだが、
+   「負けそうなら閉じる」でいくらでも引き直せるので、主が倒れる重みがなくなっていた。
+   直し：夜のあいだ1秒ごとに「主の体力・魔物の体力と倒れたか・倒した勇者」を小さく保存しておき（localStorage の rp51）、
+         開き直して同じ襲撃が始まったら、それを上からかぶせる。主の傷・倒れた魔物はそのまま、倒した勇者は倒したまま（💎もそのぶん入る）。
+         勇者の立ち位置は入口からになる（つづきの位置までは戻さない）。夜が終わったら（endRaid）消す。
+   スイッチ：RP_ON51（false で前のまま。?rp51=0 で試せる） */
+var RP_ON51 = true;
+try { const q = /[?&]rp51(?:=(\d))?/.exec(location.search); if (q) RP_ON51 = q[1] !== "0"; } catch (e) {}
+(function () {
+  const KEY = "rp51";
+  const kOf = S0 => [S0.raidPending || S0.day, (S0.contract && S0.contract.lv) || 1, (S0.meta && S0.meta.runs) || 0, S0.seed || 0].join(":");
+  const hk = h => (h.name || "") + "|" + (h.job || "");
+  const ls = { get() { try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { return null; } }, set(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {} }, del() { try { localStorage.removeItem(KEY); } catch (e) {} } };
+  const raidOn = () => { try { return typeof N !== "undefined" && N && !N.scout && !N.done && S && !S.sim23 && !S.ended && S.raidPending; } catch (e) { return false; } };
+  if (!RP_ON51) return;
+
+  /* 開き直したとき：かぶせる記録があるか（prep37 が S を襲撃の始まりに戻したあと。同じ日・同じ契約・同じ転生回数・同じ種だけ） */
+  let pend = null; try { const r = ls.get(); if (r && S && S.raidPending && !S.ended && r.k === kOf(S)) pend = r; else if (r) ls.del(); } catch (e) {}
+  let applied = false;
+  function apply() { if (!pend || applied || !raidOn() || !N.heroes || !N.heroes.length || !N.lord) return false; applied = true; const r = pend; pend = null;
+    try { const L = N.lord; if (r.lh != null && r.lh < L.hp) { L.hp = Math.max(0, r.lh); if (L.hp <= 0) { L.hp = 0; L.down = true; } } if (r.nls) { try { S.lastStand23 = r.sls; N.lastStand23 = 1; L.down = false; L.hp = Math.max(1, Math.min(L.hp, r.lh || 1)); } catch (e) {} }   /* 「ぎりぎり生きのびる」はこの夜にもう使った（S は襲撃の前に戻っているので、印も戻す） */
+      (N.mons || []).forEach(m => { const v = m.ref && r.m[m.ref.id]; if (!v) return; if (v[1]) { m.hp = 0; m.down = true; m.revive = 0; } else if (v[0] < m.hp) m.hp = Math.max(1, v[0]); });
+      N.heroes.forEach(h => { const v = r.h[hk(h)]; if (!v || h.st === "dead") return;
+        if (v[1] === "dead") { h.hp = 0; h.st = "dead"; const gain = Math.round((45 + 12 * (h.lv || 1)) * (h.boss ? 5 : 1)); N.dp = (N.dp || 0) + gain; (N.kills = N.kills || []).push({ name: h.name, job: h.job, boss: h.boss, gain, by: null }); }
+        else if (v[0] < h.hp) h.hp = Math.max(1, v[0]); });
+      window.__rp51 = { at: Date.now(), lh: N.lord.hp, mDown: N.mons.filter(m => m.down).length, hDead: N.heroes.filter(h => h.st === "dead").length };
+    } catch (e) { console.error("rp51", e); }
+    return true; }
+
+  /* 1秒ごとに記録（夜のあいだだけ。小さい：体力の数と印だけ） */
+  setInterval(() => { if (!raidOn()) return; if (pend) { apply(); return; }
+    try { const m = {}, h = {}; N.mons.forEach(o => { if (o.ref) m[o.ref.id] = [Math.round(o.hp), o.down ? 1 : 0]; }); N.heroes.forEach(o => { h[hk(o)] = [Math.round(o.hp), o.st]; });
+      ls.set({ k: kOf(S), lh: Math.round(N.lord.hp), nls: N.lastStand23 ? 1 : 0, sls: S.lastStand23, m, h }); } catch (e) {} }, 1000);
+  { const _er = endRaid; endRaid = function () { ls.del(); pend = null; return _er.apply(this, arguments); }; }
+
+  /* 開き直しの一言：prep37 の「はじめから」をやめて、かぶせたあとの数で「つづき」を出す（fix28 の元の一言をそのまま使う） */
+  setTimeout(() => { try { if (typeof resume28 !== "function") return; const r0 = resume28;
+    resume28 = function () { if (pend) { apply(); try { RS37 = false; } catch (e) {} } else if (applied) { try { RS37 = false; } catch (e) {} } return r0.apply(this, arguments); }; } catch (e) { console.error(e); } }, 30);
+  /* resume28 が呼ばれなくても、夜が始まったらかぶせる */
+  const iv = setInterval(() => { if (!pend) { clearInterval(iv); return; } apply(); }, 150); setTimeout(() => clearInterval(iv), 60000);
+})();
+
+/* ns52：昼の偵察をなくす（本人 12/1「偵察いらん説」→ a）
+   偵察（襲撃のない日に3割で1〜2人来る）は昔の2Dの夜の画面のままで、効くのは「逃がすと次の襲撃が対策してくる」だけ。
+   遊ぶ人はさわれず、別の作りのせいで日が飛ぶ・💎が増えるなどの不具合の元にもなっていた。
+   直し：日の終わり（finishDay9）で決める偵察の日を、いつも「なし」にする。読みこんだセーブに偵察の日が残っていても消す。
+   スイッチ：NS_ON52（false で前のまま。?ns52=0 で試せる） */
+var NS_ON52 = true;
+try { const q = /[?&]ns52(?:=(\d))?/.exec(location.search); if (q) NS_ON52 = q[1] !== "0"; } catch (e) {}
+if (NS_ON52) {
+  finishDay9 = (prev => function (S0) { const r = prev.apply(this, arguments); try { if (S0) S0.scoutDay = 0; } catch (e) {} return r; })(finishDay9);
+  try { if (S && S.scoutDay && !(typeof N !== "undefined" && N)) { S.scoutDay = 0; delete S.scoutRun28; } } catch (e) {}
+}
 
 // ================= 第6回テストのあと：壊れの修正 =================
 // ---------- 1) 夜のとちゅうで閉じたら、閉じたところから続ける（前は夜が最初からになっていた） ----------
