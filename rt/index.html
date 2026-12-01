@@ -7523,7 +7523,7 @@ document.addEventListener("click", ev => {
 { const _oc2 = openChest19; openChest19 = function (S, c) { if (c.kind !== "lvall") return _oc2(S, c); if (!S.mons.length) return _oc2(S, c);
   return { text: "👑 覚醒", sub: "Lv+3 する子を1体えらんでね", sp: null, feed: 1, awaken: true, evos: [] }; }; }
 
-const VER20 = "層167／No.350（11/25 00:49）";
+const VER20 = "層168／No.350（11/25 00:49）";
 // ================= proto20：ダンジョンを見る画面と、配置する画面を分ける =================
 // ・ダンジョン画面：洞窟を大きく。部屋をタップ → 部屋ボード（全画面）
 // ・🧭育成：育てる→稼ぐ／守るの流れで見る。卒業Lv・毎朝おまかせ
@@ -14176,6 +14176,22 @@ const NAV30 = (() => {
     reach: (nav, ax, az, bx, bz, r, up) => { if (fineAt(nav, ax, az) < 0 || fineAt(nav, bx, bz) < 0) return true;   /* 地図の外（層と層のあいだのトンネル）は、わからないので行けることにする（歩く側で確かめる） */ const nd = needOf(nav, r), s = nearC(nav, ax, az, nd, up, 4), g = nearC(nav, bx, bz, nd, up, 5); if (s < 0 || g < 0) return false; const L = comp(nav, nd, up); return L[s] === L[g]; } };
 })();
 
+/* FLY_ON54（本人 12/1「コウモリとかもっと自由に飛んでいい。今めっちゃ低い所を歩くみたいに飛んでる」）：
+   3Dの体（lab3d）には浮く高さを渡していなかった（絵のときだけ0.8m）。コウモリは2m前後をふわふわ上下しながら飛び、止まっている間は小さく輪を描く。
+   打ちかかるときは急降下（0.9m）してから戻る。ほかの飛ぶ子（幽霊・目玉など）は1.1m前後。?fly54=0 で前のまま */
+var FLY_ON54 = true;
+try { const q = /[?&]fly54(?:=(\d))?/.exec(location.search); if (q) FLY_ON54 = q[1] !== "0"; } catch (e) {}
+const FLYB54 = { bat: 1, firebat: 1, eyebat: 1 };
+function fly54(a, now) { const t = now / 1000, ph = a.ph || 0; if (!FLY_ON54) return 0.8 + 0.14 * Math.sin(t * 2.6 + ph * 7);
+  const bat = !!FLYB54[a.sp], atk = a.mode === "slash" || !!(a.rt && (a.rt.ph === "wind" || a.rt.ph === "strike"));
+  let want = bat ? 1.9 + 0.42 * Math.sin(t * 1.6 + ph * 5) + 0.16 * Math.sin(t * 4.3 + ph * 3) : 1.1 + 0.18 * Math.sin(t * 2.2 + ph * 7);
+  if (atk) want = bat ? 0.9 : 0.85;   /* 急降下して打つ */
+  const dt = Math.min(0.1, Math.max(0, (now - (a.fyt54 || now)) / 1000)); a.fyt54 = now; const k = Math.min(1, dt * (atk ? 9 : 3));
+  a.fy54 = a.fy54 == null ? want : a.fy54 + (want - a.fy54) * k;
+  /* 止まっている間は、その場で小さく輪を描く（歩いている間は体の位置どおり） */
+  const r = bat && !a.walking && !atk ? 0.4 : 0, wx = r * Math.sin(t * 1.1 + ph * 4), wz = r * Math.sin(t * 2.2 + ph * 4) * 0.6;
+  a.fx54 = (a.fx54 || 0) + (wx - (a.fx54 || 0)) * Math.min(1, dt * 2); a.fz54 = (a.fz54 || 0) + (wz - (a.fz54 || 0)) * Math.min(1, dt * 2);
+  return a.fy54; }
 // ================= fp30：層を歩く（fp26 を層用に作り替えたもの） =================
 /* COVER_ON39（エージェントX2 11/30）：柱と遮蔽。本人 12:59「柱の当たり判定とかも気になる。あれを影とかに使えるのか、弓矢の遮蔽物になるのか」。
    前から入っていたこと（スイッチに関係なく）：弓・魔法は見通し（losL）がないと振りかぶらない＝柱の陰の相手は撃てない／見通しのきく所へ回りこむ（rtSpot30）／体は柱を通りぬけない（NAV30・where）。
@@ -14906,7 +14922,7 @@ function fpOpen30(){
   const near38 = (E, now) => { const on = window.__near38 != null ? !!window.__near38 : NEAR38_; if (!on || window.__ovh30) return false; window.__eye38 = E; let any = false;   /* __eye38：検査用（目の位置） */
     try { const SZ = window.__labSize || {}, c0 = Math.max(0, curRoom - 1), c1 = Math.min(n - 1, curRoom + 1);
       for (let i = c0; i <= c1; i++) { const R = rooms[i]; (R.acts || []).forEach(a => { if (a.hero || a.hide || a.al30 === 0) { a.see37 = 1; return; }
-        const h = (SZ[a.sp] || 1) * 1.82, cy = R.Y + floorY(R, a.x, a.z) + (a.y || 0) + (DHOV25[a.sp] ? 0.8 : 0) + h * 0.5, d = Math.hypot(a.x - E[0], cy - E[1], R.Z + a.z - E[2]), rad = h * 0.5 + 0.8;
+        const h = (SZ[a.sp] || 1) * 1.82, cy = R.Y + floorY(R, a.x, a.z) + (a.y || 0) + (DHOV25[a.sp] ? (a.fy54 ?? 0.8) : 0) + h * 0.5, d = Math.hypot(a.x - E[0], cy - E[1], R.Z + a.z - E[2]), rad = h * 0.5 + 0.8;
         const goal = d < rad * 0.6 ? 0.15 : d < rad ? 0.35 : 1, dt = Math.min(0.2, Math.max(0, (now - (a.see37t || now)) / 1000)), v = a.see37 == null ? 1 : a.see37; a.see37t = now;
         a.see37 = v + (goal - v) * Math.min(1, dt * (goal < v ? 8 : 3)); if (goal === 1 && a.see37 > 0.985) a.see37 = 1; if (a.see37 < 0.99) any = true; }); } } catch (e) {}
     return any; };
@@ -15087,13 +15103,13 @@ function fpOpen30(){
            "3d"＝3D／"bake"＝焼いた絵／"old"＝前の2Dの絵（3Dの形がない種族・キャラ3D OFF）／"hide"＝3Dの形を読みこみ中（前の2Dを一瞬出すと入れかわって見えるので、描かずに待つ）。null は前の動き（LOD30） */
         const md43 = window.__lod43 && window.__lod43.on() ? window.__lod43.pick(a) : null, see43 = window.__ld43see || (() => {}); if (md43 === "hide") { see43(a, "hide"); return; }
         if (md43 && !a.lord) { const s43 = toScr(wx, R.Y + gy + (a.H || 2) * 0.5, wz), m43 = 80 + (a.H || 2) * VH() / Math.max(1, s43 ? s43[2] : 1); if (s43 ? (s43[0] < -m43 || s43[0] > VW() + m43 || s43[1] < -m43 || s43[1] > VH() + m43) : Math.hypot(wx - EYE[0], wz - EYE[2]) > (a.H || 2) + 3) { if (window.__ld43st) window.__ld43st.cull = (window.__ld43st.cull || 0) + 1; return; } }   /* LOD_ON43：画面の外の子は描かない（体の大きさぶん余裕を見る。見えている絵は変わらない） */
-        if (window.__labMonDraw && !window.__no3d30 && (md43 ? md43 === "3d" : ((!window.__lod30 || window.__lod30.lv < 2) && !(window.__lod30 && window.__lod30.lv === 1 && Math.hypot(wx - EYE[0], wz - EYE[2]) > 10)))) { let done = false; if (a.m && !a.hero && !a.lord && a.ref !== a.m && a.m.sp) { a.ref = a.m; try { if (typeof wp30 === "function") wp30(a.m); } catch (e) {} }   /* 1匹ずつの武器の型と段（a.ref.wp30）を3Dに渡す。まだ武器のない子・使えない武器の子（前のセーブで剣の魔王）はここで決め直す */ try { done = window.__labMonDraw({ gl, PB, PM, EYE, VP, a, R, X: wx + jx, Y: R.Y + gy + (a.y || 0) + bob, Z: wz + jz, now, see: SEEP37 === 1 ? a.see37 : 0 }); } catch (e) { window.__labErr = "mon " + e; } if (done && !md43 && window.__labBakeWant && ((typeof N !== "undefined" && N && !N.scout) || (window.__lod30 && window.__lod30.lv >= 1))) window.__labBakeWant({ gl, a, EYE, X: wx + jx, Y: R.Y + gy + (a.y || 0) + bob, Z: wz + jz }); if (done) { see43(a, "3d"); return; } if (md43) { see43(a, "hide"); return; } }   /* LOD_ON43：3Dのままなので、先に焼いておく（1コマ8ms）のはやめる＝軽くなる */
+        if (window.__labMonDraw && !window.__no3d30 && (md43 ? md43 === "3d" : ((!window.__lod30 || window.__lod30.lv < 2) && !(window.__lod30 && window.__lod30.lv === 1 && Math.hypot(wx - EYE[0], wz - EYE[2]) > 10)))) { let done = false; if (a.m && !a.hero && !a.lord && a.ref !== a.m && a.m.sp) { a.ref = a.m; try { if (typeof wp30 === "function") wp30(a.m); } catch (e) {} }   /* 1匹ずつの武器の型と段（a.ref.wp30）を3Dに渡す。まだ武器のない子・使えない武器の子（前のセーブで剣の魔王）はここで決め直す */ try { const f54 = FLY_ON54 && DHOV25[a.sp] ? fly54(a, now) : 0; done = window.__labMonDraw({ gl, PB, PM, EYE, VP, a, R, X: wx + jx + (a.fx54 || 0), Y: R.Y + gy + (a.y || 0) + bob + f54, Z: wz + jz + (a.fz54 || 0), now, see: SEEP37 === 1 ? a.see37 : 0 }); } catch (e) { window.__labErr = "mon " + e; } if (done && !md43 && window.__labBakeWant && ((typeof N !== "undefined" && N && !N.scout) || (window.__lod30 && window.__lod30.lv >= 1))) window.__labBakeWant({ gl, a, EYE, X: wx + jx, Y: R.Y + gy + (a.y || 0) + bob, Z: wz + jz }); if (done) { see43(a, "3d"); return; } if (md43) { see43(a, "hide"); return; } }   /* LOD_ON43：3Dのままなので、先に焼いておく（1コマ8ms）のはやめる＝軽くなる */
         else if (window.__labBakeDraw && !window.__no3d30 && (!md43 || md43 === "bake")) { if (a.m && !a.hero && !a.lord && a.ref !== a.m && a.m.sp) { a.ref = a.m; try { if (typeof wp30 === "function") wp30(a.m); } catch (e) {} } let ok = false; try { ok = window.__labBakeDraw({ gl, PB, EYE, Rr, a, X: wx + jx, Y: R.Y + gy + (a.y || 0) + bob, Z: wz + jz, LB: a.fl && now < a.fl ? 3.4 : 1, see: SEEP37 === 1 ? a.see37 : 0 }); } catch (e) { window.__labErr = "bake " + e; } if (ok) { if (md43) window.__lod43.bakeOk(a); see43(a, "bake"); return; } if (md43) { window.__lod43.bakeMiss(a, now); see43(a, "hide"); window.__ld43miss = 1; return; } } see43(a, "old");   /* LOD_ON43 の「軽い（2D）」で まだ焼けていない子は、前の2Dを出さずに待つ（次のコマで急いで焼く） */   /* 重くて2Dにするとき（LOD）は、3Dから焼いた絵で描く。焼けるまでは下の前の2Dの絵（本人 11/29「魔物も3Dから焼いた絵に」。エージェントO） */   /* 3Dの形がある種族は3Dで描く（lab3d30：企画チャットの試し場から取りこみ） */
         const br = a.walking || jobF ? 1 : 1 + 0.018 * Math.sin(now / 1000 * 2.3 + a.ph), k = (a.mult || 1) / ppu, w = cw / hs, h = ch / hs, x0 = fl2 ? 64 - ox - w : ox - 64, d = Math.hypot(wx - P.x, wz - P.z);
         gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texOf(im)); gl.uniform1i(PB.U("tx"), 0); gl.uniform1f(PB.U("OL"), im.__lin ? 1 : 0); gl.uniform2f(PB.U("TS"), 1 / im.width, 1 / im.height); gl.uniform1f(PB.U("FL"), fl2 ? 1 : 0); gl.uniform4f(PB.U("UR"), cx / im.width, cy / im.height, cw / im.width, ch / im.height); gl.uniform1f(PB.U("LB"), a.fl && now < a.fl ? 3.4 : 0.5 + 0.7 * Math.exp(-d / 7));
-        gl.uniform3f(PB.U("C"), wx + jx, R.Y + gy + (a.y || 0) + (DHOV25[a.sp] ? 0.8 + 0.14 * Math.sin(now / 1000 * 2.6 + (a.ph || 0) * 7) : 0) + bob, wz + jz); { const vk = window.__ovh30 && window.__ovh30.big && !a.lord ? window.__ovh30.big : 1; gl.uniform4f(PB.U("Q"), x0 * k * vk, (foot - (oy + h)) * k * br * vk, w * k * vk, h * k * br * vk);
+        gl.uniform3f(PB.U("C"), wx + jx, R.Y + gy + (a.y || 0) + (DHOV25[a.sp] ? fly54(a, now) : 0) + bob, wz + jz); { const vk = window.__ovh30 && window.__ovh30.big && !a.lord ? window.__ovh30.big : 1; gl.uniform4f(PB.U("Q"), x0 * k * vk, (foot - (oy + h)) * k * br * vk, w * k * vk, h * k * br * vk);
           if (SEEP37 === 1) { gl.enable(gl.BLEND); gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA); gl.blendColor(0, 0, 0, a.see37); }   /* SEE_ON37：前の2Dの絵も薄く（厚みの層は重なって濃く見えるので描かない） */
-          if (im.__lin && d < 14 && SEEP37 !== 1) { /* 厚みを出す（近くのキャラだけ。遠くは見えないので描かない＝軽くする）：絵を向いている側へ少しひねって、うしろに暗い層を重ねる（板に見えていた） */ const th = fl2 ? 0.42 : -0.42, cs = Math.cos(th), sn = Math.sin(th), R2 = [Rr[0] * cs - Rr[2] * sn, 0, Rr[0] * sn + Rr[2] * cs], F2 = [R2[2], 0, -R2[0]], dep = 0.13 * h * k * br * vk, NL = 3, C0 = [wx + jx, R.Y + gy + (a.y || 0) + (DHOV25[a.sp] ? 0.8 + 0.14 * Math.sin(now / 1000 * 2.6 + (a.ph || 0) * 7) : 0) + bob, wz + jz]; gl.uniform3fv(PB.U("R"), R2);
+          if (im.__lin && d < 14 && SEEP37 !== 1) { /* 厚みを出す（近くのキャラだけ。遠くは見えないので描かない＝軽くする）：絵を向いている側へ少しひねって、うしろに暗い層を重ねる（板に見えていた） */ const th = fl2 ? 0.42 : -0.42, cs = Math.cos(th), sn = Math.sin(th), R2 = [Rr[0] * cs - Rr[2] * sn, 0, Rr[0] * sn + Rr[2] * cs], F2 = [R2[2], 0, -R2[0]], dep = 0.13 * h * k * br * vk, NL = 3, C0 = [wx + jx, R.Y + gy + (a.y || 0) + (DHOV25[a.sp] ? fly54(a, now) : 0) + bob, wz + jz]; gl.uniform3fv(PB.U("R"), R2);
             for (let j = NL; j >= 1; j--) { const t = dep * j / NL; gl.uniform1f(PB.U("DK"), j === NL ? 1.4 : 2.0); gl.uniform3f(PB.U("C"), C0[0] + F2[0] * t, C0[1], C0[2] + F2[2] * t); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
             gl.uniform1f(PB.U("DK"), 0); gl.uniform3f(PB.U("C"), C0[0], C0[1], C0[2]); }
           else gl.uniform3fv(PB.U("R"), Rr); } gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.uniform3fv(PB.U("R"), Rr); if (SEEP37 === 1) gl.disable(gl.BLEND);
@@ -15800,7 +15816,11 @@ const hm30 = (S, N, o, d, h) => { const p = N._rt30; N._rt30 = 1; try { hitMon5(
       /* 行き先のマスの真ん中が岩の中（洞窟の壁がマスの中まで張り出している所）なら、そこにいちばん近い立てる所へ（エージェントK 11/29）。
          前は岩の手前0.7mで止まったまま毎コマ行き先へ歩こうとして、30秒ほど壁を向いて立っていた（入口の層の (17.5, −47.7)：マス(10,11)の真ん中が岩） */
       if (!okAt(Rm, w[0], w[1])) { const k = w[0].toFixed(2) + "," + w[1].toFixed(2); if (!a.wfx30 || a.wfx30.k !== k) { const nv = navOf30(Rm), q = nv && NAV30.inside(nv, w[0], w[1]) ? NAV30.nearest(nv, w[0], w[1], NAV30.needOf(nv, rtRad30(a)), false, 3) : null; a.wfx30 = { k, q: nv ? q : undefined }; } if (a.wfx30.q) w = a.wfx30.q; else if (a.wfx30.q === undefined) a.wfx30 = null; }   /* 地図がまだできていないコマは覚えない */
-      const dx = w[0] - a.x, dz = w[1] - a.z, L = Math.hypot(dx, dz); const pr = a.bt || !inHall30(Rm, a);   /* 戦いの場の外（階段の上・トンネルの中）にいる子は、手前で止まらず中まで入る */ if (L > (pr ? 0.08 : 0.6)) { const dash = a.bt && L > 2.2, st = Math.min(Math.max(0.02, L - (pr ? 0 : 0.5)), (dash ? 8.5 : a.bt ? 4.2 : 3.2) * dt); const mvd = navStep30(Rm, a, w[0], w[1], st); a.dist = (a.dist || 0) + mvd; a.y = dash ? 0.45 * Math.abs(Math.sin(a.dist * 1.6)) : (a.y || 0) * Math.max(0, 1 - dt * 10);   /* 間合いをつめるときは人間ばなれした速さで跳ぶように駆ける */ a.walking = mvd > st * 0.2; if (a.walking) a.r = Math.atan2(dx, dz); a.mode = "idle"; a.stay = true; } else a.walking = false; }));   /* 進めないときは向きを変えない（行き先＝壁を向いて固まっていた。立っている子の向きは下の「立っている子の向き」が決める） */
+      const dx = w[0] - a.x, dz = w[1] - a.z, L = Math.hypot(dx, dz); const pr = a.bt || !inHall30(Rm, a);   /* 戦いの場の外（階段の上・トンネルの中）にいる子は、手前で止まらず中まで入る */ if (L > (pr ? 0.08 : 0.6)) { const dash = a.bt && L > 2.2, st = Math.min(Math.max(0.02, L - (pr ? 0 : 0.5)), (dash ? 8.5 : a.bt ? 4.2 : 3.2) * dt); const mvd = navStep30(Rm, a, w[0], w[1], st); a.dist = (a.dist || 0) + mvd; a.y = dash ? 0.45 * Math.abs(Math.sin(a.dist * 1.6)) : (a.y || 0) * Math.max(0, 1 - dt * 10);   /* 間合いをつめるときは人間ばなれした速さで跳ぶように駆ける */ a.walking = mvd > st * 0.2; if (a.walking) a.r = Math.atan2(dx, dz); a.mode = "idle"; a.stay = true;
+        /* NH_ON53（12/1）：たどれない道しるべで止まったまま（前の夜・別の持ち場の点）。勇者は「となりに魔物」で待ち、夜明けまでにらみ合った。
+           1.5秒進めなければ次の点へ、3秒進めなければ道しるべを捨てて、持ち場のマスにいちばん近い立てる所へ寄る */
+        if (!window.__nh53off) { if (mvd < st * 0.2 && L > 0.9) { a.stk53 = (a.stk53 || 0) + dt; const q = a.wq || [];
+            if (a.stk53 > 1.5 && q.length > 1) { q.shift(); a.stk53 = 0.8; } else if (a.stk53 > 3) { a.stk53 = 0; a.wq = []; a.wfx30 = null; const nv = navOf30(Rm), c = cellW(Rm, M.c30), g = nv && NAV30.nearest(nv, c[0], hallZ30(Rm, c[1], 0.3), NAV30.needOf(nv, rtRad30(a)), false, 4); if (g && Math.hypot(g[0] - a.x, g[1] - a.z) > 0.3) { a.x = a.tx = g[0]; a.z = a.tz = g[1]; window.__nh53j = (window.__nh53j || 0) + 1; } } } else a.stk53 = 0; } } else a.walking = false; }));   /* 進めないときは向きを変えない（行き先＝壁を向いて固まっていた。立っている子の向きは下の「立っている子の向き」が決める） */
     // 勇者：いる層に絵を足して、マスの位置へ歩かせる
     N.heroes.forEach(h => { const id = "h" + h.id; let A = null, RA = null; rooms.forEach(Rm => { const f = (Rm.acts || []).find(a => a.hid === id); if (f) { A = f; RA = Rm; } });
       let at = (h.st === "in" || h.st === "hold30") ? heroAt(h) : null;
@@ -17905,7 +17925,11 @@ window.__mise30 = { pick: () => mise30pick(MISE30.ev), ev: () => MISE30.ev, M: M
 })();
 
 (() => {
-  const SV = () => { if (!S) return {}; return S.help30 || (S.help30 = {}); };
+  const SV = () => { if (!S) return {}; const H = S.help30 || (S.help30 = {});
+    /* 12/1 本人「普通でクリアした後にまたやったら、案内が毎回入る」：済んだ印は1回の遊び（S）にしかなく、新しく始めるたびに消えていた。
+       一度見た案内は、遊び全体の記録（meta）にも残して、次からは出さない */
+    try { const M = metaOf8(S); if ((M.runs || 0) > 0 || (M.diffMax || 0) >= 1) { M.h30w = M.h30w || 1; M.h30n = M.h30n || 1; }   /* 前に一周した人（転生・クリアした人）には、はじめから出さない */
+      ["w", "n"].forEach(k => { if (H[k]) M["h30" + k] = 1; else if (M["h30" + k]) H[k] = 1; }); } catch (e) {} return H; };
   const sv = () => { try { save(); } catch (e) {} };
   const css = document.createElement("style"); css.textContent = `
 .hl30e{position:relative;z-index:2;box-shadow:0 0 0 3px #ffd36a,0 0 14px 4px #ffb340!important;animation:hl30e 1s ease-in-out infinite}
