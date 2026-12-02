@@ -7523,7 +7523,7 @@ document.addEventListener("click", ev => {
 { const _oc2 = openChest19; openChest19 = function (S, c) { if (c.kind !== "lvall") return _oc2(S, c); if (!S.mons.length) return _oc2(S, c);
   return { text: "👑 覚醒", sub: "Lv+3 する子を1体えらんでね", sp: null, feed: 1, awaken: true, evos: [] }; }; }
 
-const VER20 = "層x0715／No.350（11/25 00:49）";
+const VER20 = "層x1247／No.350（11/25 00:49）";
 // ================= proto20：ダンジョンを見る画面と、配置する画面を分ける =================
 // ・ダンジョン画面：洞窟を大きく。部屋をタップ → 部屋ボード（全画面）
 // ・🧭育成：育てる→稼ぐ／守るの流れで見る。卒業Lv・毎朝おまかせ
@@ -14179,8 +14179,10 @@ const NAV30 = (() => {
 /* FLY_ON54（本人 12/1「コウモリとかもっと自由に飛んでいい。今めっちゃ低い所を歩くみたいに飛んでる」）：
    3Dの体（lab3d）には浮く高さを渡していなかった（絵のときだけ0.8m）。コウモリは2m前後をふわふわ上下しながら飛び、止まっている間は小さく輪を描く。
    打ちかかるときは急降下（0.9m）してから戻る。ほかの飛ぶ子（幽霊・目玉など）は1.1m前後。?fly54=0 で前のまま */
-var FLY_ON54 = true, RL_ON56 = true;   /* RL_ON56：回復役の立ち位置・魔物の回復役（rtHealSpot56）。?rl56=0 で前のまま */
+var FLY_ON54 = true, RL_ON56 = true, RL_ON57 = true; var RLH_ON58 = false;   /* RLH_ON58（12/2）：勇者の回復役も下がった位置から回復するか。入れると勇者が強くなりすぎるか比べる。?rlh58=1 で入る */
+try { const q = /[?&]rlh58(?:=(\d))?/.exec(location.search); if (q) RLH_ON58 = q[1] !== "0"; } catch (e) {}   /* RL_ON56：回復役の立ち位置・魔物の回復役（rtHealSpot56）。?rl56=0 で前のまま */
 try { const q = /[?&]rl56(?:=(\d))?/.exec(location.search); if (q) RL_ON56 = q[1] !== "0"; } catch (e) {}
+try { const q = /[?&]rl57(?:=(\d))?/.exec(location.search); if (q) RL_ON57 = q[1] !== "0"; } catch (e) {}   /* RL_ON57：回復役の直し（12/2）。?rl57=0 で rl56 のまま */
 try { const q = /[?&]fly54(?:=(\d))?/.exec(location.search); if (q) FLY_ON54 = q[1] !== "0"; } catch (e) {}
 const FLYB54 = { bat: 1, firebat: 1, eyebat: 1 };
 function fly54(a, now) { const t = now / 1000, ph = a.ph || 0; if (!FLY_ON54) return 0.8 + 0.14 * Math.sin(t * 2.6 + ph * 7);
@@ -15552,7 +15554,7 @@ const hm30 = (S, N, o, d, h) => { const p = N._rt30; N._rt30 = 1; try { hitMon5(
   /* 層の歩ける所の地図。まだ絵を作っていない層（カメラから遠い層）は当たり判定だけ先に作る（前は当たり判定がなく、どこも「岩の中」あつかいだった） */
   const navOf30 = Rm => { if (!Rm || Rm.classic || !Rm.G30) return null; if (!Rm.G) { try { const t0 = RN30(); if (!Rm.lgIt30 || Rm.lgIt30.ck !== Rm.G30.c) Rm.lgIt30 = { it: layerGridGen30(Rm), ck: Rm.G30.c, fr: -1 }; const L = Rm.lgIt30; if (L.fr === PERF30.f) return null; L.fr = PERF30.f; const r = L.it.next(); PERF30.lg = (PERF30.lg || 0) + RN30() - t0; if (!r.done) return null; Rm.G = r.value; Rm.lgIt30 = null; } catch (e) { Rm.lgIt30 = null; return null; } }   /* 1コマに1区切り（16行）ずつ */ try { return NAV30.of(Rm, { top: Rm.i > 0, bot: Rm.i < n - 1, ZS: Rm.ZS, ZE: Rm.ZE }); } catch (e) { console.warn("nav30", e); return null; } };
   const rtRad30 = a => 0.6 * Math.sqrt(rtSz(a));   /* 体の半径（sep30 と同じ） */
-  const rtRole30 = (a, u) => { const b = u.b; if (a.lord) return "lord"; if (b.ranged) return "ranged"; if (b.heal && (u.side === 0 || RL_ON56)) return "heal";   /* RL_ON56：魔物の回復役も回復役として動く */
+  const rtRole30 = (a, u, Ms) => { const b = u.b; if (a.lord) return "lord"; if (b.ranged) return "ranged"; if (b.heal && (u.side === 0 || (RL_ON56 && (!RL_ON57 || (Ms || []).some(o => o !== a && !o.lord && o.rt && o.rt.o && o.rt.o.hp / (o.rt.o.max || 1) < 0.7 && Math.hypot(o.x - a.x, o.z - a.z) < 12))))) return "heal";   /* RL_ON56：魔物の回復役も回復役として動く。RL_ON57（12/2）：魔物は、近くに弱った仲間（7割未満）がいるあいだだけ。いなければ前のまま殴りに行く（下がって殴らないぶん、魔物が大負けしていた） */
     if (u.side === 0 ? (u.o.job === "knight" || u.o.job === "warrior") : ((b.tough >= 1.4 || b.size >= 1.25) && b.brave >= 1.05)) return "tank"; return "melee"; };
   const backL30 = o => !!(o && o.rt && (o.rt.role === "ranged" || o.rt.role === "heal"));
   const segD30 = (px, pz, ax, az, bx, bz) => { const vx = bx - ax, vz = bz - az, L2 = vx * vx + vz * vz || 1e-6, t = Math.max(0, Math.min(1, ((px - ax) * vx + (pz - az) * vz) / L2)); return Math.hypot(ax + vx * t - px, az + vz * t - pz); };
@@ -15623,7 +15625,7 @@ const hm30 = (S, N, o, d, h) => { const p = N._rt30; N._rt30 = 1; try { hitMon5(
             let rate = 0; for (const h of Hs) if (dist(h, m) < 14 && visL39(Rm, h.x, h.z, m.x, m.z)) rate = Math.max(rate, h.h && (h.h.job === "thief" || h.h.job === "hunter") ? 2.5 : 1);
             if (rate) { mu.un39 = 0; if (mu.fd39 !== 1) { mu.fd39 = 0; mu.sa39 = (mu.sa39 || 0) + dS * rate; cv39("dark_s", dS); if (mu.sa39 >= 1.5) { mu.fd39 = 1; cv39("found"); } } }
             else { mu.un39 = (mu.un39 || 0) + dS; mu.sa39 = Math.max(0, (mu.sa39 || 0) - dS * 0.5); if (mu.un39 > 3) { if (mu.fd39 === 1) cv39("rehide"); mu.fd39 = 0; } } }); } }
-      U.forEach(a => { const u = a.rt; u.role = rtRole30(a, u); if (u.mor == null) u.mor = 1; });
+      U.forEach(a => { const u = a.rt; u.role = rtRole30(a, u, Ms); if (u.mor == null) u.mor = 1; });
       // ---- 1) まわりを見る：倒れた仲間・強い仲間のそば・群れの強さ ----
       { const prev = Rm.rtPrev30 || []; prev.forEach(o => { if (U.includes(o) || !(o.rt && o.rt.o && (o.rt.o.hp <= 0 || o.rt.o.down || o.rt.o.st === "dead"))) return; const side = o.rt && o.rt.side; (side ? Ms : Hs).forEach(a => { if (dist(a, o) > 10 || a.lord) return; const u = a.rt; u.mor = Math.max(0.2, u.mor - 0.28 / Math.max(0.6, u.b.brave)); if (u.b.brave < 1.6) { u.flinch = now + 450 + 300 * Math.random(); AI30("flinch"); if (now - (u.flS || -1e9) > 4000 && (u.flS = now)) POPS30.push({ x: a.x, y: Rm.Y + 3.4, z: Rm.Z + a.z, txt: side ? "ひっ…仲間が" : "くっ…！", col: "#e8e0ff", big: 0, t: now, cue: 1, life: 1200 }); } }); }); Rm.rtPrev30 = U.slice(); }   /* 仲間が倒れるとひるむ（勇気が低いほど） */
       U.forEach(a => { const u = a.rt, mates = u.side ? Ms : Hs; let aura = 0; mates.forEach(o => { if (o === a) return; const d = dist(a, o); if (o.lord && d < 7) aura = Math.max(aura, 0.45); else if ((o.rt.b.size >= 2 || (o.rt.o && o.rt.o.boss)) && d < 5) aura = Math.max(aura, 0.25); });   /* 主・強い仲間のそばでは強気 */
@@ -15664,7 +15666,7 @@ const hm30 = (S, N, o, d, h) => { const p = N._rt30; N._rt30 = 1; try { hitMon5(
           const pick = sides.map(([sx, sz]) => [T.x + sx * R0, T.z + sz * R0]).filter(p => (nav ? NAV30.passAt(nav, p[0], p[1], NAV30.needOf(nav, rad), false) : okAt(Rm, p[0], p[1])) && !taken(p)).sort((p, q) => Math.hypot(p[0] - a.x, p[1] - a.z) - Math.hypot(q[0] - a.x, q[1] - a.z))[0];
           if (pick) { const was = u.flk; u.mv = pick; u.flk = 1; if (!was) AI30("flank"); if (!was && dT < 7 && now - (u.flkS || -1e9) > 5000 && (u.flkS = now)) POPS30.push({ x: a.x, y: Rm.Y + 3.6, z: Rm.Z + a.z, txt: u.side ? "⚡ 横から！" : "⚡ 回りこめ！", col: u.side ? "#ffb070" : "#a9ccff", big: 0, t: now, cue: 1, life: 1500 }); } else u.flk = 0; } else u.flk = 0;
         // 弓・魔法：見通しがきき、間合いがとれて、敵の前衛から離れた所（0.5秒ごと）
-        if (RL_ON56 && u.role === "heal" && (!u.hsp56T || now > u.hsp56T)) { u.hsp56T = now + 450 + Math.random() * 150; u.hsp56 = rtHealSpot56(Rm, nav, a, u, foes, allies); }
+        if (RL_ON56 && u.role === "heal" && (u.side === 1 || RLH_ON58) && (!u.hsp56T || now > u.hsp56T)) { u.hsp56T = now + 450 + Math.random() * 150; u.hsp56 = rtHealSpot56(Rm, nav, a, u, foes, allies); }
         if (u.role === "ranged" && (!u.spot || now > u.spotT)) { u.spotT = now + 450 + Math.random() * 150; u.spot = rtSpot30(Rm, nav, a, u, T, foes, allies); }
         // 狭い道で待ち構える（魔物の前衛）：自分が細い通路にいて、勇者が近づいてくる。3.5秒まで、勇者が6.5mに来たら打って出る
         if (u.side === 1 && nav && (u.role === "melee" || u.role === "tank") && !u.mv && !a.lord) { const near = foes.some(f => dist(f, a) < 6.5), coming = u.dT0 != null && dT < u.dT0 - 0.05, narrow = NAV30.clearAt(nav, a.x, a.z) < 1.25;
@@ -15768,7 +15770,7 @@ const hm30 = (S, N, o, d, h) => { const p = N._rt30; N._rt30 = 1; try { hitMon5(
      その仲間から見て敵と反対の側。敵の近接の手が届く所は避ける。行けない・見通しがない所はとらない。仲間がいなければ前のまま（相手へ寄って殴る） */
   function rtHealSpot56(Rm, nav, a, u, foes, allies) { const rad = rtRad30(a), nd = nav ? NAV30.needOf(nav, rad) : 0, al = allies.filter(o => o !== a && o.rt && o.rt.o && !o.lord); if (!al.length) return null;
     const hr = o => o.rt.o.hp / (o.rt.o.max || 1), dA = o => Math.hypot(o.x - a.x, o.z - a.z);
-    let A = al.filter(o => hr(o) < 0.85 && dA(o) < 14).sort((p, q) => hr(p) - hr(q))[0]; if (!A) A = al.filter(o => !o.rt.b.ranged && o.rt.role !== "heal").sort((p, q) => dA(p) - dA(q))[0] || al.slice().sort((p, q) => dA(p) - dA(q))[0]; if (!A) return null;
+    let A = al.filter(o => hr(o) < 0.85 && dA(o) < 14).sort((p, q) => hr(p) - hr(q))[0]; if (!A && RL_ON57) return null;   /* RL_ON57：弱った仲間がいなければ、下がらない（前のまま、相手へ寄る） */ if (!A) A = al.filter(o => !o.rt.b.ranged && o.rt.role !== "heal").sort((p, q) => dA(p) - dA(q))[0] || al.slice().sort((p, q) => dA(p) - dA(q))[0]; if (!A) return null;
     const E = foes.slice().sort((p, q) => Math.hypot(p.x - A.x, p.z - A.z) - Math.hypot(q.x - A.x, q.z - A.z))[0]; let ux = 0, uz = 1; if (E) { const ex = A.x - E.x, ez = A.z - E.z, L = Math.hypot(ex, ez) || 1; ux = ex / L; uz = ez / L; }
     const D = 4.5, mel = foes.filter(f => !f.rt.b.ranged);
     const score = (x, z, here) => { const dA2 = Math.hypot(x - A.x, z - A.z); if (dA2 > 6.5) return -1e9; if (nav ? !NAV30.passAt(nav, x, z, nd, false) : !okAt(Rm, x, z)) return -1e9; if (!losL(Rm, x, z, A.x, A.z)) return -1e9; if (!here && nav && !NAV30.reach(nav, a.x, a.z, x, z, rad, false)) return -1e9;
@@ -15837,7 +15839,8 @@ const hm30 = (S, N, o, d, h) => { const p = N._rt30; N._rt30 = 1; try { hitMon5(
       if (!w) { const c = cellW(Rm, M.c30), q = a.wq || (a.wq = []), lst = q[q.length - 1]; if (!lst || Math.hypot(lst[0] - c[0], lst[1] - c[1]) > 0.3) q.push(c); while (q.length > 1 && Math.hypot(q[0][0] - a.x, q[0][1] - a.z) < 0.7) q.shift(); w = q[0]; } else a.wq = [];   /* 魔物も道のマスを順にたどる */ w = [w[0], hallZ30(Rm, w[1], 0.3)];
       /* 行き先のマスの真ん中が岩の中（洞窟の壁がマスの中まで張り出している所）なら、そこにいちばん近い立てる所へ（エージェントK 11/29）。
          前は岩の手前0.7mで止まったまま毎コマ行き先へ歩こうとして、30秒ほど壁を向いて立っていた（入口の層の (17.5, −47.7)：マス(10,11)の真ん中が岩） */
-      if (!okAt(Rm, w[0], w[1])) { const k = w[0].toFixed(2) + "," + w[1].toFixed(2); if (!a.wfx30 || a.wfx30.k !== k) { const nv = navOf30(Rm), q = nv && NAV30.inside(nv, w[0], w[1]) ? NAV30.nearest(nv, w[0], w[1], NAV30.needOf(nv, rtRad30(a)), false, 3) : null; a.wfx30 = { k, q: nv ? q : undefined }; } if (a.wfx30.q) w = a.wfx30.q; else if (a.wfx30.q === undefined) a.wfx30 = null; }   /* 地図がまだできていないコマは覚えない */
+      if (!okAt(Rm, w[0], w[1])) { const k = w[0].toFixed(2) + "," + w[1].toFixed(2); if (!a.wfx30 || a.wfx30.k !== k) { const nv = navOf30(Rm); let q = nv && NAV30.inside(nv, w[0], w[1]) ? NAV30.nearest(nv, w[0], w[1], NAV30.needOf(nv, rtRad30(a)), false, 3) : null; if (q && !okAt(Rm, q[0], q[1])) { const nd = NAV30.needOf(nv, rtRad30(a)); let g = null; for (let r = 0.3; r < 3.2 && !g; r += 0.3) for (let k2 = 0; k2 < 16 && !g; k2++) { const x = w[0] + Math.cos(k2 / 16 * 6.2832) * r, z = w[1] + Math.sin(k2 / 16 * 6.2832) * r; if (okAt(Rm, x, z) && NAV30.passAt(nv, x, z, nd, false)) g = [x, z]; } if (g) q = g; }   /* 12/2：歩ける道（nav）のいちばん近い所が、床の形（where）では岩の中のことがあった（隊列で持ち場が変わり、そのマスに来た子が夜じゅう埋まった：precheck の inwall）。床の形でも立てる所を探す */ a.wfx30 = { k, q: nv ? q : undefined }; } if (a.wfx30.q) w = a.wfx30.q; else if (a.wfx30.q === undefined) a.wfx30 = null; }   /* 地図がまだできていないコマは覚えない */
+      if (!okAt(Rm, w[0], w[1]) && !okAt(Rm, a.x, a.z)) { const k = a.x.toFixed(1) + "," + a.z.toFixed(1); if (!a.iw59 || a.iw59.k !== k) { const nv = navOf30(Rm), nd = nv ? NAV30.needOf(nv, rtRad30(a)) : 0; let g = null; for (let r = 0.7; r < 4 && !g; r += 0.3) for (let k2 = 0; k2 < 16 && !g; k2++) { const x = a.x + Math.cos(k2 / 16 * 6.2832) * r, z = a.z + Math.sin(k2 / 16 * 6.2832) * r; if (okAt(Rm, x, z) && (!nv || NAV30.passAt(nv, x, z, nd, false))) g = [x, z]; } a.iw59 = { k, g }; } if (a.iw59.g) w = a.iw59.g; }   /* 12/2：行き先も自分も床の形では岩の中（道の地図では立てる所）。行き先まで0.6m以内なので「着いた」とされ、夜じゅう埋まっていた。いちばん近い床の上へ出る */
       const dx = w[0] - a.x, dz = w[1] - a.z, L = Math.hypot(dx, dz); const pr = a.bt || !inHall30(Rm, a);   /* 戦いの場の外（階段の上・トンネルの中）にいる子は、手前で止まらず中まで入る */ if (L > (pr ? 0.08 : 0.6)) { const dash = a.bt && L > 2.2, st = Math.min(Math.max(0.02, L - (pr ? 0 : 0.5)), (dash ? 8.5 : a.bt ? 4.2 : 3.2) * dt); const mvd = navStep30(Rm, a, w[0], w[1], st); a.dist = (a.dist || 0) + mvd; a.y = dash ? 0.45 * Math.abs(Math.sin(a.dist * 1.6)) : (a.y || 0) * Math.max(0, 1 - dt * 10);   /* 間合いをつめるときは人間ばなれした速さで跳ぶように駆ける */ a.walking = mvd > st * 0.2; if (a.walking) a.r = Math.atan2(dx, dz); a.mode = "idle"; a.stay = true;
         /* NH_ON53（12/1）：たどれない道しるべで止まったまま（前の夜・別の持ち場の点）。勇者は「となりに魔物」で待ち、夜明けまでにらみ合った。
            1.5秒進めなければ次の点へ、3秒進めなければ道しるべを捨てて、持ち場のマスにいちばん近い立てる所へ寄る */
@@ -16385,8 +16388,10 @@ setInterval(() => { try { const w = document.getElementById("fp26"); if (!w) ret
       if (!free || (bb.cool && bb.cool > now())) return; let rl = 0; try { rl = typeof rel28 === "function" ? rel28(a.m, b.m) : 0; } catch (e) {} if (rl < 0) return; const d = Math.hypot(b.x - a.x, b.z - a.z); if (d > 20) return; const sc = -d * 0.05 + rl * 0.5 + bb.n.soc; if (sc > bs) { bs = sc; best = { b, good: rl > 0 }; } }); return best; }
 
   /* 自分の場所：夜の計算と同じマス（g30home）。2体目からは少しずらす。体が入らなければ近くの入る所 */
+  /* 12/2：歩ける道（nav）では立てても、床の形（where）では岩の中、というマスの真ん中があった。襲撃の日に持ち場へ歩くと、岩に埋まったまま夜になった（precheck の inwall）。床の形でも立てる所だけにする */
+  function wh57(R, x, z) { try { const F = window.__fp26; return !F || !F.where || R.Z == null || !!F.where(x, R.Z + z); } catch (e) { return true; } }
   function homeSpot(R, a, B, C, nv, H) { if (B.home) return B.home; const c = C.home[a.m.id], mid = (R.G30.W - 1) / 2; let x = a.hx, z = a.hz; if (c) { const n2 = c[2] || 0; x = (c[0] - mid) * R.CS + (n2 ? (n2 % 2 ? 0.9 : -0.9) : 0); z = -c[1] * R.CS + (n2 > 1 ? 0.9 : 0); }
-    for (let r = 0; r < 4; r += 0.25) for (let k = 0; k < (r ? 12 : 1); k++) { const xx = x + Math.cos(k / 12 * 6.2832) * r, zz = z + Math.sin(k / 12 * 6.2832) * r; if (stand(R, nv, H, xx, zz, a)) return B.home = { x: xx, z: zz, key: "home" + a.m.id }; }
+    for (let r = 0; r < 4; r += 0.25) for (let k = 0; k < (r ? 12 : 1); k++) { const xx = x + Math.cos(k / 12 * 6.2832) * r, zz = z + Math.sin(k / 12 * 6.2832) * r; if (stand(R, nv, H, xx, zz, a) && wh57(R, xx, zz)) return B.home = { x: xx, z: zz, key: "home" + a.m.id }; }
     return B.home = { x: a.x, z: a.z, key: "home" + a.m.id }; }
   /* やることを終える：予約・手合わせ・話し相手をほどく */
   function endAct(R, a, B, C) { if (!B.act) return; reserve(C, B, a, null); if (a.pt) { const b = a.pt, bb = b.l30 && b.l30.b; unpair(a); if (bb && bb.st && bb.st.ph === "pair") { bb.st.ph = "pick"; bb.st.rack = 1; } }
@@ -20536,7 +20541,7 @@ if (FORMN_ON55) startRaid9 = (prev => function (S0) { const N0 = prev.apply(this
     (N0.mons || []).forEach(m => { if (!m.ref || m.down || m.home == null) return; const R = F.rooms[m.home]; if (!R || R.classic || !R.G30 || !R.CS) return;
       const a = (R.acts || []).find(o => o.m && !o.hero && !o.lord && !o.g30 && o.m.id === m.ref.id); if (!a) return;
       let c = null; try { c = g30home(S0, m.home)[m.ref.id]; } catch (e) {} if (!c) return;
-      const x0 = (c[0] - (R.G30.W - 1) / 2) * R.CS, z0 = -c[1] * R.CS; if (Math.hypot(a.x - x0, a.z - z0) < 2.5) return;
+      const x0 = (c[0] - (R.G30.W - 1) / 2) * R.CS, z0 = -c[1] * R.CS; if (Math.hypot(a.x - x0, a.z - z0) < 2.5 && F.where(a.x, R.Z + a.z)) return;   /* 12/2：近くても岩の中なら置き直す */
       let got = null; for (let r = 0; r < 4.5 && !got; r += 0.3) for (let k = 0; k < (r ? 16 : 1) && !got; k++) { const x = x0 + Math.cos(k / 16 * 6.2832) * r, z = z0 + Math.sin(k / 16 * 6.2832) * r; if (z < -1.5 && F.where(x, R.Z + z)) got = [x, z]; }
       if (!got) return; Object.assign(a, { x: got[0], z: got[1], tx: got[0], tz: got[1], wq: [], bt: null, wfx30: null, walking: false, r: 0 }); n++; });
     window.__form55n = (window.__form55n || 0) + n; } catch (e) { console.warn("form55", e); }
