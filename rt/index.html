@@ -7523,7 +7523,7 @@ document.addEventListener("click", ev => {
 { const _oc2 = openChest19; openChest19 = function (S, c) { if (c.kind !== "lvall") return _oc2(S, c); if (!S.mons.length) return _oc2(S, c);
   return { text: "👑 覚醒", sub: "Lv+3 する子を1体えらんでね", sp: null, feed: 1, awaken: true, evos: [] }; }; }
 
-const VER20 = "層171／No.350（11/25 00:49）";
+const VER20 = "層172／No.350（11/25 00:49）";
 // ================= proto20：ダンジョンを見る画面と、配置する画面を分ける =================
 // ・ダンジョン画面：洞窟を大きく。部屋をタップ → 部屋ボード（全画面）
 // ・🧭育成：育てる→稼ぐ／守るの流れで見る。卒業Lv・毎朝おまかせ
@@ -14179,7 +14179,7 @@ const NAV30 = (() => {
 /* FLY_ON54（本人 12/1「コウモリとかもっと自由に飛んでいい。今めっちゃ低い所を歩くみたいに飛んでる」）：
    3Dの体（lab3d）には浮く高さを渡していなかった（絵のときだけ0.8m）。コウモリは2m前後をふわふわ上下しながら飛び、止まっている間は小さく輪を描く。
    打ちかかるときは急降下（0.9m）してから戻る。ほかの飛ぶ子（幽霊・目玉など）は1.1m前後。?fly54=0 で前のまま */
-var FLY_ON54 = true, RL_ON56 = true, RL_ON57 = true; var RS_ON60 = true; var KB_ON72 = true, NB_ON72 = true, HP_ON72 = true; try { const q = /[?&]hp72(?:=(\d))?/.exec(location.search); if (q) HP_ON72 = q[1] !== "0"; } catch (e) {} try { const q = /[?&]nb72(?:=(\d))?/.exec(location.search); if (q) NB_ON72 = q[1] !== "0"; } catch (e) {} try { const q = /[?&]kb72(?:=(\d))?/.exec(location.search); if (q) KB_ON72 = q[1] !== "0"; } catch (e) {} var AL_ON69 = true; try { const q = /[?&]al69(?:=(\d))?/.exec(location.search); if (q) AL_ON69 = q[1] !== "0"; } catch (e) {} var NX_ON67 = true; try { const q = /[?&]nx67(?:=(\d))?/.exec(location.search); if (q) NX_ON67 = q[1] !== "0"; } catch (e) {} var JN_ON66 = true;   /* JN_ON66（12/2）：計算で勇者のとなり（d30≦1）の魔物は体の戦いに加わる。体どうしは1マス（4.4m）離れていて「近くに来たら加わる」の距離に届かず、勇者は「となりに魔物」、魔物は「持ち場に着いた」で夜明けまで止まっていた。?jn66=0 で前のまま */ try { const q = /[?&]jn66(?:=(\d))?/.exec(location.search); if (q) JN_ON66 = q[1] !== "0"; } catch (e) {} var SK_ON62 = false;   /* SK_ON62（12/2）：魔物の体が進めないまま止まる（計算では勇者のとなりなのに戦いに加わらない）のを、1.5秒で次の道しるべ・3秒で持ち場のそばの立てる所へ。?sk62=0 で前のまま */ try { const q = /[?&]sk62(?:=(\d))?/.exec(location.search); if (q) SK_ON62 = q[1] !== "0"; } catch (e) {}   /* RS_ON60（12/2）：夜の始めに魔物の体の「前の夜の相手・行き先」を消す（続けて遊ぶと前の夜の記録が残り、今夜の勇者と戦いが始まらなかった：にらみ合い）。?rs60=0 で前のまま */
+var FLY_ON54 = true, RL_ON56 = true, RL_ON57 = true; var RS_ON60 = true; var KB_ON72 = true, NB_ON72 = true, HP_ON72 = true, WL_ON73 = true; try { const q = /[?&]wl73(?:=(\d))?/.exec(location.search); if (q) WL_ON73 = q[1] !== "0"; } catch (e) {} try { const q = /[?&]hp72(?:=(\d))?/.exec(location.search); if (q) HP_ON72 = q[1] !== "0"; } catch (e) {} try { const q = /[?&]nb72(?:=(\d))?/.exec(location.search); if (q) NB_ON72 = q[1] !== "0"; } catch (e) {} try { const q = /[?&]kb72(?:=(\d))?/.exec(location.search); if (q) KB_ON72 = q[1] !== "0"; } catch (e) {} var AL_ON69 = true; try { const q = /[?&]al69(?:=(\d))?/.exec(location.search); if (q) AL_ON69 = q[1] !== "0"; } catch (e) {} var NX_ON67 = true; try { const q = /[?&]nx67(?:=(\d))?/.exec(location.search); if (q) NX_ON67 = q[1] !== "0"; } catch (e) {} var JN_ON66 = true;   /* JN_ON66（12/2）：計算で勇者のとなり（d30≦1）の魔物は体の戦いに加わる。体どうしは1マス（4.4m）離れていて「近くに来たら加わる」の距離に届かず、勇者は「となりに魔物」、魔物は「持ち場に着いた」で夜明けまで止まっていた。?jn66=0 で前のまま */ try { const q = /[?&]jn66(?:=(\d))?/.exec(location.search); if (q) JN_ON66 = q[1] !== "0"; } catch (e) {} var SK_ON62 = false;   /* SK_ON62（12/2）：魔物の体が進めないまま止まる（計算では勇者のとなりなのに戦いに加わらない）のを、1.5秒で次の道しるべ・3秒で持ち場のそばの立てる所へ。?sk62=0 で前のまま */ try { const q = /[?&]sk62(?:=(\d))?/.exec(location.search); if (q) SK_ON62 = q[1] !== "0"; } catch (e) {}   /* RS_ON60（12/2）：夜の始めに魔物の体の「前の夜の相手・行き先」を消す（続けて遊ぶと前の夜の記録が残り、今夜の勇者と戦いが始まらなかった：にらみ合い）。?rs60=0 で前のまま */
 try { const q = /[?&]rs60(?:=(\d))?/.exec(location.search); if (q) RS_ON60 = q[1] !== "0"; } catch (e) {} var RLH_ON58 = false;   /* RLH_ON58（12/2）：勇者の回復役も下がった位置から回復するか。入れると勇者が強くなりすぎるか比べる。?rlh58=1 で入る */
 try { const q = /[?&]rlh58(?:=(\d))?/.exec(location.search); if (q) RLH_ON58 = q[1] !== "0"; } catch (e) {}   /* RL_ON56：回復役の立ち位置・魔物の回復役（rtHealSpot56）。?rl56=0 で前のまま */
 try { const q = /[?&]rl56(?:=(\d))?/.exec(location.search); if (q) RL_ON56 = q[1] !== "0"; } catch (e) {}
@@ -15539,6 +15539,15 @@ const hm30 = (S, N, o, d, h) => { const p = N._rt30; N._rt30 = 1; try { hitMon5(
       if (z.k === "trap") { const e = floorEll(z.x, z.z, 0.55, `rgba(40,40,45,${0.6 * al})`, `rgba(210,210,220,${al})`, 2); if (e) { const [c, rx, ry] = e; g.strokeStyle = `rgba(220,220,230,${al})`; g.lineWidth = 1.5; for (let n = 0; n < 9; n++) { const an = n / 9 * 6.283, px = c[0] + Math.cos(an) * rx, py = c[1] + Math.sin(an) * ry; g.beginPath(); g.moveTo(px, py); g.lineTo(px + Math.cos(an) * -rx * 0.35, py + Math.sin(an) * -ry * 0.35 - 4); g.stroke(); } } }
       else if (z.k === "smoke") { const c = W(z.x, 0.8, z.z), c2 = W(z.x + z.r, 0.8, z.z); if (c && c2) { const R = Math.hypot(c2[0] - c[0], c2[1] - c[1]); for (let n = 0; n < 10; n++) { const ph = (now - z.t0) / 1800 + n * 0.63, px = c[0] + Math.sin(ph + n) * R * 0.55, py = c[1] + Math.cos(ph * 0.7 + n * 2) * R * 0.25 - R * 0.15, rr = R * (0.4 + 0.15 * Math.sin(ph * 1.3 + n)); const gr = g.createRadialGradient(px, py, 0, px, py, rr); gr.addColorStop(0, `rgba(200,200,200,${0.38 * al})`); gr.addColorStop(1, "rgba(200,200,200,0)"); g.fillStyle = gr; g.beginPath(); g.arc(px, py, rr, 0, 7); g.fill(); } } }
       else if (z.k === "sanct") { const e = floorEll(z.x, z.z, z.r, `rgba(255,230,140,${0.07 * al})`, `rgba(255,235,160,${0.9 * al})`, 2.5); if (e) { const [c, rx, ry] = e; g.globalCompositeOperation = "lighter"; for (let n = 0; n < 10; n++) { const ph = ((now - z.t0) / 1400 + n * 0.37) % 1, px = c[0] + Math.sin(n * 2.4) * rx * 0.8, py = c[1] + Math.cos(n * 1.7) * ry * 0.7 - ph * rx * 0.9; g.fillStyle = `rgba(255,240,170,${(1 - ph) * al})`; g.beginPath(); g.arc(px, py, 2.5, 0, 7); g.fill(); } } }
+      else if (z.k === "wall" && WL_ON73) { const d = z.dir || { dx: 0, dz: 1 }, px = -d.dz, pz = d.dx, A0 = W(z.x - px * z.r, 0, z.z - pz * z.r), A1 = W(z.x + px * z.r, 0, z.z + pz * z.r), B0 = W(z.x - px * z.r, 2.2, z.z - pz * z.r), B1 = W(z.x + px * z.r, 2.2, z.z + pz * z.r);
+          /* WL_ON73（12/3 本人「光の壁を魔法らしく」）：前は四角い枠と横線だけで、作りかけの板に見えた。光の柱を並べて、下が明るく上へ消える幕にする（枠なし）。ゆらぎと、のぼる光の粒 */
+          if (A0 && A1 && B0 && B1) { g.save(); g.globalCompositeOperation = "lighter"; const L = (P0, P1, t) => [P0[0] + (P1[0] - P0[0]) * t, P0[1] + (P1[1] - P0[1]) * t], wd = Math.hypot(A1[0] - A0[0], A1[1] - A0[1]), n = 11, tt = (now - z.t0) / 1000;
+            g.lineCap = "round"; g.lineWidth = Math.max(2, wd / n * 0.75);
+            for (let k = 0; k <= n; k++) { const f = k / n, b = L(A0, A1, f), tp = L(B0, B1, f), h = 0.55 + 0.45 * (0.5 + 0.5 * Math.sin(tt * 3.1 + k * 1.7)), e = [b[0] + (tp[0] - b[0]) * h, b[1] + (tp[1] - b[1]) * h], edge = Math.min(1, Math.min(f, 1 - f) * 4 + 0.25);
+              const gr = g.createLinearGradient(b[0], b[1], e[0], e[1]); gr.addColorStop(0, `rgba(170,220,255,${0.55 * al * edge})`); gr.addColorStop(0.6, `rgba(120,190,255,${0.22 * al * edge})`); gr.addColorStop(1, "rgba(120,190,255,0)"); g.strokeStyle = gr; g.beginPath(); g.moveTo(b[0], b[1]); g.lineTo(e[0], e[1]); g.stroke(); }
+            g.lineWidth = 3; g.strokeStyle = `rgba(210,240,255,${0.7 * al})`; g.beginPath(); g.moveTo(A0[0], A0[1]); g.lineTo(A1[0], A1[1]); g.stroke();
+            for (let k = 0; k < 9; k++) { const f = (k * 0.37 + 0.1) % 1, ph = (tt * 0.6 + k * 0.29) % 1, b = L(A0, A1, f), tp = L(B0, B1, f), q = [b[0] + (tp[0] - b[0]) * ph, b[1] + (tp[1] - b[1]) * ph]; g.fillStyle = `rgba(235,248,255,${0.8 * al * (1 - ph)})`; g.beginPath(); g.arc(q[0], q[1], 1.6 + 1.2 * (1 - ph), 0, 7); g.fill(); }
+            g.restore(); } }
       else if (z.k === "wall") { const d = z.dir || { dx: 0, dz: 1 }, px = -d.dz, pz = d.dx, A0 = W(z.x - px * z.r, 0, z.z - pz * z.r), A1 = W(z.x + px * z.r, 0, z.z + pz * z.r), B0 = W(z.x - px * z.r, 2.2, z.z - pz * z.r), B1 = W(z.x + px * z.r, 2.2, z.z + pz * z.r); if (A0 && A1 && B0 && B1) { g.globalCompositeOperation = "lighter"; g.fillStyle = `rgba(140,200,255,${0.12 * al})`; g.strokeStyle = `rgba(200,235,255,${0.85 * al})`; g.lineWidth = 2; g.beginPath(); g.moveTo(A0[0], A0[1]); g.lineTo(A1[0], A1[1]); g.lineTo(B1[0], B1[1]); g.lineTo(B0[0], B0[1]); g.closePath(); g.fill(); g.stroke(); for (let n = 1; n < 4; n++) { const f = n / 4, ph = ((now - z.t0) / 900 + f) % 1; g.strokeStyle = `rgba(220,240,255,${0.4 * al * (1 - ph)})`; g.beginPath(); g.moveTo(A0[0] + (B0[0] - A0[0]) * ph, A0[1] + (B0[1] - A0[1]) * ph); g.lineTo(A1[0] + (B1[0] - A1[0]) * ph, A1[1] + (B1[1] - A1[1]) * ph); g.stroke(); } } }
       else if (z.k === "hfire") return "fire";
       return null; } };
@@ -17179,7 +17188,7 @@ djob27 = (prev => function (sp, evo) { const k = sp + "_" + evo; if (FPJOB27[k] 
 try { bat3dOn25 = false; } catch (e) {}
 { const _r = render; render = function () { _r.apply(this, arguments); try { if (N && !N.scout && !N.done && view === "night" && !document.getElementById("fp26") && N.fpo30 !== 1) { N.fpo30 = 1; setTimeout(() => { if (N && !N.done) fpOpen26(); }, 50); } } catch (e) {} }; }
 // 層を歩くぶん夜が長くなるので、1手を速く（×1：0.3秒→0.16秒、×3：0.13秒→0.06秒）
-tick = function () { clearTimeout(timer); if (!N) return; timer = setTimeout(() => { stepNight5(S, N); if (N.done) { render(); timer = setTimeout(() => { if (N && N.done) endRaid(); }, speed === 3 ? 500 : 900); return; } if (Date.now() - touchT > 600) render(); else caveUpdate(); tick(); }, speed === 3 ? (window.__eng30 ? 160 : 60) : (window.__intro30 && performance.now() < window.__intro30 ? 1300 : window.__eng30 ? ENG30MS : 160)); };   /* 戦っている間は時間をゆっくりに（1回の戦いが1〜2秒で終わっていた） */
+tick = function () { clearTimeout(timer); if (!N) return; timer = setTimeout(() => { stepNight5(S, N); if (N.done) { render(); timer = setTimeout(() => { if (N && N.done) endRaid(); }, window.__oc73 ? (speed === 3 ? 1500 : 2200) : speed === 3 ? 500 : 900);   /* OC73（12/3 本人「決着の瞬間が結構わかりづらい」）：決着から結果まで0.5〜0.9秒しかなかった。決着の1行（全滅させた・逃げられた・主が倒れた）を見せる間をとる */ return; } if (Date.now() - touchT > 600) render(); else caveUpdate(); tick(); }, speed === 3 ? (window.__eng30 ? 160 : 60) : (window.__intro30 && performance.now() < window.__intro30 ? 1300 : window.__eng30 ? ENG30MS : 160)); };   /* 戦っている間は時間をゆっくりに（1回の戦いが1〜2秒で終わっていた） */
 /* ENG30MS：戦っている間の1手の長さ（ms）。window.__engMs30 で試せる（sim30 の ENGMS=数。エージェントJ） */
 var ENG30MS = (typeof window !== "undefined" && window.__engMs30) || (typeof BRAWL_ON37 !== "undefined" && BRAWL_ON37 ? 500 : 1000);   /* BRAWL_ON37（エージェントR 11/30）：0.5秒。リアルタイムが動いている間の殴り合いはリアルタイム側だけ（night30 の rtOn30）なので、1手を速くしても傷は変わらない。
    1秒だと、どこかで打ち合っている間は、ほかの所を歩く勇者・駆けつける魔物まで1マス1秒になり、後半（勇者9人・魔物39体）は1層30秒かかっていた */
@@ -19620,6 +19629,8 @@ body.cl39n .ban19{display:none!important}
 #fp26 .mo39{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);z-index:40;pointer-events:none;white-space:nowrap;font:800 17px system-ui,sans-serif;color:#fff1d0;
   background:rgba(20,10,6,.72);border:1px solid rgba(255,200,120,.55);border-radius:12px;padding:6px 16px;text-shadow:0 1px 2px #000;animation:mo39 1.6s ease forwards}
 #fp26 .mo39.r{color:#ffd0c0;border-color:rgba(255,110,90,.8)}
+#fp26 .mo39.fin{top:24%;z-index:60;font-size:24px;padding:10px 22px;animation:mo39f 2.2s ease forwards}
+@keyframes mo39f{0%{opacity:0;transform:translate(-50%,-50%) scale(1.4)}10%{opacity:1;transform:translate(-50%,-50%) scale(1)}85%{opacity:1}100%{opacity:1}}
 @keyframes mo39{0%{opacity:0;transform:translate(-50%,-30%)}12%{opacity:1;transform:translate(-50%,-50%)}80%{opacity:1}100%{opacity:0}}`; document.head.appendChild(st); }
 
   /* ⋯ほか に切りかえ */
@@ -19631,21 +19642,25 @@ body.cl39n .ban19{display:none!important}
 
   /* 大事な瞬間：まん中に1行。重なったら順番に（古いもの＝3秒以上待ったものは捨てる） */
   const Q = []; let busy = 0;
-  const say = (txt, red) => { Q.push({ txt, red, t: performance.now() }); };
+  let OC73 = true; try { const q = /[?&]oc73(?:=(\d))?/.exec(location.search); if (q) OC73 = q[1] !== "0"; } catch (e) {} try { window.__oc73 = OC73; } catch (e) {}
+  const say = (txt, red, fin) => { Q.push({ txt, red, fin, t: performance.now() }); };
   const pump = fp => { const t = performance.now(); if (t < busy) return; while (Q.length && t - Q[0].t > 3000) Q.shift(); const m = Q.shift(); if (!m) return;
-    fp.querySelectorAll(".mo39").forEach(e => e.remove()); const d = document.createElement("div"); d.className = "mo39" + (m.red ? " r" : ""); d.textContent = m.txt; fp.appendChild(d); setTimeout(() => d.remove(), 1650); busy = t + 1700; };
+    fp.querySelectorAll(".mo39").forEach(e => e.remove()); const d = document.createElement("div"); d.className = "mo39" + (m.red ? " r" : "") + (m.fin ? " fin" : ""); d.textContent = m.txt; fp.appendChild(d); setTimeout(() => d.remove(), m.fin ? 2600 : 1650); busy = t + 1700; };
   let n0 = null, seen = null, flee = null, fleeAt = 0, fleeN = [];
   setInterval(() => { try {
     const fp = document.getElementById("fp26"); const night = typeof N !== "undefined" && N && !N.scout && fp && fp.classList.contains("night30"); const on = !!(night && few());
     if (fp) fp.classList.toggle("cl39", on); document.body.classList.toggle("cl39n", !!(on && !N.done));
     if (!on) { Q.length = 0; if (!night) n0 = null; return; }
     if (n0 !== N) { n0 = N; seen = { lord: !!N.lordIn39, low: false }; flee = new Set(N.heroes.filter(h => h.flee || h.st === "escaped").map(h => h.id)); fleeN = []; }
+    if (OC73 && N.done && !N.oc73) { N.oc73 = 1; const H = N.heroes, dead = H.filter(h => h.st === "dead").length, esc = H.filter(h => h.st === "escaped").length;
+      Q.length = 0; say(N.lord && N.lord.down ? "💀 主が倒れた…" : esc === 0 && dead === H.length ? `⚔ 勇者${dead}人を全滅させた！` : dead === 0 ? `🏃 勇者${esc}人に逃げられた` : `⚔ ${dead}人を倒した・🏃 ${esc}人に逃げられた`, !!(N.lord && N.lord.down) || dead === 0, true); busy = 0; pump(fp); return; }   /* OC73：決着の瞬間に、何が起きたかを1行 */
     if (N.done) return;
     const li = (S.path || []).findIndex(r => r.kind === "lord");
     if (!seen.lord && li >= 0 && N.heroes.some(h => h.st === "in" && h.pos === li)) { seen.lord = true; N.lordIn39 = 1; say("⚠ 勇者が主の間に入った！", true); }
     const L = N.lord; if (L && !L.down && !seen.low && (L.max || 0) > 0 && L.hp / L.max < 0.35) { seen.low = true; say("👑 主が危ない！", true); }
     N.heroes.forEach(h => { if ((h.flee || h.st === "escaped") && !flee.has(h.id)) { flee.add(h.id); fleeN.push(h.name); if (!fleeAt) fleeAt = performance.now(); } });
-    if (fleeAt && performance.now() - fleeAt > 600) { say(fleeN.length > 1 ? `🏃 勇者${fleeN.length}人が逃げ帰る` : `🏃 ${fleeN[0] || "勇者"}が逃げ帰る`); fleeN = []; fleeAt = 0; }   /* 0.6秒のあいだの分はまとめて1行 */
+    if (OC73) N.heroes.forEach(h => { if (!flee.has(h.id) || (N.oc73s || (N.oc73s = {}))[h.id]) return; if (h.st === "dead") { N.oc73s[h.id] = 1; say(`⚔ 逃げる${h.name}を倒した！`); } else if (h.st === "escaped") { N.oc73s[h.id] = 1; say(`🏃 ${h.name}に逃げられた`, true); } });   /* OC73：逃げ出した子のその後（倒した／逃げ切られた）も1行 */
+    if (fleeAt && performance.now() - fleeAt > 600) { say(OC73 ? (fleeN.length > 1 ? `🏃 勇者${fleeN.length}人が逃げ出した` : `🏃 ${fleeN[0] || "勇者"}が逃げ出した`) : fleeN.length > 1 ? `🏃 勇者${fleeN.length}人が逃げ帰る` : `🏃 ${fleeN[0] || "勇者"}が逃げ帰る`);   /* OC73（12/3 本人「勇者が逃げたとか言いながらリザルト見たら全員倒してた」）：逃げ出した瞬間は「逃げ出した」。逃げ切ったかは後で別の1行 */ fleeN = []; fleeAt = 0; }   /* 0.6秒のあいだの分はまとめて1行 */
     pump(fp);
   } catch (e) {} }, 150);
 })();
@@ -20596,6 +20611,21 @@ try { const q = /[?&]leg70(?:=(\d))?/.exec(location.search); if (q) LEG_ON70 = q
 if (LEG_ON70 && typeof rigSp24 === "function") rigSp24 = (prev => function (sp0, mode, t) { const R = prev.apply(this, arguments);
   try { if (/^(spider|nightspider|stonespider|eyespider|fungus)$/.test(sp0) && mode !== "walk" && R && R.J && R.J[2] && R.J[2][0]) { const J = R.J.slice(); J[2] = [0, J[2][1], J[2][2]]; return Object.assign({}, R, { J }); } } catch (e) {}
   return R; })(rigSp24);
+
+/* perf73（12/3 本人「任せる」）：アドレスに ?perf を付けると、画面の左上に重さの目安を出す。iPhone で「重い」と感じた場面で見てもらい、原因を探すため。
+   fps＝1秒に描けたコマ数／js＝1コマの計算の時間（ミリ秒・平均と最大）／魔物＝そのコマで3Dで描いた魔物の数／層＝掘った層の数。ゲームの動きは変えない */
+(function () { let on = false; try { on = /[?&]perf(?:=1)?(?:&|$)/.test(location.search); } catch (e) {} if (!on) return;
+  const P = { fr: 0, ms: 0, mx: 0, mon: 0, monF: 0, t0: performance.now() };
+  const raf = window.requestAnimationFrame.bind(window);
+  window.requestAnimationFrame = cb => raf(ts => { const t = performance.now(); P.monF = 0; try { cb(ts); } finally { const d = performance.now() - t; P.fr++; P.ms += d; if (d > P.mx) P.mx = d; if (P.monF > P.mon) P.mon = P.monF; } });
+  const wrapMon = () => { const f = window.__labMonDraw; if (typeof f !== "function" || f.__pf73) return; const g = function () { P.monF++; return f.apply(this, arguments); }; g.__pf73 = 1; window.__labMonDraw = g; };
+  const box = document.createElement("div"); box.style.cssText = "position:fixed;left:6px;top:6px;z-index:99999;font:600 11px/1.35 ui-monospace,monospace;color:#cfe;background:rgba(0,0,0,.62);padding:4px 7px;border-radius:6px;pointer-events:none;white-space:pre";
+  const add = () => { if (document.body && !box.parentNode) document.body.appendChild(box); };
+  setInterval(() => { try { add(); wrapMon(); const t = performance.now(), dt = (t - P.t0) / 1000, fps = P.fr / Math.max(0.001, dt), m = performance.memory;
+    const night = typeof N !== "undefined" && N && !N.scout;
+    box.textContent = `fps ${fps.toFixed(0)}  js ${(P.ms / Math.max(1, P.fr)).toFixed(1)}/${P.mx.toFixed(0)}ms\n魔物 ${P.mon}体  層 ${(typeof S !== "undefined" && S && S.path) ? S.path.length : "?"}  ${night ? "夜" : "昼"}${m && m.usedJSHeapSize > 0 ? "  mem " + Math.round(m.usedJSHeapSize / 1048576) + "MB" : ""}`;
+    Object.assign(P, { fr: 0, ms: 0, mx: 0, mon: 0, t0: t }); } catch (e) {} }, 1000);
+})();
 
 // ================= 第6回テストのあと：壊れの修正 =================
 // ---------- 1) 夜のとちゅうで閉じたら、閉じたところから続ける（前は夜が最初からになっていた） ----------
