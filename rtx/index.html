@@ -7523,7 +7523,7 @@ document.addEventListener("click", ev => {
 { const _oc2 = openChest19; openChest19 = function (S, c) { if (c.kind !== "lvall") return _oc2(S, c); if (!S.mons.length) return _oc2(S, c);
   return { text: "👑 覚醒", sub: "Lv+3 する子を1体えらんでね", sp: null, feed: 1, awaken: true, evos: [] }; }; }
 
-const VER20 = "層x2224／No.350（11/25 00:49）";
+const VER20 = "層x2254／No.350（11/25 00:49）";
 // ================= proto20：ダンジョンを見る画面と、配置する画面を分ける =================
 // ・ダンジョン画面：洞窟を大きく。部屋をタップ → 部屋ボード（全画面）
 // ・🧭育成：育てる→稼ぐ／守るの流れで見る。卒業Lv・毎朝おまかせ
@@ -14863,7 +14863,7 @@ function fpOpen30(){
   cv.style.touchAction = "none";
   /* 12/3 本人「キーボード操作…つける」：パソコンは WASD／矢印で歩く、Q・E で向きを変える、マウスのドラッグで見回す（マウスは左半分でもスティックにしない）。
      夜（上から見るカメラ）は WASD で画面をずらす、Q・E で寄る・引く。?kb78=0 で前のまま */
-  const KEY78 = new Set(), kmv78 = () => { if (!KB_ON78) return; const k = c => KEY78.has(c); let x = (k("KeyD") || k("ArrowRight") ? 1 : 0) - (k("KeyA") || k("ArrowLeft") ? 1 : 0), y = (k("KeyS") || k("ArrowDown") ? 1 : 0) - (k("KeyW") || k("ArrowUp") ? 1 : 0); const L = Math.hypot(x, y); if (L > 1) { x /= L; y /= L; }
+  const KEY78 = new Set(), kmv78 = () => { if (!KB_ON78) return; const k = c => KEY78.has(c); let x = (k("KeyD") ? 1 : 0) - (k("KeyA") ? 1 : 0), y = (k("KeyS") || k("ArrowDown") ? 1 : 0) - (k("KeyW") || k("ArrowUp") ? 1 : 0); const L = Math.hypot(x, y); if (L > 1) { x /= L; y /= L; }
     if ([...touches.values()].some(T => T.left)) return; if (window.__ovh30 && window.__ovh30.free) { mv.x = mv.y = 0; return; } mv.x = x; mv.y = y; if (x || y) P.auto = null; };
   const kTyping78 = e => { const t = e.target; return t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable); };
   addEventListener("keydown", e => { if (!KB_ON78 || !alive || kTyping78(e) || e.ctrlKey || e.metaKey || e.altKey) return; if (!/^(Key[WASDQE]|Arrow(Up|Down|Left|Right))$/.test(e.code)) return; if (document.querySelector(".modal")) return; KEY78.add(e.code); kmv78(); e.preventDefault(); });
@@ -14873,7 +14873,15 @@ function fpOpen30(){
     if (O && O.free) { const sx = (k("KeyD") || k("ArrowRight") ? 1 : 0) - (k("KeyA") || k("ArrowLeft") ? 1 : 0), sy = (k("KeyS") || k("ArrowDown") ? 1 : 0) - (k("KeyW") || k("ArrowUp") ? 1 : 0), zq = (k("KeyE") ? 1 : 0) - (k("KeyQ") ? 1 : 0);
       if (sx || sy) { const sp = 14 * dt * (O.z || 1), f = [Math.sin(O.yaw || 0), -Math.cos(O.yaw || 0)], r = [-f[1], f[0]]; camPan30(r[0] * sx * sp - f[0] * sy * sp, r[1] * sx * sp - f[1] * sy * sp); }
       if (zq) { O.ut = performance.now(); O.z = Math.max(0.45, Math.min(2.6, O.z * Math.exp(zq * dt * 1.2))); } return; }
-    const tq = (k("KeyE") ? 1 : 0) - (k("KeyQ") ? 1 : 0); if (tq) { P.yaw += tq * dt * 2.2; P.turn30 = null; } };
+    const tq = (k("KeyE") || k("ArrowRight") ? 1 : 0) - (k("KeyQ") || k("ArrowLeft") ? 1 : 0); if (tq) { P.yaw += tq * dt * 2.2; P.turn30 = null; } };   /* 12/3 本人 c：← → は向きを変える（横歩きは A・D） */
+  /* 12/3 本人 c：マウスを動かすだけで向きが変わる（FPS と同じ）。歩く画面をクリックすると始まり、Esc で元のマウスに戻る。
+     そのあいだのクリックは画面のまん中（＋の印）を押したことにする。夜の上から見るカメラ・窓が開いたときは使わない */
+  const plk78 = () => KB_ON78 && document.pointerLockElement === wrap, xh78 = document.createElement("div"); xh78.className = "xh78"; xh78.hidden = true; wrap.appendChild(xh78);
+  { const st = document.createElement("style"); st.textContent = "#fp26 .xh78{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;pointer-events:none;z-index:5;background:linear-gradient(#f3e6cf,#f3e6cf) center/2px 14px no-repeat,linear-gradient(#f3e6cf,#f3e6cf) center/14px 2px no-repeat;opacity:.75;filter:drop-shadow(0 0 2px #000)}"; document.head.appendChild(st); }
+  document.addEventListener("pointerlockchange", () => { xh78.hidden = !plk78(); try { const h = wrap.querySelector(".f26hint"); if (h && pcHint78()) h.textContent = plk78() ? "マウスで見回す・WASDで歩く・クリックでまん中を選ぶ・Escでマウスを戻す" : pcHint78(); } catch (e) {} });
+  document.addEventListener("mousemove", e => { if (!plk78() || !alive) return; const k = SENS30().look, mx = Math.max(-120, Math.min(120, e.movementX || 0)), my = Math.max(-120, Math.min(120, e.movementY || 0)); P.yaw += mx * 0.0022 * k; P.pit = Math.max(-0.9, Math.min(0.6, P.pit - my * 0.002 * k)); P.turn30 = null; });   /* 1回の動きは±120まで（ブラウザによって、固定した直後に大きく飛ぶことがある） */
+  window.__plk78 = () => { if (plk78() && (document.querySelector(".modal") || (window.__ovh30 && window.__ovh30.free) || !alive)) try { document.exitPointerLock(); } catch (e) {} };
+  wrap.addEventListener("pointerdown", e => { if (KB_ON78 && e.pointerType === "mouse" && e.button === 0 && !plk78() && e.target === cv && !(window.__ovh30 && window.__ovh30.free) && wrap.requestPointerLock && matchMedia("(pointer: fine)").matches) { try { const r = wrap.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch (er) {} e.preventDefault(); e.stopImmediatePropagation(); } }, true);
   wrap.addEventListener("pointerdown", e => { if (e.target.closest(".f26menu,.f26top,button,.dig30")) return; const [ex, ey] = loc(e), left = !(window.__ovh30 && window.__ovh30.free) && !(KB_ON78 && e.pointerType === "mouse") && ex < VW() * 0.42 && ey > VH() * 0.45; if (left) P.auto = null; TAP39.x = ex; TAP39.y = ey; TAP39.t = performance.now(); TAP39.done = 0;   /* CLEAN39：夜の文字すくなめでは、タップした子の名札だけ2秒出す */
     touches.set(e.pointerId, { left, x0: ex, y0: ey, x: ex, y: ey, t0: performance.now(), moved: 0 }); try { wrap.setPointerCapture(e.pointerId); } catch (er) {}
     if (left) { stick.style.left = (ex - 60) + "px"; stick.style.top = (ey - 60) + "px"; stick.classList.add("on"); } });
@@ -14884,7 +14892,7 @@ function fpOpen30(){
   wrap.addEventListener("wheel", e => { const O = window.__ovh30; if (!O || !O.free) return; e.preventDefault(); O.ut = performance.now(); O.z = Math.max(0.45, Math.min(2.6, O.z * Math.exp(e.deltaY * 0.0015))); }, { passive: false });   /* 見回しはゆっくり */
   const up = e => { const T = touches.get(e.pointerId); if (!T) return; touches.delete(e.pointerId); if (window.__ovh30) window.__ovh30.pd = 0;
     if (T.left) { mv.x = mv.y = 0; knob.style.transform = ""; stick.classList.remove("on"); stick.style.left = stick.style.top = ""; }
-    if (T.moved < 22 && performance.now() - T.t0 < 500) { const [ex, ey] = loc(e); tap(ex, ey); } };   /* 歩きながらでもタップできるように：少し指がずれてもタップ扱い */
+    if (T.moved < 22 && performance.now() - T.t0 < 500) { const [ex, ey] = plk78() ? [VW() / 2, VH() / 2] : loc(e); tap(ex, ey); } };   /* 歩きながらでもタップできるように：少し指がずれてもタップ扱い */
   wrap.addEventListener("pointerup", up); wrap.addEventListener("pointercancel", up);
   /* 夜のカメラ：ダンジョンの奥から少し斜め上に見下ろす。勇者は追わない。ずらす・寄るは自分で */
   function layerAtZ30(z) { let best = 0, bd = 1e9; rooms.forEach((R, i) => { const G = g30(S, i), z0 = R.Z, z1 = R.classic ? R.Z + (FPK26.RZ0 || 0) : R.Z - (G.H - 0.5) * L30.CS, d = z > z0 ? z - z0 : z < z1 ? z1 - z : 0; if (d < bd) { bd = d; best = i; } }); return best; }
@@ -15016,6 +15024,7 @@ function fpOpen30(){
   const FPQ = window.__FPQ29 = window.__FPQ29 || { q: 1, t: 0 };
   function loop(now){ if (now - (loop.t30 || 0) > 700) (loop.t30 = now, rooms).forEach(Rm => { if (!Rm.classic && Rm.mb && Rm.ck !== Rm.G30.c) rebuild(Rm); });   /* 部屋の画面で広げたら、層の絵も作り直す */ if (!alive) return; requestAnimationFrame(loop);
     let dt = Math.max(0.001, Math.min(0.1, (now - lastT) / 1000)); lastT = now; ft.push(dt); if (ft.length > 20) ft.shift(); fpsEl.textContent = Math.round(ft.length / ft.reduce((x, y) => x + y, 0)) + "fps"; LOD30(ft.length / ft.reduce((x, y) => x + y, 0), now); if (now < FXS.hs) dt *= 0.04; else if (now < FXS.slo) dt *= 0.3; else if ((FXS.ff30 = FF30(now))) dt *= 1.8; else FXS.ff30 = false;   /* 早送り中は勇者の走る上限を 7.5→5（×1.8 で 9m/s。速すぎて飛んで見えた） */   /* 早送り（本人 11/28 おまかせ：勇者が歩くだけの時間が長い）：夜、どこでも戦っていない間だけ1.8倍（2.5倍だと走りが速すぎて飛んで見えた）。戦いが始まったら1倍に戻る */   /* ヒットストップとスロー */
+    try { if (window.__plk78) window.__plk78(); } catch (e) {}
     const busy = !!document.querySelector("#peek24[style*='flex'], .modal") ; if (busy) return;
     // 歩く（壁で止まったら、横すべり）
     /* 重い端末でも同じ速さで歩けるように、1コマで進む量は細かく分けて当たりを見る（前は10fps以下だとほとんど進まなかった） */
