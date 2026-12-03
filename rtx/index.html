@@ -7523,7 +7523,7 @@ document.addEventListener("click", ev => {
 { const _oc2 = openChest19; openChest19 = function (S, c) { if (c.kind !== "lvall") return _oc2(S, c); if (!S.mons.length) return _oc2(S, c);
   return { text: "👑 覚醒", sub: "Lv+3 する子を1体えらんでね", sp: null, feed: 1, awaken: true, evos: [] }; }; }
 
-const VER20 = "層x1357／No.350（11/25 00:49）";
+const VER20 = "層x1805／No.350（11/25 00:49）";
 // ================= proto20：ダンジョンを見る画面と、配置する画面を分ける =================
 // ・ダンジョン画面：洞窟を大きく。部屋をタップ → 部屋ボード（全画面）
 // ・🧭育成：育てる→稼ぐ／守るの流れで見る。卒業Lv・毎朝おまかせ
@@ -13638,6 +13638,15 @@ const THR36 = { zR: Rm => -(Rm.G30.H - 1.5) * Rm.CS, lo: { zc: -2.15, hx: 6.5, h
 /* 崖（主の間だけ）：となりのマスへ行けるか。段がちがえば坂（r30）のマスの前後からしか行けない。h30 のない層はいつも true */
 function g30step36(G, ax, ay, bx, by) { if (!G || !G.h30) return true; const W = G.W, ka = ay * W + ax, kb = by * W + bx, ha = +G.h30[ka] || 0, hb = +G.h30[kb] || 0, R = G.r30 || [];
   if (R.includes(ka) || R.includes(kb)) return ax === bx;   /* 坂は前後（入口の向き・奥の向き）だけ。横は崖 */ return ha === hb; }
+/* 12/3 本人「行けんところを魔物が歩いていて、戦闘になった時大丈夫なのか」：主の間の左右の段（崖の上）は、坂が玉座へのまん中1本だけなので
+   どこからも上がれない島だった。そこに魔物が置かれる・歩くと、近くで戦う勇者が届かない。入口からたどれないマスは見た目だけにする（立てない・置かない）。
+   ?rc77=0 で前のまま */
+var RC_ON77 = true; try { const q = /[?&]rc77(?:=(\d))?/.exec(location.search); if (q) RC_ON77 = q[1] !== "0"; } catch (e) {}
+const RC77M = new WeakMap();
+function g30reach77(G) { if (!G || !G.h30 || !RC_ON77) return null; const c0 = RC77M.get(G); if (c0) return c0;
+  const W = G.W, mid = (W - 1) >> 1, s = new Set(); if (!g30at(G, mid, 0)) return null; s.add(mid); const q = [[mid, 0]];
+  while (q.length) { const [x, y] = q.shift(); [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => { const nx = x + dx, ny = y + dy, k = ny * W + nx; if (!g30at(G, nx, ny) || s.has(k) || !g30step36(G, x, y, nx, ny)) return; s.add(k); q.push([nx, ny]); }); }
+  RC77M.set(G, s); return s; }   /* 覚えは WeakMap に（G に書くとセーブに入り、読み直すと Set でなくなって落ちた） */
 function g30make(i, R) {
   if (ROOMS_ON36) return g30make36(i, R);
   const W = L30.W, H = L30.H, c = new Array(W * H).fill(0), rnd = g30rnd(9173 + i * 7919), mid = (W - 1) >> 1, at = (x, y) => y * W + x, dig = (x, y, v = 1) => { if (x >= 1 && x < W - 1 && y >= 0 && y < H) c[at(x, y)] = Math.max(c[at(x, y)], v); };
@@ -13683,7 +13692,7 @@ function g30halls(G) { const W = G.W, H = G.H, seen = new Uint8Array(W * H), out
 const g30fac = (S0, i) => { const R = S0.path[i]; return (typeof facsOf12 === "function" ? facsOf12(R) : [])[0] || null; };
 // 魔物の住む場所（マス）：広間を先に、足りなければ道。入口・降り口の行はあける。歩く画面と夜の計算で同じ場所を使う
 function g30home(S0, i) { const G = g30(S0, i); if (!G) return {}; const mid = (G.W - 1) >> 1, cells = [];
-  for (let y = 1; y < G.H - 1; y++) for (let x = 0; x < G.W; x++) { const v = g30at(G, x, y); if (v) cells.push([x, y, v]); }
+  const rc77 = g30reach77(G); for (let y = 1; y < G.H - 1; y++) for (let x = 0; x < G.W; x++) { const v = g30at(G, x, y); if (v && !(rc77 && !rc77.has(y * G.W + x))) cells.push([x, y, v]); }
   cells.sort((p, q) => (q[2] - p[2]) || (((p[0] * 31 + p[1] * 17 + i) % 7) - ((q[0] * 31 + q[1] * 17 + i) % 7)));
   /* 施設で働く子は施設の広間に、ほかの子はほかの広間（なければ道）に */ const HL = g30halls(G), fac = g30fac(S0, i), fh = HL[0] ? new Set(HL[0].cells.map(c => c[0] + "," + c[1])) : new Set(), work = m => { try { return fac && WORK12.concat(["snipe", "trapw", "cook"]).includes(fac) && jobOf12(S0, m) === fac; } catch (e) { return false; } };
   const inF = cells.filter(c => fh.has(c[0] + "," + c[1])), outH = (() => { const H2 = HL.slice(1).sort((a, b) => b.cells.length - a.cells.length)[0]; if (!H2) return []; const st = new Set(H2.cells.map(c => c[0] + "," + c[1])); return cells.filter(c => st.has(c[0] + "," + c[1])); })(),   /* 戦う子はいちばん大きい広間に集める（ばらばらだと一つずつ倒された） */ outF = outH.length ? outH : (inF.length ? [] : cells.filter(c => !fh.has(c[0] + "," + c[1]))), used = {}, out = {};   /* 魔物は広間で待ちかまえる（道ばた、とくに入口の細い道に立たせない） */
@@ -13732,10 +13741,13 @@ var COST31 = {};   /* var・function にしておく：このファイルより�
 function cost31(m) { if (!COST_ON31) return 1; const sp = typeof m === "string" ? m : m && m.sp; if (COST31[sp] != null) return COST31[sp]; const st = (typeof MON !== "undefined" && MON[sp] && MON[sp].star) || 1; return Math.min(6, 1 + st); }
 /* 段ごとの上限 [合計, 1体]（部屋 i の段＝floor(i/2)）。6段より深い所（10部屋をこえたら）は 合計24＋4/段・1体16 */
 var COSTLV31 = [[8, 6], [10, 10], [12, 12], [16, 16], [24, 16]], COSTLORD31 = [32, 16], COSTEXP31 = 3, COSTWIDE31 = 2;
+/* 12/3 本人「主の間における魔物のあれは魂の強化で増えるようにしたら」→ a：最初16 → 24 → 32 → 40。魂の祭壇（迷宮のタブ）に「👑 玉座の守り」 */
+BOOK8.throne = { name: "玉座の守り", icon: "👑", base: 8, max: 3, grp: "d", text: lv => `主の間に置ける魔物 コスト合計${16 + 8 * lv}` }; BOOK8_IDS.push("throne");
+function lordTot31(S0) { let lv = 0; try { lv = bookLv8(S0, "throne") || 0; } catch (e) {} return 16 + 8 * Math.min(3, lv); }
 function depth31(S0, i) { let d = 0; for (let k = 0; k < i; k++) if (S0.path[k] && S0.path[k].kind === "den") d++; return d; }
 function lim31(S0, i) { const r = S0.path[i]; if (!r) return { tot: 0, one: 0 };
   if (!COST_ON31) return r.kind === "den" ? { tot: capBase21(S0, i), one: 99 } : r.kind === "lord" ? { tot: 2, one: 99 } : { tot: 0, one: 0 };   /* スイッチ off：前の定員（頭数）。寝床の子は数えない＝前の capOfSlot7 と同じ */
-  if (r.kind === "lord") return { tot: COSTLORD31[0], one: COSTLORD31[1] };
+  if (r.kind === "lord") return { tot: lordTot31(S0), one: COSTLORD31[1] };
   if (r.kind !== "den") return { tot: 0, one: 0 };
   const d = Math.floor(depth31(S0, i) / 2), b = d < COSTLV31.length ? COSTLV31[d] : [24 + 4 * (d - 4), 16];
   const wide = (S0.meta && S0.meta.book && S0.meta.book.wide) || 0;
@@ -13801,7 +13813,10 @@ function fixCost31(S0) { const out = { moved: [], bench: [] }; if (!S0 || !S0.pa
     const to = dens.filter(j => j > i).find(j => ok31(S0, j, m)) ?? dens.filter(j => j < i).reverse().find(j => ok31(S0, j, m)) ?? (tooBig31(S0, m) && ok31(S0, li, m) ? li : null);
     m.job = null; m.job19 = null; if (to == null) { m.home = null; out.bench.push(m); } else { m.home = to; m.job19h = to; out.moved.push([m, to]); } } });
   /* 主の間：近衛を足して32をこえたら、あとから選んだ近衛から外す */
-  if (S0.guard30) { let g = 0; while (used31(S0, li) > COSTLORD31[0] && S0.guard30.length && g++ < 20) S0.guard30.pop(); }
+  if (S0.guard30) { let g = 0; while (used31(S0, li) > lordTot31(S0) && S0.guard30.length && g++ < 20) S0.guard30.pop(); }
+  /* 玉座の守り：上限より多く主の間に住んでいたら（前のセーブは32まで置けた）、入る部屋へ、なければ控えへ。軽い子から動かす */
+  for (let g = 0; g < 40 && li >= 0 && used31(S0, li) > lordTot31(S0); g++) { const res = S0.mons.filter(m => m.home === li && !(S0.guard30 || []).includes(m.id)).sort((a, b) => cost31(a) - cost31(b) || power13(a) - power13(b)); const m = res[0]; if (!m) break;
+    const to = dens.find(j => ok31(S0, j, m)); m.job = null; m.job19 = null; if (to == null) { m.home = null; out.bench.push(m); } else { m.home = to; m.job19h = to; out.moved.push([m, to]); } }
   return out; }
 /* ux21 の fixOver21（寝床から起きた子が定員をこえたら控えへ）を置きかえる。控えへ回った子だけを返す（ux21 の「控えへ」の一言はそのまま使う） */
 const fixOld31 = fixOver21;
@@ -14765,7 +14780,8 @@ function fpOpen30(){
     /* ROOMS_ON36：崖は通れない（主の間だけ h30 がある）。段のちがうマスのさかい目の両がわ 0.35m を通れなくする。坂（r30）は前後だけ通れる。歩く・NAV30 の道・okAt がこの地図を使う */
     if (ROOMS_ON36 && G.h30 && typeof g30step36 === "function") for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const k = j * W + i; if (fl[k] === 255) continue; const x = x0 + (i + 0.5) * c, zl = z0 + (j + 0.5) * c, u = x / CS + mid + 0.5, v = -zl / CS + 0.5, gx = Math.floor(u), gy = Math.floor(v), fu = u - gx, fv = v - gy, m = 0.35 / CS;
       const nb = []; if (fu < m) nb.push([gx - 1, gy]); if (fu > 1 - m) nb.push([gx + 1, gy]); if (fv < m) nb.push([gx, gy - 1]); if (fv > 1 - m) nb.push([gx, gy + 1]);
-      if (nb.some(([bx, by]) => g30at(G, bx, by) && !g30step36(G, gx, gy, bx, by))) fl[k] = 255; }
+      if (nb.some(([bx, by]) => g30at(G, bx, by) && !g30step36(G, gx, gy, bx, by))) fl[k] = 255;
+      { const rc = typeof g30reach77 === "function" ? g30reach77(G) : null; if (rc && g30at(G, gx, gy) && !rc.has(gy * G.W + gx)) fl[k] = 255; } }   /* RC77：入口からたどれない段（主の間の左右の崖の上）は立てない */
     return { W, H, x0, z0, c, fl, cl }; }
   function open2(Rm, x, y){ const G = Rm.G30, mid = (G.W - 1) / 2; return (y < 0 && x === mid && Rm.i > 0) || (y >= G.H && x === mid && Rm.i < n - 1); }
   const loadRoom = R => { if (R.classic) { if (R.mb || R.loading) return; R.loading = 1; fpGrid26(R.kind).then(g => { R.G = g; }).catch(() => {}); fpMesh26(R.kind).then(m => { const pb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, pb); gl.bufferData(gl.ARRAY_BUFFER, m.pos, gl.STATIC_DRAW);
