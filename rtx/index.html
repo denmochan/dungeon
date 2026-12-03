@@ -7523,7 +7523,7 @@ document.addEventListener("click", ev => {
 { const _oc2 = openChest19; openChest19 = function (S, c) { if (c.kind !== "lvall") return _oc2(S, c); if (!S.mons.length) return _oc2(S, c);
   return { text: "👑 覚醒", sub: "Lv+3 する子を1体えらんでね", sp: null, feed: 1, awaken: true, evos: [] }; }; }
 
-const VER20 = "層x1805／No.350（11/25 00:49）";
+const VER20 = "層x2224／No.350（11/25 00:49）";
 // ================= proto20：ダンジョンを見る画面と、配置する画面を分ける =================
 // ・ダンジョン画面：洞窟を大きく。部屋をタップ → 部屋ボード（全画面）
 // ・🧭育成：育てる→稼ぐ／守るの流れで見る。卒業Lv・毎朝おまかせ
@@ -13187,8 +13187,8 @@ function fpOpen26(){
     <div class="f26msg">ダンジョンを組み立てています…</div><div class="f26stick"><i></i></div><div class="f26hint">左で歩く・右をなぞって見回す・魔物や看板をタップ</div><div class="f26menu" hidden></div><canvas class="f26lab"></canvas><canvas class="f26map" width="300" height="220"></canvas><button class="f26talk" hidden></button>`;
   document.body.appendChild(wrap);
   /* 横持ち：スマホが縦のままなら、画面ごと90度まわして横長で出す（主の目は横の方が見通せる） */
-  const ROT = () => innerHeight > innerWidth, VW = () => ROT() ? innerHeight : innerWidth, VH = () => ROT() ? innerWidth : innerHeight;
-  const loc = e => ROT() ? [e.clientY, innerWidth - e.clientX] : [e.clientX, e.clientY];
+  const ROT = () => portrait77(), VW = () => ROT() ? innerHeight : innerWidth, VH = () => ROT() ? innerWidth : (box78() ? box78().h : innerHeight);
+  const loc = e => ROT() ? [e.clientY, innerWidth - e.clientX] : [e.clientX, e.clientY - (box78() ? box78().top : 0)];
   const fit = () => { const r = ROT(); wrap.classList.toggle("rot", r); if (r) { wrap.style.width = innerHeight + "px"; wrap.style.height = innerWidth + "px"; } else { wrap.style.width = wrap.style.height = ""; } };
   fit(); addEventListener("resize", fit);
   if (ROT()) { const tip = document.createElement("div"); tip.className = "f26rotip"; tip.textContent = "📱 スマホを横にして遊ぶ"; wrap.appendChild(tip); setTimeout(() => tip.remove(), 1600); }
@@ -14201,7 +14201,9 @@ const NAV30 = (() => {
 /* FLY_ON54（本人 12/1「コウモリとかもっと自由に飛んでいい。今めっちゃ低い所を歩くみたいに飛んでる」）：
    3Dの体（lab3d）には浮く高さを渡していなかった（絵のときだけ0.8m）。コウモリは2m前後をふわふわ上下しながら飛び、止まっている間は小さく輪を描く。
    打ちかかるときは急降下（0.9m）してから戻る。ほかの飛ぶ子（幽霊・目玉など）は1.1m前後。?fly54=0 で前のまま */
-var FLY_ON54 = true, RL_ON56 = true, RL_ON57 = true; var RS_ON60 = true; var RTFX_ON74 = true, PZ_ON74 = true; try { const q = /[?&]pz74(?:=(\d))?/.exec(location.search); if (q) PZ_ON74 = q[1] !== "0"; } catch (e) {} try { const q = /[?&]rtfx74(?:=(\d))?/.exec(location.search); if (q) RTFX_ON74 = q[1] !== "0"; } catch (e) {} var KB_ON72 = true, NB_ON72 = true, HP_ON72 = true, WL_ON73 = true, SR_ON74 = false, FT_ON74 = false; try { const q = /[?&]sr74(?:=(\d))?/.exec(location.search); if (q) SR_ON74 = q[1] !== "0"; const q2 = /[?&]ft74(?:=(\d))?/.exec(location.search); if (q2) FT_ON74 = q2[1] !== "0"; } catch (e) {} try { const q = /[?&]wl73(?:=(\d))?/.exec(location.search); if (q) WL_ON73 = q[1] !== "0"; } catch (e) {} try { const q = /[?&]hp72(?:=(\d))?/.exec(location.search); if (q) HP_ON72 = q[1] !== "0"; } catch (e) {} try { const q = /[?&]nb72(?:=(\d))?/.exec(location.search); if (q) NB_ON72 = q[1] !== "0"; } catch (e) {} try { const q = /[?&]kb72(?:=(\d))?/.exec(location.search); if (q) KB_ON72 = q[1] !== "0"; } catch (e) {} var AL_ON69 = true; try { const q = /[?&]al69(?:=(\d))?/.exec(location.search); if (q) AL_ON69 = q[1] !== "0"; } catch (e) {} var NX_ON67 = true; try { const q = /[?&]nx67(?:=(\d))?/.exec(location.search); if (q) NX_ON67 = q[1] !== "0"; } catch (e) {} var JN_ON66 = true;   /* JN_ON66（12/2）：計算で勇者のとなり（d30≦1）の魔物は体の戦いに加わる。体どうしは1マス（4.4m）離れていて「近くに来たら加わる」の距離に届かず、勇者は「となりに魔物」、魔物は「持ち場に着いた」で夜明けまで止まっていた。?jn66=0 で前のまま */ try { const q = /[?&]jn66(?:=(\d))?/.exec(location.search); if (q) JN_ON66 = q[1] !== "0"; } catch (e) {} var SK_ON62 = false;   /* SK_ON62（12/2）：魔物の体が進めないまま止まる（計算では勇者のとなりなのに戦いに加わらない）のを、1.5秒で次の道しるべ・3秒で持ち場のそばの立てる所へ。?sk62=0 で前のまま */ try { const q = /[?&]sk62(?:=(\d))?/.exec(location.search); if (q) SK_ON62 = q[1] !== "0"; } catch (e) {}   /* RS_ON60（12/2）：夜の始めに魔物の体の「前の夜の相手・行き先」を消す（続けて遊ぶと前の夜の記録が残り、今夜の勇者と戦いが始まらなかった：にらみ合い）。?rs60=0 で前のまま */
+var FLY_ON54 = true, RL_ON56 = true, RL_ON57 = true; var RS_ON60 = true; function pcHint78() { try { if (KB_ON78 && matchMedia("(pointer: fine)").matches && !matchMedia("(pointer: coarse)").matches) return "WASDで歩く・Q/Eで向き・ドラッグで見回す・魔物をクリック"; } catch (e) {} return ""; }
+var KB_ON78 = true; try { const q = /[?&]kb78(?:=(\d))?/.exec(location.search); if (q) KB_ON78 = q[1] !== "0"; } catch (e) {}
+var RTFX_ON74 = true, PZ_ON74 = true; try { const q = /[?&]pz74(?:=(\d))?/.exec(location.search); if (q) PZ_ON74 = q[1] !== "0"; } catch (e) {} try { const q = /[?&]rtfx74(?:=(\d))?/.exec(location.search); if (q) RTFX_ON74 = q[1] !== "0"; } catch (e) {} var KB_ON72 = true, NB_ON72 = true, HP_ON72 = true, WL_ON73 = true, SR_ON74 = false, FT_ON74 = false; try { const q = /[?&]sr74(?:=(\d))?/.exec(location.search); if (q) SR_ON74 = q[1] !== "0"; const q2 = /[?&]ft74(?:=(\d))?/.exec(location.search); if (q2) FT_ON74 = q2[1] !== "0"; } catch (e) {} try { const q = /[?&]wl73(?:=(\d))?/.exec(location.search); if (q) WL_ON73 = q[1] !== "0"; } catch (e) {} try { const q = /[?&]hp72(?:=(\d))?/.exec(location.search); if (q) HP_ON72 = q[1] !== "0"; } catch (e) {} try { const q = /[?&]nb72(?:=(\d))?/.exec(location.search); if (q) NB_ON72 = q[1] !== "0"; } catch (e) {} try { const q = /[?&]kb72(?:=(\d))?/.exec(location.search); if (q) KB_ON72 = q[1] !== "0"; } catch (e) {} var AL_ON69 = true; try { const q = /[?&]al69(?:=(\d))?/.exec(location.search); if (q) AL_ON69 = q[1] !== "0"; } catch (e) {} var NX_ON67 = true; try { const q = /[?&]nx67(?:=(\d))?/.exec(location.search); if (q) NX_ON67 = q[1] !== "0"; } catch (e) {} var JN_ON66 = true;   /* JN_ON66（12/2）：計算で勇者のとなり（d30≦1）の魔物は体の戦いに加わる。体どうしは1マス（4.4m）離れていて「近くに来たら加わる」の距離に届かず、勇者は「となりに魔物」、魔物は「持ち場に着いた」で夜明けまで止まっていた。?jn66=0 で前のまま */ try { const q = /[?&]jn66(?:=(\d))?/.exec(location.search); if (q) JN_ON66 = q[1] !== "0"; } catch (e) {} var SK_ON62 = false;   /* SK_ON62（12/2）：魔物の体が進めないまま止まる（計算では勇者のとなりなのに戦いに加わらない）のを、1.5秒で次の道しるべ・3秒で持ち場のそばの立てる所へ。?sk62=0 で前のまま */ try { const q = /[?&]sk62(?:=(\d))?/.exec(location.search); if (q) SK_ON62 = q[1] !== "0"; } catch (e) {}   /* RS_ON60（12/2）：夜の始めに魔物の体の「前の夜の相手・行き先」を消す（続けて遊ぶと前の夜の記録が残り、今夜の勇者と戦いが始まらなかった：にらみ合い）。?rs60=0 で前のまま */
 try { const q = /[?&]rs60(?:=(\d))?/.exec(location.search); if (q) RS_ON60 = q[1] !== "0"; } catch (e) {} var RLH_ON58 = false;   /* RLH_ON58（12/2）：勇者の回復役も下がった位置から回復するか。入れると勇者が強くなりすぎるか比べる。?rlh58=1 で入る */
 try { const q = /[?&]rlh58(?:=(\d))?/.exec(location.search); if (q) RLH_ON58 = q[1] !== "0"; } catch (e) {}   /* RL_ON56：回復役の立ち位置・魔物の回復役（rtHealSpot56）。?rl56=0 で前のまま */
 try { const q = /[?&]rl56(?:=(\d))?/.exec(location.search); if (q) RL_ON56 = q[1] !== "0"; } catch (e) {}
@@ -14242,11 +14244,11 @@ function fpOpen30(){
       rooms.push({ i, kind, on, Z, Y, f, th, G30: G, ZS, ZE, CS, classic, lord36, OBS: [], CM: cssMat26((typeof THF25 !== "undefined" && THF25[th]) || ""), name: S.path[i].kind === "lord" ? "主の間" : (i === 0 ? "入口の層" : "第" + i + "層"), sub: (typeof THEME7 !== "undefined" && THEME7[th] ? THEME7[th].name : "") }); } }
   const wrap = document.createElement("div"); wrap.id = "fp26";
   wrap.innerHTML = `<canvas></canvas><div class="f26top"><div class="f26where"><b></b><small></small></div><span class="f26fps"></span><button data-f="sens">⚙</button><button data-f="dig">🪤 罠と施設</button><button data-f="x">🗺 見下ろしへ</button></div>
-    <div class="f26msg">ダンジョンを組み立てています…</div><div class="f26stick"><i></i></div><div class="f26hint">左で歩く・右をなぞって見回す・魔物をタップ</div><div class="f26menu" hidden></div><canvas class="f26lab"></canvas><canvas class="f26map" width="300" height="220"></canvas><button class="f26talk" hidden></button>`;
+    <div class="f26msg">ダンジョンを組み立てています…</div><div class="f26stick"><i></i></div><div class="f26hint">${pcHint78() || "左で歩く・右をなぞって見回す・魔物をタップ"}</div><div class="f26menu" hidden></div><canvas class="f26lab"></canvas><canvas class="f26map" width="300" height="220"></canvas><button class="f26talk" hidden></button>`;
   document.body.appendChild(wrap);
   /* 横持ち：スマホが縦のままなら、画面ごと90度まわして横長で出す（主の目は横の方が見通せる） */
-  const ROT = () => innerHeight > innerWidth, VW = () => ROT() ? innerHeight : innerWidth, VH = () => ROT() ? innerWidth : innerHeight;
-  const loc = e => ROT() ? [e.clientY, innerWidth - e.clientX] : [e.clientX, e.clientY];
+  const ROT = () => portrait77(), VW = () => ROT() ? innerHeight : innerWidth, VH = () => ROT() ? innerWidth : (box78() ? box78().h : innerHeight);
+  const loc = e => ROT() ? [e.clientY, innerWidth - e.clientX] : [e.clientX, e.clientY - (box78() ? box78().top : 0)];
   const fit = () => { const r = ROT(); wrap.classList.toggle("rot", r); if (r) { wrap.style.width = innerHeight + "px"; wrap.style.height = innerWidth + "px"; } else { wrap.style.width = wrap.style.height = ""; } };
   fit(); addEventListener("resize", fit);
   if (ROT()) { const tip = document.createElement("div"); tip.className = "f26rotip"; tip.textContent = "📱 スマホを横にして遊ぶ"; wrap.appendChild(tip); setTimeout(() => tip.remove(), 1600); }
@@ -14859,7 +14861,20 @@ function fpOpen30(){
   // 指：左は歩く（スティック）、右は見回す。動かさずに離したらタップ
   const stick = wrap.querySelector(".f26stick"), knob = stick.querySelector("i"); const mv = { x: 0, y: 0 }; const touches = new Map();
   cv.style.touchAction = "none";
-  wrap.addEventListener("pointerdown", e => { if (e.target.closest(".f26menu,.f26top,button,.dig30")) return; const [ex, ey] = loc(e), left = !(window.__ovh30 && window.__ovh30.free) && ex < VW() * 0.42 && ey > VH() * 0.45; if (left) P.auto = null; TAP39.x = ex; TAP39.y = ey; TAP39.t = performance.now(); TAP39.done = 0;   /* CLEAN39：夜の文字すくなめでは、タップした子の名札だけ2秒出す */
+  /* 12/3 本人「キーボード操作…つける」：パソコンは WASD／矢印で歩く、Q・E で向きを変える、マウスのドラッグで見回す（マウスは左半分でもスティックにしない）。
+     夜（上から見るカメラ）は WASD で画面をずらす、Q・E で寄る・引く。?kb78=0 で前のまま */
+  const KEY78 = new Set(), kmv78 = () => { if (!KB_ON78) return; const k = c => KEY78.has(c); let x = (k("KeyD") || k("ArrowRight") ? 1 : 0) - (k("KeyA") || k("ArrowLeft") ? 1 : 0), y = (k("KeyS") || k("ArrowDown") ? 1 : 0) - (k("KeyW") || k("ArrowUp") ? 1 : 0); const L = Math.hypot(x, y); if (L > 1) { x /= L; y /= L; }
+    if ([...touches.values()].some(T => T.left)) return; if (window.__ovh30 && window.__ovh30.free) { mv.x = mv.y = 0; return; } mv.x = x; mv.y = y; if (x || y) P.auto = null; };
+  const kTyping78 = e => { const t = e.target; return t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable); };
+  addEventListener("keydown", e => { if (!KB_ON78 || !alive || kTyping78(e) || e.ctrlKey || e.metaKey || e.altKey) return; if (!/^(Key[WASDQE]|Arrow(Up|Down|Left|Right))$/.test(e.code)) return; if (document.querySelector(".modal")) return; KEY78.add(e.code); kmv78(); e.preventDefault(); });
+  addEventListener("keyup", e => { if (!KEY78.has(e.code)) return; KEY78.delete(e.code); kmv78(); });
+  addEventListener("blur", () => { KEY78.clear(); kmv78(); });
+  window.__key78 = (dt) => { if (!KB_ON78 || !KEY78.size) return; const O = window.__ovh30, k = c => KEY78.has(c);
+    if (O && O.free) { const sx = (k("KeyD") || k("ArrowRight") ? 1 : 0) - (k("KeyA") || k("ArrowLeft") ? 1 : 0), sy = (k("KeyS") || k("ArrowDown") ? 1 : 0) - (k("KeyW") || k("ArrowUp") ? 1 : 0), zq = (k("KeyE") ? 1 : 0) - (k("KeyQ") ? 1 : 0);
+      if (sx || sy) { const sp = 14 * dt * (O.z || 1), f = [Math.sin(O.yaw || 0), -Math.cos(O.yaw || 0)], r = [-f[1], f[0]]; camPan30(r[0] * sx * sp - f[0] * sy * sp, r[1] * sx * sp - f[1] * sy * sp); }
+      if (zq) { O.ut = performance.now(); O.z = Math.max(0.45, Math.min(2.6, O.z * Math.exp(zq * dt * 1.2))); } return; }
+    const tq = (k("KeyE") ? 1 : 0) - (k("KeyQ") ? 1 : 0); if (tq) { P.yaw += tq * dt * 2.2; P.turn30 = null; } };
+  wrap.addEventListener("pointerdown", e => { if (e.target.closest(".f26menu,.f26top,button,.dig30")) return; const [ex, ey] = loc(e), left = !(window.__ovh30 && window.__ovh30.free) && !(KB_ON78 && e.pointerType === "mouse") && ex < VW() * 0.42 && ey > VH() * 0.45; if (left) P.auto = null; TAP39.x = ex; TAP39.y = ey; TAP39.t = performance.now(); TAP39.done = 0;   /* CLEAN39：夜の文字すくなめでは、タップした子の名札だけ2秒出す */
     touches.set(e.pointerId, { left, x0: ex, y0: ey, x: ex, y: ey, t0: performance.now(), moved: 0 }); try { wrap.setPointerCapture(e.pointerId); } catch (er) {}
     if (left) { stick.style.left = (ex - 60) + "px"; stick.style.top = (ey - 60) + "px"; stick.classList.add("on"); } });
   wrap.addEventListener("pointermove", e => { const T = touches.get(e.pointerId); if (!T) return; const [ex, ey] = loc(e), dx = ex - T.x, dy = ey - T.y; T.moved += Math.abs(dx) + Math.abs(dy); T.x = ex; T.y = ey;
@@ -15004,6 +15019,7 @@ function fpOpen30(){
     const busy = !!document.querySelector("#peek24[style*='flex'], .modal") ; if (busy) return;
     // 歩く（壁で止まったら、横すべり）
     /* 重い端末でも同じ速さで歩けるように、1コマで進む量は細かく分けて当たりを見る（前は10fps以下だとほとんど進まなかった） */
+    try { if (window.__key78) window.__key78(dt); } catch (e) {}
     if (P.turn30 != null) { const dy = Math.atan2(Math.sin(P.turn30 - P.yaw), Math.cos(P.turn30 - P.yaw)); P.yaw += dy * Math.min(1, dt * 6); if (Math.abs(dy) < 0.02) P.turn30 = null; }
     if (P.auto && P.auto.pt) { const Rc = rooms[curRoom], G = Rc.G30, mid = (G.W - 1) / 2, [gx, gz] = P.auto.pt, dd = Math.hypot(gx - P.x, gz - P.z);
       if (dd < 0.7 || (P.auto.lz != null && Math.hypot(P.z - P.auto.lz, P.x - P.auto.lx) < 0.03 && (P.auto.st = (P.auto.st || 0) + dt) > 0.8)) { P.auto = null; mv.x = mv.y = 0; FLAG30 = null; const free = a => { let d = 0; while (d < 14 && where(P.x + Math.sin(a) * (d + 0.5), P.z - Math.cos(a) * (d + 0.5))) d += 0.5; return d; }; if (free(P.yaw) < 3) { let bA = P.yaw, bS = -1; for (let k = 0; k < 24; k++) { const a = P.yaw + (k - 12) * Math.PI / 12, sc = free(a) - Math.abs(k - 12) * 0.15; if (sc > bS) { bS = sc; bA = a; } } P.turn30 = bA; } }   /* 着いた先で壁を向いていたら、ひらけた方を向く */
@@ -17292,8 +17308,24 @@ html.land30 body{position:fixed;left:0;top:0;margin:0;max-width:none!important;m
 html.land30 #app{height:100%;max-width:none!important;overflow-y:auto}
 html.land30 #fp26.rot{transform:none!important;left:0;top:0}
 html.land30 .modal{padding:6px}html.land30 .mbox{max-height:100%!important}`; document.head.appendChild(st); }
-function land30() { const p = innerHeight > innerWidth, b = document.body; if (typeof PERF_ON45 !== "undefined" && PERF_ON45 && b) { const w = p ? innerHeight + "px" : "", h = p ? innerWidth + "px" : ""; if (document.documentElement.classList.contains("land30") === p && b.style.width === w && b.style.height === h) return; }   /* PERF_ON45：大きさが変わっていなければ何も書かない（エージェントPF） */ document.documentElement.classList.toggle("land30", p); if (!b) return; if (p) { b.style.width = innerHeight + "px"; b.style.height = innerWidth + "px"; } else { b.style.width = b.style.height = ""; } }
-addEventListener("resize", land30); addEventListener("orientationchange", () => setTimeout(land30, 200)); setTimeout(land30, 0); setInterval(() => { if (window.__pf45raf) window.__pf45raf(land30); else land30(); }, 1000);   /* PERF_ON45：1秒ごとの見回りは次のコマの描く直前に読む（タイマーで読むと組み直しが1回余分に走った。perf45） */
+/* 12/3 本人「パソコンでやりたい」：縦長の窓（パソコンの横の画面など）でも、スマホの縦持ちと思って90度まわしていた。
+   まわすのは指で触る機械（スマホ・タブレット）だけ。マウスのパソコンは縦長でもそのまま。?rot=1 でいつもまわす／?rot=0 でまわさない */
+function portrait77() { if (!(innerHeight > innerWidth)) return false; try { const q = /[?&]rot=(\d)/.exec(location.search); if (q) return q[1] === "1"; } catch (e) {}
+  try { if (matchMedia("(pointer: coarse)").matches) return true; if (matchMedia("(pointer: fine)").matches) return false; } catch (e) {} return (navigator.maxTouchPoints || 0) > 0; }
+/* 12/3 本人「画面バランスつける」：パソコンの縦長の窓では、スマホの横持ちと同じ横長の枠（16:9）を、窓のまん中に出す（上下は黒）。
+   body と歩く画面（#fp26）を top と高さで枠に置く。?box78=0 で前のまま */
+var BOX_ON78 = true; try { const q = /[?&]box78(?:=(\d))?/.exec(location.search); if (q) BOX_ON78 = q[1] !== "0"; } catch (e) {}
+function box78() { if (!BOX_ON78 || portrait77() || !(innerHeight > innerWidth * 0.75)) return null; const h = Math.round(innerWidth * 0.5625); return { h, top: Math.round((innerHeight - h) / 2) }; }
+{ const st = document.createElement("style"); st.textContent = `html.box78{background:#000}html.box78,html.box78 body{overflow:hidden}
+html.box78 body{position:fixed;left:0;top:0;margin:0;width:100vw;max-width:none!important;max-height:none!important;min-height:0!important;overflow:hidden}
+html.box78 #app{height:100%;max-width:none!important;overflow-y:auto}
+html.box78 body{top:var(--bt78,0px)}
+html.box78 #fp26{top:var(--bt78,0px)!important;bottom:auto!important;height:var(--bh78,100%)!important}`; document.head.appendChild(st); }
+function box78set() { const B = box78(), b = document.body, H = document.documentElement; if (!b) return; const on = !!B; if (H.classList.contains("box78") !== on) H.classList.toggle("box78", on);
+  if (!on && !box78set.was) return; box78set.was = on;   /* 枠を使っていないときは触らない（land30 が body の高さを決めている） */
+  const h = on ? B.h + "px" : "", t = on ? B.top + "px" : ""; if (b.style.height !== h) b.style.height = h; H.style.setProperty("--bt78", t || "0px"); H.style.setProperty("--bh78", h || "100%"); }   /* transform を使うと、歩く画面の絵が枠の外まではみ出して見えた（WebGL の合成）。top と高さで置く */
+function land30() { const p = portrait77(), b = document.body; if (typeof PERF_ON45 !== "undefined" && PERF_ON45 && b) { const w = p ? innerHeight + "px" : "", h = p ? innerWidth + "px" : ""; if (document.documentElement.classList.contains("land30") === p && b.style.width === w && b.style.height === h) return; }   /* PERF_ON45：大きさが変わっていなければ何も書かない（エージェントPF） */ document.documentElement.classList.toggle("land30", p); if (!b) return; if (p) { b.style.width = innerHeight + "px"; b.style.height = innerWidth + "px"; } else { b.style.width = b.style.height = ""; } }
+addEventListener("resize", land30); addEventListener("resize", box78set); setTimeout(box78set, 0); setInterval(box78set, 1000); addEventListener("orientationchange", () => setTimeout(land30, 200)); setTimeout(land30, 0); setInterval(() => { if (window.__pf45raf) window.__pf45raf(land30); else land30(); }, 1000);   /* PERF_ON45：1秒ごとの見回りは次のコマの描く直前に読む（タイマーで読むと組み直しが1回余分に走った。perf45） */
 /* 縦持ちで90度まわしたときに、画面の作りも「横持ち用」を使う（タイトルの「はじめる」が画面の外に出ていた・お知らせの上が切れていた）。
    縦持ちのときは必ず横にまわすので、縦持ち用・幅のせまい用の作りは使わず、横持ち用の作りをいつも使う */
 function media30() { try { for (const sh of document.styleSheets) { let rules; try { rules = sh.cssRules; } catch (e) { continue; } for (const r of rules) { if (!r.media || r.__m30) continue; const t = r.media.mediaText.replace(/\s+/g, ""); r.__m30 = 1;
