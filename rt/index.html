@@ -7523,7 +7523,7 @@ document.addEventListener("click", ev => {
 { const _oc2 = openChest19; openChest19 = function (S, c) { if (c.kind !== "lvall") return _oc2(S, c); if (!S.mons.length) return _oc2(S, c);
   return { text: "👑 覚醒", sub: "Lv+3 する子を1体えらんでね", sp: null, feed: 1, awaken: true, evos: [] }; }; }
 
-const VER20 = "層173／No.350（11/25 00:49）";
+const VER20 = "層174／No.350（11/25 00:49）";
 // ================= proto20：ダンジョンを見る画面と、配置する画面を分ける =================
 // ・ダンジョン画面：洞窟を大きく。部屋をタップ → 部屋ボード（全画面）
 // ・🧭育成：育てる→稼ぐ／守るの流れで見る。卒業Lv・毎朝おまかせ
@@ -13876,8 +13876,12 @@ function wpPick30(m) { const al = wpAllowed30(m.sp), sk = m.sk || {}, D = (typeo
   if (sk.sword || sk.twin) pref.push("sword"); if (sk.heavy || sk.might || sk.giantslayer) pref.push("axe"); if (sk.archer || sk.sling || sk.eye || D.role === "bow") pref.push("bow");
   if (sk.fire || sk.ice || sk.thunder || sk.dark || sk.inferno || sk.blizzard || D.role === "hex" || D.role === "heal") pref.push("magic"); if (sk.guard || sk.bastion || sk.phalanx || D.role === "tank") pref.push("shield");
   if (sk.assassin || sk.shadowstep || sk.ambush) pref.push("dagger"); if (sk.fang || sk.claw || sk.venomfang) pref.push("fang"); if (sk.rush || sk.quick) pref.push("spear");
-  const ok = pref.find(k => al.includes(k)); if (ok) return ok; return al[Math.abs((m.id | 0) * 7 + 3) % al.length]; }
-function wp30(m) { if (!m) return null; if (!m.wp30 || !WPN30[m.wp30.k] || !wpAllowed30(m.sp).includes(m.wp30.k)) m.wp30 = { k: wpPick30(m), xp: (m.wp30 && m.wp30.xp) || 0 }; return m.wp30; }
+  const ok = pref.find(k => al.includes(k)); if (ok) return ok; const al2 = WB_ON74 && wpMelee74(m) ? al.filter(k => k !== "bow") : al; const L = al2.length ? al2 : al; return L[Math.abs((m.id | 0) * 7 + 3) % L.length]; }
+/* WB_ON74（12/3 監査）：近くで戦う体の子（ゴブリン・骸骨など）にも、番号で弓が当たり、勇者の目の前まで駆けよって弓を射ていた（矢が1mだけ飛ぶ）。近くで戦う体の子には弓を選ばない。
+   すでに弓で、まだ武器の経験が0の子は選び直す（育てた弓はそのまま）。?wb74=0 で前のまま */
+var WB_ON74 = true; try { const q = /[?&]wb74(?:=(\d))?/.exec(location.search); if (q) WB_ON74 = q[1] !== "0"; } catch (e) {}
+function wpMelee74(m) { try { const b = body30({ sp: m.sp, role: m.role, s11: m.s11, job: m.job, ref: m, fx: m.fx }, false); return !b.ranged && !b.heal; } catch (e) { return false; } }
+function wp30(m) { if (!m) return null; if (!m.wp30 || !WPN30[m.wp30.k] || !wpAllowed30(m.sp).includes(m.wp30.k) || (WB_ON74 && m.wp30.k === "bow" && !(m.wp30.xp > 0) && !m.wp30.keep74 && !(m.wp30.keep74 = !(wpMelee74(m) && wpPick30(m) !== "bow")))) m.wp30 = { k: wpPick30(m), xp: (m.wp30 && m.wp30.xp) || 0 }; return m.wp30; }
 const wpTier30 = m => { const w = wp30(m); return w ? (w.xp >= WXP30[2] ? 3 : w.xp >= WXP30[1] ? 2 : 1) : 1; };
 const wpName30 = m => { const w = wp30(m); return w ? WPN30[w.k].n[wpTier30(m) - 1] : ""; };
 // 経験を足す。段が上がったら知らせる
@@ -15389,6 +15393,7 @@ function fpOpen30(){
     if (rel > 2.35 && !cov) { mul = 1.6; tag = "背後！"; } else if (rel > 1.3) { mul = 1.3; tag = cov ? "背中を守った" : "横から！"; }
     if (!tag && T.hero && T.h && T.h.job === "knight" && ut.ph !== "wind" && !ua.b.magic) { mul *= 0.6; POPS30.push({ x: T.x, y: Rm.Y + 2.2, z: Rm.Z + T.z, txt: "🛡 受け止めた", col: "#d8e8ff", big: 0, t: now }); }   /* 騎士は正面の攻撃を盾で受ける */
     if (Rm.lord36 && (ua.b.ranged || ua.b.magic) && floorY(Rm, A.x, A.z) > floorY(Rm, T.x, T.z) + 0.8) mul *= 1.2;
+    if (A.hero && A.h && A.h.hunt74 && T.m && T.m.id === A.h.hunt74) mul *= (typeof window !== "undefined" && window.__hd74) || 2;   /* 討伐の勇者（hunt74）は、狙った魔物にだけ一撃が2倍効く（討伐用の武器）。体力・攻撃をそろえるだけでは、魔物有利の決まりで届かなかった */
     if (SR_ON74 && !T.lord) { let n = 0; (Rm.acts || []).forEach(o => { if (o === T || !o.rt || o.rt.side === ut.side || (o.al30 ?? 1) <= 0) return; const M = o.hero ? o.h : o.M30; if (!M || M.down || M.st === "dead") return; if (Math.hypot(o.x - T.x, o.z - T.z) < 2.2) n++; }); if (n >= 2) { mul *= 1 + 0.2 * Math.min(3, n - 1); cv39("sr74"); } }   /* SR_ON74（12/3「1体最強」の直し候補a）：まわり2.2m以内に相手が2人以上いると、受ける傷が1人ごとに+20%（最大+60%）。勇者も魔物も同じ */
     if (FT_ON74 && !A.hero && !A.lord) { const st = Math.max(0.5, (ua.b.stam || 1)), dec = 0.06 * st; A.f74 = Math.max(0, (A.f74 || 0) - (A.f74t ? (now - A.f74t) / 1000 * dec : 0)); A.f74t = now; mul *= 1 - 0.4 * Math.min(1, A.f74); A.f74 = Math.min(1.2, A.f74 + 0.05 / st); }   /* FT_ON74（12/3「1体最強」の直し候補b）：魔物は打つたびに疲れ（持の高い子ほど疲れにくい）、疲れるほど傷が落ちる（最大−40%）。打たない間に戻る */   /* ROOMS_ON36（企画 11/29）：主の間だけ、高い段から低い所を撃つ（弓・魔法・ブレス）と ＋20% */
     if (COVER_ON39 && ua.amb39h && now < ua.amb39h) { ua.amb39h = 0; mul *= 1.25; cv39("ambHit"); FX30.push({ k: "boom", x: T.x, y: Rm.Y + 1.2, z: Rm.Z + T.z, t0: now, life: 260, r: 0.8, col: "255,215,140" }); try { tone16 && tone16(220, 0, 0.12, "square", 0.05); } catch (e) {} }   /* 待ち伏せから出た最初の一撃。夜の文字は減らす方針（本人 11/30）なので、文字は出さず小さな光と音だけ */
@@ -20601,7 +20606,7 @@ if (FORMN_ON55 && typeof g30home === "function") g30home = (prev => function (S0
     const work = m => { try { return fac && (FRM_ON70 ? ["snipe", "trapw", "cook"] : WORK12.concat(["snipe", "trapw", "cook"])).includes(fac) && jobOf12(S0, m) === fac; } catch (e) { return false; } };   /* FRM_ON70：夜も持ち場で働く子（狙撃・罠・料理）だけ外す。掘る・寝る・鍛える・見張りの子も夜は戦うので並べる */
     const away = m => { if (!FRM_ON70) return false; try { if (typeof restLeft9 === "function" && restLeft9(S0, m) && !(typeof fullHeal7 === "function" && fullHeal7(S0, m.home))) return true; } catch (e) {} try { return (S0.guard30 || []).includes(m.id); } catch (e) { return false; } };   /* 12/3 監査：けがで休む子・近衛は今夜いないので、先頭に並べると穴があく。いない子は後ろのマスへ */
     const ms = S0.mons.filter(m => m.home === i && out[m.id] && !work(m)); if (ms.length < 2) return out;
-    const back = m => { try { const b = body30({ sp: m.sp, role: m.role, s11: m.s11, job: m.job, ref: m, fx: m.fx }, false); return b.ranged || b.heal ? 1 : 0; } catch (e) { return 0; } };
+    const back = m => { try { const b = body30({ sp: m.sp, role: m.role, s11: m.s11, job: m.job, ref: m, fx: m.fx }, false); let wk = ""; try { wk = FRM_ON70 ? wp30(m).k : ""; } catch (e) {} return b.ranged || b.heal || wk === "bow" || wk === "magic" ? 1 : 0; } catch (e) { return 0; } };
     const front = m => { try { if (FRM_ON70) { const b = BODY30V2[m.sp] || [1, 1, 1, 1, 1]; return monHp5(m) * (b[3] || 1) * (m.role === "tank" ? 1.5 : 1); } return (BODY30V2[m.sp] || [1, 1, 1, 1, 1])[4] + (m.role === "tank" ? 1 : 0); } catch (e) { return 1; } };   /* FRM_ON70（12/2 本人「体力低いやつが前おる・前衛の概念がない」）：前は体の大きさで並べていた。体力×硬さ（盾役は1.5倍）の大きい子ほど入口側 */
     const order = ms.slice().sort((a, b) => (away(a) ? 1 : 0) - (away(b) ? 1 : 0) || back(a) - back(b) || front(b) - front(a) || a.id - b.id);
     const cells = ms.map(m => out[m.id]).sort((p, q) => p[1] - q[1] || p[2] - q[2] || p[0] - q[0]);
@@ -20611,7 +20616,7 @@ if (FORMN_ON55 && typeof g30home === "function") g30home = (prev => function (S0
 /* 前衛・後衛の表示（12/2 本人「前衛後衛だそう」）：魔物の札の「得意・いま」の行に出す。近くで戦う子は🛡前衛、弓・魔法・回復の子は🏹後衛。
    夜は前衛が入口側（体力×硬さの大きい子ほど前）、後衛は奥に立つ（上の g30home）。控えの子には出さない */
 function fr70(m) { try { if (!FRM_ON70 || !m || m.home == null) return ""; const b = body30({ sp: m.sp, role: m.role, s11: m.s11, job: m.job, ref: m, fx: m.fx }, false);
-  return b.ranged || b.heal ? "　🏹後衛" : "　🛡前衛"; } catch (e) { return ""; } }
+  let wk = ""; try { wk = wp30(m).k; } catch (e) {} return b.ranged || b.heal || wk === "bow" || wk === "magic" ? "　［後衛］" : "　［前衛］"; }   /* 12/3 点検：弓の子（得意🏹狙う）が🛡前衛と出ていた。武器が弓・魔法の子も後衛。記号は得意（🏹）や盾（🛡）とまぎれないよう［前衛］［後衛］に */ catch (e) { return ""; } }
 
 /* leg70（12/2 本人「蜘蛛足伸びすぎ」）：蜘蛛の形（spider・nightspider・stonespider・eyespider・菌糸の巣 fungus）の骨の式は、
    J[2]＝[t×1.5, 0, 0]（歩きの足の運び）を歩き以外の動きでも返していた。待つ・よける・よろける・弓・息切れでは t が「夜が始まってからの秒」なので、
@@ -20654,7 +20659,7 @@ if (LEG_ON70) (function wait() { if (typeof window === "undefined") return; if (
       予報の計算（startNight8 を使う）にも入るので、予報と本番がずれない。
    2) 育ちにくく（XPC_ON74）：Lv が「その日の目安」（4＋日数の半分）をこえると、Lv1 ごとに経験の効きが 1/1.5（次の Lv までの経験が ×1.5 と同じ）。ふつうに育てる子にはほぼ効かない。
    ?hunt74=0 / ?xpc74=0 で前のまま */
-var HUNT_ON74 = true, XPC_ON74 = true, HK74 = 0.8;   /* HK74：討伐の勇者1人の攻撃・体力を、狙う魔物の何割にそろえるか（Lv で上げるだけでは、魔物有利の決まりのせいで届かなかった） */
+var HUNT_ON74 = true, XPC_ON74 = true, HK74 = 1.0;   /* HK74：討伐の勇者1人の攻撃・体力を、狙う魔物の何割にそろえるか（Lv で上げるだけでは、魔物有利の決まりのせいで届かなかった） */
 try { const q = /[?&]hk74=([0-9.]+)/.exec(location.search); if (q) HK74 = +q[1]; } catch (e) {}
 try { const q = /[?&]hunt74(?:=(\d))?/.exec(location.search); if (q) HUNT_ON74 = q[1] !== "0"; const q2 = /[?&]xpc74(?:=(\d))?/.exec(location.search); if (q2) XPC_ON74 = q2[1] !== "0"; } catch (e) {}
 function lvCap74(S0) { try { if (typeof raidLevel9 === "function" && S0) return raidLevel9(S0) + 5; } catch (e) {} return 4 + Math.floor(((S0 && S0.day) || 1) / 2); }   /* 12/3 監査：日数だけだと2回目の契約（1日目に戻る・勇者は+10Lv）で魔物がほぼ育たなくなった。勇者の Lv＋5 を目安にする */
@@ -20681,6 +20686,30 @@ if (HUNT_ON74 && typeof prepApply9 === "function") prepApply9 = (prev => functio
   return r; })(prepApply9);
 /* 12/3 監査：夜明けの引き上げで、入口の外から入らずに帰った勇者（out63）まで「因縁の勇者」になり、次の夜「前は逃げたが…」と言っていた。数えない */
 if (typeof rivalsAfter9 === "function") rivalsAfter9 = (prev => function (S0, N0, out) { const tmp = (N0 && N0.heroes || []).filter(h => h.out63 && h.st === "escaped"); tmp.forEach(h => { h.st = "gone63"; }); try { return prev.apply(this, arguments); } finally { tmp.forEach(h => { h.st = "escaped"; }); } })(rivalsAfter9);
+
+/* ui74（12/3 iPhone 横持ちの画面点検 tools/audit/ui_iphone.md の上位を直す）。?ui74=0 で前のまま
+   1) 窓（店・配合・主・掘る・くわしく・転生）が左右の切り欠き（セーフエリア）にはみ出していた → 窓の余白にセーフエリアを足す
+   2) 部屋：層のタブが8つになると「住む子／部屋の設備」が縦書きにつぶれた → 層のタブは横にすべらせる
+   3) 施設の「✕（取りこわし）」が 21×19px で「強化」のすぐ横 → 押せる大きさにして離す
+   4) 押す物が小さい（24〜33px）→ 横持ちでは小さいボタン・チップを 32px 以上に
+   5) 夜の結果の上に「重くてカクついています」が重なった → 結果・幕が出ているときは聞かない（lod43 の ask をラップできないので、帯を隠す） */
+(function () { let on = true; try { const q = /[?&]ui74(?:=(\d))?/.exec(location.search); if (q) on = q[1] !== "0"; } catch (e) {} if (!on) return;
+  const st = document.createElement("style"); st.textContent = `
+@media (orientation:landscape) and (max-height:500px){
+  html body .modal{padding:6px max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))!important}
+  html body .sheet20{padding-bottom:calc(10px + env(safe-area-inset-bottom))!important}
+  html body button.mini,html body .chip20{min-height:32px!important}
+  html body .mbox button{min-height:34px}
+}
+html body .pg20{grid-template-columns:minmax(0,1fr) auto!important}
+html body .pg20>.tabs20{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;min-width:0;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+html body .pg20>.tabs20 .tab20{flex:0 0 auto}
+html body .pg20>.sub20 button{white-space:nowrap}
+html body button.x[data-a="facrm"]{min-width:36px;min-height:36px;margin-left:12px}
+html body .ask43 button{white-space:nowrap;flex:0 0 auto}
+body:has(.mpw30) .ask43,body:has(.stage) .ask43{display:none!important}
+#fp26 .dmx30>*{flex-shrink:0}`;   /* 「⋯ほか」：ジジの提案の2行目が下のボタンにかぶっていた（縮められていた） */
+  (document.head || document.documentElement).appendChild(st); })();
 
 // ================= 第6回テストのあと：壊れの修正 =================
 // ---------- 1) 夜のとちゅうで閉じたら、閉じたところから続ける（前は夜が最初からになっていた） ----------
