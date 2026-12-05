@@ -7523,7 +7523,7 @@ document.addEventListener("click", ev => {
 { const _oc2 = openChest19; openChest19 = function (S, c) { if (c.kind !== "lvall") return _oc2(S, c); if (!S.mons.length) return _oc2(S, c);
   return { text: "👑 覚醒", sub: "Lv+3 する子を1体えらんでね", sp: null, feed: 1, awaken: true, evos: [] }; }; }
 
-const VER20 = "層x1959／No.350（11/25 00:49）";
+const VER20 = "層x2004／No.350（11/25 00:49）";
 // ================= proto20：ダンジョンを見る画面と、配置する画面を分ける =================
 // ・ダンジョン画面：洞窟を大きく。部屋をタップ → 部屋ボード（全画面）
 // ・🧭育成：育てる→稼ぐ／守るの流れで見る。卒業Lv・毎朝おまかせ
@@ -20865,6 +20865,7 @@ html body .chips20 .chip20{min-height:32px;min-width:36px}`; document.head.appen
    魔物は村の外から門へ歩き、門の前で振りかぶって打つ。門の体力が0で門がくずれる。戦いの計算（rt30Step）はまだ使わない。
    入り方：URL の最後に #vill（タイトルで「つづきから」を押さなくても、自動で歩く画面に入って村になる）。もう一度見るときは読み直し */
 (() => {
+  addEventListener("hashchange", () => { if (/vill/.test(location.hash) !== ON) location.reload(); });   /* 開いているページで #vill を足した／消したときは読み直す（URL の # だけ変えても読み直されず、村にならなかった） */
   const ON = /vill/.test(location.hash); if (!ON) return;
   const V = window.__vil81 = { st: null };
   /* ===== 形づくり：頂点に色（光は焼く）をのせた三角の束 ===== */
