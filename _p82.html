@@ -3433,7 +3433,7 @@ function startRaid9(S, rnd) { forecast9(S); const N = startNight8(S, rnd); prepB
 // ---------- 因縁の勇者：逃げた勇者は名前を覚えていて、また挑んでくる ----------
 function rivalsJoin9(S, N) {
   (S.rivals || []).forEach(rv => {
-    const h = N.heroes.find(x => x.job === rv.job && !x.rival && !x.boss); if (!h) return;
+    const h = N.heroes.find(x => x.job === rv.job && !x.rival && !x.boss && !x.hunt74); if (!h) return;   /* 12/3 監査15：討伐の勇者を因縁の名前で上書きしない */
     const k = Math.pow(1.12, rv.times); N.heroes.forEach(o => { if (o !== h && o.name === rv.name) o.name = HERO_NAMES5.find(n => !N.heroes.some(x => x.name === n) && n !== rv.name) || o.name + "Ⅱ"; }); h.name = rv.name; h.rival = rv.times; h.lv += rv.times; h.atk = Math.round(h.atk * k); h.hp = h.max = Math.round(h.max * k);
     say5(N, h.name, rv.times >= 2 ? "今度こそ、ここで終わらせる…！" : "前は逃げたが、今度は違うぞ！", -1);
   });
@@ -6024,7 +6024,7 @@ function speciesCard(sp){
   const friends = COMBOS.filter(c => c.a === sp || c.b === sp);
   const kids = HYB_IDS5.filter(k => MON[k].parents.includes(sp));
   return `<div class="card"><div class="big">${img(sp, 0, "sp", "width:112px;height:112px")}</div><div><div class="h2">${D.forms[0][0]}</div><div>${rk(sp)}${roleTag(sp)}</div>
-    <div class="hint">体力${D.hp} 攻撃${D.atk}${D.star ? `・店で${price5(sp)}（${D.star === 1 ? "最初から" : D.star === 2 ? "3夜目から" : "6夜目から"}）` : "・配合でしか生まれない"}</div></div></div>
+    <div class="hint">種族の元：体力${D.hp} 攻撃${D.atk}${D.star ? `・元の値段💎${price5(sp)}（${D.star === 1 ? "最初から" : D.star === 2 ? "3夜目から" : "6夜目から"}）` : "・配合でしか生まれない"}</div></div></div>
     <div class="hint">${esc(D.bio)}</div>
     <div class="forms">${D.forms.map((F, k) => `<div class="f">${img(sp, k)}<div>${F[0]}</div><div>${k ? "Lv" + EVO_LV5[k - 1] : ""}</div><div class="hint" style="font-size:9px">${fxLine(F[1])}</div></div>`).join("")}</div>
     ${D.parents ? (S.dex.includes(sp) ? `<div class="rec">${img(D.parents[0])}<span class="tw">＋</span>${img(D.parents[1])}<span class="tw">→</span>${img(sp)}<span class="hint">仲良しの卵から</span></div>` : `<div class="hint">仲良しの2体から生まれるらしい…</div>`) : ""}
@@ -6770,7 +6770,7 @@ function monRow(m){
 }
 // 朝：盗まれた魔石
 const _repBox10 = repBox;
-repBox = function (){ let h = _repBox10(); const r = lastRep; const st = r && ((r.raid && r.raid.stolen) || (r.scout && r.scout.stolen)); if (!st) return h; const at = h.lastIndexOf("</div>"); return h.slice(0, at) + `<div class="bad" style="font-size:12px">💎 脇道の鉱脈を荒らされ、魔石を${st}盗まれた</div>` + h.slice(at); };
+repBox = function (){ let h = _repBox10(); const r = lastRep; const st = r && ((r.raid && r.raid.stolen) || (r.scout && r.scout.stolen)); if (!st) return h; const at = h.lastIndexOf("</div>"); return h.slice(0, at) + `<div class="bad" style="font-size:12px">💎 脇道の鉱脈を荒らされ、魔石を${st23(st)}盗まれた</div>` + h.slice(at); };
 
 // 配合（魔物一覧から2体）：受け継ぐスキルを選ぶ。おまかせならすぐ
 function mixSkillModal(){
@@ -7076,7 +7076,7 @@ shopModal = function () {
       const rr = shopRar19(o);
       return `<div class="shopc18 ${o.sold ? "sold" : ""} rar-${rr} " style="animation-delay:${i * 0.08}s"><span class="rarl19">${rr}</span>
         <div class="sl"><div class="sim ${o.shiny19 ? "shiny19" : ""}">${img(o.sp)}</div>${o.shiny19 ? '<span class="shtag19 sm">✨色違い</span>' : ""}<div class="gold">★${D.star}</div><button data-a="dexsp" data-v="${o.sp}" class="mini">くわしく</button></div>
-        <div class="sr"><div class="sn"><b>${D.forms[0][0]}</b><span class="hint">体力${Math.round(D.hp * rarMul23({ rar19: o.rar, shiny19: o.shiny19 }) * bookMul23("hp"))}・攻撃${Math.round(D.atk * rarMul23({ rar19: o.rar, shiny19: o.shiny19 }) * bookMul23("atk"))}前後・🍖${FOOD16({ sp: o.sp, lv: 1 })}/日</span></div>
+        <div class="sr"><div class="sn"><b>${D.forms[0][0]}</b><span class="hint">体力${Math.round(D.hp * rarMul23({ rar19: o.rar, shiny19: o.shiny19 }) * bookMul23("hp"))}・攻撃${Math.round(D.atk * rarMul23({ rar19: o.rar, shiny19: o.shiny19 }) * bookMul23("atk"))}くらい・🍖${FOOD16({ sp: o.sp, lv: 1 })}/日</span></div>
           <div class="sline"><b>${R.icon}${R.name}</b></div>
           <div class="sline"><span class="apt18 a-${k}">得意 ${ROLEI18[k][0]}${ROLEI18[k][1]}</span></div>
           ${sks.length ? `<details class="sk23"><summary>${sks.map(s => skChip10(s, 1)).join("")}</summary>${sks.map(s => `<div class="skrow">${skChip10(s, 1)}<span class="hint">${skText11(s, 1)}</span></div>`).join("")}</details>` : `<div class="hint">スキルなし</div>`}
@@ -7699,7 +7699,7 @@ function growPage20() {
   // なれてからの設定は、たたんでおく
   h += `<details class="adv20"><summary>⚙ 設定</summary>
     <div class="lane20"><div class="lh"><b>🎓 卒業のきまり</b><span class="hint">このLvまでは、まず訓練</span></div><div class="chips20">${[3, 5, 7, 10].map(v => `<button class="chip20 ${C.gradLv === v ? "on" : ""}" data-a="gl20" data-v="${v}">Lv${v}</button>`).join("")}<button class="chip20 ${!C.gradLv ? "on" : ""}" data-a="gl20" data-v="0">おまかせ</button></div><div class="hint">いま：Lv${thr}までは訓練、Lv${thr + 1}から得意の部屋へ</div></div>
-    <div class="chips20"><button class="chip20 ${C.daily ? "on" : ""}" data-a="af19d">🌅 毎朝おまかせ ${C.daily ? "ON" : "OFF"}</button><button class="chip20" data-a="af19open">⚙️ こまかい設定</button></div></details>`;
+    <div class="chips20"><button class="chip20 ${C.daily ? "on" : ""}" data-a="af19d">🌅 毎朝おまかせ ${C.daily ? "ON" : "OFF"}</button><button class="chip20" data-a="af19open">⚙ おまかせの方針</button></div></details>`;
   return h + `</div>${sheet20()}<div class="bar20"><button data-a="pgback">◀ ダンジョン</button><button class="main" data-a="af19go">🪄 おまかせで並べる${busy ? "<small>押すと試す</small>" /* 裏の先回りが終わる前。「試算中…」のままだと、後半は何分も消えず押せないように見えた（Q） */ : moves ? `<small>${moves}体が動く</small>` : `<small>いまがいちばん${(z => z ? `<br>💤${z}体は休み中` : "")(S.mons.filter(m => m.rest > 0).length)}</small>`}</button></div>`;   /* 「いまがいちばん」でも押せる（押すと、なぜ動かさないか＝休み中・📌固定の数が出る）。前は灰色で、空いた部屋があるのに理由が分からなかった（Q・エージェントT） */
 }
 // 部屋の設備タブでは、役目の枠を出さない
@@ -8480,7 +8480,7 @@ document.addEventListener("click", ev => { const b = ev.target.closest('[data-a=
 
 // ---------- 21) 💎の入りを絞る：襲撃で落とす💎は6割に（中盤から💎があふれて「何でも買える」になっていた） ----------
 { const _er = endRaid9; endRaid9 = function (S, N) { const d0 = S.dp; const out = _er.apply(this, arguments);
-  try { if (!N.scout) { const g = S.dp - d0; if (g > 0) { const k = gainK23(d0), keep = Math.round(g * k); S.dp = d0 + keep; S.gain23 = { n: S.raidNo, v: keep }; if (out) { out.dp = Math.round((out.dp || 0) * k); } } } } catch (e) {} return out; }; }   // 襲撃で入る💎（深さ・ボーナス込み）を6割に。ため込むほど減る
+  try { if (!N.scout) { const g = S.dp - d0; if (g > 0) { const k = gainK23(d0), keep = Math.round(g * k); S.dp = d0 + keep; S.gain23 = { n: S.raidNo, v: keep, k }; if (out) { out.dp = Math.round((out.dp || 0) * k); } } } } catch (e) {} return out; }; }   // 襲撃で入る💎（深さ・ボーナス込み）を6割に。ため込むほど減る
 // ---------- 22) 夜のカメラ：いちばん奥まで来た勇者の階を映す（B2・主の間へ降りたら追いかける） ----------
 { const _r = render; render = function () { try { if (N && caveFollow && typeof floorOf === "function") { const hs = N.heroes.filter(h => h.st === "in"); if (hs.length) { const p = Math.max(...hs.map(h => h.pos || 0)), f = floorOf(S, Math.min(p, S.path.length - 1)); if (f != null && f >= 0 && caveFloor !== f) { caveFloor = f; } } } } catch (e) {} return _r.apply(this, arguments); }; }
 
@@ -8530,7 +8530,7 @@ resultStage15 = (prev => function (r) { let h = prev(r); try { if (r.lastStand23
 // ---------- 27) 逃げた勇者は💎を持ち逃げする（1人につき手持ちの5%、最大3割）。「逃がさない」に意味を ----------
 { const _er = endRaid9; endRaid9 = function (S, N) { const out = _er.apply(this, arguments);
   try { if (!N.scout) S.runaway23 = null; } catch (e) {}   /* 12/3 監査：前の襲撃の「持ち逃げ」が消えずに、生きのびの夜や💎0の夜にも出ていた。毎回まず消す */
-  try { if (!N.scout && !N.lastStand23) { const esc = N.heroes.filter(h => h.st === "escaped").length; if (esc && S.dp > 0) { const lost = Math.round(S.dp * Math.min(0.3, 0.05 * esc)); S.dp -= lost; S.runaway23 = { day: S.day, n: S.raidNo, lost }; } } } catch (e) {} return out; }; }
+  try { if (!N.scout && !N.lastStand23) { const esc = N.heroes.filter(h => h.st === "escaped" && !h.out63).length; if (esc && S.dp > 0) { const lost = Math.round(S.dp * Math.min(0.3, 0.05 * esc)); S.dp -= lost; S.runaway23 = { day: S.day, n: S.raidNo, lost }; } } } catch (e) {} return out; }; }
 resultStage15 = (prev => function (r) { let h = prev(r); try { const R = S.runaway23; if (R && R.lost && r.esc) h = h.replace('<div class="rs-grid">', `<div class="hint bad" style="text-align:center">🏃 逃げた勇者が💎${fmt8(R.lost)}を持ち逃げした</div><div class="rs-grid">`); } catch (e) {} return h; })(resultStage15);
 // ---------- 28) 店：SSRの天井（並ばない回数を数える）と、入れかえ代の上がり方をゆるく ----------
 { const _sh = shop5; shop5 = function (S) { const r = _sh.apply(this, arguments); try { if ((S.shop || []).some(o => o && o.rar === "SSR")) S.pity23 = 0; else S.pity23 = (S.pity23 || 0) + 1; } catch (e) {} return r; }; }
@@ -8569,11 +8569,13 @@ resultStage15 = (prev => function (r) { let h = prev(r); try { const tp = tip23(
 
 // ---------- 30) 8回目の試遊から ----------
 // 襲撃で入る💎の割合（ため込むほど減る）。夜の帯「今夜+💎」もこの割合で見せる（結果とずれないように）
+/* 12/3 監査9：「盗まれた」は実際に減った分で見せる。手に入れた💎には割合 k がかかるので、盗まれた分も k をかけないと二重に引いたように見えた */
+function st23(raw) { try { const G = S.gain23; if (raw > 0 && G && G.n === S.raidNo && G.k) return Math.max(1, Math.round(raw * G.k)); } catch (e) {} return raw || 0; }
 function gainK23(d0) { return 0.55 / (1 + Math.max(0, d0 || 0) / 2500); }
 // 結果画面：「手に入れた」は実際に増えた💎（ボーナス込み）。持ち逃げは「盗まれた」に入れる
 resultStage15 = (prev => function (r) { let h = prev(r); try {
   const G = S.gain23; if (G && G.n === S.raidNo) h = h.replace(/(<small>手に入れた<\/small><b class="gold">)💎\+[\d,]+/, `$1💎+${fmt8(G.v)}`);
-  const R = S.runaway23; if (R && R.lost && r.esc) h = h.replace(/(<small>盗まれた<\/small><b class=")[^"]*(">)[^<]*/, `$1bad$2-${fmt8((r.stolen || 0) + R.lost)}`);
+  const R = S.runaway23, L = (R && R.lost && r.esc) ? R.lost : 0, sv = st23(r.stolen || 0) + L; if (sv > 0) h = h.replace(/(<small>盗まれた<\/small><b class=")[^"]*(">)[^<]*/, `$1bad$2-${fmt8(sv)}`);
 } catch (e) {} return h; })(resultStage15);
 // 指令「盗ませるな」：逃げた勇者がいたら失敗（持ち逃げされるので）
 try { const o = ORD16.nosteal; if (o) { const ok = o.ok; o.ok = (r, N) => ok(r, N) && !N.heroes.some(h => h.st === "escaped"); } } catch (e) {}
@@ -11689,9 +11691,9 @@ let bat3dOn25 = (() => { try { return localStorage.getItem("bat3d25") !== "0"; }
 let B3 = null;   // { cv, ov, C, ...状態 }
 // ---- 記録：叩いた・叩かれた ----
 { const _hh = hurtHero5; hurtHero5 = function (S, N, h, d, killer){ const st = h.st, hp = h.hp; _hh(S, N, h, d, killer);
-    try { if (N && st === "in") (N.hit25 || (N.hit25 = [])).push({ a: killer ? "m" + killer.ref.id : null, b: "h" + h.id, d: Math.max(0, hp - h.hp), kill: h.st === "dead", far: !!N._shot, shot: N._shot && N._shot.kind, t: N.t }); } catch (e) {} }; }
+    try { if (N && st === "in") (N.hit25 || (N.hit25 = [])).push({ a: killer ? "m" + killer.ref.id : null, b: "h" + h.id, d: Math.max(0, hp - h.hp), kill: h.st === "dead", far: !!N._shot, shot: N._shot && N._shot.kind, t: N.t, dot: !!N._dot30 }); } catch (e) {} }; }
 { const _hm = hitMon5; hitMon5 = function (S, N, m, d, h){ const dn = m.down, hp = m.hp; const r = _hm(S, N, m, d, h);
-    try { if (N && !dn) (N.hit25 || (N.hit25 = [])).push({ a: h ? "h" + h.id : null, b: "m" + m.ref.id, d: Math.max(0, hp - m.hp), kill: !!m.down, far: !!(h && h.walk != null), big: !!N._big, t: N.t }); } catch (e) {}
+    try { if (N && !dn) (N.hit25 || (N.hit25 = [])).push({ a: h ? "h" + h.id : null, b: "m" + m.ref.id, d: Math.max(0, hp - m.hp), kill: !!m.down, far: !!(h && h.walk != null), big: !!N._big, t: N.t, dot: !!N._dot30 }); } catch (e) {}
     return r; }; }
 // ---- 部屋の見た目（施設から） ----
 const ROOMSET25 = {
@@ -12137,7 +12139,7 @@ const INV25 = (() => { let spd0 = 2;
     window.__INVADE25 = "v_side_b"; if (B3 && B3.C) { B3.roomKey = roomKey25(0); setRoom25(0); } }
   function end(win){ st.over = win ? "win" : "lose"; setTimeout(() => showEnd(win), 1400); }
   // 画面に渡す
-  function want(now, dt){ if (!st) return {}; if (B3 && B3.C && B3.C.bgReady && !B3.C.bgReady()) return want0(); if (innerWidth >= innerHeight) { let t = Math.min(0.5, dt) * st.spd; while (t > 1e-4) { const k = Math.min(0.1, t); sim(k); t -= k; } }   /* 縦のあいだは止める。重い機種でもゆっくりにならないよう細かく刻む */
+  function want(now, dt){ if (!st) return {}; if (B3 && B3.C && B3.C.bgReady && !B3.C.bgReady()) return want0(); if (innerWidth >= innerHeight || (typeof portrait77 === "function" && !portrait77())) { let t = Math.min(0.5, dt) * st.spd; while (t > 1e-4) { const k = Math.min(0.1, t); sim(k); t -= k; } }   /* 縦のあいだは止める。重い機種でもゆっくりにならないよう細かく刻む */
     N.hit25.push(...st.hits.filter(h => h.b)); st.hits = []; return want0(); }
   function want0(){ const W = {};
     st.mons.forEach(m => { if (m.dead && !(B3 && B3.A[m.id])) return; W[m.id] = { x: m.x, z: m.z, key: m.key, hp: Math.max(0, m.hp) / m.max, down: m.dead, name: m.ref.nick, fixed: 1, team: 1 }; });
@@ -13283,8 +13285,8 @@ function fpOpen26(){
     <div class="f26msg">ダンジョンを組み立てています…</div><div class="f26stick"><i></i></div><div class="f26hint">左で歩く・右をなぞって見回す・魔物や看板をタップ</div><div class="f26menu" hidden></div><canvas class="f26lab"></canvas><canvas class="f26map" width="300" height="220"></canvas><button class="f26talk" hidden></button>`;
   document.body.appendChild(wrap);
   /* 横持ち：スマホが縦のままなら、画面ごと90度まわして横長で出す（主の目は横の方が見通せる） */
-  const ROT = () => innerHeight > innerWidth, VW = () => ROT() ? innerHeight : innerWidth, VH = () => ROT() ? innerWidth : innerHeight;
-  const loc = e => ROT() ? [e.clientY, innerWidth - e.clientX] : [e.clientX, e.clientY];
+  const ROT = () => portrait77(), VW = () => ROT() ? innerHeight : innerWidth, VH = () => ROT() ? innerWidth : (box78() ? box78().h : innerHeight);
+  const loc = e => ROT() ? [e.clientY, innerWidth - e.clientX] : [e.clientX, e.clientY - (box78() ? box78().top : 0)];
   const fit = () => { const r = ROT(); wrap.classList.toggle("rot", r); if (r) { wrap.style.width = innerHeight + "px"; wrap.style.height = innerWidth + "px"; } else { wrap.style.width = wrap.style.height = ""; } };
   fit(); addEventListener("resize", fit);
   if (ROT()) { const tip = document.createElement("div"); tip.className = "f26rotip"; tip.textContent = "📱 スマホを横にして遊ぶ"; wrap.appendChild(tip); setTimeout(() => tip.remove(), 1600); }
@@ -13734,6 +13736,15 @@ const THR36 = { zR: Rm => -(Rm.G30.H - 1.5) * Rm.CS, lo: { zc: -2.15, hx: 6.5, h
 /* 崖（主の間だけ）：となりのマスへ行けるか。段がちがえば坂（r30）のマスの前後からしか行けない。h30 のない層はいつも true */
 function g30step36(G, ax, ay, bx, by) { if (!G || !G.h30) return true; const W = G.W, ka = ay * W + ax, kb = by * W + bx, ha = +G.h30[ka] || 0, hb = +G.h30[kb] || 0, R = G.r30 || [];
   if (R.includes(ka) || R.includes(kb)) return ax === bx;   /* 坂は前後（入口の向き・奥の向き）だけ。横は崖 */ return ha === hb; }
+/* 12/3 本人「行けんところを魔物が歩いていて、戦闘になった時大丈夫なのか」：主の間の左右の段（崖の上）は、坂が玉座へのまん中1本だけなので
+   どこからも上がれない島だった。そこに魔物が置かれる・歩くと、近くで戦う勇者が届かない。入口からたどれないマスは見た目だけにする（立てない・置かない）。
+   ?rc77=0 で前のまま */
+var RC_ON77 = true; try { const q = /[?&]rc77(?:=(\d))?/.exec(location.search); if (q) RC_ON77 = q[1] !== "0"; } catch (e) {}
+const RC77M = new WeakMap();
+function g30reach77(G) { if (!G || !G.h30 || !RC_ON77) return null; const c0 = RC77M.get(G); if (c0) return c0;
+  const W = G.W, mid = (W - 1) >> 1, s = new Set(); if (!g30at(G, mid, 0)) return null; s.add(mid); const q = [[mid, 0]];
+  while (q.length) { const [x, y] = q.shift(); [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => { const nx = x + dx, ny = y + dy, k = ny * W + nx; if (!g30at(G, nx, ny) || s.has(k) || !g30step36(G, x, y, nx, ny)) return; s.add(k); q.push([nx, ny]); }); }
+  RC77M.set(G, s); return s; }   /* 覚えは WeakMap に（G に書くとセーブに入り、読み直すと Set でなくなって落ちた） */
 function g30make(i, R) {
   if (ROOMS_ON36) return g30make36(i, R);
   const W = L30.W, H = L30.H, c = new Array(W * H).fill(0), rnd = g30rnd(9173 + i * 7919), mid = (W - 1) >> 1, at = (x, y) => y * W + x, dig = (x, y, v = 1) => { if (x >= 1 && x < W - 1 && y >= 0 && y < H) c[at(x, y)] = Math.max(c[at(x, y)], v); };
@@ -13779,7 +13790,7 @@ function g30halls(G) { const W = G.W, H = G.H, seen = new Uint8Array(W * H), out
 const g30fac = (S0, i) => { const R = S0.path[i]; return (typeof facsOf12 === "function" ? facsOf12(R) : [])[0] || null; };
 // 魔物の住む場所（マス）：広間を先に、足りなければ道。入口・降り口の行はあける。歩く画面と夜の計算で同じ場所を使う
 function g30home(S0, i) { const G = g30(S0, i); if (!G) return {}; const mid = (G.W - 1) >> 1, cells = [];
-  for (let y = 1; y < G.H - 1; y++) for (let x = 0; x < G.W; x++) { const v = g30at(G, x, y); if (v) cells.push([x, y, v]); }
+  const rc77 = g30reach77(G); for (let y = 1; y < G.H - 1; y++) for (let x = 0; x < G.W; x++) { const v = g30at(G, x, y); if (v && !(rc77 && !rc77.has(y * G.W + x))) cells.push([x, y, v]); }
   cells.sort((p, q) => (q[2] - p[2]) || (((p[0] * 31 + p[1] * 17 + i) % 7) - ((q[0] * 31 + q[1] * 17 + i) % 7)));
   /* 施設で働く子は施設の広間に、ほかの子はほかの広間（なければ道）に */ const HL = g30halls(G), fac = g30fac(S0, i), fh = HL[0] ? new Set(HL[0].cells.map(c => c[0] + "," + c[1])) : new Set(), work = m => { try { return fac && WORK12.concat(["snipe", "trapw", "cook"]).includes(fac) && jobOf12(S0, m) === fac; } catch (e) { return false; } };
   const inF = cells.filter(c => fh.has(c[0] + "," + c[1])), outH = (() => { const H2 = HL.slice(1).sort((a, b) => b.cells.length - a.cells.length)[0]; if (!H2) return []; const st = new Set(H2.cells.map(c => c[0] + "," + c[1])); return cells.filter(c => st.has(c[0] + "," + c[1])); })(),   /* 戦う子はいちばん大きい広間に集める（ばらばらだと一つずつ倒された） */ outF = outH.length ? outH : (inF.length ? [] : cells.filter(c => !fh.has(c[0] + "," + c[1]))), used = {}, out = {};   /* 魔物は広間で待ちかまえる（道ばた、とくに入口の細い道に立たせない） */
@@ -13828,10 +13839,13 @@ var COST31 = {};   /* var・function にしておく：このファイルより�
 function cost31(m) { if (!COST_ON31) return 1; const sp = typeof m === "string" ? m : m && m.sp; if (COST31[sp] != null) return COST31[sp]; const st = (typeof MON !== "undefined" && MON[sp] && MON[sp].star) || 1; return Math.min(6, 1 + st); }
 /* 段ごとの上限 [合計, 1体]（部屋 i の段＝floor(i/2)）。6段より深い所（10部屋をこえたら）は 合計24＋4/段・1体16 */
 var COSTLV31 = [[8, 6], [10, 10], [12, 12], [16, 16], [24, 16]], COSTLORD31 = [32, 16], COSTEXP31 = 3, COSTWIDE31 = 2;
+/* 12/3 本人「主の間における魔物のあれは魂の強化で増えるようにしたら」→ a：最初16 → 24 → 32 → 40。魂の祭壇（迷宮のタブ）に「👑 玉座の守り」 */
+BOOK8.throne = { name: "玉座の守り", icon: "👑", base: 8, max: 3, grp: "d", text: lv => `主の間に置ける魔物 コスト合計${16 + 8 * lv}` }; BOOK8_IDS.push("throne");
+function lordTot31(S0) { let lv = 0; try { lv = bookLv8(S0, "throne") || 0; } catch (e) {} return 16 + 8 * Math.min(3, lv); }
 function depth31(S0, i) { let d = 0; for (let k = 0; k < i; k++) if (S0.path[k] && S0.path[k].kind === "den") d++; return d; }
 function lim31(S0, i) { const r = S0.path[i]; if (!r) return { tot: 0, one: 0 };
   if (!COST_ON31) return r.kind === "den" ? { tot: capBase21(S0, i), one: 99 } : r.kind === "lord" ? { tot: 2, one: 99 } : { tot: 0, one: 0 };   /* スイッチ off：前の定員（頭数）。寝床の子は数えない＝前の capOfSlot7 と同じ */
-  if (r.kind === "lord") return { tot: COSTLORD31[0], one: COSTLORD31[1] };
+  if (r.kind === "lord") return { tot: lordTot31(S0), one: COSTLORD31[1] };
   if (r.kind !== "den") return { tot: 0, one: 0 };
   const d = Math.floor(depth31(S0, i) / 2), b = d < COSTLV31.length ? COSTLV31[d] : [24 + 4 * (d - 4), 16];
   const wide = (S0.meta && S0.meta.book && S0.meta.book.wide) || 0;
@@ -13897,7 +13911,10 @@ function fixCost31(S0) { const out = { moved: [], bench: [] }; if (!S0 || !S0.pa
     const to = dens.filter(j => j > i).find(j => ok31(S0, j, m)) ?? dens.filter(j => j < i).reverse().find(j => ok31(S0, j, m)) ?? (tooBig31(S0, m) && ok31(S0, li, m) ? li : null);
     m.job = null; m.job19 = null; if (to == null) { m.home = null; out.bench.push(m); } else { m.home = to; m.job19h = to; out.moved.push([m, to]); } } });
   /* 主の間：近衛を足して32をこえたら、あとから選んだ近衛から外す */
-  if (S0.guard30) { let g = 0; while (used31(S0, li) > COSTLORD31[0] && S0.guard30.length && g++ < 20) S0.guard30.pop(); }
+  if (S0.guard30) { let g = 0; while (used31(S0, li) > lordTot31(S0) && S0.guard30.length && g++ < 20) S0.guard30.pop(); }
+  /* 玉座の守り：上限より多く主の間に住んでいたら（前のセーブは32まで置けた）、入る部屋へ、なければ控えへ。軽い子から動かす */
+  for (let g = 0; g < 40 && li >= 0 && used31(S0, li) > lordTot31(S0); g++) { const res = S0.mons.filter(m => m.home === li && !(S0.guard30 || []).includes(m.id)).sort((a, b) => cost31(a) - cost31(b) || power13(a) - power13(b)); const m = res[0]; if (!m) break;
+    const to = dens.find(j => ok31(S0, j, m)); m.job = null; m.job19 = null; if (to == null) { m.home = null; out.bench.push(m); } else { m.home = to; m.job19h = to; out.moved.push([m, to]); } }
   return out; }
 /* ux21 の fixOver21（寝床から起きた子が定員をこえたら控えへ）を置きかえる。控えへ回った子だけを返す（ux21 の「控えへ」の一言はそのまま使う） */
 const fixOld31 = fixOver21;
@@ -13974,8 +13991,12 @@ function wpPick30(m) { const al = wpAllowed30(m.sp), sk = m.sk || {}, D = (typeo
   if (sk.sword || sk.twin) pref.push("sword"); if (sk.heavy || sk.might || sk.giantslayer) pref.push("axe"); if (sk.archer || sk.sling || sk.eye || D.role === "bow") pref.push("bow");
   if (sk.fire || sk.ice || sk.thunder || sk.dark || sk.inferno || sk.blizzard || D.role === "hex" || D.role === "heal") pref.push("magic"); if (sk.guard || sk.bastion || sk.phalanx || D.role === "tank") pref.push("shield");
   if (sk.assassin || sk.shadowstep || sk.ambush) pref.push("dagger"); if (sk.fang || sk.claw || sk.venomfang) pref.push("fang"); if (sk.rush || sk.quick) pref.push("spear");
-  const ok = pref.find(k => al.includes(k)); if (ok) return ok; return al[Math.abs((m.id | 0) * 7 + 3) % al.length]; }
-function wp30(m) { if (!m) return null; if (!m.wp30 || !WPN30[m.wp30.k] || !wpAllowed30(m.sp).includes(m.wp30.k)) m.wp30 = { k: wpPick30(m), xp: (m.wp30 && m.wp30.xp) || 0 }; return m.wp30; }
+  const ok = pref.find(k => al.includes(k)); if (ok) return ok; const al2 = WB_ON74 && wpMelee74(m) ? al.filter(k => k !== "bow") : al; const L = al2.length ? al2 : al; return L[Math.abs((m.id | 0) * 7 + 3) % L.length]; }
+/* WB_ON74（12/3 監査）：近くで戦う体の子（ゴブリン・骸骨など）にも、番号で弓が当たり、勇者の目の前まで駆けよって弓を射ていた（矢が1mだけ飛ぶ）。近くで戦う体の子には弓を選ばない。
+   すでに弓で、まだ武器の経験が0の子は選び直す（育てた弓はそのまま）。?wb74=0 で前のまま */
+var WB_ON74 = true; try { const q = /[?&]wb74(?:=(\d))?/.exec(location.search); if (q) WB_ON74 = q[1] !== "0"; } catch (e) {}
+function wpMelee74(m) { try { const b = body30({ sp: m.sp, role: m.role, s11: m.s11, job: m.job, ref: m, fx: m.fx }, false); return !b.ranged && !b.heal; } catch (e) { return false; } }
+function wp30(m) { if (!m) return null; if (!m.wp30 || !WPN30[m.wp30.k] || !wpAllowed30(m.sp).includes(m.wp30.k) || (WB_ON74 && m.wp30.k === "bow" && !(m.wp30.xp > 0) && !m.wp30.keep74 && !(m.wp30.keep74 = !(wpMelee74(m) && wpPick30(m) !== "bow")))) m.wp30 = { k: wpPick30(m), xp: (m.wp30 && m.wp30.xp) || 0 }; return m.wp30; }
 const wpTier30 = m => { const w = wp30(m); return w ? (w.xp >= WXP30[2] ? 3 : w.xp >= WXP30[1] ? 2 : 1) : 1; };
 const wpName30 = m => { const w = wp30(m); return w ? WPN30[w.k].n[wpTier30(m) - 1] : ""; };
 // 経験を足す。段が上がったら知らせる
@@ -14278,7 +14299,19 @@ const NAV30 = (() => {
 /* FLY_ON54（本人 12/1「コウモリとかもっと自由に飛んでいい。今めっちゃ低い所を歩くみたいに飛んでる」）：
    3Dの体（lab3d）には浮く高さを渡していなかった（絵のときだけ0.8m）。コウモリは2m前後をふわふわ上下しながら飛び、止まっている間は小さく輪を描く。
    打ちかかるときは急降下（0.9m）してから戻る。ほかの飛ぶ子（幽霊・目玉など）は1.1m前後。?fly54=0 で前のまま */
-var FLY_ON54 = true, RL_ON56 = true, RL_ON57 = true; var RS_ON60 = true; var RTFX_ON74 = true, PZ_ON74 = true; try { const q = /[?&]pz74(?:=(\d))?/.exec(location.search); if (q) PZ_ON74 = q[1] !== "0"; } catch (e) {} try { const q = /[?&]rtfx74(?:=(\d))?/.exec(location.search); if (q) RTFX_ON74 = q[1] !== "0"; } catch (e) {} var KB_ON72 = true, NB_ON72 = true, HP_ON72 = true, WL_ON73 = true, SR_ON74 = false, FT_ON74 = false; try { const q = /[?&]sr74(?:=(\d))?/.exec(location.search); if (q) SR_ON74 = q[1] !== "0"; const q2 = /[?&]ft74(?:=(\d))?/.exec(location.search); if (q2) FT_ON74 = q2[1] !== "0"; } catch (e) {} try { const q = /[?&]wl73(?:=(\d))?/.exec(location.search); if (q) WL_ON73 = q[1] !== "0"; } catch (e) {} try { const q = /[?&]hp72(?:=(\d))?/.exec(location.search); if (q) HP_ON72 = q[1] !== "0"; } catch (e) {} try { const q = /[?&]nb72(?:=(\d))?/.exec(location.search); if (q) NB_ON72 = q[1] !== "0"; } catch (e) {} try { const q = /[?&]kb72(?:=(\d))?/.exec(location.search); if (q) KB_ON72 = q[1] !== "0"; } catch (e) {} var AL_ON69 = true; try { const q = /[?&]al69(?:=(\d))?/.exec(location.search); if (q) AL_ON69 = q[1] !== "0"; } catch (e) {} var NX_ON67 = true; try { const q = /[?&]nx67(?:=(\d))?/.exec(location.search); if (q) NX_ON67 = q[1] !== "0"; } catch (e) {} var JN_ON66 = true;   /* JN_ON66（12/2）：計算で勇者のとなり（d30≦1）の魔物は体の戦いに加わる。体どうしは1マス（4.4m）離れていて「近くに来たら加わる」の距離に届かず、勇者は「となりに魔物」、魔物は「持ち場に着いた」で夜明けまで止まっていた。?jn66=0 で前のまま */ try { const q = /[?&]jn66(?:=(\d))?/.exec(location.search); if (q) JN_ON66 = q[1] !== "0"; } catch (e) {} var SK_ON62 = false;   /* SK_ON62（12/2）：魔物の体が進めないまま止まる（計算では勇者のとなりなのに戦いに加わらない）のを、1.5秒で次の道しるべ・3秒で持ち場のそばの立てる所へ。?sk62=0 で前のまま */ try { const q = /[?&]sk62(?:=(\d))?/.exec(location.search); if (q) SK_ON62 = q[1] !== "0"; } catch (e) {}   /* RS_ON60（12/2）：夜の始めに魔物の体の「前の夜の相手・行き先」を消す（続けて遊ぶと前の夜の記録が残り、今夜の勇者と戦いが始まらなかった：にらみ合い）。?rs60=0 で前のまま */
+var FLY_ON54 = true, RL_ON56 = true, RL_ON57 = true; var RS_ON60 = true; function pcHint78() { try { if (KB_ON78 && matchMedia("(pointer: fine)").matches && !matchMedia("(pointer: coarse)").matches) return "WASDで歩く・Q/Eで向き・ドラッグで見回す・魔物をクリック"; } catch (e) {} return ""; }
+/* 12/3 監査12（夜の戦い）：会心のたびにカメラが一瞬12%寄り、全員が0.08秒止まった。乱戦では何度も続き、画面が脈打つ・カクつく。
+   ・寄りはなめらかに（目標の値へ毎コマ近づける）　・会心の寄り・止まりは1.5秒に1回まで（倒した時はいつも）　・毒や炎の小さい傷は「ふつうの一撃」の平均に入れない（平均が下がって会心だらけになっていた）。?hs79=0 で前のまま */
+var HS_ON79 = true; try { const q = /[?&]hs79(?:=(\d))?/.exec(location.search); if (q) HS_ON79 = q[1] !== "0"; } catch (e) {}
+/* 監査14（夜の戦い）：振りかぶっている最中にねらいが替わり、構えた相手と違う子（背中側も）に当たっていた。構えた相手を覚えて、その子に打つ。?wt79=0 で前のまま */
+var WT_ON79 = true; try { const q = /[?&]wt79(?:=(\d))?/.exec(location.search); if (q) WT_ON79 = q[1] !== "0"; } catch (e) {}
+var FY_ON79 = true; try { const q = /[?&]fy79(?:=(\d))?/.exec(location.search); if (q) FY_ON79 = q[1] !== "0"; } catch (e) {}
+/* 12/4 監査（昼13）：同じマスに何体もいるときのずらしが「左右0.9m・奥0.9m」の4か所しかなく、3番目と5番目・2番目と4番目が同じ点になって、着く前にぶつかり合っていた。
+   まん中のまわりに、ひまわりの種のように1体ずつちがう点へ（だんだん外へ）。?of80=0 で前のまま */
+var OF_ON80 = true; try { const q = /[?&]of80(?:=(\d))?/.exec(location.search); if (q) OF_ON80 = q[1] !== "0"; } catch (e) {}
+function off80(n2) { if (!n2) return [0, 0]; if (!OF_ON80) return [n2 % 2 ? 0.9 : -0.9, n2 > 1 ? 0.9 : 0]; const r = 0.95 * Math.sqrt(n2), t = n2 * 2.39996; return [Math.cos(t) * r, Math.sin(t) * r]; }
+var KB_ON78 = true; try { const q = /[?&]kb78(?:=(\d))?/.exec(location.search); if (q) KB_ON78 = q[1] !== "0"; } catch (e) {}
+var RTFX_ON74 = true, PZ_ON74 = true; try { const q = /[?&]pz74(?:=(\d))?/.exec(location.search); if (q) PZ_ON74 = q[1] !== "0"; } catch (e) {} try { const q = /[?&]rtfx74(?:=(\d))?/.exec(location.search); if (q) RTFX_ON74 = q[1] !== "0"; } catch (e) {} var KB_ON72 = true, NB_ON72 = true, HP_ON72 = true, WL_ON73 = true, SR_ON74 = false, FT_ON74 = false; try { const q = /[?&]sr74(?:=(\d))?/.exec(location.search); if (q) SR_ON74 = q[1] !== "0"; const q2 = /[?&]ft74(?:=(\d))?/.exec(location.search); if (q2) FT_ON74 = q2[1] !== "0"; } catch (e) {} try { const q = /[?&]wl73(?:=(\d))?/.exec(location.search); if (q) WL_ON73 = q[1] !== "0"; } catch (e) {} try { const q = /[?&]hp72(?:=(\d))?/.exec(location.search); if (q) HP_ON72 = q[1] !== "0"; } catch (e) {} try { const q = /[?&]nb72(?:=(\d))?/.exec(location.search); if (q) NB_ON72 = q[1] !== "0"; } catch (e) {} try { const q = /[?&]kb72(?:=(\d))?/.exec(location.search); if (q) KB_ON72 = q[1] !== "0"; } catch (e) {} var AL_ON69 = true; try { const q = /[?&]al69(?:=(\d))?/.exec(location.search); if (q) AL_ON69 = q[1] !== "0"; } catch (e) {} var NX_ON67 = true; try { const q = /[?&]nx67(?:=(\d))?/.exec(location.search); if (q) NX_ON67 = q[1] !== "0"; } catch (e) {} var JN_ON66 = true;   /* JN_ON66（12/2）：計算で勇者のとなり（d30≦1）の魔物は体の戦いに加わる。体どうしは1マス（4.4m）離れていて「近くに来たら加わる」の距離に届かず、勇者は「となりに魔物」、魔物は「持ち場に着いた」で夜明けまで止まっていた。?jn66=0 で前のまま */ try { const q = /[?&]jn66(?:=(\d))?/.exec(location.search); if (q) JN_ON66 = q[1] !== "0"; } catch (e) {} var SK_ON62 = false;   /* SK_ON62（12/2）：魔物の体が進めないまま止まる（計算では勇者のとなりなのに戦いに加わらない）のを、1.5秒で次の道しるべ・3秒で持ち場のそばの立てる所へ。?sk62=0 で前のまま */ try { const q = /[?&]sk62(?:=(\d))?/.exec(location.search); if (q) SK_ON62 = q[1] !== "0"; } catch (e) {}   /* RS_ON60（12/2）：夜の始めに魔物の体の「前の夜の相手・行き先」を消す（続けて遊ぶと前の夜の記録が残り、今夜の勇者と戦いが始まらなかった：にらみ合い）。?rs60=0 で前のまま */
 try { const q = /[?&]rs60(?:=(\d))?/.exec(location.search); if (q) RS_ON60 = q[1] !== "0"; } catch (e) {} var RLH_ON58 = false;   /* RLH_ON58（12/2）：勇者の回復役も下がった位置から回復するか。入れると勇者が強くなりすぎるか比べる。?rlh58=1 で入る */
 try { const q = /[?&]rlh58(?:=(\d))?/.exec(location.search); if (q) RLH_ON58 = q[1] !== "0"; } catch (e) {}   /* RL_ON56：回復役の立ち位置・魔物の回復役（rtHealSpot56）。?rl56=0 で前のまま */
 try { const q = /[?&]rl56(?:=(\d))?/.exec(location.search); if (q) RL_ON56 = q[1] !== "0"; } catch (e) {}
@@ -14319,11 +14352,11 @@ function fpOpen30(){
       rooms.push({ i, kind, on, Z, Y, f, th, G30: G, ZS, ZE, CS, classic, lord36, OBS: [], CM: cssMat26((typeof THF25 !== "undefined" && THF25[th]) || ""), name: S.path[i].kind === "lord" ? "主の間" : (i === 0 ? "入口の層" : "第" + i + "層"), sub: (typeof THEME7 !== "undefined" && THEME7[th] ? THEME7[th].name : "") }); } }
   const wrap = document.createElement("div"); wrap.id = "fp26";
   wrap.innerHTML = `<canvas></canvas><div class="f26top"><div class="f26where"><b></b><small></small></div><span class="f26fps"></span><button data-f="sens">⚙</button><button data-f="dig">🪤 罠と施設</button><button data-f="x">🗺 見下ろしへ</button></div>
-    <div class="f26msg">ダンジョンを組み立てています…</div><div class="f26stick"><i></i></div><div class="f26hint">左で歩く・右をなぞって見回す・魔物をタップ</div><div class="f26menu" hidden></div><canvas class="f26lab"></canvas><canvas class="f26map" width="300" height="220"></canvas><button class="f26talk" hidden></button>`;
+    <div class="f26msg">ダンジョンを組み立てています…</div><div class="f26stick"><i></i></div><div class="f26hint">${pcHint78() || "左で歩く・右をなぞって見回す・魔物をタップ"}</div><div class="f26menu" hidden></div><canvas class="f26lab"></canvas><canvas class="f26map" width="300" height="220"></canvas><button class="f26talk" hidden></button>`;
   document.body.appendChild(wrap);
   /* 横持ち：スマホが縦のままなら、画面ごと90度まわして横長で出す（主の目は横の方が見通せる） */
-  const ROT = () => innerHeight > innerWidth, VW = () => ROT() ? innerHeight : innerWidth, VH = () => ROT() ? innerWidth : innerHeight;
-  const loc = e => ROT() ? [e.clientY, innerWidth - e.clientX] : [e.clientX, e.clientY];
+  const ROT = () => portrait77(), VW = () => ROT() ? innerHeight : innerWidth, VH = () => ROT() ? innerWidth : (box78() ? box78().h : innerHeight);
+  const loc = e => ROT() ? [e.clientY, innerWidth - e.clientX] : [e.clientX, e.clientY - (box78() ? box78().top : 0)];
   const fit = () => { const r = ROT(); wrap.classList.toggle("rot", r); if (r) { wrap.style.width = innerHeight + "px"; wrap.style.height = innerWidth + "px"; } else { wrap.style.width = wrap.style.height = ""; } };
   fit(); addEventListener("resize", fit);
   if (ROT()) { const tip = document.createElement("div"); tip.className = "f26rotip"; tip.textContent = "📱 スマホを横にして遊ぶ"; wrap.appendChild(tip); setTimeout(() => tip.remove(), 1600); }
@@ -14857,7 +14890,8 @@ function fpOpen30(){
     /* ROOMS_ON36：崖は通れない（主の間だけ h30 がある）。段のちがうマスのさかい目の両がわ 0.35m を通れなくする。坂（r30）は前後だけ通れる。歩く・NAV30 の道・okAt がこの地図を使う */
     if (ROOMS_ON36 && G.h30 && typeof g30step36 === "function") for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const k = j * W + i; if (fl[k] === 255) continue; const x = x0 + (i + 0.5) * c, zl = z0 + (j + 0.5) * c, u = x / CS + mid + 0.5, v = -zl / CS + 0.5, gx = Math.floor(u), gy = Math.floor(v), fu = u - gx, fv = v - gy, m = 0.35 / CS;
       const nb = []; if (fu < m) nb.push([gx - 1, gy]); if (fu > 1 - m) nb.push([gx + 1, gy]); if (fv < m) nb.push([gx, gy - 1]); if (fv > 1 - m) nb.push([gx, gy + 1]);
-      if (nb.some(([bx, by]) => g30at(G, bx, by) && !g30step36(G, gx, gy, bx, by))) fl[k] = 255; }
+      if (nb.some(([bx, by]) => g30at(G, bx, by) && !g30step36(G, gx, gy, bx, by))) fl[k] = 255;
+      { const rc = typeof g30reach77 === "function" ? g30reach77(G) : null; if (rc && g30at(G, gx, gy) && !rc.has(gy * G.W + gx)) fl[k] = 255; } }   /* RC77：入口からたどれない段（主の間の左右の崖の上）は立てない */
     return { W, H, x0, z0, c, fl, cl }; }
   function open2(Rm, x, y){ const G = Rm.G30, mid = (G.W - 1) / 2; return (y < 0 && x === mid && Rm.i > 0) || (y >= G.H && x === mid && Rm.i < n - 1); }
   const loadRoom = R => { if (R.classic) { if (R.mb || R.loading) return; R.loading = 1; fpGrid26(R.kind).then(g => { R.G = g; }).catch(() => {}); fpMesh26(R.kind).then(m => { const pb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, pb); gl.bufferData(gl.ARRAY_BUFFER, m.pos, gl.STATIC_DRAW);
@@ -14880,7 +14914,7 @@ function fpOpen30(){
     /* 仕事どおりに置く：掘る子は岩の前、稽古の子は打ちこみ台のまわり、休む子は寝床（昼の見下ろしと同じ） */
     const job = m => { try { if (typeof restLeft7 === "function" && restLeft7(S, m)) return "sleep"; } catch (e) {} let j = null; try { j = peekMon24(m, R.i).job; } catch (e) {} return j === "mine" ? "mine" : j === "train" ? "train" : j === "watch" ? "watch" : j === "nest" ? "nest" : j === "bed" ? "sleep" : "idle"; };
     if (R.classic) { try { cast = HAI25.place(R.on, ms.map(m => ({ sp: m.sp, evo: m.evos || 0, n: 1, act: job(m), id: m.id })), 11 + R.i * 17); } catch (e) {} } else { /* 層の中に住まわせる（夜の計算と同じマス）。同じマスに2体目からは少しずらす */ const G = R.G30, mid = (G.W - 1) / 2, HM = g30home(S, R.i);
-      cast = ms.map((m, k) => { const act = job(m), c = HM[m.id] || [mid, 1, 0], n2 = c[2] || 0, ox = n2 ? (n2 % 2 ? 0.9 : -0.9) : 0, oz = n2 > 1 ? 0.9 : 0;
+      cast = ms.map((m, k) => { const act = job(m), c = HM[m.id] || [mid, 1, 0], n2 = c[2] || 0, o80 = off80(n2), ox = o80[0], oz = o80[1];
         let x = (c[0] - mid) * R.CS + ox, z = -c[1] * R.CS + oz, look = null;
         const VN = ((R.props || {}).veins || []); if (act === "mine" && VN.length) { const vi = ms.filter(q => job(q) === "mine").indexOf(m), v = VN[(vi < 0 ? k : vi) % VN.length]; x = v.x + v.nx * 0.95; z = v.z + v.nz * 0.95; look = [v.x, v.z]; }   /* 鉱脈の前で、鉱脈を向いて掘る */
         else if (act === "mine") { const nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].find(([dx, dy]) => !g30at(G, c[0] + dx, c[1] + dy)); if (nb) { x = (c[0] - mid) * R.CS + nb[0] * 0.55; z = -c[1] * R.CS - nb[1] * 0.55; look = [x + nb[0] * 2, z - nb[1] * 2]; } }   /* 掘る子は岩の壁を掘る */
@@ -14909,7 +14943,7 @@ function fpOpen30(){
   rooms.forEach(R => { R.sign = signCv(R); R.sx = 1.7; R.sz = R.ZS - 1.6; });
   // 主（プレイヤー）
   const r0 = (typeof roomSel === "number" && rooms[roomSel]) ? roomSel : 0, P = (window.__fpLast26 && window.__fpLast26.n === -n && roomSel === window.__fpLast26.sel) ? window.__fpLast26.P : { x: 0, y: rooms[r0].Y, z: rooms[r0].Z - 0.5, yaw: 0, pit: -0.18, eye: 3.3, seg: "r0" }; window.__fpLast26 = { n: -n, sel: roomSel, P };   /* 前に歩いていた所から。選んだ部屋があればそこから */   /* 部屋の中ほどから。入口の穴の中から始まって、壁しか見えなかった */
-  if (!P.set) { P.set = 1; const A = []; if (A.length) {   /* 奥（次の部屋の方）を向いて始める */ const cx = A.reduce((s, a) => s + a.x, 0) / A.length, cz = A.reduce((s, a) => s + a.z, 0) / A.length - 3; P.yaw = Math.atan2(cx - P.x, -(cz)); } } window.__fp26 = { P, where: (x, z) => where(x, z), rooms, loadAll: () => rooms.forEach(loadRoom), go: i => { for (let k = Math.max(0, i - 1); k <= Math.min(rooms.length - 1, i + 1); k++) loadRoom(rooms[k]); curRoom = i; } };
+  if (!P.set) { P.set = 1; const A = []; if (A.length) {   /* 奥（次の部屋の方）を向いて始める */ const cx = A.reduce((s, a) => s + a.x, 0) / A.length, cz = A.reduce((s, a) => s + a.z, 0) / A.length - 3; P.yaw = Math.atan2(cx - P.x, -(cz)); } } window.__fp26 = { P, gl, TORCH, setCur: i => { curRoom = i; }, where: (x, z) => where(x, z), rooms, loadAll: () => rooms.forEach(loadRoom), go: i => { for (let k = Math.max(0, i - 1); k <= Math.min(rooms.length - 1, i + 1); k++) loadRoom(rooms[k]); curRoom = i; } };
   /* (x, zl) のまわり半径 rad に、高さ h の体が入るか */
   const gAt = (G, x, zl) => { const ix = Math.floor((x - G.x0) / G.c), iz = Math.floor((zl - G.z0) / G.c); return ix < 0 || iz < 0 || ix >= G.W || iz >= G.H ? -1 : iz * G.W + ix; };
   const gFree = (G, x, zl, rad, h) => { for (let k = 0; k < 9; k++) { const an = k * 0.785, rr = k === 8 ? 0 : rad, j = gAt(G, x + Math.cos(an) * rr, zl + Math.sin(an) * rr); if (j < 0 || G.fl[j] === 255 || G.cl[j] / 20 < h) return false; } return true; };
@@ -14935,7 +14969,28 @@ function fpOpen30(){
   // 指：左は歩く（スティック）、右は見回す。動かさずに離したらタップ
   const stick = wrap.querySelector(".f26stick"), knob = stick.querySelector("i"); const mv = { x: 0, y: 0 }; const touches = new Map();
   cv.style.touchAction = "none";
-  wrap.addEventListener("pointerdown", e => { if (e.target.closest(".f26menu,.f26top,button,.dig30")) return; const [ex, ey] = loc(e), left = !(window.__ovh30 && window.__ovh30.free) && ex < VW() * 0.42 && ey > VH() * 0.45; if (left) P.auto = null; TAP39.x = ex; TAP39.y = ey; TAP39.t = performance.now(); TAP39.done = 0;   /* CLEAN39：夜の文字すくなめでは、タップした子の名札だけ2秒出す */
+  /* 12/3 本人「キーボード操作…つける」：パソコンは WASD／矢印で歩く、Q・E で向きを変える、マウスのドラッグで見回す（マウスは左半分でもスティックにしない）。
+     夜（上から見るカメラ）は WASD で画面をずらす、Q・E で寄る・引く。?kb78=0 で前のまま */
+  const KEY78 = new Set(), kmv78 = () => { if (!KB_ON78) return; const k = c => KEY78.has(c); let x = (k("KeyD") ? 1 : 0) - (k("KeyA") ? 1 : 0), y = (k("KeyS") || k("ArrowDown") ? 1 : 0) - (k("KeyW") || k("ArrowUp") ? 1 : 0); const L = Math.hypot(x, y); if (L > 1) { x /= L; y /= L; }
+    if ([...touches.values()].some(T => T.left)) return; if (window.__ovh30 && window.__ovh30.free) { mv.x = mv.y = 0; return; } mv.x = x; mv.y = y; if (x || y) P.auto = null; };
+  const kTyping78 = e => { const t = e.target; return t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable); };
+  addEventListener("keydown", e => { if (!KB_ON78 || !alive || kTyping78(e) || e.ctrlKey || e.metaKey || e.altKey) return; if (!/^(Key[WASDQE]|Arrow(Up|Down|Left|Right))$/.test(e.code)) return; if (document.querySelector(".modal")) return; KEY78.add(e.code); kmv78(); e.preventDefault(); });
+  addEventListener("keyup", e => { if (!KEY78.has(e.code)) return; KEY78.delete(e.code); kmv78(); });
+  addEventListener("blur", () => { KEY78.clear(); kmv78(); });
+  window.__key78 = (dt) => { if (!KB_ON78 || !KEY78.size) return; const O = window.__ovh30, k = c => KEY78.has(c);
+    if (O && O.free) { const sx = (k("KeyD") || k("ArrowRight") ? 1 : 0) - (k("KeyA") || k("ArrowLeft") ? 1 : 0), sy = (k("KeyS") || k("ArrowDown") ? 1 : 0) - (k("KeyW") || k("ArrowUp") ? 1 : 0), zq = (k("KeyE") ? 1 : 0) - (k("KeyQ") ? 1 : 0);
+      if (sx || sy) { const sp = 14 * dt * (O.z || 1), f = [Math.sin(O.yaw || 0), -Math.cos(O.yaw || 0)], r = [-f[1], f[0]]; camPan30(r[0] * sx * sp - f[0] * sy * sp, r[1] * sx * sp - f[1] * sy * sp); }
+      if (zq) { O.ut = performance.now(); O.z = Math.max(0.45, Math.min(2.6, O.z * Math.exp(zq * dt * 1.2))); } return; }
+    const tq = (k("KeyE") || k("ArrowRight") ? 1 : 0) - (k("KeyQ") || k("ArrowLeft") ? 1 : 0); if (tq) { P.yaw += tq * dt * 2.2; P.turn30 = null; } };   /* 12/3 本人 c：← → は向きを変える（横歩きは A・D） */
+  /* 12/3 本人 c：マウスを動かすだけで向きが変わる（FPS と同じ）。歩く画面をクリックすると始まり、Esc で元のマウスに戻る。
+     そのあいだのクリックは画面のまん中（＋の印）を押したことにする。夜の上から見るカメラ・窓が開いたときは使わない */
+  const plk78 = () => KB_ON78 && document.pointerLockElement === wrap, xh78 = document.createElement("div"); xh78.className = "xh78"; xh78.hidden = true; wrap.appendChild(xh78);
+  { const st = document.createElement("style"); st.textContent = "#fp26 .xh78{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;pointer-events:none;z-index:5;background:linear-gradient(#f3e6cf,#f3e6cf) center/2px 14px no-repeat,linear-gradient(#f3e6cf,#f3e6cf) center/14px 2px no-repeat;opacity:.75;filter:drop-shadow(0 0 2px #000)}"; document.head.appendChild(st); }
+  document.addEventListener("pointerlockchange", () => { xh78.hidden = !plk78(); try { const h = wrap.querySelector(".f26hint"); if (h && pcHint78()) h.textContent = plk78() ? "マウスで見回す・WASDで歩く・クリックでまん中を選ぶ・Escでマウスを戻す" : pcHint78(); } catch (e) {} });
+  document.addEventListener("mousemove", e => { if (!plk78() || !alive) return; const k = SENS30().look, mx = Math.max(-120, Math.min(120, e.movementX || 0)), my = Math.max(-120, Math.min(120, e.movementY || 0)); P.yaw += mx * 0.0022 * k; P.pit = Math.max(-0.9, Math.min(0.6, P.pit - my * 0.002 * k)); P.turn30 = null; });   /* 1回の動きは±120まで（ブラウザによって、固定した直後に大きく飛ぶことがある） */
+  window.__plk78 = () => { if (plk78() && (document.querySelector(".modal") || (window.__ovh30 && window.__ovh30.free) || !alive)) try { document.exitPointerLock(); } catch (e) {} };
+  wrap.addEventListener("pointerdown", e => { if (KB_ON78 && e.pointerType === "mouse" && e.button === 0 && !plk78() && e.target === cv && !(window.__ovh30 && window.__ovh30.free) && wrap.requestPointerLock && matchMedia("(pointer: fine)").matches) { try { const r = wrap.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch (er) {} e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+  wrap.addEventListener("pointerdown", e => { if (e.target.closest(".f26menu,.f26top,button,.dig30")) return; const [ex, ey] = loc(e), left = !(window.__ovh30 && window.__ovh30.free) && !(KB_ON78 && e.pointerType === "mouse") && ex < VW() * 0.42 && ey > VH() * 0.45; if (left) P.auto = null; TAP39.x = ex; TAP39.y = ey; TAP39.t = performance.now(); TAP39.done = 0;   /* CLEAN39：夜の文字すくなめでは、タップした子の名札だけ2秒出す */
     touches.set(e.pointerId, { left, x0: ex, y0: ey, x: ex, y: ey, t0: performance.now(), moved: 0 }); try { wrap.setPointerCapture(e.pointerId); } catch (er) {}
     if (left) { stick.style.left = (ex - 60) + "px"; stick.style.top = (ey - 60) + "px"; stick.classList.add("on"); } });
   wrap.addEventListener("pointermove", e => { const T = touches.get(e.pointerId); if (!T) return; const [ex, ey] = loc(e), dx = ex - T.x, dy = ey - T.y; T.moved += Math.abs(dx) + Math.abs(dy); T.x = ex; T.y = ey;
@@ -14945,7 +15000,7 @@ function fpOpen30(){
   wrap.addEventListener("wheel", e => { const O = window.__ovh30; if (!O || !O.free) return; e.preventDefault(); O.ut = performance.now(); O.z = Math.max(0.45, Math.min(2.6, O.z * Math.exp(e.deltaY * 0.0015))); }, { passive: false });   /* 見回しはゆっくり */
   const up = e => { const T = touches.get(e.pointerId); if (!T) return; touches.delete(e.pointerId); if (window.__ovh30) window.__ovh30.pd = 0;
     if (T.left) { mv.x = mv.y = 0; knob.style.transform = ""; stick.classList.remove("on"); stick.style.left = stick.style.top = ""; }
-    if (T.moved < 22 && performance.now() - T.t0 < 500) { const [ex, ey] = loc(e); tap(ex, ey); } };   /* 歩きながらでもタップできるように：少し指がずれてもタップ扱い */
+    if (T.moved < 22 && performance.now() - T.t0 < 500) { const [ex, ey] = plk78() ? [VW() / 2, VH() / 2] : loc(e); tap(ex, ey); } };   /* 歩きながらでもタップできるように：少し指がずれてもタップ扱い */
   wrap.addEventListener("pointerup", up); wrap.addEventListener("pointercancel", up);
   /* 夜のカメラ：ダンジョンの奥から少し斜め上に見下ろす。勇者は追わない。ずらす・寄るは自分で */
   function layerAtZ30(z) { let best = 0, bd = 1e9; rooms.forEach((R, i) => { const G = g30(S, i), z0 = R.Z, z1 = R.classic ? R.Z + (FPK26.RZ0 || 0) : R.Z - (G.H - 0.5) * L30.CS, d = z > z0 ? z - z0 : z < z1 ? z1 - z : 0; if (d < bd) { bd = d; best = i; } }); return best; }
@@ -15077,9 +15132,12 @@ function fpOpen30(){
   const FPQ = window.__FPQ29 = window.__FPQ29 || { q: 1, t: 0 };
   function loop(now){ if (now - (loop.t30 || 0) > 700) (loop.t30 = now, rooms).forEach(Rm => { if (!Rm.classic && Rm.mb && Rm.ck !== Rm.G30.c) rebuild(Rm); });   /* 部屋の画面で広げたら、層の絵も作り直す */ if (!alive) return; requestAnimationFrame(loop);
     let dt = Math.max(0.001, Math.min(0.1, (now - lastT) / 1000)); lastT = now; ft.push(dt); if (ft.length > 20) ft.shift(); fpsEl.textContent = Math.round(ft.length / ft.reduce((x, y) => x + y, 0)) + "fps"; LOD30(ft.length / ft.reduce((x, y) => x + y, 0), now); if (now < FXS.hs) dt *= 0.04; else if (now < FXS.slo) dt *= 0.3; else if ((FXS.ff30 = FF30(now))) dt *= 1.8; else FXS.ff30 = false;   /* 早送り中は勇者の走る上限を 7.5→5（×1.8 で 9m/s。速すぎて飛んで見えた） */   /* 早送り（本人 11/28 おまかせ：勇者が歩くだけの時間が長い）：夜、どこでも戦っていない間だけ1.8倍（2.5倍だと走りが速すぎて飛んで見えた）。戦いが始まったら1倍に戻る */   /* ヒットストップとスロー */
+    try { if (window.__plk78) window.__plk78(); } catch (e) {}
     const busy = !!document.querySelector("#peek24[style*='flex'], .modal") ; if (busy) return;
     // 歩く（壁で止まったら、横すべり）
     /* 重い端末でも同じ速さで歩けるように、1コマで進む量は細かく分けて当たりを見る（前は10fps以下だとほとんど進まなかった） */
+    try { if (window.__key78) window.__key78(dt); } catch (e) {}
+    try { if (window.__frame81) window.__frame81(dt, now); } catch (e) { window.__vilErr = String(e); }   /* 侵略の村（vill81）の1コマ */
     if (P.turn30 != null) { const dy = Math.atan2(Math.sin(P.turn30 - P.yaw), Math.cos(P.turn30 - P.yaw)); P.yaw += dy * Math.min(1, dt * 6); if (Math.abs(dy) < 0.02) P.turn30 = null; }
     if (P.auto && P.auto.pt) { const Rc = rooms[curRoom], G = Rc.G30, mid = (G.W - 1) / 2, [gx, gz] = P.auto.pt, dd = Math.hypot(gx - P.x, gz - P.z);
       if (dd < 0.7 || (P.auto.lz != null && Math.hypot(P.z - P.auto.lz, P.x - P.auto.lx) < 0.03 && (P.auto.st = (P.auto.st || 0) + dt) > 0.8)) { P.auto = null; mv.x = mv.y = 0; FLAG30 = null; const free = a => { let d = 0; while (d < 14 && where(P.x + Math.sin(a) * (d + 0.5), P.z - Math.cos(a) * (d + 0.5))) d += 0.5; return d; }; if (free(P.yaw) < 3) { let bA = P.yaw, bS = -1; for (let k = 0; k < 24; k++) { const a = P.yaw + (k - 12) * Math.PI / 12, sc = free(a) - Math.abs(k - 12) * 0.15; if (sc > bS) { bS = sc; bA = a; } } P.turn30 = bA; } }   /* 着いた先で壁を向いていたら、ひらけた方を向く */
@@ -15105,7 +15163,7 @@ function fpOpen30(){
       if (!ok) { if (where(P.x + dx, P.z)) P.x += dx; else if (where(P.x, P.z + dz)) P.z += dz; } } }
     if (mv.x || mv.y) { const W1 = where(P.x, P.z); if (W1 && W1.tight) { const cx = W1.cx || 0; P.x = cx + (P.x - cx) * Math.max(0, 1 - dt * 2.5); } }   /* 坑道・通路では真ん中へ寄せる（ふちで引っかかって進めなかった） */
     if (window.__ovh30 && window.__ovh30.free && window.__ovh30.t) { const O = window.__ovh30, li = O.li ?? curRoom, R = rooms[li]; if (R) O.t[1] += (R.Y - O.t[1]) * Math.min(1, dt * 6); P.x = O.t[0]; P.z = O.t[2]; if (!where(P.x, P.z) && R) curRoom = li; }   /* 夜：見ている所に合わせて、その層を読みこむ */
-    const W0 = where(P.x, P.z) || { k: "r", i: curRoom, y: rooms[curRoom].Y, tight: false }; P.y += (W0.y - P.y) * Math.min(1, dt * 10); P.eye += ((W0.tight ? 1.75 : 2.35) - P.eye) * Math.min(1, dt * 4);
+    const W0 = where(P.x, P.z) || { k: "r", i: curRoom, y: rooms[curRoom].Y, tight: false }; P.y += (W0.y - P.y) * Math.min(1, dt * 10); P.eye += ((W0.tight ? 1.75 : 2.35) - P.eye) * Math.min(1, dt * 4); try { if (window.__cam81) window.__cam81(P, dt); } catch (e) {}
     if (W0.k === "r") curRoom = W0.i; const R0 = rooms[curRoom]; whereB.textContent = W0.k === "c" || W0.tight ? "通路" : R0.name; whereS.textContent = `B${R0.f + 1}${R0.sub ? "・" + R0.sub : ""}`;
     for (let i = Math.max(0, curRoom - 1); i <= Math.min(n - 1, curRoom + 1); i++) { loadRoom(rooms[i]); stepActs(rooms[i], dt); }
     /* LAYER_ON46（P2 12/1）：昼に立ち止まっている間（1.5秒動かない）に、まだ作っていない層の形を1つずつ先に作っておく。
@@ -15122,7 +15180,7 @@ function fpOpen30(){
     gl.viewport(0, 0, W, H); gl.clearColor(...(window.__ovh30 ? [0.2, 0.16, 0.135] : [0.17, 0.135, 0.13]), 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     P.walk = (P.walk || 0) + ((mv.x || mv.y) ? Math.hypot(mv.x, mv.y) * dt * 8 : 0); const bob = (mv.x || mv.y) ? Math.sin(P.walk * 1.9) * 0.07 : 0; EYE = [P.x, P.y + P.eye + bob + SHK * Math.sin(now / 1000 * 47), P.z]; SHK *= Math.pow(0.02, dt); const dir = [Math.sin(P.yaw) * Math.cos(P.pit), Math.sin(P.pit), -Math.cos(P.yaw) * Math.cos(P.pit)];
     const OVH = window.__ovh30; let TGT = [EYE[0] + dir[0], EYE[1] + dir[1], EYE[2] + dir[2]]; TGT0 = TGT; if (OVH) { const by = OVH.yaw != null ? OVH.yaw : P.yaw, back0 = OVH.back || 7.5, up0 = OVH.up || 11; let tq = (NW30 && NW30.tgt) || [P.x, P.y, P.z]; if (OVH.free && OVH.t) tq = OVH.t; const ZM = OVH.free ? (OVH.z || 1) : 1, CLS = OVH.free && rooms[OVH.li ?? curRoom] && rooms[OVH.li ?? curRoom].classic;   /* 主の間は上から見下ろし気味に（手前の子が大きく映って見えなかった） */ if (OVH.fix && typeof N !== "undefined" && N) { const hh = N.heroes.find(h => h.st === "in" || h.st === "hold30"), li = hh ? hh.pos : (OVH._li || 0); OVH._li = li; const R0 = rooms[li]; if (R0) { const G0 = g30(S, li); tq = [0, R0.Y, R0.Z - (G0.H - 1) / 2 * L30.CS]; } }   /* 動画用：層ぜんたいを真上から、動かさずに見る */ TGT = [tq[0], tq[1] + 0.8, tq[2]]; const by2 = camYaw30(by, tq, now, OVH); { const by = by2; const st30 = OVH.free && !CLS ? 1 : 0, back = back0 * ZM * (CLS ? 0.55 : st30 ? 0.78 : 1), up = up0 * ZM * (CLS ? 1.45 : st30 ? 1.18 : 1);   /* 夜は少し真上寄りから（手前の岩が画面にかぶっていた） */ EYE = [tq[0] - Math.sin(by) * back, tq[1] + up, tq[2] + Math.cos(by) * back]; } if (ROOMS_ON36 && OVH.free) EYE = camAvoid36(EYE, TGT, dt, OVH); }   /* 俯瞰：天井と壁の上を切って、上から見下ろす */
-    FXS.zm *= Math.pow(0.15, dt); VP = mm(persp(1.15 - 0.28 * FXS.zm, W / H, 0.07, 160), look(EYE, TGT));
+    if (HS_ON79) { FXS.zmT = (FXS.zmT || 0) * Math.pow(0.15, dt); FXS.zm += (Math.max(FXS.zmT, FXS.zm * Math.pow(0.15, dt)) - FXS.zm) * Math.min(1, dt * 9); } else FXS.zm *= Math.pow(0.15, dt); VP = mm(persp(1.15 - 0.28 * FXS.zm, W / H, 0.07, 160), look(EYE, TGT));
     gl.enable(gl.DEPTH_TEST); gl.useProgram(PM.p); gl.uniformMatrix4fv(PM.U("VP"), false, new Float32Array(VP)); gl.uniform3fv(PM.U("EYE"), EYE); gl.uniform1f(PM.U("DOV"), OVH && OVH.fix ? Math.max(0, (OVH.up || 11) - 8) : 0); gl.uniform1f(PM.U("CUT"), OVH ? (TGT[1] - 0.8) + (OVH.cut || 2.6) : 1e9);
     /* 出入口のたいまつは、地図が読めたら本当の壁の位置へ（宙に浮いていた） */ TORCH.forEach(t => { if (t[3] == null || t[5]) return; const R = rooms[t[3]]; if (!R.G) return; t[5] = 1; const sg = t[4], z0 = sg < 0 ? -2.8 : 7.3; for (let k = 0; k < 60; k++) { const zl = z0 + sg * k * 0.25, j = gAt(R.G, t[0], zl); if (j < 0 || R.G.fl[j] === 255 || R.G.cl[j] / 20 < 2.6) { t[2] = R.Z + zl - sg * 0.55; return; } } });
     const LT6 = TORCH.map(t => [t, (t[0] - EYE[0]) ** 2 + (t[1] - EYE[1]) ** 2 + (t[2] - EYE[2]) ** 2]).sort((a, b) => a[1] - b[1]).slice(0, 6); while (LT6.length < 6) LT6.push([[0, -999, 0], 1e9]);
@@ -15232,7 +15290,7 @@ function fpOpen30(){
       const R = rooms[curRoom], CL39 = wrap.classList.contains("cl39");   /* CLEAN39：夜の文字すくなめ */
       if (CL39 && !TAP39.done && now - TAP39.t < 2000) { TAP39.done = 1; let bt = null, bd = 44; (R.acts || []).forEach(a => { if (!a.m || a.hide || (a.al30 ?? 1) <= 0) return; const s = toScr(a.x, R.Y + (a.y || 0) + (a.H || 2) * 0.6, R.Z + a.z); if (!s) return; const d = Math.hypot(s[0] - TAP39.x, s[1] - TAP39.y); if (d < bd) { bd = d; bt = a; } }); if (bt) bt.tap39 = now; }   /* タップした所にいちばん近い子（44px以内）の名札を2秒出す */
       ((R.props || {}).signs || []).forEach(q => { if (CL39) return; const d = Math.hypot(q.x - P.x, R.Z + q.z - P.z); if (d > 22 || d < 2.5) return; const s = toScr(q.x, R.Y + 3.4, R.Z + q.z); if (!s || s[1] < 40) return; g.save(); g.globalAlpha = Math.min(1, (22 - d) / 6); g.font = "bold 14px system-ui,sans-serif"; g.lineWidth = 3; g.strokeStyle = "rgba(20,12,6,.8)"; g.strokeText(q.t, s[0], s[1]); g.fillStyle = "#f3e2c0"; g.fillText(q.t, s[0], s[1]); g.restore(); });
-      [[0, R.ZE + 1.2, curRoom < n - 1 ? "▼ 降り口（次の層へ）" : ""], [0, R.ZS - 0.6, curRoom > 0 ? "▲ 上の層へ" : ""]].forEach(([ex, ez, t]) => { if (!t) return; const pz = P.z - R.Z; if (t[0] === "▼" ? pz < ez + 1 : pz > ez - 1) return;   /* 通り過ぎた札は出さない（通路でふり返ると2枚重なった） */ const s = toScr(ex, R.Y + 1.4, R.Z + ez); if (s && s[0] > 0 && s[0] < VW() && s[1] > 40 && s[1] < VH()) { g.fillStyle = "rgba(255,200,110,.85)"; g.font = "bold 13px system-ui,sans-serif"; if (!CL39) { g.fillText(t, s[0], s[1]); LBL.push([s[0] - 50, s[1] - 14, 100, 18]); } DOORS.push({ x: s[0], y: s[1] - 5, dir: t[0] === "▼" ? 1 : -1 }); } });   /* 出口の場所 */
+      (R.vil81 ? [] : [[0, R.ZE + 1.2, curRoom < n - 1 ? "▼ 降り口（次の層へ）" : ""], [0, R.ZS - 0.6, curRoom > 0 ? "▲ 上の層へ" : ""]]).forEach(([ex, ez, t]) => { if (!t) return; const pz = P.z - R.Z; if (t[0] === "▼" ? pz < ez + 1 : pz > ez - 1) return;   /* 通り過ぎた札は出さない（通路でふり返ると2枚重なった） */ const s = toScr(ex, R.Y + 1.4, R.Z + ez); if (s && s[0] > 0 && s[0] < VW() && s[1] > 40 && s[1] < VH()) { g.fillStyle = "rgba(255,200,110,.85)"; g.font = "bold 13px system-ui,sans-serif"; if (!CL39) { g.fillText(t, s[0], s[1]); LBL.push([s[0] - 50, s[1] - 14, 100, 18]); } DOORS.push({ x: s[0], y: s[1] - 5, dir: t[0] === "▼" ? 1 : -1 }); } });   /* 出口の場所 */
       /* 仕事の手ごたえ：つるはしが当たると石のかけらと光、打ちこむと火花、寝ている子は Zz */
       (R.acts || []).forEach(a => { const wx = a.x, wz = R.Z + a.z, d = Math.hypot(wx - P.x, wz - P.z); if (d > 18 || !los(wx, wz)) return; const u = Math.max(0.7, Math.min(2.2, 7 / Math.max(2, d))), T = now / 1000 + a.ph;
         if (a.mode === "sleep" && !a.walking) { const s = toScr(wx, R.Y + (a.y || 0) + (a.H || 1.8) * 0.72, wz); if (!s) return; g.save(); g.fillStyle = "#d8e4ff"; for (let j = 0; j < 3; j++) { const q = (T * 0.35 + j / 3) % 1; g.globalAlpha = Math.sin(q * Math.PI) * 0.85; g.font = `bold ${Math.round((9 + 7 * q) * u)}px system-ui`; g.fillText(j % 2 ? "z" : "Z", s[0] + (6 + q * 16) * u, s[1] - q * 26 * u); } g.restore(); return; }
@@ -15297,7 +15355,7 @@ function fpOpen30(){
       g.save(); g.translate(cx, cz); g.rotate(P.yaw); g.fillStyle = "#ffd36a"; g.beginPath(); g.moveTo(0, -13); g.lineTo(9, 9); g.lineTo(0, 4); g.lineTo(-9, 9); g.closePath(); g.fill(); g.restore(); }
   }
   // ===== 夜：勇者が層を進むのを、この画面で見る =====
-  const POPS30 = [], CHIPS30 = [], FX30 = [], PEND30 = [], FXS = { hs: 0, slo: 0, fl: 0, flc: '255,255,255', zm: 0 }; let NW30 = null;
+  const POPS30 = [], CHIPS30 = [], FX30 = [], PEND30 = [], FXS = window.__FXS30 = { hs: 0, slo: 0, fl: 0, flc: '255,255,255', zm: 0 }; let NW30 = null;
   try { window.__fxdbg = () => FX30.map(f => f.k + (f.tk ? ':' + f.tk : '') + (f.zk ? ':' + f.zk : '') + (f.wk ? ':' + f.wk : '')); } catch (e) {}   /* 検査用の窓（見るだけ） */
   /* ごちゃつき対策（本人 11/28：A＋B＋C＋D）
      B：同じ相手への小さな傷の数字は、1つにまとめて足していく（数字が何個も積み上がって読めなかった）。返り値 true＝まとめた
@@ -15321,12 +15379,16 @@ function fpOpen30(){
   /* ===== 戦いの演出：踏みこみ・斬撃の弧・飛び道具・火花・衝撃の輪・ふっとび・白く光る・ヒットストップ・倒したときのスロー ===== */
   const MAGIC30 = /mage|shaman|lich|ifrit|imp|eye|mindlord|wraith|ghost|vampire|count|maou|fungus|myconid|spore/;
   const kindOf = (key, a) => { if (!key) return "melee"; if (key[0] === "h") { const h = N.heroes.find(q => "h" + q.id === key) || {}; return h.job === "hunter" ? "bow" : h.job === "mage" ? "magic" : h.job === "priest" ? "holy" : "melee"; } const M = N.mons.find(q => q.ref && "m" + q.ref.id === key) || {}; return M.role === "bow" || M.job === "snipe" || (M.s11 && M.s11.shot > 0) ? "bow" : MAGIC30.test((a && a.sp) || M.sp || "") ? "magic" : "melee"; };
-  const wpos = o => o ? [o[0].x, o[1].Y + 1.0, o[1].Z + o[0].z] : null;
+  /* 監査11（夜の戦い）：火花・弾・数字の高さが「床から1m」決め打ちで、主の間の段の上（1.6〜3.2m上）・飛ぶ子・大きい竜では、足もとや床の中に出ていた。
+     体の絵と同じ足もとの高さ＋浮き＋1m に出す（足もとの輪は −0.95 で床に来る。大きい子の火花がすねになるのは残る）。?fy79=0 で前のまま */
+  const hy79 = (R, a) => { if (!FY_ON79 || !a) return 0; try { return footY36(R, a) + (a.y || 0) + (DHOV25[a.sp] ? fly54(a, performance.now()) - 0.8 : 0); } catch (e) { return 0; } };   /* 弾・回復の光・数字も、段の上や飛ぶ子の高さに合わせる */
+  const wpos = o => { if (!o) return null; const a = o[0], R = o[1]; if (!FY_ON79) return [a.x, R.Y + 1.0, R.Z + a.z];
+    let y = 1.0; try { y = footY36(R, a) + (a.y || 0) + (DHOV25[a.sp] ? fly54(a, performance.now()) : 0) + 1.0; } catch (e) { y = 1.0; } return [a.x, R.Y + y, R.Z + a.z]; };
   const meetAt = (a, now) => { const m = a.meet; if (!m || now > m.u || !m.o || m.o.al30 === 0) return null; const p2 = m.o, dx = a.x - p2.x, dz = a.z - p2.z, L = Math.hypot(dx, dz) || 1; return [(a.x + p2.x) / 2 + dx / L * 0.7, (a.z + p2.z) / 2 + dz / L * 0.7]; };
   const wkOf = key => { if (!key) return ["fist", 1]; if (key[0] === "h") { const h = N.heroes.find(q => "h" + q.id === key) || {}; return [{ warrior: "sword", knight: "sword", thief: "dagger", hunter: "bow", mage: "magic", priest: "magic" }[h.job] || "sword", Math.min(3, 1 + Math.floor(((h.lv || 1) - 1) / 4))]; } const m = S.mons.find(q => "m" + q.id === key); if (!m || typeof wp30 !== "function") return ["fist", 1]; return [wp30(m).k, wpTier30(m)]; };
-  function hitFx(e, A2, B, now){ const [wk, wt] = wkOf(e.a); const kind = wk === "bow" ? "bow" : wk === "magic" ? (e.a && e.a[0] === "h" && (N.heroes.find(q => "h" + q.id === e.a) || {}).job === "priest" ? "holy" : "magic") : "melee", src = wpos(A2), dst = wpos(B); NW30.avg = (NW30.avg || e.d || 10) * 0.9 + (e.d || 0) * 0.1; const crit = !e.kill && e.d > NW30.avg * 1.6;
+  function hitFx(e, A2, B, now){ const [wk, wt] = wkOf(e.a); const kind = wk === "bow" ? "bow" : wk === "magic" ? (e.a && e.a[0] === "h" && (N.heroes.find(q => "h" + q.id === e.a) || {}).job === "priest" ? "holy" : "magic") : "melee", src = wpos(A2), dst = wpos(B); NW30.avg = (HS_ON79 && e.dot) ? (NW30.avg || 10) : (NW30.avg || e.d || 10) * 0.9 + (e.d || 0) * 0.1; const crit = !e.kill && e.d > NW30.avg * 1.6;
     const near = dst && Math.hypot(dst[0] - P.x, dst[2] - P.z) < 18; if (src && dst && B) { const of = NW30.fight; NW30.fight = { t: now, a: src, b: dst, i: B[1].i, cam: of && of.i === B[1].i && Math.hypot(of.b[0] - dst[0], of.b[2] - dst[2]) < 6 ? of.cam : null, c0: of && of.i === B[1].i && Math.hypot(of.b[0] - dst[0], of.b[2] - dst[2]) < 6 ? of.c0 : 0 }; }
-    const rq = RTFX_ON74 && !!e.rtq;   /* RTFX_ON74（12/3 監査）：リアルタイムの一撃にも、昔の1手ずつの戦い用の演出（打つ子が1m跳びこむ・向きを変える・2Dの武器の絵・弾をもう1本）が重なって走り、弾が2本・武器が二重・体が跳ねていた。rt の一撃では、当たった所の火花・斬り跡・数字だけにする */
+    const rq = RTFX_ON74 && (!!e.rtq || !!e.dot);   /* RTFX_ON74（12/3 監査）：リアルタイムの一撃にも、昔の1手ずつの戦い用の演出（打つ子が1m跳びこむ・向きを変える・2Dの武器の絵・弾をもう1本）が重なって走り、弾が2本・武器が二重・体が跳ねていた。rt の一撃では、当たった所の火花・斬り跡・数字だけにする */
     if (!rq && A2 && B && kind === "melee" && A2[1] === B[1]) { const u = now + 1800; A2[0].meet = { o: B[0], u }; B[0].meet = { o: A2[0], u }; }   /* 近くで打ち合うよう、おたがいに寄る（1マス=3.4mはなれて叩いていた） */
     if (!rq && A2 && kind === "melee") FX30.push({ k: "wpn", who: A2[0], Rm: A2[1], t0: now, life: 330, wk, wt, tgt: dst });
     if (A2 && !rq) { const a = A2[0]; a.mode = "slash"; a.atkT = now; setTimeout(() => { if (a.mode === "slash") a.mode = "idle"; }, 600); if (dst) { const dx = dst[0] - src[0], dz = dst[2] - src[2], L = Math.hypot(dx, dz) || 1; a.r = Math.atan2(dx, dz); a.lg = { t0: now, dx: dx / L, dz: dz / L, k: kind === "melee" ? Math.min(1.1, L * 0.6) : -0.25 }; } }
@@ -15352,7 +15414,7 @@ function fpOpen30(){
         const nowP = performance.now(), stack = POPS30.filter(q => nowP - q.t < 700 && Math.hypot(q.x - dst[0], q.z - dst[2]) < 1.5).length;   /* 同じ相手の数字は重ねず、上へ積む */
         if (!e.kill && !crit && popNum30(dst[0], dst[1] + 1.1, dst[2], e.d, e.b[0] === "h" ? "#ffd27a" : "#ff6a5a")) {} else
         POPS30.push({ x: dst[0] + ((stack % 2) - 0.5) * 0.5, y: dst[1] + 1.1 + stack * 0.45 + (e.kill ? 0.6 : 0), z: dst[2], txt: e.kill ? (e.b[0] === "h" ? "撃破！" : "やられた…") : (crit ? e.d + "!!" : String(e.d)), col: e.b[0] === "h" ? (crit ? "#fff07a" : "#ffd27a") : "#ff6a5a", big: e.kill ? 2 : crit ? 1 : 0, t: performance.now() });
-        if (near) { SHK = Math.max(SHK, e.kill ? 0.3 : crit ? 0.18 : 0.08); if (e.kill || crit) { FXS.hs = performance.now() + (e.kill ? 150 : 80); if (e.kill) FXS.fl = performance.now(); FXS.flc = e.kill ? "255,250,230" : "255,240,200"; FXS.zm = Math.max(FXS.zm, e.kill ? 1 : 0.5); } if (e.kill) FXS.slo = performance.now() + 650; try { if (e.kill) { noise16(0, 0.25, 0.12, 300); tone16(120, 0, 0.25, "sawtooth", 0.06); } else { noise16(0, 0.06, 0.06, crit ? 1600 : 2600); } } catch (er) {} } } }); }
+        if (near) { SHK = Math.max(SHK, e.kill ? 0.3 : crit ? 0.18 : 0.08); const cz79 = !HS_ON79 || e.kill || performance.now() > (FXS.cr79 || 0); if ((e.kill || crit) && cz79) { if (HS_ON79) FXS.cr79 = performance.now() + 1500; FXS.hs = performance.now() + (e.kill ? 150 : 80); if (e.kill) FXS.fl = performance.now(); FXS.flc = e.kill ? "255,250,230" : "255,240,200"; if (HS_ON79) FXS.zmT = Math.max(FXS.zmT || 0, e.kill ? 1 : 0.5); else FXS.zm = Math.max(FXS.zm, e.kill ? 1 : 0.5); } if (e.kill) FXS.slo = performance.now() + 650; try { if (e.kill) { noise16(0, 0.25, 0.12, 300); tone16(120, 0, 0.25, "sawtooth", 0.06); } else { noise16(0, 0.06, 0.06, crit ? 1600 : 2600); } } catch (er) {} } } }); }
   function drawFx(g, now){ for (let j = PEND30.length - 1; j >= 0; j--) if (now >= PEND30[j].t) { const f = PEND30[j].f; PEND30.splice(j, 1); f(); }
     const FOC = VH() * 0.78; g.save(); g.globalCompositeOperation = "lighter"; g.lineCap = "round";
     for (let j = FX30.length - 1; j >= 0; j--) { const q = FX30[j], t = (now - q.t0) / (q.life || q.dur); if (t >= 1) { FX30.splice(j, 1); continue; } if (t < 0) continue;
@@ -15426,7 +15488,7 @@ function fpOpen30(){
         Ms.forEach(ma => { const M = ma.M30; if (!M) return; if (M.rest30 && N.t - M.rest30 <= 1 && M.vsH30 == null && M.icp30 == null && M.flk30 == null) { away(ma, near(ma, H), 1.6); ma.tg = null; cue(ma, "rest" + M.rest30, "💦 下がる", "#ffd0c0"); } if (M.swc30 && N.t - M.swc30 <= 1) cue(ma, "sw" + M.swc30, "🔥 代われ！", "#ffb070"); });
         /* 回復：体力が増えたら緑の数字と、近くの回復役から光の線 */
         H.concat(Ms).forEach(a => { const o = a.h || a.M30; if (!o) return; const hp = o.hp; if (a.hp30 != null && hp > a.hp30 + 0.5) { const d = Math.round(hp - a.hp30); POPS30.push({ x: a.x, y: Rm.Y + 2.4, z: Rm.Z + a.z, txt: "+" + d, col: "#7dff9a", big: 0, t: now });
-            const healer = (a.h ? H.filter(b => b.h && b.h.sk && b.h.sk.heal && b !== a) : Ms.filter(b => b.M30 && b.M30.fx && b.M30.fx.heal && b !== a))[0]; if (healer) FX30.push({ k: "proj", a: [healer.x, Rm.Y + 1.6, Rm.Z + healer.z], b: [a.x, Rm.Y + 1.2, Rm.Z + a.z], t0: now, dur: 260, kind: "heal" }); }
+            const healer = (a.h ? H.filter(b => b.h && b.h.sk && b.h.sk.heal && b !== a) : Ms.filter(b => b.M30 && b.M30.fx && b.M30.fx.heal && b !== a))[0]; if (healer) FX30.push({ k: "proj", a: [healer.x, Rm.Y + hy79(Rm, healer) + 1.6, Rm.Z + healer.z], b: [a.x, Rm.Y + hy79(Rm, a) + 1.2, Rm.Z + a.z], t0: now, dur: 260, kind: "heal" }); }
           a.hp30 = hp; });
         H.forEach(ha => { const h = ha.h; if (!h || h.flkM30 == null || !MA[h.flkM30]) return; const ma = MA[h.flkM30], op = ma.tg; let nx = 1, nz = 0; if (op) { const ax = op.x - ma.x, az = op.z - ma.z, L = Math.hypot(ax, az) || 1; nx = -az / L; nz = ax / L; if ((ha.x - ma.x) * nx + (ha.z - ma.z) * nz < 0) { nx = -nx; nz = -nz; } }
           if (h.icpH30 != null && MA[h.icpH30]) { const fa = MA[h.icpH30]; ha.face = fa; fa.tg = ha; if (!eng.includes(fa)) eng.push(fa); put(fa, ha.x + (ma.x - ha.x) * 0.5, ha.z + (ma.z - ha.z) * 0.5); cue(fa, "I" + h.id, "🛡 通さない！", "#ff9a8a"); return; }
@@ -15487,6 +15549,7 @@ function fpOpen30(){
     if (rel > 2.35 && !cov) { mul = 1.6; tag = "背後！"; } else if (rel > 1.3) { mul = 1.3; tag = cov ? "背中を守った" : "横から！"; }
     if (!tag && T.hero && T.h && T.h.job === "knight" && ut.ph !== "wind" && !ua.b.magic) { mul *= 0.6; POPS30.push({ x: T.x, y: Rm.Y + 2.2, z: Rm.Z + T.z, txt: "🛡 受け止めた", col: "#d8e8ff", big: 0, t: now }); }   /* 騎士は正面の攻撃を盾で受ける */
     if (Rm.lord36 && (ua.b.ranged || ua.b.magic) && floorY(Rm, A.x, A.z) > floorY(Rm, T.x, T.z) + 0.8) mul *= 1.2;
+    if (A.hero && A.h && A.h.hunt74 && T.m && T.m.id === A.h.hunt74) mul *= (typeof window !== "undefined" && window.__hd74) || 2;   /* 討伐の勇者（hunt74）は、狙った魔物にだけ一撃が2倍効く（討伐用の武器）。体力・攻撃をそろえるだけでは、魔物有利の決まりで届かなかった */
     if (SR_ON74 && !T.lord) { let n = 0; (Rm.acts || []).forEach(o => { if (o === T || !o.rt || o.rt.side === ut.side || (o.al30 ?? 1) <= 0) return; const M = o.hero ? o.h : o.M30; if (!M || M.down || M.st === "dead") return; if (Math.hypot(o.x - T.x, o.z - T.z) < 2.2) n++; }); if (n >= 2) { mul *= 1 + 0.2 * Math.min(3, n - 1); cv39("sr74"); } }   /* SR_ON74（12/3「1体最強」の直し候補a）：まわり2.2m以内に相手が2人以上いると、受ける傷が1人ごとに+20%（最大+60%）。勇者も魔物も同じ */
     if (FT_ON74 && !A.hero && !A.lord) { const st = Math.max(0.5, (ua.b.stam || 1)), dec = 0.06 * st; A.f74 = Math.max(0, (A.f74 || 0) - (A.f74t ? (now - A.f74t) / 1000 * dec : 0)); A.f74t = now; mul *= 1 - 0.4 * Math.min(1, A.f74); A.f74 = Math.min(1.2, A.f74 + 0.05 / st); }   /* FT_ON74（12/3「1体最強」の直し候補b）：魔物は打つたびに疲れ（持の高い子ほど疲れにくい）、疲れるほど傷が落ちる（最大−40%）。打たない間に戻る */   /* ROOMS_ON36（企画 11/29）：主の間だけ、高い段から低い所を撃つ（弓・魔法・ブレス）と ＋20% */
     if (COVER_ON39 && ua.amb39h && now < ua.amb39h) { ua.amb39h = 0; mul *= 1.25; cv39("ambHit"); FX30.push({ k: "boom", x: T.x, y: Rm.Y + 1.2, z: Rm.Z + T.z, t0: now, life: 260, r: 0.8, col: "255,215,140" }); try { tone16 && tone16(220, 0, 0.12, "square", 0.05); } catch (e) {} }   /* 待ち伏せから出た最初の一撃。夜の文字は減らす方針（本人 11/30）なので、文字は出さず小さな光と音だけ */
@@ -15520,7 +15583,7 @@ function fpOpen30(){
     web: { r: 1.25, s: 7, stk: 2, col: "235,235,225", txt: "🕸 巣に足をとられた！" }, bone: { r: 1.3, s: 4.5, stk: 2, col: "190,140,255", txt: "💀 骨の手につかまれた！" },
     spore: { r: 1.9, s: 5, dps: 0.07, slow: 0.8, col: "150,200,90", txt: "🍄 げほっ…" } };
   /* C：強い技の瞬間だけ、0.3秒ゆっくり＋少し寄る（見せ場）。いま見ている層のときだけ。続けて起きないよう1.5秒あける */
-  const wzShow30 = (Rm, ms) => { try { const now = performance.now(); if (Rm.i !== curRoom || now < (FXS.ws30 || 0)) return; FXS.ws30 = now + 1500; FXS.slo = Math.max(FXS.slo, now + (ms || 300)); FXS.zm = Math.max(FXS.zm, 0.6); } catch (e) {} };
+  const wzShow30 = (Rm, ms) => { try { const now = performance.now(); if (Rm.i !== curRoom || now < (FXS.ws30 || 0)) return; FXS.ws30 = now + 1500; FXS.slo = Math.max(FXS.slo, now + (ms || 300)); if (HS_ON79) FXS.zmT = Math.max(FXS.zmT || 0, 0.6); else FXS.zm = Math.max(FXS.zm, 0.6); } catch (e) {} };
   const WZ30 = {
     of: a => (!a || a.hero || a.lord || !a.sp) ? null : WZSP30[a.sp] || null,
     /* 床に置く。同じ所に重ねすぎない（近い同じ種類は時間だけのばす） */
@@ -15532,7 +15595,7 @@ function fpOpen30(){
       Hs.forEach(ha => { const u = ha.rt, h = u && u.o; if (!h) return; let sl = 1; L.forEach(q => { if (q.side === 0 || Math.hypot(ha.x - q.x, ha.z - q.z) > q.r) return; const Z = WZZ30[q.k];
           if (Z.slow) sl = Math.min(sl, Z.slow);
           if (Z.stk && !q.hit.has(ha)) { q.hit.add(ha); h.stuck = Math.max(h.stuck || 0, Z.stk); u.netT = now; POPS30.push({ x: ha.x, y: Rm.Y + 2.8, z: Rm.Z + ha.z, txt: Z.txt, col: "#e8e0ff", big: 0, t: now }); }
-          if (Z.dps) { q.acc = q.acc || new Map(); const v = (q.acc.get(ha) || 0) + dt; if (v >= 1) { q.acc.set(ha, v - 1); const M = q.M, d = Math.max(2, Math.round(((M && M.atk) || 10) * Z.dps * 3)); if (h.st === "in" || h.st === "hold30") { try { hurtHero5(S, N, h, d, M && !M.down ? M : null); } catch (e) {} popNum30(ha.x, Rm.Y + 2.4, Rm.Z + ha.z, d, q.k === "fire" ? "#ffa060" : "#b8e070"); if (!q.said || now - q.said > 3000) { q.said = now; POPS30.push({ x: ha.x, y: Rm.Y + 3.1, z: Rm.Z + ha.z, txt: Z.txt, col: "#ffe0c0", big: 0, t: now }); } } } else q.acc.set(ha, v); }
+          if (Z.dps) { q.acc = q.acc || new Map(); const v = (q.acc.get(ha) || 0) + dt; if (v >= 1) { q.acc.set(ha, v - 1); const M = q.M, d = Math.max(2, Math.round(((M && M.atk) || 10) * Z.dps * 3)); if (h.st === "in" || h.st === "hold30") { try { hurtHero5(S, N, h, d, M && !M.down ? M : null); } catch (e) {} popNum30(ha.x, Rm.Y + hy79(Rm, ha) + 2.4, Rm.Z + ha.z, d, q.k === "fire" ? "#ffa060" : "#b8e070"); if (!q.said || now - q.said > 3000) { q.said = now; POPS30.push({ x: ha.x, y: Rm.Y + 3.1, z: Rm.Z + ha.z, txt: Z.txt, col: "#ffe0c0", big: 0, t: now }); } } } else q.acc.set(ha, v); }
           if (Z.slow && !q.hit.has("s" + h.id)) { q.hit.add("s" + h.id); POPS30.push({ x: ha.x, y: Rm.Y + 2.8, z: Rm.Z + ha.z, txt: Z.txt, col: "#cfe8ff", big: 0, t: now }); } });
         u.zs30 = sl; }); },
     /* 勇者のよける相手に、床のものを入れる。自分が中にいる・叩きたい相手が中にいるものは入れない（入らないと戦えない） */
@@ -15543,7 +15606,7 @@ function fpOpen30(){
       if (k === "bone" && T) FX30.push({ k: "wz", tk: "circle", who: T, Rm, t0: now, life: life + 500 }); },
     /* 当てる：見た目＋本来の当たり（rtHit）＋系統ごとの上乗せ */
     strike(Rm, a, T, now) { const k = WZ30.of(a), u = a.rt, M = u.o; const tu = T.rt, h = tu && tu.o, hp0 = h ? h.hp : 0;
-      const A = [a.x, Rm.Y + Math.max(1.0, (a.H || 1.6) * 0.6), Rm.Z + a.z], B = [T.x, Rm.Y + 1.1, Rm.Z + T.z];
+      const A = [a.x, Rm.Y + Math.max(1.0, (a.H || 1.6) * 0.6), Rm.Z + a.z], B = [T.x, Rm.Y + hy79(Rm, T) + 1.1, Rm.Z + T.z];
       const fx = (tk, o) => FX30.push(Object.assign({ k: "wz", tk, zk: k, who: a, tg: T, Rm, t0: now, life: 600 }, o || {}));
       if (k === "drain") { fx("drain", { life: 900 }); rtHit(Rm, a, T, now); const got = h ? Math.max(0, hp0 - h.hp) : 0, heal = Math.round(got * 0.4); if (heal > 0 && M) { M.hp = Math.min(M.max, M.hp + heal); POPS30.push({ x: a.x, y: Rm.Y + 2.6, z: Rm.Z + a.z, txt: "🩸+" + heal, col: "#ff8a9a", big: 0, t: now + 500 }); } return; }
       if (k === "bone") { fx("bones", { life: 1100 }); rtHit(Rm, a, T, now); if (h && h.st === "in") { h.stuck = Math.max(h.stuck || 0, 2); tu.netT = now; POPS30.push({ x: T.x, y: Rm.Y + 2.8, z: Rm.Z + T.z, txt: "💀 骨の手につかまれた！", col: "#e0d0ff", big: 0, t: now }); } WZ30.zone(Rm, "bone", T.x, T.z, M, now); return; }
@@ -15632,7 +15695,7 @@ const hm30 = (S, N, o, d, h) => { const p = N._rt30; N._rt30 = 1; try { hitMon5(
     /* 毎コマ：勇者の置いたものを魔物に、聖域を勇者に */
     tick(Rm, Hs, Ms, dt, now) { const L = Rm.zn30; if (!L || !L.length) return; L.forEach(q => { if (q.side !== 0) return;
         if (q.k === "trap") Ms.forEach(ma => { if (q.hit.has(ma) || Math.hypot(ma.x - q.x, ma.z - q.z) > q.r || ma.lord) return; q.hit.add(ma); ma.stag30 = now + 1500; q.until = Math.min(q.until, now + 600); const d = Math.max(2, Math.round(((q.M && q.M.atk) || 10) * 0.4)); try { hm30(S, N, ma.rt.o, d, q.M); } catch (e) {} POPS30.push({ x: ma.x, y: Rm.Y + 2.6, z: Rm.Z + ma.z, txt: "🪤 トラバサミ！ " + d, col: "#e0e0e0", big: 0, t: now }); });
-        if (q.k === "hfire") Ms.forEach(ma => { if (Math.hypot(ma.x - q.x, ma.z - q.z) > q.r || ma.lord) return; q.acc = q.acc || new Map(); const v = (q.acc.get(ma) || 0) + dt; if (v >= 1) { q.acc.set(ma, v - 1); const d = Math.max(2, Math.round(((q.M && q.M.atk) || 10) * 0.3)); try { hm30(S, N, ma.rt.o, d, q.M); } catch (e) {} popNum30(ma.x, Rm.Y + 2.4, Rm.Z + ma.z, d, "#ffa060"); } else q.acc.set(ma, v); });
+        if (q.k === "hfire") Ms.forEach(ma => { if (Math.hypot(ma.x - q.x, ma.z - q.z) > q.r || ma.lord) return; q.acc = q.acc || new Map(); const v = (q.acc.get(ma) || 0) + dt; if (v >= 1) { q.acc.set(ma, v - 1); const d = Math.max(2, Math.round(((q.M && q.M.atk) || 10) * 0.3)); try { hm30(S, N, ma.rt.o, d, q.M); } catch (e) {} popNum30(ma.x, Rm.Y + hy79(Rm, ma) + 2.4, Rm.Z + ma.z, d, "#ffa060"); } else q.acc.set(ma, v); });
         if (q.k === "sanct") { q.acc = q.acc || new Map(); Hs.forEach(ha => { if (Math.hypot(ha.x - q.x, ha.z - q.z) > q.r) return; const v = (q.acc.get(ha) || 0) + dt; if (v >= 1) { q.acc.set(ha, v - 1); const o = ha.rt.o, amt = Math.max(1, Math.round(((q.M && q.M.atk) || 10) * 0.2)); if (o.hp < o.max) { o.hp = Math.min(o.max, o.hp + amt); POPS30.push({ x: ha.x, y: Rm.Y + 2.4, z: Rm.Z + ha.z, txt: "+" + amt, col: "#7dff9a", big: 0, t: now }); } } else q.acc.set(ha, v); });
           Ms.forEach(ma => { if (ma.lord || (MON[ma.rt.o.sp] || {}).fam !== "undead" || Math.hypot(ma.x - q.x, ma.z - q.z) > q.r) return; const v = (q.acc.get(ma) || 0) + dt; if (v >= 1) { q.acc.set(ma, v - 1); const d = Math.max(2, Math.round(((q.M && q.M.atk) || 10) * 0.5)); try { hm30(S, N, ma.rt.o, d, q.M); } catch (e) {} POPS30.push({ x: ma.x, y: Rm.Y + 2.4, z: Rm.Z + ma.z, txt: "✨" + d, col: "#fff0a0", big: 0, t: now }); } else q.acc.set(ma, v); }); } }); },
     /* 魔物がよけるもの：トラバサミ・燃える床（アンデッドは聖域も）。自分や相手が中にいるものは入れない */
@@ -15725,10 +15788,10 @@ const hm30 = (S, N, o, d, h) => { const p = N._rt30; N._rt30 = 1; try { hitMon5(
       if (!NAV30.lineClear(nv, a.x, a.z, wx, wz, nd, up)) { let P = a.wp30; if (!P || P.bad || Math.hypot(P.gx - wx, P.gz - wz) > 0.5) { const p = NAV30.path(nv, a.x, a.z, wx, wz, r, up); if (p) a.wp30 = P = { p, k: 0, gx: wx, gz: wz }; else if (p === null) a.wp30 = P = null; }
         if (P) { while (P.k < P.p.length - 1 && Math.hypot(P.p[P.k][0] - a.x, P.p[P.k][1] - a.z) < 0.4) P.k++; tx = P.p[P.k][0]; tz = P.p[P.k][1]; } } else a.wp30 = null; }
     const dx = tx - a.x, dz = tz - a.z, L = Math.hypot(dx, dz); if (L < 1e-4) return 0; const sl = Math.min(st, L), ox = a.x, oz = a.z; step30(Rm, a, dx / L * sl, dz / L * sl); const mv = Math.hypot(a.x - ox, a.z - oz); if (a.wp30 && sl > 0.02 && mv < sl * 0.3) a.wp30.bad = 1; return ns < 0.6 ? 0 : mv; };
-  function rt30Step(dt, now) { if (!RTON30 || typeof N === "undefined" || !N || N.scout || N.done) return; rooms.forEach(Rm => (Rm.acts || []).forEach(a => { if (a.bst && (!a.rt30 || now - a.rt30 > 300)) a.bst = null; }));   /* 戦いから外れた子は、ふつうの歩き・待ちの形に戻す */ N.rtRooms30 = {}; let any = false; NAV30.frame(5000); PERF30.f = (PERF30.f || 0) + 1;
+  function rt30Step(dt, now) { if (!RTON30 || typeof N === "undefined" || !N || N.scout || N.done) return; rooms.forEach(Rm => (Rm.acts || []).forEach(a => { if (PZ_ON74 && !a.lord) { const dead = a.hero ? (a.h && a.h.st === "dead") : (a.m && a.M30 && a.M30.down && !a.M30._h30); if (dead) { if (!a.dn74) a.dn74 = now; a.bst = "down"; a.bk = Math.min(1, (now - a.dn74) / 450); return; } else if (a.dn74) a.dn74 = 0; } if (a.bst && (!a.rt30 || now - a.rt30 > 300)) a.bst = null; }));   /* 戦いから外れた子は、ふつうの歩き・待ちの形に戻す。PZ_ON74（12/3 監査）：倒された子は立ったまま薄れて消えていた。倒れる形（down）にしてから薄れる */ N.rtRooms30 = {}; let any = false; NAV30.frame(5000); PERF30.f = (PERF30.f || 0) + 1;
     /* 夜のはじめ（勇者が来た前ぶれのあいだ）に、層の地図を1コマに1つずつ作っておく（戦いが始まってから作ると、そのコマだけ20ms以上かかった） */ { const Rw = rooms.find(R => !R.classic && R.G30 && !(R.nav30 && R.nav30.G === R.G && R.nav30.ck === R.G30.c)); if (Rw) navOf30(Rw); }
     rooms.forEach(Rm => { Rm.rtOn30 = false; const acts = Rm.acts || []; const U0 = acts.filter(a => (a.al30 ?? 1) > 0 && (a.hero || a.m) && inHall30(Rm, a) && rtUnit(a, Rm));   /* 層の中に入るまでは、お互い手を出さない（本人 11/28 案1：入口の階段・トンネルで、めりこんだまま殴られていた） */ const H0 = U0.filter(a => a.rt.side === 0), U = Rm.classic ? U0 : U0.filter(a => a.rt.side === 0 || rtJoin30(a, H0, now)); const Hs = H0, Ms = U.filter(a => a.rt.side === 1);   /* 魔物は近くに来た子だけ（RTJ30。エージェントJ） */
-      WZ30.tick(Rm, Hs, dt, now); WZH30.tick(Rm, Hs, Ms, dt, now);   /* 床に残ったもの（霜・炎・巣・骨の手・胞子）を、上にいる勇者に効かせる */
+      N._dot30 = 1; try { WZ30.tick(Rm, Hs, dt, now); WZH30.tick(Rm, Hs, Ms, dt, now); } finally { N._dot30 = 0; }   /* 12/3 監査：床の炎・胞子などの継続の傷にしるし（dot）。置いた子がよそで空打ちしないように */   /* 床に残ったもの（霜・炎・巣・骨の手・胞子）を、上にいる勇者に効かせる */
       if (!Hs.length || !Ms.length) { U.forEach(a => { a.rt.tg = null; }); Rm.rtPrev30 = null; return; }   /* 同じ層に敵がいれば戦う（見えなくても、戦いの音がする所へ駆けつける） */
       Rm.rtOn30 = true; N.rtRooms30[Rm.i] = 1; any = true; if (Rm.classic) N.rtL30t = performance.now();
       const nav = navOf30(Rm), dist = (p, q) => Math.hypot(p.x - q.x, p.z - q.z);
@@ -15755,6 +15818,7 @@ const hm30 = (S, N, o, d, h) => { const p = N._rt30; N._rt30 = 1; try { hitMon5(
           if (best) { AI30("retreat"); Rm.ret30 = { x: best[0], z: best[1], until: now + 4500 }; const lead = Mf[0]; POPS30.push({ x: lead.x, y: Rm.Y + 3.6, z: Rm.Z + lead.z, txt: "下がれ、固まれ！", col: "#ffb070", big: 0, t: now, cue: 1, life: 1600 }); } } }
       // ---- 2〜5) ねらいと立つ所：0.25秒ごとに見直す（全員が同じコマに考えないよう、少しずつずらす） ----
       U.forEach(a => { const u = a.rt, foes = u.side ? Hs : Ms, allies = u.side ? Ms : Hs; if (u.side === 0 && u.o.flee) { u.tg = null; return; }   /* 見張り役も夜はふつうに戦う（本人：持ち場を離れない見張りはいらない 11/28） */
+        if (WT_ON79 && u.ph === "wind" && u.wtg && u.wtg.rt && (u.wtg.al30 ?? 1) > 0) return;   /* 監査14：構えている間は相手を替えない */
         if (u.th && now < u.th) return; u.th = now + 250 + Math.random() * 100; u.mv = null; u.hold = 0; const wasCov = u.cov; u.cov = 0;
         const rad = rtRad30(a), canGo = f => !nav || u.role === "ranged" || NAV30.reach(nav, a.x, a.z, f.x, f.z, rad, false);   /* 体の幅で行けない所の相手は選ばない（弓・魔法は届けばよい） */
         const vis = foes.filter(f => !(u.unr && u.unr.get(f) > now) && canGo(f) && !(COVER_ON39 && u.side === 0 && f.rt.fd39 === 0)); if (!vis.length) { u.tg = null; return; }   /* COVER_ON39 影：まだ見つけていない魔物はねらわない */
@@ -15847,7 +15911,7 @@ const hm30 = (S, N, o, d, h) => { const p = N._rt30; N._rt30 = 1; try { hitMon5(
            前は足踏み（wallrun）か、その場に立ったまま（sim30 の idle2s：入口の乱戦で、相手の2〜5m手前に立つ勇者・魔物の多く）だった。
            相手のまわりの空いている側（仲間が少なく、体の幅で立てて、そこまで行ける所）へ回りこむ。空きがなければ、その相手はしばらくあきらめて別の相手へ */
         if (T && !evd && !b.ranged && !a.lord && gx != null && !u.ring30 && dist(T, a) > rtR(b, T) + 0.4 && (a.ns30 ?? 3) < 0.6) u.jam30 = (u.jam30 || 0) + dt; else u.jam30 = 0;
-        if (u.jam30 > 0.35) { const nf = (u.side ? Hs : Ms).filter(f => f !== T && dist(f, a) <= rtR(b, f) + 0.2).sort((p, q) => dist(p, a) - dist(q, a))[0]; if (nf) { u.tg = nf; u.th = now + 400; u.jam30 = 0; u.spot = null; u.icp = 0; AI30("jamNear"); } }   /* 目の前（手の届く所）に別の敵がいるなら、まずそれと戦う（目の前の敵に背を向けて、奥の相手へ行こうとして止まっていた） */
+        if (u.jam30 > 0.35 && !(WT_ON79 && u.ph === "wind")) { const nf = (u.side ? Hs : Ms).filter(f => f !== T && dist(f, a) <= rtR(b, f) + 0.2).sort((p, q) => dist(p, a) - dist(q, a))[0]; if (nf) { u.tg = nf; u.th = now + 400; u.jam30 = 0; u.spot = null; u.icp = 0; AI30("jamNear"); } }   /* 目の前（手の届く所）に別の敵がいるなら、まずそれと戦う（目の前の敵に背を向けて、奥の相手へ行こうとして止まっていた） */
         if (u.jam30 > 0.7) { u.jam30 = 0; const R = Math.max(rtR(b, T) * 0.85, rtSep(a, T)) + 0.9, nd = nav ? NAV30.needOf(nav, rtRad30(a)) : 0, mates = u.side ? Ms : Hs; let best = null, bs = -1e9;
           for (let k = 0; k < 10; k++) { const an = k / 10 * 6.283, x = T.x + Math.sin(an) * R, z = T.z + Math.cos(an) * R; if (nav ? !NAV30.passAt(nav, x, z, nd, false) : !okAt(Rm, x, z)) continue; if (U.some(o => o !== a && o !== T && (Math.hypot(o.x - x, o.z - z) < 1.05 || segD30(o.x, o.z, a.x, a.z, x, z) < 0.75))) continue;   /* 行く途中に仲間・敵の体があるなら、そこもふさがっている */ if (nav && !NAV30.reach(nav, a.x, a.z, x, z, rtRad30(a), false)) continue;
             const crowd = mates.filter(o => o !== a && Math.hypot(o.x - x, o.z - z) < 1.8).length, sc = -crowd * 1.5 - Math.hypot(x - a.x, z - a.z) * 0.4; if (sc > bs) { bs = sc; best = [x, z]; } }
@@ -15856,17 +15920,17 @@ const hm30 = (S, N, o, d, h) => { const p = N._rt30; N._rt30 = 1; try { hitMon5(
         // 向き：相手へ（すばやい子ほど早く向き直る）
         const want = T ? Math.atan2(T.x - a.x, T.z - a.z) : (a.walking ? Math.atan2(u.vx, u.vz) : u.fa), dd = Math.atan2(Math.sin(want - u.fa), Math.cos(want - u.fa)); u.fa += Math.sign(dd) * Math.min(Math.abs(dd), dt * 7 * b.agi); if (!a.lord) a.r = u.fa;   /* 主の絵は向きを変えると斜めに寝て見えた（録画で発見）→ 主は正面のまま */
         // 振る
-        u.cd -= dt * (1 - (u.fat || 0)); if (u.ph === "wind") { u.tw -= dt; if (u.tw <= 0) { u.ph = "rec"; u.stT = now; u.cd = rtInt(b) - rtWind(b); a.mode = "slash"; const Tn = u.tg; if (b.heal && u.healT && (u.side === 0 || RL_ON56)) { const o = u.healT; cv39("heal"); if (!visL39(Rm, a.x, a.z, o.x, o.z)) cv39("healThru");   /* 柱ごしの回復（COVER_ON39 では選ぶときに外す） */ const amt = Math.round(u.o.atk * 1.1 * Math.pow(0.85, (u.o.hc23 = (u.o.hc23 || 0) + 1))); o.rt.o.hp = Math.min(o.rt.o.max, o.rt.o.hp + amt); FX30.push({ k: "proj", a: [a.x, Rm.Y + 1.6, Rm.Z + a.z], b: [o.x, Rm.Y + 1.2, Rm.Z + o.z], t0: now, dur: 260, kind: "heal" }); POPS30.push({ x: o.x, y: Rm.Y + 2.4, z: Rm.Z + o.z, txt: "+" + amt, col: "#7dff9a", big: 0, t: now }); u.healT = null; }
-              else if (Tn && Tn.rt && (Tn.al30 ?? 1) > 0 && u.lmg && dist(Tn, a) <= 8.5 && losL(Rm, a.x, a.z, Tn.x, Tn.z)) { FX30.push({ k: "proj", a: [a.x, Rm.Y + 2.2, Rm.Z + a.z], b: [Tn.x, Rm.Y + 1.2, Rm.Z + Tn.z], t0: now, dur: 200 + dist(Tn, a) * 30, kind: "magic" }); a.lmag30 = 1; rtHit(Rm, a, Tn, now); a.lmag30 = 0; }
+        u.cd -= dt * (1 - (u.fat || 0)); if (u.ph === "wind") { u.tw -= dt; if (u.tw <= 0) { u.ph = "rec"; u.stT = now; u.cd = rtInt(b) - rtWind(b); a.mode = "slash"; const Tn = (WT_ON79 && u.wtg) ? u.wtg : u.tg; u.wtg = null; if (b.heal && u.healT && (u.side === 0 || RL_ON56)) { const o = u.healT; cv39("heal"); if (!visL39(Rm, a.x, a.z, o.x, o.z)) cv39("healThru");   /* 柱ごしの回復（COVER_ON39 では選ぶときに外す） */ const amt = Math.round(u.o.atk * 1.1 * Math.pow(0.85, (u.o.hc23 = (u.o.hc23 || 0) + 1))); o.rt.o.hp = Math.min(o.rt.o.max, o.rt.o.hp + amt); FX30.push({ k: "proj", a: [a.x, Rm.Y + hy79(Rm, a) + 1.6, Rm.Z + a.z], b: [o.x, Rm.Y + hy79(Rm, o) + 1.2, Rm.Z + o.z], t0: now, dur: 260, kind: "heal" }); POPS30.push({ x: o.x, y: Rm.Y + 2.4, z: Rm.Z + o.z, txt: "+" + amt, col: "#7dff9a", big: 0, t: now }); u.healT = null; }
+              else if (Tn && Tn.rt && (Tn.al30 ?? 1) > 0 && u.lmg && dist(Tn, a) <= 8.5 && losL(Rm, a.x, a.z, Tn.x, Tn.z)) { FX30.push({ k: "proj", a: [a.x, Rm.Y + hy79(Rm, a) + 2.2, Rm.Z + a.z], b: [Tn.x, Rm.Y + hy79(Rm, Tn) + 1.2, Rm.Z + Tn.z], t0: now, dur: 200 + dist(Tn, a) * 30, kind: "magic" }); a.lmag30 = 1; rtHit(Rm, a, Tn, now); a.lmag30 = 0; }
               else if (Tn && Tn.rt && (Tn.al30 ?? 1) > 0 && dist(Tn, a) <= rtR(b, Tn) + 0.7 && (!b.ranged || losL(Rm, a.x, a.z, Tn.x, Tn.z))) { if (!a.hero && Tn.hero && WZH30.smoked(Rm, Tn) && Math.random() < 0.4) POPS30.push({ x: Tn.x, y: Rm.Y + 2.4, z: Rm.Z + Tn.z, txt: "💨 煙で見失った", col: "#dddddd", big: 0, t: now });   /* 盗賊の煙玉 */
-                else if (!a.hero && b.ranged && WZH30.blocked(Rm, a, Tn)) { FX30.push({ k: "proj", a: [a.x, Rm.Y + 1.4, Rm.Z + a.z], b: [Tn.x, Rm.Y + 1.2, Rm.Z + Tn.z], t0: now, dur: 120, kind: "magic" }); POPS30.push({ x: Tn.x, y: Rm.Y + 2.4, z: Rm.Z + Tn.z, txt: "🛡 光の壁が防いだ", col: "#bfe0ff", big: 0, t: now }); }   /* 騎士の光の壁 */
+                else if (!a.hero && b.ranged && WZH30.blocked(Rm, a, Tn)) { FX30.push({ k: "proj", a: [a.x, Rm.Y + hy79(Rm, a) + 1.4, Rm.Z + a.z], b: [Tn.x, Rm.Y + hy79(Rm, Tn) + 1.2, Rm.Z + Tn.z], t0: now, dur: 120, kind: "magic" }); POPS30.push({ x: Tn.x, y: Rm.Y + 2.4, z: Rm.Z + Tn.z, txt: "🛡 光の壁が防いだ", col: "#bfe0ff", big: 0, t: now }); }   /* 騎士の光の壁 */
                 else if (a.hero && WZH30.want(Rm, a, Tn, now)) WZH30.strike(Rm, a, Tn, now);   /* 勇者の職業の技（WZH30） */
-                else if (!a.hero && !a.lord && WZ30.of(a)) WZ30.strike(Rm, a, Tn, now); /* 種族ごとの攻撃のしかた（WZ30） */ else { if (b.ranged) FX30.push({ k: "proj", a: [a.x, Rm.Y + 1.4, Rm.Z + a.z], b: [Tn.x, Rm.Y + 1.2, Rm.Z + Tn.z], t0: now, dur: 120 + dist(Tn, a) * 25, kind: a.hero ? (u.o.job === "hunter" ? "bow" : "magic") : (MAGIC30.test(a.sp || "") ? "magic" : "bow") }); rtHit(Rm, a, Tn, now); } }
+                else if (!a.hero && !a.lord && WZ30.of(a)) WZ30.strike(Rm, a, Tn, now); /* 種族ごとの攻撃のしかた（WZ30） */ else { if (b.ranged) FX30.push({ k: "proj", a: [a.x, Rm.Y + hy79(Rm, a) + 1.4, Rm.Z + a.z], b: [Tn.x, Rm.Y + hy79(Rm, Tn) + 1.2, Rm.Z + Tn.z], t0: now, dur: 120 + dist(Tn, a) * 25, kind: a.hero ? (u.o.job === "hunter" ? "bow" : "magic") : (MAGIC30.test(a.sp || "") ? "magic" : "bow") }); rtHit(Rm, a, Tn, now); } }
               else if (Tn) { const ev = Tn.rt && Tn.rt.ev; POPS30.push(ev ? { x: Tn.x, y: Rm.Y + 2.4, z: Rm.Z + Tn.z, txt: "かわした！", col: "#d8e8ff", big: 0, t: now } : { x: a.x, y: Rm.Y + 2.4, z: Rm.Z + a.z, txt: "空振り", col: "#bba", big: 0, t: now }); } setTimeout(() => { if (a.mode === "slash") a.mode = "idle"; }, 200); } }
         else if (u.cd <= 0 && !fl && !(u.o.sleep > 0) && !(u.o.stuck > 0 && now - (u.netT || 0) < 500)) {   /* 網：かかった直後0.5秒は振れない。あとは足が遅く振りが重いだけ（網つきの魔物に叩かれるたびに網がかかり、ずっと振れなかった：録画で発見）。ひるんでいるあいだも振らない */ if (b.heal && (u.side === 0 || RL_ON56)) { const low = (u.side ? Ms : Hs).filter(o => o.rt.o.hp / o.rt.o.max < 0.6 && dist(o, a) < 7 && (!COVER_ON39 || visL39(Rm, a.x, a.z, o.x, o.z))).sort((p, q) => p.rt.o.hp / p.rt.o.max - q.rt.o.hp / q.rt.o.max)[0]; if (low && u.o.atk * 1.1 * Math.pow(0.85, (u.o.hc23 || 0) + 1) >= Math.max(5, u.o.atk * 0.3)) { u.healT = low; u.ph = "wind"; u.tw = rtWind(b); a.mode = "slash"; return; } }   /* 回復は使うほど弱くなる。+2・+3 ばかり出るほど弱くなったら、回復をやめて殴る */
           const lmg = a.lord && T && dist(T, a) > rtR(b, T) + 0.2 && dist(T, a) <= 8 && losL(Rm, a.x, a.z, T.x, T.z);   /* 主は、届かない所の相手（離れて撃つ魔法使いなど）には魔法を飛ばす（主が玉座から離れないので、遠くから撃たれ放題だった） */
           if (T && b.ranged && dist(T, a) <= rtR(b, T) + 0.2 && Math.abs(dd) < 0.7 && now > (u.bk39 || 0)) { const e = losE39(Rm, a.x, a.z, T.x, T.z); if (e) { u.bk39 = now + 1000; cv39(e === 2 ? "blockR" : COVER_ON39 ? "endOK" : "endBlock"); } }   /* 遮蔽で撃てなかった（1人1秒に1回まで数える）。endBlock：壁ぎわの足もとだけで撃てなかった */
-          if (T && (dist(T, a) <= rtR(b, T) + 0.2 || lmg) && Math.abs(dd) < 0.7 && (!b.ranged || losL(Rm, a.x, a.z, T.x, T.z))) { u.ph = "wind"; u.lmg = lmg; u.tw = rtWind(b) * (u.o.stuck > 0 ? 1.5 : 1) * (lmg ? 1.8 : 1); u.twT = u.tw; a.mode = "idle"; a.wnd30 = now; u.vx = u.vz = 0;
+          if (T && (dist(T, a) <= rtR(b, T) + 0.2 || lmg) && Math.abs(dd) < 0.7 && (!b.ranged || losL(Rm, a.x, a.z, T.x, T.z))) { u.ph = "wind"; u.wtg = T; u.lmg = lmg; u.tw = rtWind(b) * (u.o.stuck > 0 ? 1.5 : 1) * (lmg ? 1.8 : 1); u.twT = u.tw; a.mode = "idle"; a.wnd30 = now; u.vx = u.vz = 0;
             /* 振りかぶりを見せる（足もとに赤い輪）。狙われた子は、見えていて余裕があれば横へ跳んでよける（よけたら空振り） */ FX30.push({ k: "ring", x: a.x, y: Rm.Y + 0.05, z: Rm.Z + a.z, t0: now, life: u.tw * 1000, r: 0.9 * Math.pow(b.size, 0.5), col: "255,90,60" }); if (!a.hero && !a.lord && !lmg) WZ30.charge(Rm, a, T, now, u.tw);
             const tu = T.rt; if (tu && !b.ranged && !lmg && tu.ph !== "wind" && tu.b.size < 2.2 && !(T.stag30 && now < T.stag30)) { const ang = Math.atan2(a.x - T.x, a.z - T.z), rel = Math.abs(Math.atan2(Math.sin(ang - tu.fa), Math.cos(ang - tu.fa))), sees = rel < 1.3, p = Math.max(0.04, Math.min(0.6, 0.15 + 0.3 * (tu.b.agi / b.agi - 1))) * (sees ? 1 : 0.15) * (1 - (tu.fat || 0));
               if (Math.random() < p) { const dx = T.x - a.x, dz = T.z - a.z, L = Math.hypot(dx, dz) || 1, sd = Math.random() < 0.5 ? 1 : -1, ex = T.x + (-dz / L * sd * 1.0 + dx / L * 0.7) * Math.pow(b.size, 0.3), ez = T.z + (dx / L * sd * 1.0 + dz / L * 0.7) * Math.pow(b.size, 0.3), tnav = nav && NAV30.needOf(nav, rtRad30(T));
@@ -15941,7 +16005,7 @@ const hm30 = (S, N, o, d, h) => { const p = N._rt30; N._rt30 = 1; try { hitMon5(
     /* NX_ON67（12/2）：夜の結果のあと「夜でない」を一度も通らずに次の夜に入ると、下の後片付け（!on のとき）が飛ばされ、魔物の体が前の夜の記録（倒れた魔物 a.M30 など）を持ったまま次の夜が始まっていた。
        その子は体の戦いに一切加われず、勇者は「となりに魔物」で夜明けまで待った（続けて遊んだときだけのにらみ合い。本人のスマホの12・15日目）。夜が入れ替わったら、ここで後片付けをする */
     if (NX_ON67 && on && NW30 && NW30.nid && NW30.nid !== N) { NW30 = null; window.__nx67 = (window.__nx67 || 0) + 1; try { homeMon30(); } catch (e) {} rooms.forEach(Rm => { Rm.acts = (Rm.acts || []).filter(a => !a.g30 && !a.hero); (Rm.acts || []).forEach(a => { a.hide = 0; if (AL_ON69 && a.m && !a.hero) a.al30 = 1; }); }); }
-    if (!on) { if (NW30) { /* 夜が明けたら、夜の前に立っていた所へ戻す（夜のカメラの位置のまま、壁の中から見ていた） */ if (NW30.p0) { Object.assign(P, NW30.p0); if (NW30.cr != null && rooms[NW30.cr]) curRoom = NW30.cr; } NW30 = null; try { homeMon30(); } catch (e) {} rooms.forEach(Rm => { if (Rm.acts) Rm.acts = Rm.acts.filter(a => !a.g30); }); if (window.__ovh30 && window.__ovh30.free) window.__ovh30 = null; rooms.forEach(Rm => { Rm.acts = (Rm.acts || []).filter(a => !a.hero); (Rm.acts || []).forEach(a => { a.hide = 0; if (AL_ON69 && a.m) a.al30 = 1; if (PZ_ON74) { a.y = 0; a.kb30 = null; a.kb = null; } }); });   /* PZ_ON74：跳ねた高さのまま宙に浮いて朝を迎えていた */ wrap.querySelector(".nc30") && wrap.querySelector(".nc30").remove(); if (window.__fp30night) { window.__fp30night = 0; if (!(typeof REOPEN_ON46 !== "undefined" && REOPEN_ON46)) setTimeout(close, 300); } } return; }   /* REOPEN_ON46（P2 12/1）：朝に閉じると、main30 の見回りがすぐ開き直して、GL の作り直しで本人のパソコンで1.0〜1.1秒止まっていた。閉じずにそのまま昼の画面にする（魔物の入れかえ・層の変化は昼の見回り sig30／main30 が直す） */
+    if (!on) { if (NW30) { /* 夜が明けたら、夜の前に立っていた所へ戻す（夜のカメラの位置のまま、壁の中から見ていた） */ if (NW30.p0) { Object.assign(P, NW30.p0); if (NW30.cr != null && rooms[NW30.cr]) curRoom = NW30.cr; } NW30 = null; try { homeMon30(); } catch (e) {} rooms.forEach(Rm => { if (Rm.acts) Rm.acts = Rm.acts.filter(a => !a.g30); }); if (window.__ovh30 && window.__ovh30.free) window.__ovh30 = null; rooms.forEach(Rm => { Rm.acts = (Rm.acts || []).filter(a => !a.hero); (Rm.acts || []).forEach(a => { a.hide = 0; if (AL_ON69 && a.m) a.al30 = 1; if (PZ_ON74) { a.y = 0; a.kb30 = null; a.kb = null; a.bst = null; a.dn74 = 0; } }); });   /* PZ_ON74：跳ねた高さのまま宙に浮いて朝を迎えていた */ wrap.querySelector(".nc30") && wrap.querySelector(".nc30").remove(); if (window.__fp30night) { window.__fp30night = 0; if (!(typeof REOPEN_ON46 !== "undefined" && REOPEN_ON46)) setTimeout(close, 300); } } return; }   /* REOPEN_ON46（P2 12/1）：朝に閉じると、main30 の見回りがすぐ開き直して、GL の作り直しで本人のパソコンで1.0〜1.1秒止まっていた。閉じずにそのまま昼の画面にする（魔物の入れかえ・層の変化は昼の見回り sig30／main30 が直す） */
     if (!NW30 && (RS_ON60 || !window.__nh53off)) rooms.forEach(R => (R.acts || []).forEach(a => { if (a.hero || !a.m) return; Object.assign(a, { rt: null, M30: null, bt: null, wq: [], wfx30: null, rt30: 0, bst: null, stag30: 0, frz40: 0, ch53: 0, stk53: 0, tg: null }); if (PZ_ON74) Object.assign(a, { y: 0, kb30: null, kb: null, lg: null }); if (AL_ON69) a.al30 = 1; }));   /* AL_ON69（12/2）：倒れて消えた魔物の透明度（al30＝0）が次の夜も残り、透明のまま戦いに加われなかった（本人「戦闘画面で敵出てこず」） */   /* NH_ON53（12/1）：魔物の体は日をまたいで残るので、前の夜の戦いの中身（a.rt の士気・隠れ・a.M30 の前の夜の魔物）を持ったまま次の夜に入っていた。読みこみ直すと消えるので、続けて遊んだときだけ戦わない子がいた。夜のはじめに捨てる */
     if (!NW30) { NW30 = { nid: N, hi: (N.hit25 || []).length, follow: false, p0: { x: P.x, y: P.y, z: P.z, yaw: P.yaw, pit: P.pit, seg: P.seg }, cr: curRoom }; nightCam30(true); if (!document.getElementById("nc30css")) { const st = document.createElement("style"); st.id = "nc30css"; st.textContent = ".night30 .f26stick,.night30 .f26hint{display:none!important}"; document.head.appendChild(st); } try { const JN = { warrior: "戦士", knight: "聖騎士", thief: "盗賊", hunter: "狩人", mage: "魔法使い", priest: "僧侶" }, hs = N.heroes.filter(h => !h.boss || true); const bn = document.createElement("div"); bn.className = "intro30"; bn.innerHTML = `<b>⚔ 勇者が来た</b><div>${hs.map(h => `<span>${JN[h.job] || ""} ${esc(h.name)}<small>Lv${h.lv || 1}</small></span>`).join("")}</div>`; wrap.appendChild(bn); window.__intro30 = performance.now() + 2600; setTimeout(() => { bn.classList.add("out"); setTimeout(() => bn.remove(), 600); }, 2600); try { tone16(220, 0, 0.35, "sawtooth", 0.05); tone16(330, 0.18, 0.35, "sawtooth", 0.05); } catch (e) {} } catch (e) {}   /* 前ぶれ：どんな勇者が来たかを見せてから始める（急に入ってきて、すぐ終わっていた） */ window.__fp30night = 1; const bar = document.createElement("div"); bar.className = "nc30"; bar.innerHTML = `<button data-n="1">×1</button><button data-n="3">×3</button><button data-n="skip">⏭ 最後まで</button><button data-n="f">🎯 勇者の所へ</button>`; { const o2 = wrap.querySelector(".ncs30"); if (o2) o2.remove(); } wrap.appendChild(bar);
       bar.addEventListener("click", ev => { const b = ev.target.closest("[data-n]"); if (!b) return; ev.stopPropagation(); const v = b.dataset.n; if (v === "f") { nightCam30(false); return; } if (v === "skip") { const x = document.querySelector('#app [data-a="skip"]'); if (x) x.click(); return; } speed = +v; try { tick(); } catch (e) {} bar.querySelectorAll("[data-n]").forEach(q => q.classList.toggle("on", q.dataset.n == speed)); }); }
@@ -16141,7 +16205,8 @@ setInterval(() => { try { const w = document.getElementById("fp26"); if (!w) ret
   "use strict";
   const NC = 0.5;                       /* 歩けるマスの大きさ（m）。当たりの 0.25m では道探しが重い。体の半径は 0.3m 以上なので 0.5m で足りる */
   const NAVC = new WeakMap();           /* 層の当たり（R.G）→ 体の大きさごとの歩けるマス。層を作り直すと R.G が新しくなるので、古いのは自然に捨てられる */
-  const NEED = {};                      /* m.id → 欲求。部屋の作り直し（mkActs）や夜をはさんでも続くように、魔物の番号で持つ */
+  var ND_ON79 = true; try { const q = /[?&]nd79(?:=(\d))?/.exec(location.search); if (q) ND_ON79 = q[1] !== "0"; } catch (e) {}
+  const NEED = window.__need79 = {};                      /* m.id → 欲求。部屋の作り直し（mkActs）や夜をはさんでも続くように、魔物の番号で持つ */
   const ST = { plans: 0, fails: 0, replans: 0, gaveup: 0, navs: 0, ms: 0, msMax: 0, log: [] };   /* 確かめる道具（tools/day30.js）が読む数 */
   let HH = null;                        /* fp30 から渡される道具（fitsM など）。確かめる道具からも使う */
   const now = () => performance.now();
@@ -16256,6 +16321,7 @@ setInterval(() => { try { const w = document.getElementById("fp26"); if (!w) ret
      言い方は種族の系統（fam）と性格（quirk）で少し変える。表にない組み合わせは「ふつう」の言い方 */
   const SAY = {
     eat:   { _: ["うまい！", "もぐもぐ", "ごちそうさま"], slime: ["ぷるん♪", "とろける〜"], undead: ["…味がしない", "骨にしみる"], beast: ["ガツガツ", "肉だ！"], dragon: ["悪くない", "足りぬ"], demon: ["ケケ、うまい"], lazy: ["ねむくなる…"], hot: ["力がわく！"] },
+    eatlow:{ _: ["足りない…", "もう少し食べたい…"], beast: ["グルル…足りねぇ"], undead: ["…まだ足りぬ"], slime: ["ぷしゅ…"] },   /* 監査（昼14）：食料不足（S.hungry）のときの食べ終わり */
     hungry:{ _: ["腹へった…", "ごはん…"], beast: ["グルル…腹へった"], undead: ["…何か食べよう"] },
     sleep: { _: ["ふぁ〜", "おやすみ"], lazy: ["やっと寝れる…", "zzz"], slime: ["ぷしゅ〜"], undead: ["…眠る"], hot: ["明日もやるぞ…"] },
     hurt:  { _: ["いてて…", "しばらく休む"], hot: ["くそっ、早く治れ"], undead: ["…骨が"] },
@@ -16288,6 +16354,8 @@ setInterval(() => { try { const w = document.getElementById("fp26"); if (!w) ret
   const sayLater = (B, kind, ms) => { B.sayQ = { t: now() + ms, kind }; };
 
   /* ---------- 欲求（見た目のためだけ） ---------- */
+  /* 襲撃の夜が明けたら、欲求を番号から散らし直す（そろったまま朝を迎えない）。日と襲撃の回で1回だけ */
+  let nd79k = null; const nd79 = () => { if (!ND_ON79 || typeof S === "undefined" || !S) return; const k = S.day + ":" + (S.raidNo || 0); if (nd79k === null) { nd79k = k; return; } if (k === nd79k) return; const raided = String(nd79k).split(":")[1] !== String(S.raidNo || 0); nd79k = k; if (raided) Object.keys(NEED).forEach(id => { delete NEED[id]; }); };
   function needOf(m) { let n = NEED[m.id]; if (!n) { const r = k => hsh(m.id * 7 + k); n = NEED[m.id] = { fat: r(1) * 0.45, slp: r(2) * 0.45, hun: r(3) * 0.4 + (S.hungry ? 0.35 : 0), soc: r(4) * 0.6 }; } return n; }   /* 最初は番号から散らす（全員そろって同時に休むと、学校の休み時間に見えた） */
   /* 体と性格からの係数：持（持久力）が高いほど疲れにくい・走で歩く速さ・のんびりは眠く、熱血は働きたがる。レベルが上がると少し疲れにくい。部屋が好きなら働きたがる（moodOf） */
   function traitOf(m) { const b = (typeof BODY30V2 !== "undefined" && BODY30V2[m.sp]) || [1, 1, 1, 1, 1, 1, 1, 1], q = m.quirk; let mood = 0; try { mood = moodOf(S, m) || 0; } catch (e) {}
@@ -16376,13 +16444,14 @@ setInterval(() => { try { const w = document.getElementById("fp26"); if (!w) ret
       if (B.job === "hurt") { if (s.t % s.wk > s.wk - 3.5) { pose(a, "idle"); face(a, C.hall0[0], C.hall0[1], dt); } else pose(a, "sleep"); return; }   /* けが：寝たまま。30〜55秒に一度、少し起きて部屋を見る */
       pose(a, "sleep"); if (s.t > s.dur && B.n.slp < 0.2) return "done"; } };
   /* 食べる：鍋（台所）か樽のそばで。食べる絵はないので、樽の方を向いて立つ。食べ終わったら ♪ */
-  ACT.eat = { score: (B, n) => n.hun < 0.45 ? -1 : 1.2 * (n.hun - 0.3),
+  ACT.eat = { score: (B, n, R) => (ND_ON79 && B.nf79 && B.nf79 === R) ? -1 : n.hun < 0.45 ? -1 : 1.2 * (n.hun - 0.3),
     start: (R, a, B, C, nv, H) => { const L = C.pots.concat(C.barrels).sort((u, v) => Math.hypot(u.x - a.x, u.z - a.z) - Math.hypot(v.x - a.x, v.z - a.z)); let p = null;
       for (const q of L) { p = spotAround(R, a, B, C, nv, H, q.x, q.z, objR(q) + bodyR(a) + 0.3, "food" + Math.round(q.x * 10) + "_" + Math.round(q.z * 10)); if (p) break; }
+      if (!p && ND_ON79 && !L.length) { B.nf79 = R; B.st = { ph: "do", t: 0, x: a.x, z: a.z, lx: C.hall0[0], lz: C.hall0[1], dur: 0.2, nf: 1 }; if (hsh(B.seed++) < 0.5) say(R, a, B, H, "hungry"); return; }   /* 監査（昼14）：鍋も樽もない層では食べない（前は何もない方を向いて「うまい！」と言っていた）。この層にいる間は「食べる」を選ばない */
       if (!p) { const h = homeSpot(R, a, B, C, nv, H); p = { x: h.x, z: h.z, lx: C.hall0[0], lz: C.hall0[1] }; } reserve(C, B, a, p.key); B.st = { ph: "go", t: 0, x: p.x, z: p.z, lx: p.lx, lz: p.lz, dur: (6 + hsh(B.seed++) * 4) * B.tr.dur };
       if (B.n.hun > 0.8 && hsh(B.seed++) < 0.6) say(R, a, B, H, "hungry"); },
     tick: (R, a, B, C, nv, H, dt) => { const s = B.st; if (s.ph === "go") { const r = goStep(R, a, B, nv, H, dt, s.x, s.z); if (r === "fail") return "done"; if (r !== "arrived") return; s.ph = "do"; }
-      pose(a, "idle"); face(a, s.lx, s.lz, dt); s.t += dt; B.n.hun = Math.max(0, B.n.hun - dt / 5); if (s.t > s.dur) { if (!(hsh(B.seed++) < 0.7 && say(R, a, B, H, "eat"))) a.nt = now(); return "done"; } } };   /* 食べ終わり：ひとこと（出せないときは ♪） */
+      pose(a, "idle"); face(a, s.lx, s.lz, dt); s.t += dt; B.n.hun = Math.max(0, B.n.hun - dt / 5); if (s.t > s.dur) { if (s.nf) return "done"; if (!(hsh(B.seed++) < 0.7 && say(R, a, B, H, ND_ON79 && S.hungry ? "eatlow" : "eat"))) a.nt = now(); return "done"; } } };   /* 食べ終わり：ひとこと（出せないときは ♪） */
   /* しゃべる：相手のそばまで歩いて、向かい合う。交互に ♪ を出す（文字の吹き出し POPS30 は fp30 の中だけにあって、ここからは出せない） */
   ACT.chat = { score: (B, n, R, a) => { if (n.soc < 0.45 || B.job === "hurt") return -1; const p = partner(R, a, B); B.cand = p; return p ? 0.95 * (n.soc - 0.25) + (p.good ? 0.1 : 0) : -1; },   /* p.good：仲がいい（話しはじめに「相棒！」） */
     start: (R, a, B, C, nv, H) => { const p = B.cand && B.cand.b, pb = p && p.l30 && p.l30.b; if (!pb) { B.st = { ph: "end" }; return; }
@@ -16408,7 +16477,7 @@ setInterval(() => { try { const w = document.getElementById("fp26"); if (!w) ret
   ACT.ready = { score: (B) => B.job === "hurt" || !RAID55() ? -1 : 20,
     start: (R, a, B, C, nv, H) => { const p = homeSpot(R, a, B, C, nv, H); B.st = { ph: "go", t: 0, x: p.x, z: p.z }; },
     tick: (R, a, B, C, nv, H, dt) => { const s = B.st; if (!RAID55()) return "done"; if (s.ph === "go") { const r = goStep(R, a, B, nv, H, dt, s.x, s.z); if (r === "fail") s.ph = "do"; else if (r !== "arrived") return; s.ph = "do"; if (hsh(B.seed++) < 0.4) say(R, a, B, H, "ready"); }
-      pose(a, "idle"); face(a, a.x, Math.min(0, a.z + 6), dt); s.t += dt; } };   /* 入口（層の上の端 z=0）の方を向いて構える */
+      pose(a, "idle"); if (OF_ON80 && C.ent) face(a, C.ent[0], C.ent[1], dt); else face(a, a.x, Math.min(0, a.z + 6), dt); s.t += dt; } };   /* 12/4 監査（昼13）：真上でなく入口の方を向く（横に離れた子が壁を向いていた） */   /* 入口（層の上の端 z=0）の方を向いて構える */
 
   /* ---------- 仕事ごとの手順 ---------- */
   const WORK = {};
@@ -16513,7 +16582,7 @@ setInterval(() => { try { const w = document.getElementById("fp26"); if (!w) ret
   /* 自分の場所：夜の計算と同じマス（g30home）。2体目からは少しずらす。体が入らなければ近くの入る所 */
   /* 12/2：歩ける道（nav）では立てても、床の形（where）では岩の中、というマスの真ん中があった。襲撃の日に持ち場へ歩くと、岩に埋まったまま夜になった（precheck の inwall）。床の形でも立てる所だけにする */
   function wh57(R, x, z) { try { const F = window.__fp26; return !F || !F.where || R.Z == null || !!F.where(x, R.Z + z); } catch (e) { return true; } }
-  function homeSpot(R, a, B, C, nv, H) { if (B.home) return B.home; const c = C.home[a.m.id], mid = (R.G30.W - 1) / 2; let x = a.hx, z = a.hz; if (c) { const n2 = c[2] || 0; x = (c[0] - mid) * R.CS + (n2 ? (n2 % 2 ? 0.9 : -0.9) : 0); z = -c[1] * R.CS + (n2 > 1 ? 0.9 : 0); }
+  function homeSpot(R, a, B, C, nv, H) { if (B.home) return B.home; const c = C.home[a.m.id], mid = (R.G30.W - 1) / 2; let x = a.hx, z = a.hz; if (c) { const n2 = c[2] || 0; const o = off80(n2); x = (c[0] - mid) * R.CS + o[0]; z = -c[1] * R.CS + o[1]; }
     for (let r = 0; r < 4; r += 0.25) for (let k = 0; k < (r ? 12 : 1); k++) { const xx = x + Math.cos(k / 12 * 6.2832) * r, zz = z + Math.sin(k / 12 * 6.2832) * r; if (stand(R, nv, H, xx, zz, a) && wh57(R, xx, zz)) return B.home = { x: xx, z: zz, key: "home" + a.m.id }; }
     return B.home = { x: a.x, z: a.z, key: "home" + a.m.id }; }
   /* やることを終える：予約・手合わせ・話し相手をほどく */
@@ -16554,7 +16623,7 @@ setInterval(() => { try { const w = document.getElementById("fp26"); if (!w) ret
   function tickOne(R, a, dt, H) { if (!elig(R, a) || isNight()) return false; HH = H; if (!a.l30) adopt(a); if (a.l30.off) { a.l30.off = 0; a.stay = false; }
     if (!R.G || !sizeOf(a)) return true;   /* 層の当たり・体の大きさがまだ：1コマ待つ */
     const nv = navOf(R, a, H); if (!nv) { a.walking = false; return true; }
-    const C = ctxOf(R, H); let B = a.l30.b; if (!B || B.R !== R) { B = a.l30.b = { R, n: needOf(a.m), tr: traitOf(a.m), job: jobOf(R, a.m), seed: (a.m.id * 101) | 0, bad: {}, pen: {}, act: null, st: null, tk: hsh(a.m.id) * 0.6, jt: 5 };
+    try { nd79(); } catch (e) {} const C = ctxOf(R, H); let B = a.l30.b; if (B && a.m && B.n !== NEED[a.m.id]) B.n = needOf(a.m); if (!B || B.R !== R) { B = a.l30.b = { R, n: needOf(a.m), tr: traitOf(a.m), job: jobOf(R, a.m), seed: (a.m.id * 101) | 0, bad: {}, pen: {}, act: null, st: null, tk: hsh(a.m.id) * 0.6, jt: 5 };
       /* 置かれた所が岩・置き物にかかっていたら、最初の1コマで近くの入る所へずらす（fp30 の描く側の「めりこみ直し」と同じ。掘る子は鉱脈の前に置かれて、岩にかかったままだった） */
       if (!H.fitsM(R, a, a.x, a.z)) { let got = null; for (let r = 0.25; r < 6 && !got; r += 0.25) for (let k = 0; k < 16; k++) { const x = a.x + Math.cos(k / 16 * 6.2832) * r, z = a.z + Math.sin(k / 16 * 6.2832) * r; if (stand(R, nv, H, x, z) && sepStill(R, a, x, z)) { got = [x, z]; break; } } if (got) { a.x = a.tx = got[0]; a.z = a.tz = got[1]; } }
       a.fixd = 1; }   /* fixd：描く側のめりこみ直し（瞬間移動）はもう要らない。この先は道を歩いて動く */
@@ -16564,7 +16633,9 @@ setInterval(() => { try { const w = document.getElementById("fp26"); if (!w) ret
         if (Y.until === 0) { B.yd = null; endAct(R, a, B, C); B.tk = 0; } return true; } }
     if (B.sayQ && now() >= B.sayQ.t) { const q = B.sayQ; B.sayQ = null; say(R, a, B, H, q.kind, true); }   /* 返事・負けた側のひとこと */
     if (a.wait > 0) { a.wait -= dt; a.walking = false; return true; }   /* 話しかけられている（fp30 の monMenu が a.wait を入れる）：止まって主を向いたまま */
-    /* 欲求は毎コマ少しずつ */ const n = B.n, tr = B.tr; n.slp = cl01(n.slp + dt / 260 * tr.slp); n.hun = cl01(n.hun + dt / 170 * tr.hun); if (B.act !== "chat") n.soc = cl01(n.soc + dt / 80 * tr.soc); if (B.go) n.fat = cl01(n.fat + dt / 220 * tr.fat);
+    /* 監査（昼12）：襲撃の日は一日中構えていて欲求がそろって1までたまり、翌朝みんな同時に樽へ・同時に寝ていた。構えている間は欲求を 1/4 の速さに。?nd79=0 で前のまま */
+    const k79 = (ND_ON79 && B.act === "ready") ? 0.25 : 1;
+    /* 欲求は毎コマ少しずつ */ const n = B.n, tr = B.tr; n.slp = cl01(n.slp + dt / 260 * tr.slp * k79); n.hun = cl01(n.hun + dt / 170 * tr.hun * k79); if (B.act !== "chat") n.soc = cl01(n.soc + dt / 80 * tr.soc * k79); if (B.go) n.fat = cl01(n.fat + dt / 220 * tr.fat);
     B.jt -= dt; if (B.jt <= 0) { B.jt = 5; const j = jobOf(R, a.m); if (j !== B.job) { B.job = j; B.until = 0; if (B.act && !(B.act === "chat")) { endAct(R, a, B, C); } } }   /* 仕事が変わったら（部屋の画面で替えた・けがが治った）すぐ考え直す */
     B.tk -= dt; if (B.tk <= 0 || !B.act) { B.tk = 0.5 + hsh(B.seed++) * 0.4; think(R, a, B, C, nv, H); }
     /* 主が近くに来たら：仕事中・寝ている・話している子はそのまま。ひまな子・歩いている子は足を止めて主を向く（気づいたら ♪） */
@@ -16749,6 +16820,7 @@ stepNight5 = (prev => function (S0, N0) {
   hid.forEach(m => { if (m._h30) { m.down = false; m._h30 = 0; } });
   held.forEach(h => { if (h.st === "hold30") h.st = "in"; });
   if (N0.done && held.some(h => h.st === "in") && !N0.lord.down && N0.t < MAX_T5) { N0.done = false; }
+  if (N0.done) held.forEach(h => { if (h.st === "in") h.st = "escaped"; });   /* 12/3 監査8：立ち止まり中（hold30）に夜が閉じた子は "in" のまま残り、決着の1行・持ち逃げ・地図では数えず、結果では「逃げられた」に数えていた。基本の決着と同じく escaped に */
   return r; })(stepNight5);
 
 /* 囲み：2体以上にかこまれた勇者は、1体ふえるごとに受けるダメージ+20%。細い道では囲めないので、広間で戦うほど有利 */
@@ -17220,7 +17292,7 @@ stepNight5 = (prev => function (S0, N0) {
   MAX_T5 = HX30MAXT + Math.min(HX30.vwExt, X.vws || 0) + Math.floor((N0.eng37 || 0) / 2) + (TR_ON63 ? 0 : (N0.lx59 || 0)); } catch (e) {}
   if (TR_ON63) try { const base = Math.round(MAX_T5 * (window.__tb63k || 1));   /* __tb63k：検査用（早く疲れさせる） */ N0.tb63 = base; MAX_T5 = Math.round(base * 2);   /* 万一のための上限だけ2倍で残す */
     if (N0.t >= base && !(N0.lord && N0.lord.down)) { const li = typeof lordIdx === "function" ? lordIdx(S0) : -1; let n = 0, L = null;
-      N0.heroes.forEach(h => { if (h.boss || h.flee || !(h.st === "in" || h.st === "hold30" || h.st === "wait") || h.pos === li) return; h.flee = true; h.gr30 = 1; h.fl30 = true; h.stay30 = 0; if (!h.wy30) h.wy30 = "tired"; n++; if (!L && h.st !== "wait") L = h; });
+      N0.heroes.forEach(h => { if (h.boss || h.flee || !(h.st === "in" || h.st === "hold30" || h.st === "wait") || h.pos === li) return; h.flee = true; h.gr30 = 1; h.fl30 = true; h.stay30 = 0; if (!h.wy30) h.wy30 = "tired"; if (h.st === "wait") h.out63 = 1; n++;   /* out63：中に入る前に帰った子（逃げた・持ち逃げ・因縁に数えない。12/3 監査） */ if (!L && h.st !== "wait") L = h; });
       if (n && !N0.tr63) { N0.tr63 = 1; if (L) { hxBub30(N0, L.id, "夜が明ける…今夜はここまでだ、引き上げるぞ", L.pos, "must"); try { say5(N0, L.name, "夜が明ける…今夜はここまでだ、引き上げるぞ", L.pos); } catch (e) {} } } } } catch (e) { console.warn("tr63", e); }   /* のばすのは多くて vwExt 手まで（エージェントG：上限なしだと、だれかが毎手どこかで待つ後半の夜は MAX_T5 が終わりなくのび、夜が3分をこえても終わらなかった） */
   const gh = HX30.ghost ? hxGhost30(S0, N0) : []; gh.forEach(m => { m.down = true; m._h30 = 1; });
   let r; try { r = prev.apply(this, arguments); } finally { gh.forEach(m => { if (m._h30) { m.down = false; m._h30 = 0; } }); }
@@ -17366,8 +17438,27 @@ html.land30 body{position:fixed;left:0;top:0;margin:0;max-width:none!important;m
 html.land30 #app{height:100%;max-width:none!important;overflow-y:auto}
 html.land30 #fp26.rot{transform:none!important;left:0;top:0}
 html.land30 .modal{padding:6px}html.land30 .mbox{max-height:100%!important}`; document.head.appendChild(st); }
-function land30() { const p = innerHeight > innerWidth, b = document.body; if (typeof PERF_ON45 !== "undefined" && PERF_ON45 && b) { const w = p ? innerHeight + "px" : "", h = p ? innerWidth + "px" : ""; if (document.documentElement.classList.contains("land30") === p && b.style.width === w && b.style.height === h) return; }   /* PERF_ON45：大きさが変わっていなければ何も書かない（エージェントPF） */ document.documentElement.classList.toggle("land30", p); if (!b) return; if (p) { b.style.width = innerHeight + "px"; b.style.height = innerWidth + "px"; } else { b.style.width = b.style.height = ""; } }
-addEventListener("resize", land30); addEventListener("orientationchange", () => setTimeout(land30, 200)); setTimeout(land30, 0); setInterval(() => { if (window.__pf45raf) window.__pf45raf(land30); else land30(); }, 1000);   /* PERF_ON45：1秒ごとの見回りは次のコマの描く直前に読む（タイマーで読むと組み直しが1回余分に走った。perf45） */
+/* 12/3 本人「パソコンでやりたい」：縦長の窓（パソコンの横の画面など）でも、スマホの縦持ちと思って90度まわしていた。
+   まわすのは指で触る機械（スマホ・タブレット）だけ。マウスのパソコンは縦長でもそのまま。?rot=1 でいつもまわす／?rot=0 でまわさない */
+function portrait77() { if (!(innerHeight > innerWidth)) return false; try { const q = /[?&]rot=(\d)/.exec(location.search); if (q) return q[1] === "1"; } catch (e) {}
+  try { if (matchMedia("(pointer: coarse)").matches) return true; if (matchMedia("(pointer: fine)").matches) return false; } catch (e) {} return (navigator.maxTouchPoints || 0) > 0; }
+/* 12/3 本人「画面バランスつける」：パソコンの縦長の窓では、スマホの横持ちと同じ横長の枠（16:9）を、窓のまん中に出す（上下は黒）。
+   body と歩く画面（#fp26）を top と高さで枠に置く。?box78=0 で前のまま */
+var BOX_ON78 = true; try { const q = /[?&]box78(?:=(\d))?/.exec(location.search); if (q) BOX_ON78 = q[1] !== "0"; } catch (e) {}
+function box78() { if (!BOX_ON78 || portrait77() || !(innerHeight > innerWidth * 0.75)) return null; const h = Math.round(innerWidth * 0.5625); return { h, top: Math.round((innerHeight - h) / 2) }; }
+{ const st = document.createElement("style"); st.textContent = `html.box78{background:#000}html.box78,html.box78 body{overflow:hidden}
+html.box78 body{position:fixed;left:0;top:0;margin:0;width:100vw;max-width:none!important;max-height:none!important;min-height:0!important;overflow:hidden}
+html.box78 #app{height:100%;max-width:none!important;overflow-y:auto}
+html.box78 body{top:var(--bt78,0px)}
+html.box78 #fp26{top:var(--bt78,0px)!important;bottom:auto!important;height:var(--bh78,100%)!important}
+html.box78 .inv25wrap{top:var(--bt78,0px)!important;bottom:auto!important;height:var(--bh78,100%)!important}
+html.box78 .inv25btn{display:none!important}
+html.box78 .inv25rot{display:none!important}`; document.head.appendChild(st); }
+function box78set() { const B = box78(), b = document.body, H = document.documentElement; if (!b) return; const on = !!B; if (H.classList.contains("box78") !== on) H.classList.toggle("box78", on);
+  if (!on && !box78set.was) return; box78set.was = on;   /* 枠を使っていないときは触らない（land30 が body の高さを決めている） */
+  const h = on ? B.h + "px" : "", t = on ? B.top + "px" : ""; if (b.style.height !== h) b.style.height = h; H.style.setProperty("--bt78", t || "0px"); H.style.setProperty("--bh78", h || "100%"); }   /* transform を使うと、歩く画面の絵が枠の外まではみ出して見えた（WebGL の合成）。top と高さで置く */
+function land30() { const p = portrait77(), b = document.body; if (typeof PERF_ON45 !== "undefined" && PERF_ON45 && b) { const w = p ? innerHeight + "px" : "", h = p ? innerWidth + "px" : ""; if (document.documentElement.classList.contains("land30") === p && b.style.width === w && b.style.height === h) return; }   /* PERF_ON45：大きさが変わっていなければ何も書かない（エージェントPF） */ document.documentElement.classList.toggle("land30", p); if (!b) return; if (p) { b.style.width = innerHeight + "px"; b.style.height = innerWidth + "px"; } else { b.style.width = b.style.height = ""; } }
+addEventListener("resize", land30); addEventListener("resize", box78set); setTimeout(box78set, 0); setInterval(box78set, 1000); addEventListener("orientationchange", () => setTimeout(land30, 200)); setTimeout(land30, 0); setInterval(() => { if (window.__pf45raf) window.__pf45raf(land30); else land30(); }, 1000);   /* PERF_ON45：1秒ごとの見回りは次のコマの描く直前に読む（タイマーで読むと組み直しが1回余分に走った。perf45） */
 /* 縦持ちで90度まわしたときに、画面の作りも「横持ち用」を使う（タイトルの「はじめる」が画面の外に出ていた・お知らせの上が切れていた）。
    縦持ちのときは必ず横にまわすので、縦持ち用・幅のせまい用の作りは使わず、横持ち用の作りをいつも使う */
 function media30() { try { for (const sh of document.styleSheets) { let rules; try { rules = sh.cssRules; } catch (e) { continue; } for (const r of rules) { if (!r.media || r.__m30) continue; const t = r.media.mediaText.replace(/\s+/g, ""); r.__m30 = 1;
@@ -17678,8 +17769,9 @@ function mp30(r, h) {
     const cells = [...grid.children], dpc = cells.find(c => /手に入れた/.test(c.textContent));
     let v = 0; if (dpc) { const b = dpc.querySelector("b"); v = +(b && b.dataset.v) || +String(b ? b.textContent : "").replace(/[^\d-]/g, "") || 0; }
     try { const G = S.gain23; if (G && G.n === S.raidNo) v = G.v; } catch (e) {}
-    const chips = cells.filter(c => c !== dpc).map(c => { const b = c.querySelector("b"), s = c.querySelector("small"), i = c.querySelector("i"); return `<div class="mpc30 ${b && b.classList.contains("bad") ? "bad" : ""}"><small>${s ? s.innerHTML : ""}</small><b>${b ? b.innerHTML : ""}</b>${i ? `<i>${i.innerHTML}</i>` : ""}</div>`; }).join("");
-    pages.push({ k: "dp", h: `<div class="mpd30"><div class="mpdl30">手に入れた</div><div class="mpdv30" data-v="${v}">💎+${r.mp30cu === 1 ? fmt8(v) : 0}</div><div class="mpcs30">${chips}</div><div class="mpb30">${rest.map((e, i) => `<div class="mpbi30" style="animation-delay:${1.1 + i * 0.25}s">${e.outerHTML}</div>`).join("")}</div></div>` });
+    let v0 = v, lb = "手に入れた"; try { const ex = (r.order && r.order.ok ? +r.order.reward || 0 : 0) + (+r.streakBonus || 0); if (ex > 0 && v0 > 0) { v = v0 + ex; lb = "今夜の合計"; } } catch (e) {}   /* 監査UI14：大きい「💎+47」の下に「指令 達成 💎+80」「連勝 +1」が別に出て、どれが合計か分からなかった。大きい数は合計、内わけは小さく */
+    const chips = (lb !== "手に入れた" ? `<div class="mpc30"><small>戦いで</small><b>💎+${fmt8(v0)}</b></div>` : "") + cells.filter(c => c !== dpc).map(c => { const b = c.querySelector("b"), s = c.querySelector("small"), i = c.querySelector("i"); return `<div class="mpc30 ${b && b.classList.contains("bad") ? "bad" : ""}"><small>${s ? s.innerHTML : ""}</small><b>${b ? b.innerHTML : ""}</b>${i ? `<i>${i.innerHTML}</i>` : ""}</div>`; }).join("");
+    pages.push({ k: "dp", h: `<div class="mpd30"><div class="mpdl30">${lb}</div><div class="mpdv30" data-v="${v}">💎+${r.mp30cu === 1 ? fmt8(v) : 0}</div><div class="mpcs30">${chips}</div><div class="mpb30">${rest.map((e, i) => `<div class="mpbi30" style="animation-delay:${1.1 + i * 0.25}s">${e.outerHTML}</div>`).join("")}</div></div>` });
   } else if (rest.length) pages.push({ k: "dp", h: `<div class="mpd30"><div class="mpb30">${html(rest)}</div></div>` });
   /* ③ 朝の収穫 ④ 育った */
   const head = pick(".dm28h")[0], dw = pick(".dw28")[0], teach = pick(".box");
@@ -18312,7 +18404,7 @@ function prepSheet37() {
   const tc = train5Cost(S);
   return `<div class="p37"><h2>⚔ 今夜 勇者${n}人${fc.boss ? '<span class="bad">＋名のある勇者</span>' : ""}<span class="p37dp">💎${fmt8(S.dp)}</span></h2>${dl}${adv ? `<div class="p37a">${adv}</div>` : ""}
     <div class="p37g">${pr}</div>
-    <div class="p37l"><span>👑 主 Lv${S.lord.lv}　体力 <b>${S.lord.hp}/${lordMax5(S)}</b></span>${healBtns9()}<button data-a="train" ${S.dp < tc ? "disabled" : ""}>⬆ 鍛える 💎${fmt8(tc)}</button></div>
+    <div class="p37l"><span>👑 主 Lv${S.lord.lv}　体力 <b>${S.lord.hp}/${lordMax5(S)}</b>${(() => { const v = nlm79(); return v && v > lordMax5(S) ? `<small style="opacity:.8">（夜は勇者に合わせて ${v}）</small>` : ""; })()}</span>${healBtns9()}<button data-a="train" ${S.dp < tc ? "disabled" : ""}>⬆ 鍛える 💎${fmt8(tc)}</button></div>
     <div class="p37f"><button data-a="close">やめる</button><button class="main" data-a="go37">⚔ 迎え撃つ</button></div></div>`;
 }
 /* 右下の「⚔ 迎え撃つ」（main30 の .dm30）を押したら、すぐ夜にせず上の1枚を出す。チュートリアル中はそのまま */
@@ -18329,7 +18421,7 @@ document.addEventListener("click", ev => { const b = ev.target.closest && ev.tar
 let REC37 = null;
 { const _er = endRaid; endRaid = function () { const sc = !!(N && N.scout); const r = _er.apply(this, arguments);
   try { if (!sc && S && !S.ended && lastRep && lastRep.raid && !lastRep.raid.lordDown && stage && stage.k === "result") { const st = stage, R = S.runaway23;
-      REC37 = { kills: st.kills || 0, total: st.total || 0, esc: st.esc || 0, stolen: (st.stolen || 0) + (R && R.lost && st.esc ? R.lost : 0), map: st.map || 0, rival: (lastRep.raid.rivalDown || []).map(x => x.name), S0: S, d: S.day }; } } catch (e) { console.error(e); }
+      REC37 = { kills: st.kills || 0, total: st.total || 0, esc: st.esc || 0, stolen: st23(st.stolen || 0) + (R && R.lost && st.esc ? R.lost : 0), map: st.map || 0, rival: (lastRep.raid.rivalDown || []).map(x => x.name), S0: S, d: S.day }; } } catch (e) { console.error(e); }
   return r; }; }
 function recap37(R) {
   const dr = daysToRaid9(S), fc = dr != null ? forecast9(S) : null, n = fc ? fc.jobs.length + (fc.boss ? 1 : 0) : 0, rest = S.mons.filter(m => restLeft9(S, m)).length;
@@ -18429,6 +18521,15 @@ setTimeout(() => { try { if (typeof resume28 !== "function") return; const r0 = 
   resume28 = function () { if (!RS37) return r0.apply(this, arguments); RS37 = false; resume28.t = Date.now();
     setTimeout(() => { if (!N) return; const d = document.createElement("div"); d.className = "res28"; d.innerHTML = `<b>▶ 閉じる前の襲撃を、はじめから</b><small>途中で閉じた分は数えていない（💎・けがは襲撃の前のまま）</small>`;
       document.body.appendChild(d); const go = () => { d.classList.add("out"); setTimeout(() => d.remove(), 600); }; setTimeout(go, 9000); document.addEventListener("pointerdown", go, { once: true }); }, 400); }; } catch (e) { console.error(e); } }, 0);
+
+/* 監査UI9：準備の1枚は主の体力 795/795、夜の帯は 👑1065 と、同じ主の数が食いちがっていた（夜は勇者の強さに合わせて底上げされる：fix27）。
+   危なさの試算と同じやり方で、写しで夜を始めて夜の体力を出す。日・襲撃・主の強さが変わらないうちは覚えておく */
+let NLM79 = null;
+function nlm79() { try { const k = [S.day, S.raidNo || 0, S.lord.lv, lordMax5(S), S.mons.length].join(":"); if (NLM79 && NLM79.k === k) return NLM79.v;
+  const S0 = S, U0 = UID5, R0 = Math.random; let v = null;
+  try { S = JSON.parse(JSON.stringify(S0)); S.sim23 = 1; S.fc = S0.fc ? JSON.parse(JSON.stringify(S0.fc)) : null; const g = rng23(S0.raidSeed23 || (S0.seed || 1) * 31 + S0.day); Math.random = g; const N2 = startRaid9(S, g); v = N2 && N2.lord ? N2.lord.max : null; }
+  catch (e) { v = null; } finally { Math.random = R0; S = S0; UID5 = U0; }
+  NLM79 = { k, v }; return v; } catch (e) { return null; } }
 
 /* lab3d30：企画チャットの試し場（lab/index.html）の3Dの魔物・勇者を取りこんだもの。手で直さず tools/import_lab3d.py で作り直す。
    形は lab/lite/ から種族ごとに、出てきたときに読む。fp30 の「絵を描く所」で window.__labMonDraw を呼ぶ。
@@ -19750,23 +19851,29 @@ body.cl39n .ban19{display:none!important}
   const Q = []; let busy = 0;
   let OC73 = true; try { const q = /[?&]oc73(?:=(\d))?/.exec(location.search); if (q) OC73 = q[1] !== "0"; } catch (e) {} try { window.__oc73 = OC73; } catch (e) {}
   const say = (txt, red, fin) => { Q.push({ txt, red, fin, t: performance.now() }); };
-  const pump = fp => { const t = performance.now(); if (t < busy) return; while (Q.length && t - Q[0].t > 3000) Q.shift(); const m = Q.shift(); if (!m) return;
+  const pump = fp => { const t = performance.now(); if (t < busy) return; while (Q.length && t - Q[0].t > 3000 && !(OC73 && (Q[0].red || Q[0].fin))) Q.shift();   /* 12/3 監査：「主が危ない！」などの赤い知らせまで、3秒待つと捨てられ二度と出なかった。赤い知らせは捨てない */ const m = Q.shift(); if (!m) return;
     fp.querySelectorAll(".mo39").forEach(e => e.remove()); const d = document.createElement("div"); d.className = "mo39" + (m.red ? " r" : "") + (m.fin ? " fin" : ""); d.textContent = m.txt; fp.appendChild(d); setTimeout(() => d.remove(), m.fin ? 2600 : 1650); busy = t + 1700; };
+  const oc73T = N => { const H = N.heroes, dead = H.filter(h => h.st === "dead").length, esc = H.filter(h => h.st === "escaped" && !h.out63).length, tir = H.filter(h => h.st === "escaped" && h.wy30 === "tired" && !h.out63).length;   /* 入口の外で引き上げた子（out63）は数えない。前は「🏃 0人に逃げられた」になりえた */
+    return N.lord && N.lord.down ? "💀 主が倒れた…" : N.lastStand23 ? "😱 主がぎりぎり生きのびた…" : esc === 0 && dead === H.length ? `⚔ 勇者${dead}人を全滅させた！` : tir === esc ? (dead ? `🌅 ${dead}人を倒し、夜明けまで守りきった` : "🌅 夜明けまで守りきった") : dead === 0 ? `🏃 勇者${esc}人に逃げられた` : `⚔ ${dead}人を倒した・🏃 ${esc}人に逃げられた`; };
   let n0 = null, seen = null, flee = null, fleeAt = 0, fleeN = [];
   setInterval(() => { try {
     const fp = document.getElementById("fp26"); const night = typeof N !== "undefined" && N && !N.scout && fp && fp.classList.contains("night30"); const on = !!(night && few());
     if (fp) fp.classList.toggle("cl39", on); document.body.classList.toggle("cl39n", !!(on && !N.done));
+    if (!on && night && OC73 && N.done && !N.oc73) { N.oc73 = 1; Q.length = 0; say(oc73T(N), !!(N.lord && N.lord.down) || !!N.lastStand23, true); busy = 0; pump(fp); return; }   /* 12/3 監査14：「ふつう」の人には決着の1行がなく、2秒なにも起きずに結果へ移っていた。決着の1行だけは出す */
     if (!on) { Q.length = 0; if (!night) n0 = null; return; }
-    if (n0 !== N) { n0 = N; seen = { lord: !!N.lordIn39, low: false }; flee = new Set(N.heroes.filter(h => h.flee || h.st === "escaped").map(h => h.id)); fleeN = []; }
-    if (OC73 && N.done && !N.oc73) { N.oc73 = 1; const H = N.heroes, dead = H.filter(h => h.st === "dead").length, esc = H.filter(h => h.st === "escaped").length;
-      Q.length = 0; say(N.lord && N.lord.down ? "💀 主が倒れた…" : N.lastStand23 ? "😱 主がぎりぎり生きのびた…" : esc === 0 && dead === H.length ? `⚔ 勇者${dead}人を全滅させた！` : dead === 0 ? `🏃 勇者${esc}人に逃げられた` : `⚔ ${dead}人を倒した・🏃 ${esc}人に逃げられた`, !!(N.lord && N.lord.down) || !!N.lastStand23 || dead === 0, true); busy = 0; pump(fp); return; }   /* OC73：決着の瞬間に、何が起きたかを1行 */
+    if (n0 !== N) { n0 = N; seen = { lord: !!N.lordIn39, low: false }; if (OC73 && N.lord && N.lord.floor27 && !N.fl73) { N.fl73 = 1; say(`👑 主の体力を、勇者に合わせて${N.lord.floor27.max}→${N.lord.max}に底上げ`); }   /* 12/3 画面点検：準備の札は795、夜の帯は1065と、主の体力が画面で食い違って見えた（夜は勇者に合わせて底上げする仕組み）。夜の始めに1行で知らせる */ flee = new Set(N.heroes.filter(h => h.flee || h.st === "escaped").map(h => h.id)); fleeN = []; }
+    if (OC73 && N.done && !N.oc73) { N.oc73 = 1; const H = N.heroes, dead = H.filter(h => h.st === "dead").length, esc = H.filter(h => h.st === "escaped" && !h.out63).length, tir = H.filter(h => h.st === "escaped" && h.wy30 === "tired" && !h.out63).length;
+      Q.length = 0; say(oc73T(N), !!(N.lord && N.lord.down) || !!N.lastStand23 || (dead === 0 && esc > 0 && tir !== esc), true); busy = 0; pump(fp); return; }   /* OC73：決着の瞬間に、何が起きたかを1行 */
     if (N.done) return;
     const li = (S.path || []).findIndex(r => r.kind === "lord");
     if (!seen.lord && li >= 0 && N.heroes.some(h => h.st === "in" && h.pos === li)) { seen.lord = true; N.lordIn39 = 1; say("⚠ 勇者が主の間に入った！", true); }
     const L = N.lord; if (L && !L.down && !seen.low && (L.max || 0) > 0 && L.hp / L.max < 0.35) { seen.low = true; say("👑 主が危ない！", true); }
-    N.heroes.forEach(h => { if ((h.flee || h.st === "escaped") && !flee.has(h.id)) { flee.add(h.id); fleeN.push(h.name); if (!fleeAt) fleeAt = performance.now(); } });
-    if (OC73) N.heroes.forEach(h => { if (!flee.has(h.id) || (N.oc73s || (N.oc73s = {}))[h.id]) return; if (h.st === "dead") { N.oc73s[h.id] = 1; say(`⚔ 逃げる${h.name}を倒した！`); } else if (h.st === "escaped") { N.oc73s[h.id] = 1; say(`🏃 ${h.name}に逃げられた`, true); } });   /* OC73：逃げ出した子のその後（倒した／逃げ切られた）も1行 */
-    if (fleeAt && performance.now() - fleeAt > 600) { say(OC73 ? (fleeN.length > 1 ? `🏃 勇者${fleeN.length}人が逃げ出した` : `🏃 ${fleeN[0] || "勇者"}が逃げ出した`) : fleeN.length > 1 ? `🏃 勇者${fleeN.length}人が逃げ帰る` : `🏃 ${fleeN[0] || "勇者"}が逃げ帰る`);   /* OC73（12/3 本人「勇者が逃げたとか言いながらリザルト見たら全員倒してた」）：逃げ出した瞬間は「逃げ出した」。逃げ切ったかは後で別の1行 */ fleeN = []; fleeAt = 0; }   /* 0.6秒のあいだの分はまとめて1行 */
+    if (OC73 && !N.tired73 && N.heroes.some(h => h.wy30 === "tired" && h.flee)) { N.tired73 = 1; say("🌅 夜が明ける…勇者が引き上げていく"); }   /* 12/3 監査：夜明けの引き上げが「逃げ出した」に見えていた */
+    if (OC73) N.heroes.forEach(h => { if (flee.has(h.id) && !h.flee && h.wy30 !== "tired" && (h.st === "in" || h.st === "wait")) { flee.delete(h.id); if (N.oc73p) N.oc73p.delete(h.id); fleeN = fleeN.filter(x => x !== h.name); } });   /* 12/3 監査12：「逃げ出した」のあと呼びもどされて戦いに戻った子を、逃げる子の数から外す（あとで倒すと「逃げる○○を倒した」になっていた） */
+    N.heroes.forEach(h => { if (OC73 && h.wy30 === "tired") { flee.add(h.id); return; } if ((h.flee || h.st === "escaped") && !flee.has(h.id)) { flee.add(h.id); fleeN.push(h.name); (N.oc73p || (N.oc73p = new Set())).add(h.id); if (!fleeAt) fleeAt = performance.now(); } });
+    if (OC73) N.heroes.forEach(h => { if (h.wy30 === "tired" || !flee.has(h.id) || (N.oc73p && N.oc73p.has(h.id)) || (N.oc73s || (N.oc73s = {}))[h.id]) return;   /* 「逃げ出した」を言う前に「逃げられた」を言わない（×3 で順番が逆になっていた） */ if (h.st === "dead") { N.oc73s[h.id] = 1; say(`⚔ 逃げる${h.name}を倒した！`); } else if (h.st === "escaped") { N.oc73s[h.id] = 1; say(`🏃 ${h.name}に逃げられた`, true); } });   /* OC73：逃げ出した子のその後（倒した／逃げ切られた）も1行 */
+    if (fleeAt && performance.now() - fleeAt > 600 && !fleeN.length) { fleeAt = 0; if (N.oc73p) N.oc73p.clear(); }
+    if (fleeAt && performance.now() - fleeAt > 600) { say(OC73 ? (fleeN.length > 1 ? `🏃 勇者${fleeN.length}人が逃げ出した` : `🏃 ${fleeN[0] || "勇者"}が逃げ出した`) : fleeN.length > 1 ? `🏃 勇者${fleeN.length}人が逃げ帰る` : `🏃 ${fleeN[0] || "勇者"}が逃げ帰る`);   /* OC73（12/3 本人「勇者が逃げたとか言いながらリザルト見たら全員倒してた」）：逃げ出した瞬間は「逃げ出した」。逃げ切ったかは後で別の1行 */ fleeN = []; fleeAt = 0; if (N.oc73p) N.oc73p.clear(); }   /* 0.6秒のあいだの分はまとめて1行 */
     pump(fp);
   } catch (e) {} }, 150);
 })();
@@ -20032,7 +20139,7 @@ rebirthModal = (prev => function () { const h = prev.apply(this, arguments); if 
   try { return h.replace('<button class="main" data-a="rebirth"', `<div class="kp42"><b>⚠ 主のLv（強化）は1にもどる</b><small>持っていける：🏺保管庫の1体・👻魂・🔮刻印・図鑑</small></div>${ssLine42(ss42())}<button class="main" data-a="rebirth"`); } catch (e) { return h; } })(rebirthModal);
 /* 自分で転生する確かめ（ui9 の giveup は窓の中身をその場の矢印関数で作るので、押したあとで包む。ui9 の受け口より後に登録されるので、後に走る） */
 document.addEventListener("click", ev => { try { if (!KEEP_ON42 || !ev.target.closest || !ev.target.closest('[data-a="giveup"]') || typeof modal !== "function" || modal.kp42) return;
-  const m0 = modal; const f = function () { const h = m0.apply(this, arguments); return /<h2>転生する？<\/h2>/.test(h) && h.indexOf("kp42") < 0 ? h.replace('<div class="pk"><button class="main" data-a="rebirth"', KEEPL42.replace("主（魔王）の強化は転生で消える", `主（魔王）の強化 Lv${S.lord.lv}は消えて Lv1から`) + ssLine42(ss42()) + '<div class="pk"><button class="main" data-a="rebirth"') : h; };
+  const m0 = modal; const f = function () { const h = m0.apply(this, arguments); return /<h2>転生する？<\/h2>/.test(h) && h.indexOf("kp42") < 0 ? h.replace('<div class="pk"><button class="main" data-a="rebirth"', KEEPL42.replace("主（魔王）の強化は転生で消える", (S.lord.lv > 1 ? `主（魔王）の強化 Lv${S.lord.lv}は消えて Lv1から` : "主（魔王）は Lv1 から")) + ssLine42(ss42()) + '<div class="pk"><button class="main" data-a="rebirth"') : h; };
   f.kp42 = 1; modal = f; render(); } catch (e) { console.warn("keep42", e); } });
 { const st = document.createElement("style"); st.textContent = `.kp42{margin:6px 0;padding:5px 8px;border-radius:8px;background:rgba(200,60,40,.16);border:1px solid rgba(230,100,80,.45);font-size:12px;line-height:1.35}.kp42 b{color:#ffb4a0;font-weight:700}.kp42 small{display:block;color:var(--dim,#bba);font-size:11px}`; document.head.appendChild(st); }
 
@@ -20163,10 +20270,10 @@ try { const q = /[?&]lod43(?:=(\d))?/.exec(location.search); if (q) LOD_ON43 = q
 
   /* 昼に1回だけ聞く（前の夜の半分以上が 20fps 未満だったとき） */
   { const s = document.createElement("style"); s.textContent = `.ask43{position:fixed;left:50%;bottom:calc(64px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:95;background:rgba(24,14,9,.94);color:#ffe9c8;border:1px solid rgba(255,200,120,.6);border-radius:12px;padding:8px 12px;font:600 13px system-ui,sans-serif;display:flex;gap:8px;align-items:center;max-width:92vw}
-.ask43 button{font:700 13px system-ui,sans-serif;border-radius:8px;padding:5px 10px;border:1px solid #c9965a;background:#5a3a1e;color:#fff}.ask43 button.n{background:transparent;color:#d8c0a0}`; document.head.appendChild(s); }
+.ask43 button{white-space:nowrap;flex:0 0 auto;font:700 13px system-ui,sans-serif;border-radius:8px;padding:5px 10px;border:1px solid #c9965a;background:#5a3a1e;color:#fff}.ask43 button.n{background:transparent;color:#d8c0a0}`; document.head.appendChild(s); }
   function ask(){ try { if (!LOD_ON43 || pref !== "3d" || !L.last || L.last.slow < L.last.t * 0.5 || document.querySelector(".ask43")) return;
       if (localStorage.getItem(ASK) === "no") return; const day = typeof S !== "undefined" && S ? S.day : 0; if (L.askDay === day) return;
-      const fp = document.getElementById("fp26"); if (!fp || document.querySelector(".modal")) return; L.askDay = day; L.last = null;
+      const fp = document.getElementById("fp26"); if (!fp || document.querySelector(".modal,.mpw30,.mp30,.stage")) return; try { if ((typeof stage !== "undefined" && stage) || (typeof N !== "undefined" && N)) return; } catch (x) {}   /* 監査UI6：夜の結果の上にも出ていた（結果は .modal を使わない）。昼の歩く画面だけで聞く */ L.askDay = day; L.last = null;
       const d = document.createElement("div"); d.className = "ask43"; d.innerHTML = `<span>重くてカクついています。絵を軽く（2D）しますか？</span><button data-k="y">軽くする</button><button class="n" data-k="n">このまま</button>`;
       d.onclick = e => { const k = e.target.dataset && e.target.dataset.k; if (!k) return; if (k === "y") { setPref("2d"); try { toast("絵：軽い（2D）。⋯ほか で戻せる"); } catch (x) {} } else { try { localStorage.setItem(ASK, "no"); } catch (x) {} } d.remove(); };
       document.body.appendChild(d); setTimeout(() => d.remove(), 15000); } catch (e) {} }
@@ -20625,6 +20732,7 @@ try { const q = /[?&]cm50=(\d)/.exec(location.search); if (q) CM_ON50 = q[1] !==
          勇者の立ち位置は入口からになる（つづきの位置までは戻さない）。夜が終わったら（endRaid）消す。
    スイッチ：RP_ON51（false で前のまま。?rp51=0 で試せる） */
 var RP_ON51 = true;
+var ES_ON79 = true; try { const q = /[?&]es79(?:=(\d))?/.exec(location.search); if (q) ES_ON79 = q[1] !== "0"; } catch (e) {}
 try { const q = /[?&]rp51(?:=(\d))?/.exec(location.search); if (q) RP_ON51 = q[1] !== "0"; } catch (e) {}
 (function () {
   const KEY = "rp51";
@@ -20642,15 +20750,17 @@ try { const q = /[?&]rp51(?:=(\d))?/.exec(location.search); if (q) RP_ON51 = q[1
       (N.mons || []).forEach(m => { const v = m.ref && r.m[m.ref.id]; if (!v) return; if (v[1]) { m.hp = 0; m.down = true; m.revive = 0; } else if (v[0] < m.hp) m.hp = Math.max(1, v[0]); });
       N.heroes.forEach(h => { const v = r.h[hk(h)]; if (!v || h.st === "dead") return;
         if (v[1] === "dead") { h.hp = 0; h.st = "dead"; const gain = Math.round((45 + 12 * (h.lv || 1)) * (h.boss ? 5 : 1)); N.dp = (N.dp || 0) + gain; (N.kills = N.kills || []).push({ name: h.name, job: h.job, boss: h.boss, gain, by: null }); }
+        else if (ES_ON79 && v[1] === "escaped") { h.st = "escaped"; h.flee = false; if (v[2]) h.loot = v[2]; if (v[3]) h.out63 = 1; if (v[4]) h.wy30 = v[4]; }   /* 監査（昼15）：逃げた勇者は逃げたまま（前は入口からやり直して、盗まれた分・逃げられた分が「なかったこと」になった） */
         else if (v[0] < h.hp) h.hp = Math.max(1, v[0]); });
+      if (ES_ON79) { if (r.st && r.st > (N.stolen || 0)) N.stolen = r.st; if (r.ch) r.ch.forEach((c, i) => { const R0 = S.path[i]; if (R0 && c != null && R0.chest != null && c < R0.chest) R0.chest = c; }); }   /* 盗まれた魔石・持ち出された宝箱も戻さない */
       window.__rp51 = { at: Date.now(), lh: N.lord.hp, mDown: N.mons.filter(m => m.down).length, hDead: N.heroes.filter(h => h.st === "dead").length };
     } catch (e) { console.error("rp51", e); }
     return true; }
 
   /* 1秒ごとに記録（夜のあいだだけ。小さい：体力の数と印だけ） */
   setInterval(() => { if (!raidOn()) return; if (pend) { apply(); return; }
-    try { const m = {}, h = {}; N.mons.forEach(o => { if (o.ref) m[o.ref.id] = [Math.round(o.hp), o.down ? 1 : 0]; }); N.heroes.forEach(o => { h[hk(o)] = [Math.round(o.hp), o.st]; });
-      ls.set({ k: kOf(S), lh: Math.round(N.lord.hp), nls: N.lastStand23 ? 1 : 0, sls: S.lastStand23, m, h }); } catch (e) {} }, 1000);
+    try { const m = {}, h = {}; N.mons.forEach(o => { if (o.ref) m[o.ref.id] = [Math.round(o.hp), o.down ? 1 : 0]; }); N.heroes.forEach(o => { h[hk(o)] = [Math.round(o.hp), o.st, o.loot || 0, o.out63 ? 1 : 0, o.wy30 || 0]; });
+      ls.set({ k: kOf(S), lh: Math.round(N.lord.hp), nls: N.lastStand23 ? 1 : 0, sls: S.lastStand23, m, h, st: N.stolen || 0, ch: S.path.map(R0 => R0 && R0.chest != null ? R0.chest : null) }); } catch (e) {} }, 1000);
   { const _er = endRaid; endRaid = function () { ls.del(); pend = null; return _er.apply(this, arguments); }; }
 
   /* 開き直しの一言：prep37 の「はじめから」をやめて、かぶせたあとの数で「つづき」を出す（fix28 の元の一言をそのまま使う） */
@@ -20677,6 +20787,7 @@ if (NS_ON52) {
    食いちがいが大きいと、計算ではとなりなのに体は離れていて戦いが始まらない（にらみ合い）。夜が始まる瞬間（幕の裏）に、2.5m以上ずれている体だけ持ち場へ置く。
    持ち場のマスの真ん中が岩なら、いちばん近い歩ける所。 ?form55=0 で前のまま（life30 の構えも止まる） */
 var FORMN_ON55 = true;
+var FX_ON80 = true; try { const q = /[?&]fx80(?:=(\d))?/.exec(location.search); if (q) FX_ON80 = q[1] !== "0"; } catch (e) {}
 var FRM_ON70 = true; try { const q = /[?&]frm70(?:=(\d))?/.exec(location.search); if (q) FRM_ON70 = q[1] !== "0"; } catch (e) {}
 try { const q = /[?&]form55(?:=(\d))?/.exec(location.search); if (q) FORMN_ON55 = q[1] !== "0"; } catch (e) {}
 if (FORMN_ON55) startRaid9 = (prev => function (S0) { const N0 = prev.apply(this, arguments);
@@ -20698,17 +20809,26 @@ if (FORMN_ON55 && typeof g30home === "function") g30home = (prev => function (S0
     const work = m => { try { return fac && (FRM_ON70 ? ["snipe", "trapw", "cook"] : WORK12.concat(["snipe", "trapw", "cook"])).includes(fac) && jobOf12(S0, m) === fac; } catch (e) { return false; } };   /* FRM_ON70：夜も持ち場で働く子（狙撃・罠・料理）だけ外す。掘る・寝る・鍛える・見張りの子も夜は戦うので並べる */
     const away = m => { if (!FRM_ON70) return false; try { if (typeof restLeft9 === "function" && restLeft9(S0, m) && !(typeof fullHeal7 === "function" && fullHeal7(S0, m.home))) return true; } catch (e) {} try { return (S0.guard30 || []).includes(m.id); } catch (e) { return false; } };   /* 12/3 監査：けがで休む子・近衛は今夜いないので、先頭に並べると穴があく。いない子は後ろのマスへ */
     const ms = S0.mons.filter(m => m.home === i && out[m.id] && !work(m)); if (ms.length < 2) return out;
-    const back = m => { try { const b = body30({ sp: m.sp, role: m.role, s11: m.s11, job: m.job, ref: m, fx: m.fx }, false); return b.ranged || b.heal ? 1 : 0; } catch (e) { return 0; } };
-    const front = m => { try { if (FRM_ON70) { const b = BODY30V2[m.sp] || [1, 1, 1, 1, 1]; return monHp5(m) * (b[3] || 1) * (m.role === "tank" ? 1.5 : 1); } return (BODY30V2[m.sp] || [1, 1, 1, 1, 1])[4] + (m.role === "tank" ? 1 : 0); } catch (e) { return 1; } };   /* FRM_ON70（12/2 本人「体力低いやつが前おる・前衛の概念がない」）：前は体の大きさで並べていた。体力×硬さ（盾役は1.5倍）の大きい子ほど入口側 */
+    const back = m => { try { const b = body30({ sp: m.sp, role: m.role, s11: m.s11, job: m.job, ref: m, fx: m.fx }, false); let wk = ""; try { wk = FRM_ON70 ? wp30(m).k : ""; } catch (e) {} return b.ranged || b.heal || wk === "bow" || wk === "magic" ? 1 : 0; } catch (e) { return 0; } };
+    /* 12/4 監査（昼6）：「迎え撃つ」を押した瞬間にその日の訓練の経験が入り、Lvが上がった子は体力が増えて、昼に構えていた並びと夜の並びが入れかわった。
+       襲撃の日は、その日はじめて並べたときの強さを覚えて、その日のあいだはそれで並べる（あとから来た子だけ、その時の強さ）。?fx80=0 で前のまま */
+    const fk80 = (FX_ON80 && S0 && !S0.sim23) ? (S0.day + ":" + (S0.raidNo || 0)) : null; if (fk80 && (!S0.f80 || S0.f80.k !== fk80)) S0.f80 = { k: fk80, v: {} };
+    const front = m => { const sv = fk80 ? S0.f80.v[m.id] : null; if (sv != null) return sv; const v = front0(m); if (fk80) S0.f80.v[m.id] = v; return v; };
+    const front0 = m => { try { if (FRM_ON70) { const b = BODY30V2[m.sp] || [1, 1, 1, 1, 1]; return monHp5(m) * (b[3] || 1) * (m.role === "tank" ? 1.5 : 1); } return (BODY30V2[m.sp] || [1, 1, 1, 1, 1])[4] + (m.role === "tank" ? 1 : 0); } catch (e) { return 1; } };   /* FRM_ON70（12/2 本人「体力低いやつが前おる・前衛の概念がない」）：前は体の大きさで並べていた。体力×硬さ（盾役は1.5倍）の大きい子ほど入口側 */
     const order = ms.slice().sort((a, b) => (away(a) ? 1 : 0) - (away(b) ? 1 : 0) || back(a) - back(b) || front(b) - front(a) || a.id - b.id);
-    const cells = ms.map(m => out[m.id]).sort((p, q) => p[1] - q[1] || p[2] - q[2] || p[0] - q[0]);
+    if (FRM_ON70) { const inH = c => fh.has(c[0] + "," + c[1]), fight = ms.filter(m => !inH(out[m.id])), fc0 = [...new Set(fight.map(m => out[m.id][0] + "," + out[m.id][1]))].map(k => k.split(",").map(Number));   /* 12/3 監査7：掘る・鍛える子のマス（施設の広間）と戦う子のマス（戦う広間）がまざって並べられ、盾役だけ施設の広間に分かれることがあった。戦う広間があれば、夜に戦う子は全員そこへ */
+      if (fight.length && fc0.length) { const used = {}; Object.keys(out).forEach(id => { const c = out[id]; if (c && !inH(c)) { const k = c[0] + "," + c[1]; used[k] = Math.max(used[k] || 0, (c[2] || 0) + 1); } });
+        ms.filter(m => inH(out[m.id])).forEach(m => { let c = fc0[0]; fc0.forEach(q => { if ((used[q[0] + "," + q[1]] || 0) < (used[c[0] + "," + c[1]] || 0)) c = q; }); const k = c[0] + "," + c[1]; out[m.id] = [c[0], c[1], used[k] || 0]; used[k] = (used[k] || 0) + 1; }); } }
+    let dd = null; try { const mid = (G.W - 1) >> 1; for (let x0 = 0; x0 < G.W && !dd; x0++) { const xx = mid + (x0 % 2 ? -1 : 1) * ((x0 + 1) >> 1); if (g30at(G, xx, 0)) dd = g30dist(G, xx, 0); } if (!dd) for (let y0 = 1; y0 < G.H && !dd; y0++) for (let x = 0; x < G.W; x++) if (g30at(G, x, y0)) { dd = g30dist(G, x, y0); break; } } catch (e) { dd = null; }
+    const st = c => { const v = dd ? dd[c[1] * G.W + c[0]] : -1; return v >= 0 ? v : c[1] * 2; };   /* 12/3 監査7：「前」は y ではなく、入口から道をたどった歩数で決める（横に並んだ広間で前後が逆になっていた） */
+    const cells = ms.map(m => out[m.id]).sort((p, q) => st(p) - st(q) || p[2] - q[2] || p[0] - q[0]);
     order.forEach((m, k) => { out[m.id] = cells[k]; }); } catch (e) { console.warn("form55 g30home", e); }
   return out; })(g30home);
 
 /* 前衛・後衛の表示（12/2 本人「前衛後衛だそう」）：魔物の札の「得意・いま」の行に出す。近くで戦う子は🛡前衛、弓・魔法・回復の子は🏹後衛。
    夜は前衛が入口側（体力×硬さの大きい子ほど前）、後衛は奥に立つ（上の g30home）。控えの子には出さない */
 function fr70(m) { try { if (!FRM_ON70 || !m || m.home == null) return ""; const b = body30({ sp: m.sp, role: m.role, s11: m.s11, job: m.job, ref: m, fx: m.fx }, false);
-  return b.ranged || b.heal ? "　🏹後衛" : "　🛡前衛"; } catch (e) { return ""; } }
+  let wk = ""; try { wk = wp30(m).k; } catch (e) {} return b.ranged || b.heal || wk === "bow" || wk === "magic" ? "　［後衛］" : "　［前衛］"; }   /* 12/3 点検：弓の子（得意🏹狙う）が🛡前衛と出ていた。武器が弓・魔法の子も後衛。記号は得意（🏹）や盾（🛡）とまぎれないよう［前衛］［後衛］に */ catch (e) { return ""; } }
 
 /* leg70（12/2 本人「蜘蛛足伸びすぎ」）：蜘蛛の形（spider・nightspider・stonespider・eyespider・菌糸の巣 fungus）の骨の式は、
    J[2]＝[t×1.5, 0, 0]（歩きの足の運び）を歩き以外の動きでも返していた。待つ・よける・よろける・弓・息切れでは t が「夜が始まってからの秒」なので、
@@ -20718,6 +20838,14 @@ try { const q = /[?&]leg70(?:=(\d))?/.exec(location.search); if (q) LEG_ON70 = q
 if (LEG_ON70 && typeof rigSp24 === "function") rigSp24 = (prev => function (sp0, mode, t) { const R = prev.apply(this, arguments);
   try { if (/^(spider|nightspider|stonespider|eyespider|fungus)$/.test(sp0) && mode !== "walk" && R && R.J && R.J[2] && R.J[2][0]) { const J = R.J.slice(); J[2] = [0, J[2][1], J[2][2]]; return Object.assign({}, R, { J }); } } catch (e) {}
   return R; })(rigSp24);
+/* 12/3 図鑑の全種族点検（全74種族×10の動き）で見つかった2件。?leg70=0 で前のまま
+   1) 沼トロル：足もとの沼の水たまりが体の一部で、吹っ飛ぶ・倒れる・よけるの体の回転をそのまま受け、背中に大きな輪が立った → 体の傾きを小さく
+   2) イフリート：よろける・弓・吹っ飛ぶ（hurt／cast の腕）で、前腕がこぶしのない太い筒になった（同じ骨の小鬼・魔王は正常＝イフリートの網の手首の結びつきの問題）→ その動きの腕は「待つ」の腕のまま */
+if (LEG_ON70) (function wait() { if (typeof window === "undefined") return; if (typeof window.__labPose !== "function") { setTimeout(wait, 300); return; } if (window.__labPose.__l70) return;
+  const prev = window.__labPose; const f = function (sp, st, k, o) { if (sp === "bogtroll" && st === "knock") return f.call(this, sp, "stagger", k, o); const P = prev.apply(this, arguments);
+    try { if (sp === "bogtroll" && P && P.root) { P.root.pitch = (P.root.pitch || 0) * 0.15; P.root.roll = (P.root.roll || 0) * 0.15; }
+      if (sp === "ifrit" && P && P.R && P.R.J && /^(stagger|knock|bow|bowdraw|bowshoot|dodge|tired|down)$/.test(st)) { const I = prev.call(this, sp, "idle", 0, o); if (I && I.R && I.R.J) { const J = P.R.J.slice(); for (let i = 3; i <= 8; i++) if (I.R.J[i]) J[i] = I.R.J[i]; P.R = Object.assign({}, P.R, { J }); } } } catch (e) {}
+    return P; }; f.__l70 = 1; window.__labPose = f; })();
 
 /* perf73（12/3 本人「任せる」）：アドレスに ?perf を付けると、画面の左上に重さの目安を出す。iPhone で「重い」と感じた場面で見てもらい、原因を探すため。
    fps＝1秒に描けたコマ数／js＝1コマの計算の時間（ミリ秒・平均と最大）／魔物＝そのコマで3Dで描いた魔物の数／層＝掘った層の数。ゲームの動きは変えない */
@@ -20743,7 +20871,7 @@ if (LEG_ON70 && typeof rigSp24 === "function") rigSp24 = (prev => function (sp0,
       予報の計算（startNight8 を使う）にも入るので、予報と本番がずれない。
    2) 育ちにくく（XPC_ON74）：Lv が「その日の目安」（4＋日数の半分）をこえると、Lv1 ごとに経験の効きが 1/1.5（次の Lv までの経験が ×1.5 と同じ）。ふつうに育てる子にはほぼ効かない。
    ?hunt74=0 / ?xpc74=0 で前のまま */
-var HUNT_ON74 = true, XPC_ON74 = true, HK74 = 0.8;   /* HK74：討伐の勇者1人の攻撃・体力を、狙う魔物の何割にそろえるか（Lv で上げるだけでは、魔物有利の決まりのせいで届かなかった） */
+var HUNT_ON74 = true, XPC_ON74 = true, HK74 = 1.0;   /* HK74：討伐の勇者1人の攻撃・体力を、狙う魔物の何割にそろえるか（Lv で上げるだけでは、魔物有利の決まりのせいで届かなかった） */
 try { const q = /[?&]hk74=([0-9.]+)/.exec(location.search); if (q) HK74 = +q[1]; } catch (e) {}
 try { const q = /[?&]hunt74(?:=(\d))?/.exec(location.search); if (q) HUNT_ON74 = q[1] !== "0"; const q2 = /[?&]xpc74(?:=(\d))?/.exec(location.search); if (q2) XPC_ON74 = q2[1] !== "0"; } catch (e) {}
 function lvCap74(S0) { try { if (typeof raidLevel9 === "function" && S0) return raidLevel9(S0) + 5; } catch (e) {} return 4 + Math.floor(((S0 && S0.day) || 1) / 2); }   /* 12/3 監査：日数だけだと2回目の契約（1日目に戻る・勇者は+10Lv）で魔物がほぼ育たなくなった。勇者の Lv＋5 を目安にする */
@@ -20753,7 +20881,7 @@ if (XPC_ON74 && typeof gainXp9 === "function") gainXp9 = (prev => function (S0, 
       if (left >= need * f) { prev.call(this, S0, m, need, rep); left -= need * f; } else { const give = Math.floor(left / f); if (give > 0) prev.call(this, S0, m, give, rep); left = 0; } }
     return; } catch (e) { console.warn("xpc74", e); return prev.apply(this, arguments); } })(gainXp9);
 if (HUNT_ON74 && typeof startNight8 === "function") startNight8 = (prev => function (S0) { const N0 = prev.apply(this, arguments);
-  try { if (!N0 || N0.scout || !N0.heroes || !N0.heroes.length) return N0; const F = (S0.mons || []).filter(m => m.home != null); if (!F.length) return N0;
+  try { if (window.__sc74) return N0; if (!N0 || N0.scout || !N0.heroes || !N0.heroes.length) return N0; const F = (S0.mons || []).filter(m => m.home != null); if (!F.length) return N0;
     const H = N0.heroes.filter(h => !h.boss), hl = H.reduce((a, h) => a + (h.lv || 1), 0) / Math.max(1, H.length); const fc = S0.fc; if (!fc || !fc.hunt74) return N0;   /* うわさ（予報）が出た夜だけ来る。うわさと本番を一致させる（12/3 監査） */
     const here = (N0.mons || []).filter(b => !b.down && b.ref).map(b => b.ref), top = here.find(m => m.id === fc.hunt74); if (!top) return N0;   /* 狙う子が今夜いなければ来ない */
     const want = Math.min(12, Math.max(1, top.lv - 2 - Math.round(hl))), n = want >= 4 ? 2 : 1;
@@ -20766,8 +20894,327 @@ function away74(S0, m) { try { if (typeof restLeft9 === "function" && restLeft9(
 function hunt74Top(S0, hl, F0) { try { const F = (F0 || (S0.mons || []).filter(m => m.home != null && !away74(S0, m))); if (!F.length) return null; const top = F.slice().sort((a, b) => b.lv - a.lv)[0], rest = F.filter(m => m !== top).map(m => m.lv).sort((a, b) => a - b), med = rest.length ? rest[rest.length >> 1] : 0;
   return top.lv >= hl + 4 && !(rest.length && top.lv < med * 1.8) ? top : null; } catch (e) { return null; } }
 if (HUNT_ON74 && typeof prepApply9 === "function") prepApply9 = (prev => function (S0, fc) { const had = fc && fc.prep9; const r = prev.apply(this, arguments);
-  try { if (!had && fc && fc.events && !fc.hunt74) { const top = hunt74Top(S0, fc.lv || 1); if (top) { fc.hunt74 = top.id; fc.events.push({ t: `🎯 うわさ：「${monName5(top)}を討ちに、腕利きの勇者が加わった」`, bld: "guild", who: 0 }); } } } catch (e) {}
+  try { if (!had && fc && fc.events && !fc.hunt74) { const top = hunt74Top(S0, fc.lv || 1); if (top) { fc.hunt74 = top.id; fc.events.push({ t: `🎯 うわさ：「${monName5(top)}を討ちに、腕利きの勇者がまじって来る」`, bld: "guild", who: 0 }); } } } catch (e) {}
   return r; })(prepApply9);
+/* 12/3 監査：夜明けの引き上げで、入口の外から入らずに帰った勇者（out63）まで「因縁の勇者」になり、次の夜「前は逃げたが…」と言っていた。数えない */
+if (typeof rivalsAfter9 === "function") rivalsAfter9 = (prev => function (S0, N0, out) { const tmp = (N0 && N0.heroes || []).filter(h => h.out63 && h.st === "escaped"); tmp.forEach(h => { h.st = "gone63"; }); try { return prev.apply(this, arguments); } finally { tmp.forEach(h => { h.st = "escaped"; }); } })(rivalsAfter9);
+
+/* 12/3 監査5：うわさは2Dの予報にしか出ず、歩く画面の「襲撃の前の1枚」では見えなかった。狙われる子が今夜いるときだけ、1枚の上に出す */
+if (HUNT_ON74 && typeof prepSheet37 === "function") prepSheet37 = (prev => function () { let h = prev.apply(this, arguments);
+  try { const fc = S.fc, m = fc && fc.hunt74 && (S.mons || []).find(x => x.id === fc.hunt74 && x.home != null && !away74(S, x));
+    if (m) h = h.replace("</h2>", `</h2><div class="p37d l2" style="margin-top:4px"><b>🎯 うわさ</b><span>「${esc(monName5(m))}」を討ちに、腕利きの勇者がまじって来る</span></div>`); } catch (e) {}
+  return h; })(prepSheet37);
+/* 12/3 監査6：偵察は startNight8 を呼んでから偵察隊に差しかえるので、偵察の夜にも討伐のせりふ（いない勇者の名前）が入っていた。偵察のあいだは討伐を出さない */
+if (typeof startScout9 === "function") startScout9 = (prev => function () { window.__sc74 = 1; try { return prev.apply(this, arguments); } finally { window.__sc74 = 0; } })(startScout9);
+
+/* ui74（12/3 iPhone 横持ちの画面点検 tools/audit/ui_iphone.md の上位を直す）。?ui74=0 で前のまま
+   1) 窓（店・配合・主・掘る・くわしく・転生）が左右の切り欠き（セーフエリア）にはみ出していた → 窓の余白にセーフエリアを足す
+   2) 部屋：層のタブが8つになると「住む子／部屋の設備」が縦書きにつぶれた → 層のタブは横にすべらせる
+   3) 施設の「✕（取りこわし）」が 21×19px で「強化」のすぐ横 → 押せる大きさにして離す
+   4) 押す物が小さい（24〜33px）→ 横持ちでは小さいボタン・チップを 32px 以上に
+   5) 夜の結果の上に「重くてカクついています」が重なった → 結果・幕が出ているときは聞かない（lod43 の ask をラップできないので、帯を隠す） */
+(function () { let on = true; try { const q = /[?&]ui74(?:=(\d))?/.exec(location.search); if (q) on = q[1] !== "0"; } catch (e) {} if (!on) return;
+  const st = document.createElement("style"); st.textContent = `
+@media (orientation:landscape) and (max-height:500px){
+  html body .modal{padding:6px max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))!important}
+  html body .sheet20{padding-bottom:calc(10px + env(safe-area-inset-bottom))!important}
+  html body button.mini,html body .chip20{min-height:32px!important}
+  html body .mbox button{min-height:34px}
+}
+html body .pg20{grid-template-columns:minmax(0,1fr) auto!important}
+html body .pg20>.tabs20{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;min-width:0;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+html body .pg20>.tabs20 .tab20{flex:0 0 auto}
+html body .pg20>.sub20 button{white-space:nowrap}
+html body button.x[data-a="facrm"]{min-width:36px;min-height:36px;margin-left:12px}
+html body .ask43 button{white-space:nowrap;flex:0 0 auto}
+body:has(.mpw30) .ask43,body:has(.stage) .ask43{display:none!important}
+#fp26 .dmx30>*{flex-shrink:0}
+html body .mpp30{justify-content:flex-start!important;padding-bottom:20px!important}
+html body .mpp30>:first-child{margin-top:auto}
+html body .mpp30>:last-child{margin-bottom:auto}`;   /* 監査UI18：結果の中身が長いと、まん中寄せのせいで最後の行が下の帯にかくれた（上はスクロールでも届かない）。あふれたときは上から並べる */   /* 「⋯ほか」：ジジの提案の2行目が下のボタンにかぶっていた（縮められていた） */
+  (document.head || document.documentElement).appendChild(st); })();
+/* 監査UI5：「⋯ほか」のメニューは、外（3Dの所など）を押すと閉じる（前はもう一度「ほか」を押すしかなかった） */
+document.addEventListener("pointerdown", e => { try { const m = document.querySelector("#fp26 .dmx30"); if (!m || m.contains(e.target)) return; const b = e.target.closest && e.target.closest('[data-d="more30"]'); if (b) return; m.remove(); } catch (er) {} }, true);
+/* 監査UI10：魔物の「くわしく」で、🏠引っ越し・控えへ・👋手放す が下に隠れて気づけなかった。開いたら「閉じる」のすぐ上に移して、いつも見えるように */
+{ const st = document.createElement("style"); st.textContent = `.mbox .pk79{position:sticky;bottom:0;z-index:4;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:6px -4px 0;padding:6px 4px;background:var(--panel,#1c140e);border-top:1px solid rgba(255,220,170,.18)}
+.mbox .pk79>button{min-height:36px;flex:1 1 0;white-space:nowrap}`; document.head.appendChild(st); }
+{ const _r = render; render = function () { const r = _r.apply(this, arguments); try { document.querySelectorAll(".modal .mbox").forEach(mb => { const pk = mb.querySelector('.pk:not(.pk79)'); if (!pk || !pk.querySelector('[data-a="move"]')) return; const cl = [...mb.children].filter(e => e.tagName === "BUTTON").pop(); pk.classList.add("pk79"); if (cl && cl.parentElement === mb) { mb.insertBefore(pk, cl); const cs = getComputedStyle(cl); pk.style.bottom = (cs.position === "sticky" || cs.position === "fixed" ? cl.offsetHeight + (parseFloat(cs.bottom) || 0) : 0) + "px"; } else mb.appendChild(pk); });   /* 「閉じる」も下に貼りついているので、その高さぶん上に */ } catch (e) {} return r; }; }
+/* 監査UI16：朝のふりかえりの窓が半透明で、後ろの3Dの文字（▼降り口 など）が透けて読みにくかった。中身の窓だけ不透明に近く
+   監査UI17：右下の版の表示（ver）が難易度選びの縛りのボタンにかぶっていた。押せない飾りにして、窓が開いているときは隠す */
+{ const st = document.createElement("style"); st.textContent = `.modal .mbox:has(.p37m){background:rgba(24,16,11,.97)!important;backdrop-filter:none!important}
+.ver20{pointer-events:none!important}
+body:has(.modal) .ver20{display:none!important}`; document.head.appendChild(st); }
+/* 監査UI15：魔物の一覧の絞りこみ（並び・レア・得意）が1行で横にはみ出し、「得意」の右が画面の外で、横に動かせることも分からなかった。2行に折り返す */
+{ const st = document.createElement("style"); st.textContent = `html body .mf21{flex-wrap:wrap!important;overflow-x:visible!important;row-gap:6px!important}
+html body .mf21 .chips20 button{min-height:30px}`; document.head.appendChild(st); }
+/* 監査UI20：10px 以下の文字が多く、iPhone で読みにくかった。よく見る所だけ 11〜11.5px に（歩く画面の右のメニュー・2Dの下の帯・魔物札のコスト・準備の札） */
+{ const st = document.createElement("style"); st.textContent = `html body #fp26 .dm30 button small{font-size:11px!important}
+html body.pan30 #app .bar20>button small{font-size:11px!important}
+html body .tok20 .c31,html body .dc37{font-size:11px!important;line-height:15px!important}
+html body .fpk small,html body .p37g button small{font-size:11px!important}
+html body .slot4 .job,html body .rn small{font-size:11px!important}`; document.head.appendChild(st); }
+/* 12/4 監査UI4（つづき）：iPhone 横で測ると、育成の部屋の行（23px）・魔物の一覧の上のボタン（26px）・絞りこみ（23px）が小さく押しにくかった。32px 以上に */
+{ const st = document.createElement("style"); st.textContent = `html body .cr20[data-a="rt20"]{min-height:32px;display:flex;align-items:center}
+html body .modal .pk>button{min-height:34px}
+html body .chips20 .chip20{min-height:32px;min-width:36px}`; document.head.appendChild(st); }
+
+/* vill81：侵略の村を、迷宮の3D（歩く画面）の中で見る試作（12/5 本人「a（迷宮の3Dに引っ越す）」「まず見た目と門をたたく所まで」）
+   最初の層の絵（洞窟）を、草原の村（柵・門・櫓・家・たいまつ）の絵に差しかえ、迷宮と同じ立体の魔物と村人を置く。
+   魔物は村の外から門へ歩き、門の前で振りかぶって打つ。門の体力が0で門がくずれる。戦いの計算（rt30Step）はまだ使わない。
+   入り方：URL の最後に #vill（タイトルで「つづきから」を押さなくても、自動で歩く画面に入って村になる）。もう一度見るときは読み直し */
+(() => {
+  addEventListener("hashchange", () => { if (/vill/.test(location.hash) !== ON) location.reload(); });   /* 開いているページで #vill を足した／消したときは読み直す（URL の # だけ変えても読み直されず、村にならなかった） */
+  const ON = /vill/.test(location.hash); if (!ON) return;
+  const V = window.__vil81 = { st: null };
+  /* ===== 形づくり：頂点に色（光は焼く）をのせた三角の束 ===== */
+  function Mesh() { const P = [], C = [], Nn = [], I = []; const L = [0.35, 0.85, 0.4], Ll = Math.hypot(...L);
+    const lit = (c, n) => { const d = Math.max(0, (n[0] * L[0] + n[1] * L[1] + n[2] * L[2]) / Ll); const k = 0.5 + 0.5 * d; return c.map(v => Math.max(0, Math.min(255, v * k))); };
+    const v = (x, y, z, n, c) => { P.push(x, y, z); Nn.push(n[0], n[1], n[2]); C.push(...lit(c, n)); return P.length / 3 - 1; };
+    const quad = (a, b, c, d, n, col, jit) => { const cc = jit ? col.map(x => x * (1 + (Math.random() - 0.5) * jit)) : col; const i0 = v(...a, n, cc), i1 = v(...b, n, cc), i2 = v(...c, n, cc), i3 = v(...d, n, cc); I.push(i0, i1, i2, i0, i2, i3); };
+    const box = (x0, y0, z0, x1, y1, z1, col, jit) => {
+      quad([x0, y1, z0], [x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [0, 1, 0], col, jit);
+      quad([x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], [0, 0, 1], col, jit);
+      quad([x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0], [0, 0, -1], col, jit);
+      quad([x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [1, 0, 0], col, jit);
+      quad([x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0], [-1, 0, 0], col, jit); };
+    const cyl = (x, z, r, y0, y1, col, seg = 7, tip = 0) => { for (let k = 0; k < seg; k++) { const a0 = k / seg * 6.2832, a1 = (k + 1) / seg * 6.2832, n = [Math.cos((a0 + a1) / 2), 0, Math.sin((a0 + a1) / 2)];
+        const p0 = [x + Math.cos(a0) * r, z + Math.sin(a0) * r], p1 = [x + Math.cos(a1) * r, z + Math.sin(a1) * r], cc = col.map(c => c * (0.92 + 0.16 * Math.random()));
+        const i0 = v(p0[0], y0, p0[1], n, cc), i1 = v(p1[0], y0, p1[1], n, cc), i2 = v(p1[0], y1, p1[1], n, cc), i3 = v(p0[0], y1, p0[1], n, cc); I.push(i0, i2, i1, i0, i3, i2);
+        if (tip) { const t = v(x, y1 + tip, z, [0, 1, 0], cc.map(c => c * 0.9)); I.push(i3, t, i2); } } };
+    const roof = (x0, x1, z0, z1, y0, h, col) => { const xm = (x0 + x1) / 2, nl = [-h, (xm - x0), 0], nr = [h, (x1 - xm), 0];
+      quad([x0, y0, z1], [x0, y0, z0], [xm, y0 + h, z0], [xm, y0 + h, z1], nl.map(q => q / Math.hypot(...nl)), col, 0.08);
+      quad([x1, y0, z0], [x1, y0, z1], [xm, y0 + h, z1], [xm, y0 + h, z0], nr.map(q => q / Math.hypot(...nr)), col, 0.08);
+      const cw = col.map(c => c * 0.8); const a = v(x0, y0, z1, [0, 0, 1], cw), b = v(x1, y0, z1, [0, 0, 1], cw), c = v(xm, y0 + h, z1, [0, 0, 1], cw); I.push(a, b, c);
+      const d = v(x1, y0, z0, [0, 0, -1], cw), e = v(x0, y0, z0, [0, 0, -1], cw), f = v(xm, y0 + h, z0, [0, 0, -1], cw); I.push(d, e, f); };
+    const ground = (x0, x1, z0, z1, step, colAt) => { for (let x = x0; x < x1; x += step) for (let z = z0; z < z1; z += step) { const c = colAt(x + step / 2, z + step / 2); quad([x, 0, z], [x, 0, z + step], [x + step, 0, z + step], [x + step, 0, z], [0, 1, 0], c, 0.03); } };
+    return { box, cyl, roof, ground, quad, buf(gl) { const pb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, pb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(P), gl.STATIC_DRAW);
+      const cb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, cb); gl.bufferData(gl.ARRAY_BUFFER, new Uint8Array(C.map(Math.round)), gl.STATIC_DRAW);
+      const nb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, nb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(Nn), gl.STATIC_DRAW);
+      const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(I), gl.STATIC_DRAW);
+      return { pb, cb, nb, ib, n: I.length, det: 0 }; } };
+  }
+  /* ===== 村の並び（層の中の座標：x 右、z は奥がマイナス。魔物は手前 z+ から来る） ===== */
+  const GZ = -16, GW = 2.4;                       /* 門の位置と、開き口の半分の幅 */
+  const TOW = [[-4.6, GZ - 0.6], [4.6, GZ - 0.6]];  /* 櫓 */
+  const HOUSES = [[-9, -26, 6, 5], [6, -27, 5.5, 5], [-3, -33, 6, 5], [11, -36, 5, 4.5], [-13, -37, 5, 4.5]];
+  const TORCHES = [[-GW - 0.6, 2.4, GZ + 0.5], [GW + 0.6, 2.4, GZ + 0.5], [-9, 2.2, -23], [6, 2.2, -24], [-3, 2.2, -30]];
+  function village(gl) { const M = Mesh(), G = Mesh();
+    const road = (x, z) => Math.abs(x - Math.sin(z * 0.08) * 1.2) < 2.2 + (z < GZ ? 1.5 : 0);
+    M.ground(-44, 44, -56, 22, 1, (x, z) => road(x, z) ? [118 + 8 * Math.sin(x * 1.3 + z), 92, 64] : [62 + 8 * Math.sin(x * 0.31 + z * 0.17) + 5 * Math.sin(x * 1.7 - z * 1.3), 92 + 10 * Math.sin(x * 0.13 - z * 0.21) + 5 * Math.sin(z * 1.9 + x), 48]);
+    const log = [112, 78, 46];
+    for (let x = -22; x <= 22; x += 0.62) { if (Math.abs(x) < GW + 0.2) continue; const h = 3.1 + 0.35 * Math.sin(x * 3.7); M.cyl(x, GZ + 0.15 * Math.sin(x * 2.1), 0.3, 0, h, log, 6, 0.45); }   /* 前の丸太の柵（先がとがる） */
+    for (const sx of [-1, 1]) for (let z = GZ - 0.6; z > -44; z -= 0.62) { const h = 3.0 + 0.3 * Math.sin(z * 3.1); M.cyl(sx * 22, z, 0.3, 0, h, log, 6, 0.45); }   /* 横の柵 */
+    M.box(-22.3, 1.9, GZ - 0.55, -GW, 2.1, GZ - 0.25, [96, 66, 40]); M.box(GW, 1.9, GZ - 0.55, 22.3, 2.1, GZ - 0.25, [96, 66, 40]);   /* 柵の裏の横木 */
+    for (const [tx, tz] of TOW) { for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) M.cyl(tx + dx * 1.15, tz + dz * 1.15, 0.22, 0, 4.4, [100, 70, 42], 6);   /* 櫓の4本の柱 */
+      M.box(tx - 1.6, 3.6, tz - 1.6, tx + 1.6, 3.85, tz + 1.6, [120, 86, 52], 0.1);                 /* 床 */
+      for (const s of [-1, 1]) { M.box(tx - 1.6, 3.85, tz + s * 1.6 - 0.08, tx + 1.6, 4.7, tz + s * 1.6 + 0.08, [104, 72, 44], 0.1); M.box(tx + s * 1.6 - 0.08, 3.85, tz - 1.6, tx + s * 1.6 + 0.08, 4.7, tz + 1.6, [104, 72, 44], 0.1); }
+      M.roof(tx - 1.9, tx + 1.9, tz - 1.9, tz + 1.9, 5.9, 1.3, [128, 70, 44]); for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) M.cyl(tx + dx * 1.45, tz + dz * 1.45, 0.12, 4.7, 5.95, [96, 66, 40], 5); }
+    M.box(-GW - 0.5, 0, GZ - 0.5, -GW, 4.2, GZ + 0.4, [92, 62, 38]); M.box(GW, 0, GZ - 0.5, GW + 0.5, 4.2, GZ + 0.4, [92, 62, 38]); M.box(-GW - 0.5, 4.0, GZ - 0.5, GW + 0.5, 4.5, GZ + 0.4, [100, 68, 40]);   /* 門の柱とはり */
+    for (const [hx, hz, w, d] of HOUSES) { M.box(hx - w / 2, 0, hz - d / 2, hx + w / 2, 2.6, hz + d / 2, [176, 156, 124], 0.06); M.box(hx - w / 2 - 0.05, 0, hz - d / 2 - 0.05, hx + w / 2 + 0.05, 0.5, hz + d / 2 + 0.05, [110, 104, 96], 0.1);
+      M.roof(hx - w / 2 - 0.5, hx + w / 2 + 0.5, hz - d / 2 - 0.4, hz + d / 2 + 0.4, 2.6, 2.0, [124, 64, 40]);
+      M.box(hx - 0.55, 0, hz + d / 2, hx + 0.55, 1.8, hz + d / 2 + 0.06, [84, 56, 34]);                    /* 戸 */
+      for (const s of [-1, 1]) M.box(hx + s * w * 0.28 - 0.4, 1.2, hz + d / 2, hx + s * w * 0.28 + 0.4, 1.9, hz + d / 2 + 0.07, [255, 196, 110]); }   /* 灯りの窓 */
+    for (const [x, y, z] of TORCHES) M.cyl(x, z, 0.08, 0, y - 0.2, [80, 56, 34], 5);                  /* たいまつの棒 */
+    for (let k = 0; k < 40; k++) { const x = (Math.random() - 0.5) * 80, z = 18 - Math.random() * 70; if (Math.abs(x) < 25 && z < GZ + 3 && z > -46) continue; if (Math.abs(x) < 16 && z >= GZ) continue; if (road(x, z)) continue; M.cyl(x, z, 0.35, 0, 1.6, [70, 50, 34], 6); M.cyl(x, z, 1.6 + Math.random(), 1.4, 3.4 + Math.random() * 1.5, [40, 72, 40], 7, 1.6); }   /* 森の木 */
+    /* 門の扉（別の束：こわれたら消す） */
+    for (let k = 0; k < 6; k++) { const x0 = -GW + k * (GW * 2 / 6); G.box(x0 + 0.03, 0, GZ - 0.25, x0 + GW * 2 / 6 - 0.03, 3.7, GZ + 0.05, [104, 70, 42], 0.12); }
+    for (const y of [0.8, 2.6]) G.box(-GW, y, GZ + 0.05, GW, y + 0.25, GZ + 0.15, [70, 72, 78]);
+    return { base: M.buf(gl), gate: G.buf(gl) }; }
+  /* ===== 立てる ===== */
+  const heroAct = (job, x, z, y) => { const h = { id: 9000 + Math.floor(Math.random() * 999), job, name: "村人", lv: 3, hp: 60, max: 60 }; let sp = job; try { sp = heroSp25(h); } catch (e) {}
+    return { hero: 1, hid: "v" + h.id, h, m: { nick: "", id: -1 - h.id }, sp, evo: 0, x, z, r: 0, hx: x, hz: z, tx: x, tz: z, wait: 99, ph: Math.random() * 6, walking: false, dist: 0, mode: "idle", y: y || 0, stay: true, fixd: 1, vil: 1 }; };
+  const monAct = (m, x, z) => ({ m, sp: m.sp, evo: m.evos || 0, x, z, r: Math.PI, hx: x, hz: z, tx: x, tz: z, wait: 99, ph: Math.random() * 6, walking: false, dist: 0, mode: "idle", y: 0, stay: true, vil: 1 });
+  function setup() { const F = window.__fp26; if (!F || !F.gl || !F.rooms || !F.rooms[0]) return false; const gl = F.gl, R = F.rooms[0];
+    const mesh = village(gl); F.rooms.forEach((Rk, i) => { if (i === 0) return; Rk.mb = { pb: mesh.base.pb, cb: mesh.base.cb, ib: mesh.base.ib, n: 0, det: 0 }; Rk.pm = null; Rk.thr = null; Rk.acts = []; });
+    R.mb = mesh.base; R.thr = mesh.gate; R.thrCM = { M: [1, 0, 0, 0, 1, 0, 0, 0, 1], O: [0, 0, 0] }; R.CM = { M: [1, 0, 0, 0, 1, 0, 0, 0, 1], O: [0, 0, 0] }; R.pm = null; R.vil81 = 1;
+    try { if (window.__labProps3 && window.__labProps3.list) delete window.__labProps3.list[0]; } catch (e) {}
+    F.TORCH.length = 0; TORCHES.forEach(t => F.TORCH.push([t[0], R.Y + t[1], R.Z + t[2]]));
+    /* 村人：門の前に盾の列、櫓の上に弓、奥に魔法と僧侶 */
+    const vs = []; for (let k = 0; k < 5; k++) vs.push(heroAct(k % 2 ? "knight" : "warrior", -2.6 + k * 1.3, GZ - 1.6));
+    TOW.forEach(([tx, tz]) => { vs.push(heroAct("hunter", tx - 0.5, tz + 0.6, 3.85)); vs.push(heroAct("hunter", tx + 0.6, tz + 0.5, 3.85)); });
+    vs.push(heroAct("mage", -1.5, GZ - 4.5)); vs.push(heroAct("priest", 1.5, GZ - 4.8));
+    /* 魔物：手前に並ぶ（前列＝近くで戦う子、後列＝弓・魔法） */
+    const back = m => { try { return typeof fr70 === "function" && /後衛/.test(fr70(m)); } catch (e) { return false; } };
+    const pool = (S.mons || []).filter(m => m.sp).slice().sort((a, b) => (b.lv || 0) - (a.lv || 0)).slice(0, 12), fr = pool.filter(m => !back(m)), bk = pool.filter(back);
+    const ms = []; fr.forEach((m, k) => ms.push(monAct(m, -4.5 + (k % 6) * 1.8, 6 + Math.floor(k / 6) * 2))); bk.forEach((m, k) => ms.push(monAct(m, -4 + (k % 6) * 1.8, 11 + Math.floor(k / 6) * 2)));
+    R.acts = vs.concat(ms); vs.forEach(a => { a.r = 0; });   /* 村人は手前（魔物の方）を向く */
+    V.st = { R, gate: 95 + 10 * ms.length, gmax: 95 + 10 * ms.length, ms, vs, t: 0, broke: 0 };
+    /* カメラ：村の手前、少し高い所から門を見る */
+    const P = F.P; P.x = 0; P.z = R.Z + 14; P.yaw = 0; P.pit = -0.45;
+    V.cam = { x: 0, z: 14 }; window.__cam81 = (P0, dt) => { const st = V.st; if (!st) return; let ax = 0, az = 0, k = 0; st.ms.forEach(a => { ax += a.x; az += a.z; k++; }); if (k) { ax /= k; az /= k; }   /* 魔物の群れの後ろ・上から、門の方を見る */
+      const tx = ax * 0.4, tz = Math.max(GZ + 6.5, az + 7.5), q = Math.min(1, (dt || 0.016) * 1.6); V.cam.x += (tx - V.cam.x) * q; V.cam.z += (tz - V.cam.z) * q;
+      P0.x = V.cam.x; P0.z = st.R.Z + V.cam.z; P0.y = st.R.Y; P0.eye = 6.2; P0.yaw = 0; P0.pit = -0.5; };
+    try { F.setCur(0); } catch (e) {}
+    hud(); window.__frame81 = step; return true; }
+  /* ===== 動き：門へ歩く → 振りかぶって打つ ===== */
+  function step(dt, now) { const st = V.st; if (!st) return; st.t += dt; const R = st.R;
+    const slots = st.ms.length; st.ms.forEach((a, k) => { const melee = k < st.ms.length && !(a.m && typeof fr70 === "function" && /後衛/.test(fr70(a.m)));
+      const sx = melee ? -GW + 0.6 + (k % 5) * ((GW * 2 - 1.2) / 4) : -5 + (k % 7) * 1.7, sz = melee ? GZ + 1.3 + Math.floor(k / 5) * 1.4 : GZ + 7 + (k % 2) * 1.2;
+      if (st.t < 1.2 + (k % 4) * 0.25) return;                                        /* 少しずつ動き出す */
+      const dx = sx - a.x, dz = sz - a.z, L = Math.hypot(dx, dz);
+      if (L > 0.15) { const sp = Math.min(L, (melee ? 2.6 : 2.2) * dt); a.x += dx / L * sp; a.z += dz / L * sp; a.dist += sp; a.walking = true; a.bst = null; a.r = Math.atan2(dx, dz); return; }
+      a.walking = false; a.r = Math.atan2(0, GZ - a.z); if (st.broke) { a.bst = null; return; }
+      if (!melee) { const T = (now / 1000 + k * 0.37) % 2.2; a.bst = T < 1.2 ? "windup" : T < 1.4 ? "strike" : "recover"; a.bk = T < 1.2 ? T / 1.2 : T < 1.4 ? (T - 1.2) / 0.2 : (T - 1.4) / 0.8; return; }
+      const T = (now / 1000 + k * 0.29) % 1.3; const ph = T < 0.55 ? "windup" : T < 0.7 ? "strike" : "recover"; a.bst = ph; a.bk = ph === "windup" ? T / 0.55 : ph === "strike" ? (T - 0.55) / 0.15 : (T - 0.7) / 0.6;
+      if (ph === "strike" && !a.hit81) { a.hit81 = 1; st.gate = Math.max(0, st.gate - (4 + Math.round((a.m.lv || 1) * 0.6))); pop(a); } if (ph !== "strike") a.hit81 = 0; });
+    st.vs.forEach((a, k) => { if (a.y > 1) { const T = (now / 1000 + k * 0.5) % 2.6; a.bst = T < 1.4 ? "windup" : T < 1.6 ? "strike" : "recover"; a.bk = T < 1.4 ? T / 1.4 : T < 1.6 ? (T - 1.4) / 0.2 : (T - 1.6) / 1.0; }
+      else if (st.broke) { a.bst = "stagger"; a.bk = 0.5; } });
+    if (!st.broke && st.gate <= 0) { st.broke = 1; R.thr = null; say("門をこわした！"); }
+    const g = document.getElementById("vil81g"); if (g) g.textContent = `門 ${st.gate}/${st.gmax}`; }
+  /* ===== 画面の上の帯・数字 ===== */
+  function hud() { const fp = document.getElementById("fp26"); if (!fp) return; fp.classList.add("vil81");
+    const st = document.createElement("style"); st.textContent = `#fp26.vil81 .dm30,#fp26.vil81 .f26hint,#fp26.vil81 .f26stick,#fp26.vil81 .f26map,#fp26.vil81 .f26talk,#fp26.vil81 .f26where,#fp26.vil81 .dst30,#fp26.vil81 .f26menu{display:none!important}
+#vil81b{position:absolute;left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%);z-index:30;background:rgba(20,12,8,.82);color:#f3e2c4;border:1px solid rgba(255,210,150,.4);border-radius:12px;padding:6px 14px;font:800 14px system-ui,sans-serif;display:flex;gap:14px;white-space:nowrap}
+#vil81s{position:absolute;left:50%;top:22%;transform:translateX(-50%);z-index:31;color:#ffe3a0;font:900 30px system-ui,sans-serif;text-shadow:0 2px 6px #000;pointer-events:none;opacity:0;transition:opacity .4s}
+.vil81p{position:absolute;z-index:29;color:#ffd27a;font:900 18px system-ui,sans-serif;text-shadow:0 1px 3px #000;pointer-events:none;transition:transform .7s ease-out,opacity .7s}`; document.head.appendChild(st);
+    const b = document.createElement("div"); b.id = "vil81b"; b.innerHTML = `<span>⚔ 草原の村（試作）</span><span id="vil81g"></span><span>守り ${V.st.vs.length}人</span>`; fp.appendChild(b);
+    const s = document.createElement("div"); s.id = "vil81s"; fp.appendChild(s); }
+  function say(t) { const s = document.getElementById("vil81s"); if (!s) return; s.textContent = t; s.style.opacity = 1; setTimeout(() => { s.style.opacity = 0; }, 2200); }
+  function pop(a) { try { const fp = document.getElementById("fp26"), cv = fp && fp.querySelector("canvas"); if (!cv) return; const n = 3 + Math.round(Math.random() * 3);
+      const e = document.createElement("div"); e.className = "vil81p"; e.textContent = "-" + (4 + Math.round((a.m.lv || 1) * 0.6)); const r = cv.getBoundingClientRect(); e.style.left = (r.width * (0.5 + a.x / 22)) + "px"; e.style.top = (r.height * 0.42) + "px"; fp.appendChild(e);
+      requestAnimationFrame(() => { e.style.transform = "translateY(-30px)"; e.style.opacity = 0; }); setTimeout(() => e.remove(), 800); } catch (e) {} }
+  /* ===== 入る：タイトルを飛ばして歩く画面へ、層ができたら村に ===== */
+  let tries = 0; const boot = () => { tries++; try { if (typeof title !== "undefined" && title) { const b = [...document.querySelectorAll("button")].find(x => /つづきから|はじめから/.test(x.textContent)); if (b) b.click(); } } catch (e) {}
+    try { document.querySelectorAll(".kk25ov,.res28,.fs38,.lg39").forEach(e => e.remove()); if (typeof S !== "undefined" && S && S.meta && S.meta.k25) S.meta.k25.seen = 99; if (typeof modal !== "undefined" && modal) { modal = null; render(); } } catch (e) {}
+    const F = window.__fp26; if (F && F.gl && F.rooms && F.rooms[0] && F.rooms[0].mb && setup()) return; if (tries < 80) setTimeout(boot, 500); };
+  addEventListener("load", () => setTimeout(boot, 1500));
+})();
+
+/* ================= yado82：宿舎・雑兵・名付け・維持費（本人 12/5 夜に決定。設計ページ shinryaku.html「12/5 決定：雑兵と名前つき」） =================
+   ・手に入る子はみんな雑兵（表示は「ゴブリンA・B」）。気に入った子に「名付け」すると名前つきになる
+   ・名付けの枠：3＋魂の刻印「名付けの枠」（1段ごとに+1）
+   ・名付けを外すと Lv5 に戻る（Lv5未満は Lv1）。2段目の進化は消える
+   ・進化：名前つき Lv5・Lv10、雑兵 Lv5・Lv15
+   ・雑兵は夜に倒れると死ぬ（戻らない）。名前つきは死なず、次の襲撃が終わるまで休む。寝床は休みを1日2日ずつ縮める
+   ・配合：親のどちらかが名前つきなら、子は名前つき
+   ・宿舎：店で建てる。★1=600DP（店の値段×6）。同じ種族の2個目は2倍、3個目は4倍。強化 Lv2=850・Lv3=2000（★で倍率）
+     Lv1=3日に1匹（N70 R25 SR5）、Lv2=2日に1匹（店と同じ N48 R30 SR15 SSR7）、Lv3=毎日（N35 R30 SR25 SSR10）。その宿舎の子が3匹いたら止まる
+   ・維持費：全員が毎日払う。1日＝コスト、大食い×1.5、少食×0.5（切り上げ・最低1）。主の側（魔王）は0
+   スイッチ：YADO_ON82。セーブを公式版と共有しているので、既定は切。?yado=1 で入る（?yado=0 で切）。一度入れたセーブは S.y82 が立つ */
+var YADO_ON82 = false;
+try { const q = /[?&]yado(?:=(\d))?/.exec(location.search); if (q) YADO_ON82 = q[1] !== "0"; if (window.__yado82 != null) YADO_ON82 = !!window.__yado82; } catch (e) {}
+const Y82 = {
+  base: 3, cap: 3, iv: [3, 2, 1], up: [850, 2000],
+  odds: [[70, 25, 5, 0], [48, 30, 15, 7], [35, 30, 25, 10]],
+  big: /orc|ogre|berserker|wolf|jackal|troll|chimera|dragon/, small: /slime|ghost|wraith|spore|skeleton|skel|bone|golem|gargoyle|stone/
+};
+/* 検査用：?y82d=0 で雑兵が死なない（前の休み）・?y82u=0 で維持費なし */
+const Y82X = { d: !/[?&]y82d=0/.test(location.search), u: /[?&]y82u=1/.test(location.search) };   /* u：別建てのDP維持費。12/6 未明、今の「食費」（logic16）と二重だったので既定で切った */
+const y82on = () => YADO_ON82 && typeof S !== "undefined" && S && S.mons;
+const isLord82 = m => m && m.sp === "maou";
+const named82 = m => !!(m && (m.nm82 || isLord82(m)));
+function slots82(S0) { let b = 0; try { b = bookLv8(S0, "name82") || 0; } catch (e) {} return Y82.base + b; }
+const usedSlots82 = S0 => S0.mons.filter(m => m.nm82 && !isLord82(m)).length;
+/* 維持費＝今の食費（2＋Lv×0.35＋格×3）に、大食い×1.5・少食×0.5。控えも半額にしない（本人「控えとか関係なく全キャラ」） */
+const eatK82 = m => { const s = m.sp || ""; return Y82.big.test(s) ? 1.5 : Y82.small.test(s) ? 0.5 : 1; };
+food16 = (prev => function (S0) { if (!YADO_ON82 || !S0 || !S0.y82) return prev.apply(this, arguments); const raw = S0.mons.reduce((a, m) => a + (isLord82(m) ? 0 : FOOD16(m) * eatK82(m)), 0), c = (S0.contract && S0.contract.lv) || 1; return Math.round(raw * (1 - foodCut16(S0)) * (1 + 0.3 * (c - 1))); })(food16);
+function upk82old(m) { if (isLord82(m)) return 0; const c = typeof cost31 === "function" ? cost31(m) : 2, s = m.sp || ""; const k = Y82.big.test(s) ? 1.5 : Y82.small.test(s) ? 0.5 : 1; return Math.max(1, Math.ceil(c * k)); }
+const upk82 = m => isLord82(m) ? 0 : Math.max(1, Math.round(FOOD16(m) * eatK82(m)));
+const upkAll82 = S0 => S0.mons.reduce((a, m) => a + upk82(m), 0);
+const upkOld82 = S0 => S0.mons.reduce((a, m) => a + upk82old(m), 0);
+function baseName82(sp) { try { return MON[sp].forms[0][0]; } catch (e) { return sp; } }
+function gruntNick82(S0, m) { const b = baseName82(m.sp), used = new Set(S0.mons.filter(o => o !== m).map(o => o.nick)), L = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  for (let k = 0; k < 9; k++) for (let i = 0; i < L.length; i++) { const n = b + L[i] + (k ? k + 1 : ""); if (!used.has(n)) return n; } return b; }
+function toGrunt82(S0, m) { if (!m || isLord82(m)) return; if (m.nm82 || m.nk82 == null) m.nk82 = m.nk82 || m.nick; delete m.nm82; m.nick = gruntNick82(S0, m); }
+function toNamed82(S0, m) { if (!m) return; m.nm82 = 1; if (m.nk82) { const used = new Set(S0.mons.filter(o => o !== m).map(o => o.nick)); m.nick = used.has(m.nk82) && typeof name30 === "function" ? name30(m.sp, used) : m.nk82; } else if (typeof name30 === "function") m.nick = name30(m.sp, new Set(S0.mons.map(o => o.nick))); }
+/* 雑兵の進化は Lv15 で2段目。どこから進化が決まっても、ここで正す */
+function fixEvo82(m) { if (!m || named82(m)) return; if ((m.evos || 0) >= 2 && m.lv < 15) m.evos = 1; }
+/* はじめて入れたセーブ：Lv の高い順に枠の数だけ名前つき、残りは雑兵 */
+function migrate82(S0) { if (!YADO_ON82 || !S0 || !S0.mons || S0.y82) return; S0.y82 = 1; S0.dorms82 = S0.dorms82 || [];
+  const L = S0.mons.filter(m => !isLord82(m)).sort((a, b) => b.lv - a.lv || a.id - b.id), n = slots82(S0);
+  L.forEach((m, i) => { if (i < n) m.nm82 = 1; else toGrunt82(S0, m); fixEvo82(m); }); }
+
+/* ---- 魂の刻印「名付けの枠」 ---- */
+if (YADO_ON82) { try { BOOK8.name82 = { name: "名付けの枠", icon: "📛", base: 10, max: 5, grp: "d", text: lv => `名前つきにできる子 ${Y82.base + lv}体` }; BOOK8_IDS.push("name82"); } catch (e) {} }
+
+/* ---- 新しく来た子は雑兵 ---- */
+newMon5 = (prev => function () { const m = prev.apply(this, arguments); try { if (YADO_ON82 && m && !isLord82(m) && typeof S !== "undefined" && S && S.mons && S.y82) { m.nk82 = m.nick; m.nick = gruntNick82(S, m); } } catch (e) {} return m; })(newMon5);
+/* ---- 進化：雑兵は2段目が Lv15 ---- */
+gainXp9 = (prev => function (S0, m, xp, rep) { if (!YADO_ON82 || !m || named82(m)) return prev.apply(this, arguments); const keep = EVO_LV5[1]; EVO_LV5[1] = 15; try { return prev.apply(this, arguments); } finally { EVO_LV5[1] = keep; } })(gainXp9);
+/* ---- 配合：親のどちらかが名前つきなら子も名前つき ---- */
+breed5 = (prev => function (S0, a, b) { const A = S0 && S0.mons.find(m => m.id === a), B = S0 && S0.mons.find(m => m.id === b), nm = !!((A && A.nm82) || (B && B.nm82)); const r = prev.apply(this, arguments);
+  try { if (YADO_ON82 && S0.y82 && r && r.m) { if (nm) toNamed82(S0, r.m); else if (r.m.nm82) toGrunt82(S0, r.m); fixEvo82(r.m); } } catch (e) {} return r; })(breed5);
+
+/* ---- 宿舎 ---- */
+const dormBase82 = sp => (SHOP_PRICE[(MON[sp] && MON[sp].star) || 1] || 100) * 6;
+const dormN82 = (S0, sp) => (S0.dorms82 || []).filter(d => d.sp === sp).length;
+const dormPrice82 = (S0, sp) => dormBase82(sp) * Math.pow(2, dormN82(S0, sp));
+const dormUpPrice82 = d => d.lv >= 3 ? null : Math.round(Y82.up[d.lv - 1] * dormBase82(d.sp) / 600 / 10) * 10;
+const dormAlive82 = (S0, d) => S0.mons.filter(m => m.dorm82 === d.id).length;
+function rollRar82(lv, rnd) { const o = Y82.odds[lv - 1], x = rnd() * 100; return x < o[3] ? "SSR" : x < o[3] + o[2] ? "SR" : x < o[3] + o[2] + o[1] ? "R" : "N"; }
+function buyDorm82(S0, sp) { const p = dormPrice82(S0, sp); if (S0.dp < p) return false; S0.dp -= p; S0.dorms82 = S0.dorms82 || []; S0.dormId82 = (S0.dormId82 || 0) + 1; S0.dorms82.push({ id: S0.dormId82, sp, lv: 1, t: 0 }); return true; }
+function upDorm82(S0, id) { const d = (S0.dorms82 || []).find(x => x.id === id); if (!d) return false; const p = dormUpPrice82(d); if (p == null || S0.dp < p) return false; S0.dp -= p; d.lv++; return true; }
+function spawn82(S0, d, rnd = Math.random) { const L = S0.mons.filter(m => m.home != null), avg = L.length ? L.reduce((a, m) => a + m.lv, 0) / L.length : 1, lv = Math.max(1, Math.round(avg * 0.6));
+  const m = newMon5(d.sp, lv); m.rar19 = rollRar82(d.lv, rnd); if (rnd() < (m.rar19 === "SSR" ? 0.25 : 0.02) && typeof makeShiny19 === "function") makeShiny19(m);
+  if (typeof EVO_LV5 !== "undefined") m.evos = lv >= 15 ? 2 : lv >= EVO_LV5[0] ? 1 : 0; m.home = null; m.dorm82 = d.id; S0.mons.push(m); return m; }
+function dormDay82(S0, rnd = Math.random) { const born = []; (S0.dorms82 || []).forEach(d => { d.t = (d.t || 0) + 1; const iv = Y82.iv[d.lv - 1]; if (d.t < iv) return; if (dormAlive82(S0, d) >= Y82.cap) { d.t = iv; return; } d.t = 0; born.push(spawn82(S0, d, rnd)); }); return born; }
+
+/* ---- 毎日：宿舎が湧く・維持費・休み ---- */
+dayJobs9 = (prev => function (S0, rep) { const r = prev.apply(this, arguments); try { if (!YADO_ON82 || !S0 || !S0.mons || S0.sim23) return r; migrate82(S0);
+    S0.mons.forEach(m => { if (m.rest82 > 0) { const R = S0.path[m.home], bed = R && (R.fac === "bed" || (R.facs || []).includes("bed")); m.rest82 = Math.max(0, m.rest82 - (bed ? 2 : 1)); m.rest = m.rest82 > 0 ? 1 : 0; } fixEvo82(m); });
+    const born = dormDay82(S0), up = upkOld82(S0); if (Y82X.u) S0.dp = Math.max(0, S0.dp - up); else S0.y82up = 0; S0.y82up = up; S0.y82upT = (S0.y82upT || 0) + up;
+    if (rep) { rep.born82 = born.map(m => m.nick); rep.up82 = up; }
+    if (born.length && typeof toast === "function" && !window.__nolog19) setTimeout(() => { try { toast(`🏠 宿舎で ${born.map(m => m.nick + "（" + (m.rar19 || "N") + "）").join("・")} が生まれた`); } catch (e) {} }, 400);
+  } catch (e) { console.error(e); } return r; })(dayJobs9);
+
+/* ---- 夜：雑兵は死ぬ・名前つきは次の襲撃が終わるまで休む ---- */
+function nightEnd82(S0, N0) { if (!YADO_ON82 || !S0 || !S0.y82 || !N0 || !N0.mons) return []; const dead = [];
+  const nx = typeof nextRaid9 === "function" ? (RAID_DAYS9.find(d => d > S0.day) || S0.day + 3) : S0.day + 3;
+  N0.mons.forEach(bm => { const m = bm.ref; if (!bm.down || bm._h30 || !m || isLord82(m)) return;   /* _h30：夜の3Dで「その場にいなかった」だけの子（倒れていない） */ if (m.nm82) { m.rest82 = nx - S0.day + 1; m.rest = 1; } else if (Y82X.d) dead.push(m); });
+  dead.forEach(m => { try { if (typeof unequip19 === "function" && m.eq19) unequip19(S0, m.id); } catch (e) {} try { release5(S0, m.id); } catch (e) { S0.mons = S0.mons.filter(o => o !== m); } });
+  S0.y82dead = (S0.y82dead || 0) + dead.length; S0.y82lastDead = dead.map(m => m.nick);
+  if (dead.length && typeof toast === "function" && !window.__nolog19) setTimeout(() => { try { toast(`💀 ${dead.map(m => m.nick).join("・")} は戻らなかった`); } catch (e) {} }, 1200);
+  return dead; }
+endRaid9 = (prev => function (S0, N0) { const keep = YADO_ON82 && N0 && N0.mons ? N0.mons.map(bm => ({ bm, down: bm.down })) : null; const r = prev.apply(this, arguments);
+  try { if (keep) { keep.forEach(o => { o.bm.down = o.down; }); const d = nightEnd82(S0, N0); if (r) r.dead82 = d.map(m => m.nick); } } catch (e) { console.error(e); } return r; })(endRaid9);
+endScout9 = (prev => function (S0, N0) { const keep = YADO_ON82 && N0 && N0.mons ? N0.mons.map(bm => ({ bm, down: bm.down })) : null; const r = prev.apply(this, arguments);
+  try { if (keep) { keep.forEach(o => { o.bm.down = o.down; }); nightEnd82(S0, N0); } } catch (e) { console.error(e); } return r; })(endScout9);
+
+/* ---- 読みこみ：入れた最初に一度だけ振り分け ---- */
+applySave = (prev => function () { const r = prev.apply(this, arguments); try { if (YADO_ON82 && S && S.mons) migrate82(S); } catch (e) {} return r; })(applySave);
+newRun9 = (prev => function () { const S0 = prev.apply(this, arguments); try { if (YADO_ON82 && S0 && S0.mons) { S0.y82 = 0; migrate82(S0); } } catch (e) {} return S0; })(newRun9);
+
+/* ---- 名付ける・外す ---- */
+function nameOn82(id) { const m = S.mons.find(o => o.id === id); if (!m || m.nm82) return; if (usedSlots82(S) >= slots82(S)) { toast(`名付けの枠がいっぱい（${slots82(S)}）。魂の刻印「名付けの枠」で増える`); return; } const old = m.nick; toNamed82(S, m); toast(`📛 ${old} に「${m.nick}」と名付けた`); save(); }
+function nameOff82(id) { const m = S.mons.find(o => o.id === id); if (!m || !m.nm82) return; const lv0 = m.lv, old = m.nick; m.lv = m.lv >= 5 ? 5 : 1; m.exp = 0; m.evos = Math.min(m.evos || 0, m.lv >= 5 ? 1 : 0); toGrunt82(S, m); toast(`${old} の名を外した（Lv${lv0}→${m.lv}）。いまは ${m.nick}`); save(); }
+let nmOffAsk82 = null;
+monCard = (prev => function (id) { const h = prev.apply(this, arguments); try { if (!y82on() || !S.y82 || N) return h; const m = S.mons.find(o => o.id === id); if (!m || isLord82(m)) return h;
+    const u = usedSlots82(S), n = slots82(S), cost = upk82(m);
+    const tag = m.nm82 ? `<span class="y82t nm">📛 名前つき</span>` : `<span class="y82t gr">雑兵</span>`;
+    const btn = m.nm82 ? (nmOffAsk82 === m.id ? `<button class="bad21" data-a="y82off" data-v="${m.id}">本当に外す（Lv${m.lv}→${m.lv >= 5 ? 5 : 1}）</button>` : `<button data-a="y82offask" data-v="${m.id}">名を外す</button>`)
+      : `<button ${u >= n ? "disabled" : ""} data-a="y82on" data-v="${m.id}">📛 名付ける（${u}/${n}）</button>`;
+    const note = m.nm82 ? `倒れても死なない（次の襲撃が終わるまで休む）・2段目の進化 Lv10` : `夜に倒れると戻らない・2段目の進化 Lv15`;
+    const add = `<div class="y82box">${tag}${btn}<div class="hint">${note}・食費 ${cost}DP/日</div></div>`;
+    let k = h.indexOf('<div class="aptl">'); if (k < 0) k = h.indexOf('<div class="pk"'); return k >= 0 ? h.slice(0, k) + add + h.slice(k) : h + add; } catch (e) { return h; } })(monCard);
+
+/* ---- 店：宿舎の棚 ---- */
+function dormShelf82() { const sps = [...new Set([...(S.shop || []).filter(Boolean).map(o => o.sp), ...(S.dorms82 || []).map(d => d.sp)])].filter(sp => MON[sp] && sp !== "maou");
+  const own = (S.dorms82 || []).map(d => { const up = dormUpPrice82(d), al = dormAlive82(S, d), iv = Y82.iv[d.lv - 1];
+    return `<div class="y82d"><div class="sim">${img(d.sp)}</div><div class="tx"><b>${baseName82(d.sp)}の宿舎 Lv${d.lv}</b><div class="hint">${iv}日に1匹・いま${al}/${Y82.cap}匹${al >= Y82.cap ? "（いっぱいで止まっている）" : `・次まで${Math.max(0, iv - (d.t || 0))}日`}</div></div>${up != null ? `<button data-a="y82up" data-v="${d.id}" ${S.dp < up ? "disabled" : ""}>強化 ${up}</button>` : `<span class="hint">最大</span>`}</div>`; }).join("");
+  const sale = sps.map(sp => { const p = dormPrice82(S, sp), k = dormN82(S, sp); return `<div class="y82d"><div class="sim">${img(sp)}</div><div class="tx"><b>${baseName82(sp)}の宿舎</b>${k ? `<small>（${k + 1}個目）</small>` : ""}<div class="hint">3日に1匹・ランクはでたらめ・★${MON[sp].star}</div></div><button class="main" data-a="y82buy" data-v="${sp}" ${S.dp < p ? "disabled" : ""}>DP ${p}</button></div>`; }).join("");
+  return `<div class="y82shelf"><h3>🏠 宿舎</h3><div class="hint">建てると、その種族が何日かに1匹わく（その宿舎の子が3匹いたら止まる）。全員に毎日の食費がかかる（控えも同じ）：いま ${upkAll82(S)}DP/日くらい</div>${own}${sale}</div>`; }
+shopModal = (prev => function () { const h = prev.apply(this, arguments); try { if (!y82on() || !S.y82) return h; const add = dormShelf82(), t = '<button data-a="close">閉じる</button>'; const i = h.lastIndexOf(t); return i >= 0 ? h.slice(0, i) + add + h.slice(i) : h + add; } catch (e) { return h; } })(shopModal);
+
+document.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest("[data-a]"); if (!b || !y82on()) return; const a = b.dataset.a, v = b.dataset.v, f = {
+  y82on: () => { nameOn82(+v); nmOffAsk82 = null; }, y82offask: () => { nmOffAsk82 = +v; }, y82off: () => { nameOff82(+v); nmOffAsk82 = null; },
+  y82buy: () => { if (buyDorm82(S, v)) { toast(`🏠 ${baseName82(v)}の宿舎を建てた`); save(); } }, y82up: () => { if (upDorm82(S, +v)) { toast("🏠 宿舎を強化した"); save(); } } }[a];
+  if (!f) return; ev.stopImmediatePropagation(); ev.preventDefault(); f(); try { CV.sig = ""; } catch (e) {} render(); }, true);
+{ const st = document.createElement("style"); st.textContent = `.y82box{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,.05)}.y82box .hint{flex:1 1 100%;font-size:12px}
+.y82t{font-size:12px;padding:2px 8px;border-radius:999px;font-weight:700}.y82t.nm{background:#6b4a12;color:#ffe2a0}.y82t.gr{background:#3a3a3a;color:#ddd}
+.y82shelf{margin:10px 0;padding:8px;border-radius:12px;background:rgba(0,0,0,.25)}.y82shelf h3{margin:2px 0 4px;font-size:15px}
+.y82d{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid rgba(255,255,255,.08)}.y82d .sim{width:40px;height:40px;flex:0 0 40px}.y82d .sim img,.y82d .sim canvas{width:40px;height:40px}.y82d .tx{flex:1;min-width:0}.y82d button{min-height:36px;white-space:nowrap}`; document.head.appendChild(st); }
+
+/* ---- シミュレーション用：機械の遊び方（tools/prog30.js から呼ぶ） ---- */
+window.__yadoPol82 = function (S0) { if (!YADO_ON82 || !S0 || !S0.y82) return; const keep = 250;
+  /* 名付け：枠が空いていたら、Lv の高い雑兵から */
+  while (usedSlots82(S0) < slots82(S0)) { const g = S0.mons.filter(m => !m.nm82 && !isLord82(m)).sort((a, b) => b.lv - a.lv)[0]; if (!g) break; toNamed82(S0, g); }
+  /* 宿舎：持っていなければ、店にいる一番安い種族で建てる。持っていれば強化 */
+  const D = S0.dorms82 || []; if (!D.length) { const sp = (S0.shop || []).filter(Boolean).map(o => o.sp).sort((a, b) => dormPrice82(S0, a) - dormPrice82(S0, b))[0]; if (sp && S0.dp >= dormPrice82(S0, sp) + keep) buyDorm82(S0, sp); }
+  else { const d = D.find(x => x.lv < 3 && S0.dp >= dormUpPrice82(x) + keep); if (d) upDorm82(S0, d.id); }
+  /* 控えの雑兵：宿舎がいっぱいなら、一番弱い子を手放す（DPに） */
+  D.forEach(d => { if (dormAlive82(S0, d) < Y82.cap) return; const w = S0.mons.filter(m => m.dorm82 === d.id && m.home == null && !m.nm82).sort((a, b) => a.lv - b.lv)[0]; if (w && typeof relDp21 === "function") { S0.dp += relDp21(w); release5(S0, w.id); } }); };
+/* 「つづきから」は applySave を前の名前で呼ぶ所があり、上の振り分けが走らなかった。昼の画面を描くときにも見る */
+render = (prev => function () { try { if (YADO_ON82 && typeof S !== "undefined" && S && S.mons && !S.y82 && !N && !S.sim23) migrate82(S); } catch (e) {} return prev.apply(this, arguments); })(render);
 
 // ================= 第6回テストのあと：壊れの修正 =================
 // ---------- 1) 夜のとちゅうで閉じたら、閉じたところから続ける（前は夜が最初からになっていた） ----------
