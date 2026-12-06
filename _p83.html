@@ -21209,15 +21209,20 @@ function dormShelf82() { const sps = [...new Set([...(S.shop || []).filter(Boole
     return `<div class="y82d"><div class="sim">${img(d.sp)}</div><div class="tx"><b>${baseName82(d.sp)}の宿舎 Lv${d.lv}</b><div class="hint">${iv}日に1匹・いま${al}/${Y82.cap}匹${al >= Y82.cap ? "（いっぱいで止まっている）" : `・次まで${Math.max(0, iv - (d.t || 0))}日`}</div></div>${up != null ? `<button data-a="y82up" data-v="${d.id}" ${S.dp < up ? "disabled" : ""}>強化 ${up}</button>` : `<span class="hint">最大</span>`}</div>`; }).join("");
   const sale = sps.map(sp => { const p = dormPrice82(S, sp), k = dormN82(S, sp); return `<div class="y82d"><div class="sim">${img(sp)}</div><div class="tx"><b>${baseName82(sp)}の宿舎</b>${k ? `<small>（${k + 1}個目）</small>` : ""}<div class="hint">3日に1匹・ランクはでたらめ・★${MON[sp].star}</div></div><button class="main" data-a="y82buy" data-v="${sp}" ${S.dp < p ? "disabled" : ""}>DP ${p}</button></div>`; }).join("");
   return `<div class="y82shelf"><h3>🏠 宿舎</h3><div class="hint">建てると、その種族が何日かに1匹わく（その宿舎の子が3匹いたら止まる）。全員に毎日の食費がかかる（控えも同じ）：いま ${upkAll82(S)}DP/日くらい</div>${own}${sale}</div>`; }
-shopModal = (prev => function () { const h = prev.apply(this, arguments); try { if (!y82on() || !S.y82) return h; const add = dormShelf82(), t = '<button data-a="close">閉じる</button>'; const i = h.lastIndexOf(t); return i >= 0 ? h.slice(0, i) + add + h.slice(i) : h + add; } catch (e) { return h; } })(shopModal);
+let shopTab82 = "mon";   /* 12/6 本人：店の一番下だと宿舎が分かりづらい → 店の上に「👾 魔物 / 🏠 宿舎」の切りかえ */
+shopModal = (prev => function () { const h = prev.apply(this, arguments); try { if (!y82on() || !S.y82) return h; const k = h.indexOf("</h2>"); if (k < 0) return h + dormShelf82();
+    const nD = (S.dorms82 || []).length, tabs = `<div class="y82tabs"><button class="${shopTab82 === "mon" ? "on" : ""}" data-a="y82tab" data-v="mon">👾 魔物</button><button class="${shopTab82 === "dorm" ? "on" : ""}" data-a="y82tab" data-v="dorm">🏠 宿舎${nD ? ` <small>${nD}</small>` : ""}</button></div>`;
+    const head = h.slice(0, k + 5), body = h.slice(k + 5); return head + tabs + (shopTab82 === "dorm" ? dormShelf82() : body); } catch (e) { return h; } })(shopModal);
 
 document.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest("[data-a]"); if (!b || !y82on()) return; const a = b.dataset.a, v = b.dataset.v, f = {
   y82on: () => { nameOn82(+v); nmOffAsk82 = null; }, y82offask: () => { nmOffAsk82 = +v; }, y82off: () => { nameOff82(+v); nmOffAsk82 = null; },
+  y82tab: () => { shopTab82 = v === "dorm" ? "dorm" : "mon"; },
   y82buy: () => { if (buyDorm82(S, v)) { toast(`🏠 ${baseName82(v)}の宿舎を建てた`); save(); } }, y82up: () => { if (upDorm82(S, +v)) { toast("🏠 宿舎を強化した"); save(); } } }[a];
   if (!f) return; ev.stopImmediatePropagation(); ev.preventDefault(); f(); try { CV.sig = ""; } catch (e) {} render(); }, true);
 { const st = document.createElement("style"); st.textContent = `.y82box{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,.05)}.y82box .hint{flex:1 1 100%;font-size:12px}
 .y82t{font-size:12px;padding:2px 8px;border-radius:999px;font-weight:700}.y82t.nm{background:#6b4a12;color:#ffe2a0}.y82t.gr{background:#3a3a3a;color:#ddd}
-.y82shelf{margin:10px 0;padding:8px;border-radius:12px;background:rgba(0,0,0,.25)}.y82shelf h3{margin:2px 0 4px;font-size:15px}
+.y82tabs{display:flex;gap:6px;margin:4px 0 6px}.y82tabs button{flex:1;min-height:40px;font-weight:700}.y82tabs button.on{background:linear-gradient(#e8b84a,#b8862a);color:#2a1a08;border-color:#ffd88a}
+.y82shelf{margin:6px 0;padding:8px;border-radius:12px;background:rgba(0,0,0,.25)}.y82shelf h3{margin:2px 0 4px;font-size:15px}
 .y82d{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid rgba(255,255,255,.08)}.y82d .sim{width:40px;height:40px;flex:0 0 40px}.y82d .sim img,.y82d .sim canvas{width:40px;height:40px}.y82d .tx{flex:1;min-width:0}.y82d button{min-height:36px;white-space:nowrap}`; document.head.appendChild(st); }
 
 /* ---- シミュレーション用：機械の遊び方（tools/prog30.js から呼ぶ） ---- */
