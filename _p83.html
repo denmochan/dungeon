@@ -16289,7 +16289,7 @@ setInterval(() => { try { const w = document.getElementById("fp26"); if (!w) ret
 
   /* ---------- 部屋ごとの手がかり（置き物・広間）。部屋を作り直すと props と G が変わるので、そのとき作り直す ---------- */
   const objR = q => q.k === "cart" ? q.w * 0.55 : Math.max(0.3, q.w * 0.35);   /* 置き物の当たりの半径（fp30 の layerGrid と同じ） */
-  const hk74 = R => { try { return S.day + ":" + (S.raidNo || 0) + ":" + S.mons.filter(m => m.home === R.i).map(m => m.id + "." + m.lv + "." + (m.job19 || m.job || "") + "." + (m.role || "") + "." + (m.rest ? 1 : 0)).join(","); } catch (e) { return ""; } };
+  const hk74 = R => { try { return S.day + ":" + (S.raidNo || 0) + ":" + S.mons.filter(m => m.home === R.i).map(m => m.id + "." + m.lv + "." + (m.job19 || m.job || "") + "." + (m.role || "") + "." + (m.rest ? 1 : 0) + "." + (m.fr83 || "")).join(","); } catch (e) { return ""; } };   /* m.fr83：前衛・後衛を自分で決めたら、その場で持ち場を変える（12/6 本人） */
   function ctxOf(R, H) { let C = R.l30c; if (C && C.G === R.G && C.pr === R.props) { if (HK_ON74) { const k = hk74(R); if (C.hk !== k) { C.hk = k; try { C.home = g30home(S, R.i); } catch (e) {} (R.acts || []).forEach(a => { const B = a.l30 && a.l30.b; if (B) B.home = null; }); } }   /* HK_ON74（12/3 監査）：持ち場（夜のマス）を層の形が変わるまで覚えたままで、Lv・住む子・仕事・けがが変わっても古い場所で構えていた。日・襲撃・住む子が変わったら作り直す */
       return C; } const pr = R.props || {}, G30 = R.G30;
     let HL = []; try { HL = g30halls(G30); } catch (e) {} let fac = null; try { fac = g30fac(S, R.i); } catch (e) {}
