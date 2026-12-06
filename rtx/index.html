@@ -1291,6 +1291,22 @@ body:has(.modal) .inv25btn,body:has(.ntfull19) .inv25btn{display:none}
 <body>
 <div id="app"></div>
 <script>
+/* yado00：宿舎・雑兵の試作（yado82）のスイッチと、セーブの分け方。スクリプトの一番はじめに置く（ui9.js がその場で load() するため）
+   ・テスト版（/rtx/）では最初から入る。公式版・ほかは ?yado=1 のときだけ。?yado=0 で切
+   ・入っているあいだは、セーブを別の箱（chika-proto10-v1-yado）に分ける。公式版のセーブはさわらない
+     はじめて入ったときだけ、公式版のセーブを写して始める（いまの進み具合から試せる） 12/6 本人「店に宿舎がない」 */
+var YADO_ON82 = false;
+try { YADO_ON82 = /\/rtx\//.test(location.pathname); const q = /[?&]yado(?:=(\d))?/.exec(location.search); if (q) YADO_ON82 = q[1] !== "0"; if (window.__yado82 != null) YADO_ON82 = !!window.__yado82; } catch (e) {}
+if (YADO_ON82 && !window.__yado82nosplit) { try {
+  const P = Storage.prototype, g = P.getItem, s = P.setItem, r = P.removeItem;
+  /* セーブの名前はビルドで書きかわる（proto10→layer30）ので、名前をそのまま書かず形で見分ける */
+  const isK = k => typeof k === "string" && (/^chika-(proto10|layer30)-v1$/.test(k) || k === "chika-bak18"), k2 = k => isK(k) ? k + "-yado" : k;
+  [/* はじめて：公式版のセーブを写す */ "proto10", "layer30"].forEach(n => { const k = "chika-" + n + "-v1"; if (g.call(localStorage, k + "-yado") == null) { const o = g.call(localStorage, k); if (o != null) s.call(localStorage, k + "-yado", o); } });
+  P.getItem = function (k) { return g.call(this, this === localStorage ? k2(k) : k); };
+  P.setItem = function (k, v) { return s.call(this, this === localStorage ? k2(k) : k, v); };
+  P.removeItem = function (k) { return r.call(this, this === localStorage ? k2(k) : k); };
+} catch (e) {} }
+
 // ===== 地下の主・試作5 データ =====
 // 魔物は20種（基本12・配合8）。1体ずつ「役割」「性格（口調）」「3つの姿」「仲良し」を持つ。
 
@@ -7523,7 +7539,7 @@ document.addEventListener("click", ev => {
 { const _oc2 = openChest19; openChest19 = function (S, c) { if (c.kind !== "lvall") return _oc2(S, c); if (!S.mons.length) return _oc2(S, c);
   return { text: "👑 覚醒", sub: "Lv+3 する子を1体えらんでね", sp: null, feed: 1, awaken: true, evos: [] }; }; }
 
-const VER20 = "層x1221／No.350（11/25 00:49）";
+const VER20 = "層x1239／No.350（11/25 00:49）";
 // ================= proto20：ダンジョンを見る画面と、配置する画面を分ける =================
 // ・ダンジョン画面：洞窟を大きく。部屋をタップ → 部屋ボード（全画面）
 // ・🧭育成：育てる→稼ぐ／守るの流れで見る。卒業Lv・毎朝おまかせ
@@ -20994,8 +21010,7 @@ html body .chips20 .chip20{min-height:32px;min-width:36px}`; document.head.appen
      Lv1=3日に1匹（N70 R25 SR5）、Lv2=2日に1匹（店と同じ N48 R30 SR15 SSR7）、Lv3=毎日（N35 R30 SR25 SSR10）。その宿舎の子が3匹いたら止まる
    ・維持費：全員が毎日払う。1日＝コスト、大食い×1.5、少食×0.5（切り上げ・最低1）。主の側（魔王）は0
    スイッチ：YADO_ON82。セーブを公式版と共有しているので、既定は切。?yado=1 で入る（?yado=0 で切）。一度入れたセーブは S.y82 が立つ */
-var YADO_ON82 = false;
-try { const q = /[?&]yado(?:=(\d))?/.exec(location.search); if (q) YADO_ON82 = q[1] !== "0"; if (window.__yado82 != null) YADO_ON82 = !!window.__yado82; } catch (e) {}
+/* YADO_ON82 は src30/yado00.js（スクリプトの一番はじめ）で決める */
 const Y82 = {
   base: 3, cap: 3, iv: [3, 2, 1], up: [850, 2000],
   odds: [[70, 25, 5, 0], [48, 30, 15, 7], [35, 30, 25, 10]],
