@@ -15495,6 +15495,15 @@ function fpOpen30(){
   const RANGED30 = a => { if (a.hero) { const j = a.h && a.h.job; return j === "hunter" || j === "mage" ? 2 : j === "priest" ? 1 : 0; } const M = N.mons.find(q => q.ref && a.m && q.ref.id === a.m.id) || {}; return M.role === "bow" || M.job === "snipe" || (M.s11 && M.s11.shot > 0) ? 2 : MAGIC30.test(a.sp || "") ? 2 : 0; };
   const okAt = (Rm, x, z) => !!where(x, Rm.Z + z);
   var LOSM84 = 0.6;   /* 0.68 も試したが、射手が撃てる場所を探して立ちつくす（2秒の棒立ち 2→5）。12/6 いったん前と同じ 0.6 */ try { const q = /[?&]losm84=([\d.]+)/.exec(location.search); if (q) LOSM84 = +q[1]; } catch (e) {}
+  /* 下がる先（12/6 本人「距離を取るをダンジョンのサイズを頭に入れた上で」）：敵から離れる向きの扇（±80°・1.4〜2.7m）を調べ、
+     歩ける・壁から離れている（岩の場 0.62 以上）・その先にも1.2mの余地がある・広間の中、を満たす所だけ。敵から遠く・開けていて・前衛に近いほど良い。無ければ下がらない */
+  const kitePt84 = (Rm, nav, a, thr, tk, rad) => { const F = Rm.classic ? null : layerField(Rm), ax = a.x - thr.x, az = a.z - thr.z, L = Math.hypot(ax, az) || 1, b0 = Math.atan2(az / L, ax / L); let best = null, bs = -1e9;
+    for (let i = -4; i <= 4; i++) for (const d of [1.4, 2.0, 2.7]) { const an = b0 + i * 0.35, x = a.x + Math.cos(an) * d, z = a.z + Math.sin(an) * d;
+      if (nav ? !NAV30.passAt(nav, x, z, NAV30.needOf(nav, rad + 0.15), false) : !okAt(Rm, x, z)) continue; if (!inHall30(Rm, { x, z })) continue;
+      const fv = F ? F.f(x, z) : 1; if (fv < 0.62) continue; const bk = F ? F.f(x + Math.cos(an) * 1.2, z + Math.sin(an) * 1.2) : 1;
+      let sc = Math.hypot(x - thr.x, z - thr.z) + Math.min(fv, 1.2) * 2 + (bk > 0.6 ? 1.5 : -2) - Math.abs(i) * 0.15; if (tk) sc -= Math.max(0, Math.hypot(x - tk.x, z - tk.z) - 3) * 0.6;
+      if (sc > bs) { bs = sc; best = [x, z]; } }
+    return best; };
   /* 見通し：あいだに岩があれば通らない（攻撃が壁をつきぬけていた） */ const losE39 = (Rm, x0, z0, x1, z1) => { if (Rm.classic) return 0; const F = layerField(Rm), L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(3, Math.ceil(L / 0.15)), E = 0.6 / Math.max(L, 0.01); let r = 0; for (let k = 1; k < n; k++) { const t = k / n, v = F.f(x0 + (x1 - x0) * t, z0 + (z1 - z0) * t); const end = t < E || t > 1 - E; if (v < (end ? 0.6 : LOSM84)) { if (v >= 0.5 && end) r = 1; else return 2; } } return r; };   /* LOSM84（12/6 本人「遠距離攻撃が壁貫通」）：途中は壁から少し離れていないと通さない。洞窟の壁は胸の高さで内へふくらむので、床の線ぎりぎりの矢・魔法が岩の中を通って見えた */   /* 0：通る　1：両はし0.6mの壁ぎわ（絵では壁の手前）だけでふさがる　2：岩・柱がある */
   const losL = (Rm, x0, z0, x1, z1) => { const r = losE39(Rm, x0, z0, x1, z1); return COVER_ON39 ? r < 2 : r === 0; };   /* COVER_ON39：両はしの壁ぎわは見通しありにする */
   /* GATE_ON84（12/6 本人「スケルトンが遠距離をしてる」「壁越しの攻撃」）：3Dの戦いが動いていない間（勇者がまだトンネル・階段にいる等）は、昔の1手ずつの戦いが
@@ -15910,13 +15919,13 @@ const hm30 = (S, N, o, d, h) => { const p = N._rt30; N._rt30 = 1; try { hitMon5(
         u.tg = best; if (u.tg !== cur) { u.icp = 0; u.spot = null; }
         const T = u.tg, dT = dist(a, T);
         if (MAI_ON84 && u.side === 1 && !a.lord && (u.role === "ranged" || u.role === "heal") && Math.random() < 0.33) { const thr2 = foes.find(f => !f.rt.b.ranged && f.rt.tg === a && dist(f, a) < 2.4), tk = allies.find(o => o !== a && !o.lord && (o.rt.role === "tank" || o.rt.role === "melee"));
-          if (thr2 && tk) { const dx = tk.x - thr2.x, dz = tk.z - thr2.z, L = Math.hypot(dx, dz) || 1, q = [tk.x + dx / L * 1.8, tk.z + dz / L * 1.8]; if (nav ? NAV30.passAt(nav, q[0], q[1], NAV30.needOf(nav, rad), false) : okAt(Rm, q[0], q[1])) { u.mv = q; AI30("mkite84"); return; } } }
+          if (thr2) { const q = kitePt84(Rm, nav, a, thr2, tk, rad); if (q) { u.mv = q; AI30("mkite84"); return; } } }
         if (HAI_ON84 && u.side === 0) {
           /* 引き際：下がる合図の間は入口側の集合場所へ（届く相手には振る） */
           if (Rm.hret84) { const k = Hs.indexOf(a), q = [Rm.hret84.x + ((k % 3) - 1) * 1.1, Rm.hret84.z + Math.floor(k / 3) * 1.0]; if (nav ? NAV30.passAt(nav, q[0], q[1], NAV30.needOf(nav, rad), false) : okAt(Rm, q[0], q[1])) { u.mv = q; return; } }
           /* 後ろの子（弓・魔法・回復）は、近接の敵に寄られたら前衛の陰へ下がる */
           if (u.role === "ranged" || u.role === "heal") { const thr2 = foes.find(f => !f.rt.b.ranged && f.rt.tg === a && dist(f, a) < 2.6), tk = allies.find(o => o !== a && (o.rt.role === "tank" || o.rt.role === "melee") && !o.rt.o.flee);
-            if (thr2 && tk) { const dx = tk.x - thr2.x, dz = tk.z - thr2.z, L = Math.hypot(dx, dz) || 1, q = [tk.x + dx / L * 1.8, tk.z + dz / L * 1.8]; if (nav ? NAV30.passAt(nav, q[0], q[1], NAV30.needOf(nav, rad), false) : okAt(Rm, q[0], q[1])) { u.mv = q; AI30("kite84"); if (now - (u.kiS84 || -1e9) > 6000 && (u.kiS84 = now)) POPS30.push({ x: a.x, y: Rm.Y + 3.6, z: Rm.Z + a.z, txt: "↩ 後ろへ！", col: "#9fd0ff", big: 0, t: now, cue: 1, life: 1300 }); return; } } } }
+            if (thr2) { const q = kitePt84(Rm, nav, a, thr2, tk, rad); if (q) { u.mv = q; AI30("kite84"); if (now - (u.kiS84 || -1e9) > 6000 && (u.kiS84 = now)) POPS30.push({ x: a.x, y: Rm.Y + 3.6, z: Rm.Z + a.z, txt: "↩ 後ろへ！", col: "#9fd0ff", big: 0, t: now, cue: 1, life: 1300 }); return; } } } }
         // 盾役：後ろの仲間を狙う敵の前に立ちはだかる
         if (u.role === "tank" && T.rt.tg && T.rt.tg !== a && backL30(T.rt.tg) && dist(T, T.rt.tg) < 7) { const B = T.rt.tg, L = dist(T, B) || 1, R0 = Math.max(rtR(u.b, T) * 0.8, rtSep(a, T)), px = T.x + (B.x - T.x) / L * R0, pz = T.z + (B.z - T.z) / L * R0;
           if (okAt(Rm, px, pz)) { u.mv = [px, pz]; if (!wasCov) AI30("cover"); u.cov = 1; if (now - (u.cvS || -1e9) > 6000 && (u.cvS = now)) POPS30.push({ x: a.x, y: Rm.Y + 3.6, z: Rm.Z + a.z, txt: u.side ? "🛡 後ろへは行かせん" : "🛡 下がってろ！", col: u.side ? "#ff9a8a" : "#9fd0ff", big: 0, t: now, cue: 1, life: 1500 }); } }
