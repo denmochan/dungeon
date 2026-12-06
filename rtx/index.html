@@ -7539,7 +7539,7 @@ document.addEventListener("click", ev => {
 { const _oc2 = openChest19; openChest19 = function (S, c) { if (c.kind !== "lvall") return _oc2(S, c); if (!S.mons.length) return _oc2(S, c);
   return { text: "👑 覚醒", sub: "Lv+3 する子を1体えらんでね", sp: null, feed: 1, awaken: true, evos: [] }; }; }
 
-const VER20 = "層x1603／No.350（11/25 00:49）";
+const VER20 = "層x1627／No.350（11/25 00:49）";
 // ================= proto20：ダンジョンを見る画面と、配置する画面を分ける =================
 // ・ダンジョン画面：洞窟を大きく。部屋をタップ → 部屋ボード（全画面）
 // ・🧭育成：育てる→稼ぐ／守るの流れで見る。卒業Lv・毎朝おまかせ
@@ -15375,6 +15375,15 @@ function fpOpen30(){
   var LOSM84 = 0.6;   /* 0.68 も試したが、射手が撃てる場所を探して立ちつくす（2秒の棒立ち 2→5）。12/6 いったん前と同じ 0.6 */ try { const q = /[?&]losm84=([\d.]+)/.exec(location.search); if (q) LOSM84 = +q[1]; } catch (e) {}
   /* 見通し：あいだに岩があれば通らない（攻撃が壁をつきぬけていた） */ const losE39 = (Rm, x0, z0, x1, z1) => { if (Rm.classic) return 0; const F = layerField(Rm), L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(3, Math.ceil(L / 0.15)), E = 0.6 / Math.max(L, 0.01); let r = 0; for (let k = 1; k < n; k++) { const t = k / n, v = F.f(x0 + (x1 - x0) * t, z0 + (z1 - z0) * t); const end = t < E || t > 1 - E; if (v < (end ? 0.6 : LOSM84)) { if (v >= 0.5 && end) r = 1; else return 2; } } return r; };   /* LOSM84（12/6 本人「遠距離攻撃が壁貫通」）：途中は壁から少し離れていないと通さない。洞窟の壁は胸の高さで内へふくらむので、床の線ぎりぎりの矢・魔法が岩の中を通って見えた */   /* 0：通る　1：両はし0.6mの壁ぎわ（絵では壁の手前）だけでふさがる　2：岩・柱がある */
   const losL = (Rm, x0, z0, x1, z1) => { const r = losE39(Rm, x0, z0, x1, z1); return COVER_ON39 ? r < 2 : r === 0; };   /* COVER_ON39：両はしの壁ぎわは見通しありにする */
+  /* GATE_ON84（12/6 本人「スケルトンが遠距離をしてる」「壁越しの攻撃」）：3Dの戦いが動いていない間（勇者がまだトンネル・階段にいる等）は、昔の1手ずつの戦いが
+     「同じ部屋にいる」だけで当たりを決めていた。トンネルの中の勇者を広間の骨が19m先から叩く・業火やなぎ払いが部屋じゅうに届く、と見えていた。
+     両方に体があるときは、近接は届く所・飛び道具は見通しのある所でなければ当てない。体が見つからないとき（早送りなど）は前のまま */
+  var GATE_ON84 = true; try { const q = /[?&]gate84(?:=(\d))?/.exec(location.search); if (q) GATE_ON84 = q[1] !== "0"; } catch (e) {}
+  window.__rtGate84 = (m, h, byH) => { if (!GATE_ON84 || !m || !h || !m.ref) return true; let A = null, B = null, RA = null, RB = null;
+    rooms.forEach(Rm => (Rm.acts || []).forEach(a => { if (!a.hero && a.m && a.m.id === m.ref.id) { A = a; RA = Rm; } else if (a.hero && a.h && a.h.id === h.id) { B = a; RB = Rm; } }));
+    if (!A || !B) return true; if (RA !== RB || RA.classic) return RA === RB; const d = Math.hypot(A.x - B.x, A.z - B.z);
+    const rg = byH ? /hunter|mage|priest/.test(h.job || "") : m.role === "bow" || m.job === "snipe" || (m.s11 && m.s11.shot > 0) || (m.fx && m.fx.reach > 1);
+    if (!inHall30(RA, A) || !inHall30(RA, B)) return false; return rg ? (d <= 8 && losL(RA, A.x, A.z, B.x, B.z)) : d <= 3.2; };
   /* 絵の壁（0.5）で見た見通し：柱をつきぬけて当たったかを数える（window.__cv39）・COVER_ON39 の巻きぞえ */ const visL39 = (Rm, x0, z0, x1, z1) => { if (Rm.classic) return true; const F = layerField(Rm), L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(2, Math.ceil(L / 0.15)); for (let k = 1; k < n; k++) { const t = k / n; if (F.f(x0 + (x1 - x0) * t, z0 + (z1 - z0) * t) < 0.5) return false; } return true; };
   const CV39 = window.__cv39 = window.__cv39 || { on: COVER_ON39 }, cv39 = (k, v = 1) => { CV39[k] = (CV39[k] || 0) + v; };   /* 細い岩も見のがさない（矢や魔法が壁をつきぬけていた） */
   /* 動くときは必ず洞窟の中：壁にぶつかったら壁ぞいにすべる。それでも無理なら止まる（岩の中や外へは出ない） */ const step30 = (Rm, a, dx, dz) => { if (!Rm.classic && a.z + dz > 0.5 && dz > 0 && !(a.hero && a.h && a.h.flee)) dz = 0;   /* 層の入口の階段へは上がらない（逃げる勇者だけ上がる）。魔法使いが下がりながら撃って階段の暗い所で戦い、見えなかった：録画で発見 */ if (Rm.classic) { a.x = Math.max(-5, Math.min(5, a.x + dx)); a.z = Math.max(-12.5, Math.min(Rm.ZS || 14, a.z + dz)); return; } const inNow = okAt(Rm, a.x, a.z); if (!inNow) { /* 岩の中にいるときは、自由に動かず、いちばん近い歩ける所へ出るだけ（岩の中を歩いて壁をすり抜けていた） */ const k0 = Math.round(a.x * 4) + ',' + Math.round(a.z * 4); let w = a.nw30 && a.nw30.k === k0 ? a.nw30.p : null; if (!w && !(a.nw30 && a.nw30.k === k0)) { const nv = RTON30 ? navOf30(Rm) : null, upF = !!(a.hero && a.h && a.h.flee); if (nv) w = NAV30.nearest(nv, a.x, a.z, nv.c - 0.01, upF || a.z > 0.5, 4); /* 歩ける所の地図（NAV30）から、いちばん近い立てる点。地図の外（入口の前など）で見つからないときだけ、まわりを探す */ if (!w) for (let r = 0.25; r <= 4 && !w; r += 0.25) for (let i = 0; i < 16; i++) { const an = i / 16 * 6.283, qx = a.x + Math.cos(an) * r, qz = a.z + Math.sin(an) * r; if (okAt(Rm, qx, qz) && !(qz > 0.5 && !(a.hero && a.h && a.h.flee) && !Rm.classic && a.z <= 0.5)) { w = [qx, qz]; break; } } a.nw30 = { k: k0, p: w }; } if (!w) { a.x += dx; a.z += dz; return; } const dd = Math.hypot(w[0] - a.x, w[1] - a.z), sL = Math.min(dd, Math.max(Math.hypot(dx, dz), 0.04)); if (dd > 0.001) { a.x += (w[0] - a.x) / dd * sL; a.z += (w[1] - a.z) / dd * sL; } return; } if (okAt(Rm, a.x + dx, a.z + dz)) { a.x += dx; a.z += dz; } else if (okAt(Rm, a.x + dx, a.z)) a.x += dx; else if (okAt(Rm, a.x, a.z + dz)) a.z += dz; };
@@ -15994,7 +16003,10 @@ const hm30 = (S, N, o, d, h) => { const p = N._rt30; N._rt30 = 1; try { hitMon5(
         if (!ev || ev.text !== "罠を外したぜ") continue; const h = N.heroes.find(x => x.name === ev.who); let A = null, RA = null; rooms.forEach(Rm => (Rm.acts || []).forEach(a => { if (h && a.hid === "h" + h.id) { A = a; RA = Rm; } })); if (!A) continue; const T0 = performance.now(); A.dis30 = T0; FX30.push({ k: "trap", tk: "disarm", who: A, Rm: RA, x: A.x, z: A.z, t0: T0, life: 1400 }); POPS30.push({ x: A.x, y: RA.Y + 2.4, z: RA.Z + A.z, txt: "🔧 罠を外された", col: "#9fd0ff", big: 0, t: T0 }); } }
     // 当たった：数字と、たたいた子の動き
     const H = N.hit25 || []; while (NW30.hi < H.length) { const e = H[NW30.hi++]; const find = key => { let o = null; rooms.forEach(Rm => (Rm.acts || []).forEach(a => { if ((key[0] === "h" && a.hid === key) || (key[0] === "m" && a.m && !a.hero && "m" + a.m.id === key) || (key === "lord" && a.lord)) o = [a, Rm]; })); return o; };
-      const B = e.b && find(e.b), A2 = e.a && find(e.a);
+      const B = e.b && find(e.b); let A2 = e.a && find(e.a);
+      /* GATE_ON84：遠く・別の部屋・岩の向こうの子のせいの当たり（床に残った胞子・呪いなど）は、その子から弾を飛ばさず、当たった所だけ見せる（19m先のキノコから魔法が飛んで見えた） */
+      if (GATE_ON84 && !e.rtq && A2 && B && (A2[1] !== B[1] || Math.hypot(A2[0].x - B[0].x, A2[0].z - B[0].z) > 8 || !losL(B[1], A2[0].x, A2[0].z, B[0].x, B[0].z))) A2 = null;
+      if (window.__replog && !e.rtq) try { window.__replog.push({ a: e.a, b: e.b, d: A2 && B ? +Math.hypot(A2[0].x - B[0].x, A2[0].z - B[0].z).toFixed(1) : null, sameRoom: A2 && B ? A2[1] === B[1] : null, far: !!e.far, kill: !!e.kill, sp: A2 && A2[0].sp, kind: kindOf(e.a, A2 && A2[0]), rt: !!(B && B[1].rtOn30) }); } catch (x) {}   /* 検査用：3Dの戦いの外で決まった当たり */
         /* 1手ぶんの攻撃を、次の1手までのあいだにばらして見せる（全員が同じ瞬間に殴って、あとは止まって見えた）。たたく子ごとに拍子をずらす */
         const key = e.a || "x", ph = ((key.split("").reduce((s2, c) => s2 * 31 + c.charCodeAt(0), 7) >>> 0) % 997) / 997, span = (speed === 3 ? 300 : 820), dl = (ph * 0.85 + Math.random() * 0.15) * span;
         if (dl < 40 || e.rtq) hitFx(e, A2, B, now); else PEND30.push({ t: now + dl, f: () => { try { hitFx(e, A2, B, performance.now()); } catch (x) {} } }); }
@@ -21206,6 +21218,9 @@ render = (prev => function () { try { if (ROOM_ON83 && !sheet20.__r83) sheet20 =
 document.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest('[data-a="fr83"]'); if (!b || !ROOM_ON83) return; ev.stopImmediatePropagation(); ev.preventDefault();
   const m = SW19 != null && S.mons.find(o => o.id === SW19); if (!m) return; if (b.dataset.v) m.fr83 = b.dataset.v; else delete m.fr83;
   try { if (S.f80) S.f80.k = null; } catch (e) {} try { toast(`${m.nick}：${b.dataset.v === "front" ? "前衛" : b.dataset.v === "back" ? "後衛" : "自動"}（夜の立ち位置）`); } catch (e) {} try { CV.sig = ""; } catch (e) {} save(); render(); }, true);
+/* GATE_ON84 の関所（fp30 の __rtGate84）：昔の1手ずつの戦いの当たりを、3Dの体の位置で確かめる。リアルタイムの一撃（N._rt30）はそのまま */
+monHit11 = (prev => function (S0, N0, m, h, d) { try { if (N0 && !N0._rt30 && window.__rtGate84 && !window.__rtGate84(m, h)) { (window.__gate84n = (window.__gate84n || 0) + 1); return; } } catch (e) {} return prev.apply(this, arguments); })(monHit11);
+/* 勇者→魔物は関所に通さない（通すと、勇者が「敵が近い」と思ったまま叩けず、立ちつくした：2秒の棒立ち 2→7） */
 
 // ================= 第6回テストのあと：壊れの修正 =================
 // ---------- 1) 夜のとちゅうで閉じたら、閉じたところから続ける（前は夜が最初からになっていた） ----------
