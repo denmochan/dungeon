@@ -1,0 +1,1 @@
+{"name": "ダンジョンマスター（試験版）", "short_name": "ダンジョン試験", "start_url": "./rtx/", "scope": "./", "display": "fullscreen", "display_override": ["fullscreen", "standalone"], "orientation": "landscape", "background_color": "#120c0a", "theme_color": "#120c0a", "icons": [{"src": "icon.png", "sizes": "512x512", "type": "image/png"}], "id": "./rtx/"}
