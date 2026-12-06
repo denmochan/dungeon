@@ -7523,7 +7523,7 @@ document.addEventListener("click", ev => {
 { const _oc2 = openChest19; openChest19 = function (S, c) { if (c.kind !== "lvall") return _oc2(S, c); if (!S.mons.length) return _oc2(S, c);
   return { text: "👑 覚醒", sub: "Lv+3 する子を1体えらんでね", sp: null, feed: 1, awaken: true, evos: [] }; }; }
 
-const VER20 = "層x0135／No.350（11/25 00:49）";
+const VER20 = "層x1148／No.350（11/25 00:49）";
 // ================= proto20：ダンジョンを見る画面と、配置する画面を分ける =================
 // ・ダンジョン画面：洞窟を大きく。部屋をタップ → 部屋ボード（全画面）
 // ・🧭育成：育てる→稼ぐ／守るの流れで見る。卒業Lv・毎朝おまかせ
@@ -21117,6 +21117,60 @@ window.__yadoPol82 = function (S0) { if (!YADO_ON82 || !S0 || !S0.y82) return; c
   D.forEach(d => { if (dormAlive82(S0, d) < Y82.cap) return; const w = S0.mons.filter(m => m.dorm82 === d.id && m.home == null && !m.nm82).sort((a, b) => a.lv - b.lv)[0]; if (w && typeof relDp21 === "function") { S0.dp += relDp21(w); release5(S0, w.id); } }); };
 /* 「つづきから」は applySave を前の名前で呼ぶ所があり、上の振り分けが走らなかった。昼の画面を描くときにも見る */
 render = (prev => function () { try { if (YADO_ON82 && typeof S !== "undefined" && S && S.mons && !S.y82 && !N && !S.sim23) migrate82(S); } catch (e) {} return prev.apply(this, arguments); })(render);
+
+/* ================= room83：部屋の画面を1つにする（本人 12/6「1枚目と2枚目の違いが腹立つ、1枚目固定でいい」「ここに主人の間も足して」） =================
+   ・「🧭 育成」の流れ画面（育てる→稼ぐの列）は出さない。開くときはいつも部屋ごとの画面（住む子・部屋の設備）
+   ・部屋のタブの最後に「👑 主の間」を足す。主の間の子もここで見て、移せる
+   ・流れ画面にしかなかった「魔物の一覧」「スキルの書」は、下のボタンに移す
+   スイッチ：ROOM_ON83（?room83=0 で前の2つの画面に戻る） */
+var ROOM_ON83 = true;
+try { const q = /[?&]room83(?:=(\d))?/.exec(location.search); if (q) ROOM_ON83 = q[1] !== "0"; } catch (e) {}
+let lastDen83 = null;
+const lordI83 = () => { try { return lordIdx(S); } catch (e) { return -1; } };
+growPage20 = (prev => function () {
+  if (!ROOM_ON83) return prev.apply(this, arguments);
+  const li = lordI83();
+  if (roomSel != null && roomSel === li && li >= 0) return roomPage20(li);
+  const D = dens20(); const t = D.includes(lastDen83) ? lastDen83 : D[0];
+  if (t == null) return prev.apply(this, arguments);
+  roomSel = roomOpen = t; page20 = null; return roomPage20(t);
+})(growPage20);
+/* 主の間は「部屋の目的」を持たないので、描くあいだだけ「守る」として借りる（見出しは主の間に書きかえる） */
+/* purpose19 は const で包めない。主の間では purpose19 が null を返すので、描くあいだだけ POL13["null"] に「守る」を借りる */
+roomPage20 = (prev => function (i) {
+  if (!ROOM_ON83) return prev.apply(this, arguments);
+  const isL = i === lordI83(); if (isL) { POL13["null"] = POL13.guard; rtab20 = "mons"; }
+  let h; try { h = prev.apply(this, arguments); } finally { if (isL) delete POL13["null"]; }
+  if (isL) { try { const P = POL13.guard; h = h.replace(`${P.icon} <b>${P.name}部屋</b>`, `👑 <b>主の間</b>`).replace(/<div class="sub20">[\s\S]*?<\/div>/, `<div class="sub20"></div>`); } catch (e) {} }
+  try {
+    const li = lordI83(); if (S.path[i] && S.path[i].kind === "den") lastDen83 = i;
+    if (li >= 0) { const tab = `<button class="tab20 ${i === li ? "on" : ""}" data-a="rt20" data-v="${li}">👑主</button>`; const k = h.indexOf('<div class="tabs20">'); if (k >= 0) { const e = h.indexOf("</div>", k); h = h.slice(0, e) + tab + h.slice(e); } }
+    const more = `<button data-a="mons">👾 一覧</button>${S.books27 > 0 ? `<button data-a="bookpick27">📜 書 ${S.books27}</button>` : ""}`;
+    h = h.replace('<button data-a="g20">🧭 育成</button>', more).replace('>👥 住む子</button>', '>👥 子</button>').replace('>🏗 部屋の設備</button>', '>🏗 設備</button>');   /* タブがはみ出さないよう短く */
+  } catch (e) { console.error(e); }
+  return h;
+})(roomPage20);
+/* 主の間を開くときは、前の「育成」の入口を通す（部屋の画面は「巣穴」の部屋しか開かないため） */
+act20 = (prev => function (a, d) {
+  if (ROOM_ON83 && a === "rt20" && +d.v === lordI83()) { roomSel = roomOpen = +d.v; page20 = "grow"; SW19 = null; slotPick18 = null; return true; }
+  if (ROOM_ON83 && a === "rt20") page20 = null;
+  return prev.apply(this, arguments);
+})(act20);
+/* 選んだ子の「移す先」に主の間も出す */
+const wrapSheet83 = prev => { const f = function () {
+  let h = prev.apply(this, arguments); if (!ROOM_ON83 || !h) return h;
+  try { const li = lordI83(), m = SW19 != null && S.mons.find(o => o.id === SW19); if (li < 0 || !m || m.home === li) return h;
+    const lab = typeof COST_ON31 !== "undefined" && COST_ON31 ? ` ${used31(S, li)}/${lim31(S, li).tot}` : "";
+    const full = typeof why31 === "function" && why31(S, li, m) ? "full" : "";
+    const k = h.indexOf('data-a="mv20"'); if (k < 0) return h; const s = h.lastIndexOf("<button", k);
+    h = h.slice(0, s) + `<button class="chip20 ${full}" data-a="mv20" data-v="${li}">👑 主の間${lab}</button>` + h.slice(s);
+  } catch (e) {} return h;
+}; f.__r83 = 1; return f; };
+/* ui30 があとから sheet20 を包みなおすので、描くたびに一番外側か見て包む */
+sheet20 = wrapSheet83(sheet20);
+render = (prev => function () { try { if (ROOM_ON83 && !sheet20.__r83) sheet20 = wrapSheet83(sheet20); } catch (e) {} return prev.apply(this, arguments); })(render);
+/* タブが多いと、層のタブが「住む子・部屋の設備」の下にもぐっていた（列が auto で広がる）。層のタブの列を縮められるようにして、横にすべらせる */
+{ const st = document.createElement("style"); st.textContent = `html body .pg20{grid-template-columns:minmax(0,1fr) auto!important}html body .pg20>.tabs20{min-width:0!important;overflow-x:auto!important}`; document.head.appendChild(st); }
 
 // ================= 第6回テストのあと：壊れの修正 =================
 // ---------- 1) 夜のとちゅうで閉じたら、閉じたところから続ける（前は夜が最初からになっていた） ----------
