@@ -7539,7 +7539,7 @@ document.addEventListener("click", ev => {
 { const _oc2 = openChest19; openChest19 = function (S, c) { if (c.kind !== "lvall") return _oc2(S, c); if (!S.mons.length) return _oc2(S, c);
   return { text: "👑 覚醒", sub: "Lv+3 する子を1体えらんでね", sp: null, feed: 1, awaken: true, evos: [] }; }; }
 
-const VER20 = "層x2315／No.350（11/25 00:49）";
+const VER20 = "層x0632／No.350（11/25 00:49）";
 // ================= proto20：ダンジョンを見る画面と、配置する画面を分ける =================
 // ・ダンジョン画面：洞窟を大きく。部屋をタップ → 部屋ボード（全画面）
 // ・🧭育成：育てる→稼ぐ／守るの流れで見る。卒業Lv・毎朝おまかせ
@@ -21146,11 +21146,13 @@ breed5 = (prev => function (S0, a, b) { const A = S0 && S0.mons.find(m => m.id =
 /* ---- 宿舎 ---- */
 const dormBase82 = sp => (SHOP_PRICE[(MON[sp] && MON[sp].star) || 1] || 100) * (Y82M === "cheap" ? 3 : 6);
 const dormN82 = (S0, sp) => (S0.dorms82 || []).filter(d => d.sp === sp).length;
-const dormPrice82 = (S0, sp) => dormBase82(sp) * Math.pow(2, dormN82(S0, sp));
+/* 12/7 本人「一個目の宿舎はチュートリアルもかねてただでいい」：その周回で1つ目の宿舎はタダ（S.dFree82 が立つまで） */
+const free82 = S0 => !S0.dFree82 && !(S0.dorms82 || []).length;
+const dormPrice82 = (S0, sp) => free82(S0) ? 0 : dormBase82(sp) * Math.pow(2, dormN82(S0, sp));
 const dormUpPrice82 = d => d.lv >= 3 ? null : Math.round(Y82.up[d.lv - 1] * dormBase82(d.sp) / 600 / 10) * 10;
 const dormAlive82 = (S0, d) => S0.mons.filter(m => m.dorm82 === d.id).length;
 function rollRar82(lv, rnd) { const o = Y82.odds[lv - 1], x = rnd() * 100; return x < o[3] ? "SSR" : x < o[3] + o[2] ? "SR" : x < o[3] + o[2] + o[1] ? "R" : "N"; }
-function buyDorm82(S0, sp) { const p = dormPrice82(S0, sp); if (S0.dp < p) return false; S0.dp -= p; S0.dorms82 = S0.dorms82 || []; S0.dormId82 = (S0.dormId82 || 0) + 1; S0.dorms82.push({ id: S0.dormId82, sp, lv: 1, t: 0 }); return true; }
+function buyDorm82(S0, sp) { const p = dormPrice82(S0, sp); if (S0.dp < p) return false; S0.dp -= p; S0.dFree82 = 1; S0.dorms82 = S0.dorms82 || []; S0.dormId82 = (S0.dormId82 || 0) + 1; S0.dorms82.push({ id: S0.dormId82, sp, lv: 1, t: 0 }); return true; }
 function upDorm82(S0, id) { const d = (S0.dorms82 || []).find(x => x.id === id); if (!d) return false; const p = dormUpPrice82(d); if (p == null || S0.dp < p) return false; S0.dp -= p; d.lv++; return true; }
 function spawn82(S0, d, rnd = Math.random) { const L = S0.mons.filter(m => m.home != null), avg = L.length ? L.reduce((a, m) => a + m.lv, 0) / L.length : 1, lv = Math.max(1, Math.round(avg * 0.6));
   const m = newMon5(d.sp, lv); m.rar19 = rollRar82(d.lv, rnd); if (rnd() < (m.rar19 === "SSR" ? 0.25 : 0.02) && typeof makeShiny19 === "function") makeShiny19(m);
@@ -21162,6 +21164,7 @@ dayJobs9 = (prev => function (S0, rep) { const r = prev.apply(this, arguments); 
     S0.mons.forEach(m => { if (m.rest82 > 0) { const R = S0.path[m.home], bed = R && (R.fac === "bed" || (R.facs || []).includes("bed")); m.rest82 = Math.max(0, m.rest82 - (bed ? 2 : 1)); m.rest = m.rest82 > 0 ? 1 : 0; } fixEvo82(m); });
     const born = dormDay82(S0), up = upkOld82(S0); if (Y82X.u) S0.dp = Math.max(0, S0.dp - up); else S0.y82up = 0; S0.y82up = up; S0.y82upT = (S0.y82upT || 0) + up;
     if (rep) { rep.born82 = born.map(m => m.nick); rep.up82 = up; }
+    if (free82(S0) && !S0.dHint82 && typeof toast === "function" && !window.__nolog19) { S0.dHint82 = 1; setTimeout(() => { try { toast("🏠 店の「宿舎」で、1つ目はタダで建てられる。建てるとその種族が何日かに1匹わく"); } catch (e) {} }, 900); }
     if (born.length && typeof toast === "function" && !window.__nolog19) setTimeout(() => { try { toast(`🏠 宿舎で ${born.map(m => m.nick + "（" + (m.rar19 || "N") + "）").join("・")} が生まれた`); } catch (e) {} }, 400);
   } catch (e) { console.error(e); } return r; })(dayJobs9);
 
@@ -21199,11 +21202,11 @@ monCard = (prev => function (id) { const h = prev.apply(this, arguments); try { 
 function dormShelf82() { const sps = [...new Set([...(S.shop || []).filter(Boolean).map(o => o.sp), ...(S.dorms82 || []).map(d => d.sp)])].filter(sp => MON[sp] && sp !== "maou");
   const own = (S.dorms82 || []).map(d => { const up = dormUpPrice82(d), al = dormAlive82(S, d), iv = Y82.iv[d.lv - 1];
     return `<div class="y82d"><div class="sim">${img(d.sp)}</div><div class="tx"><b>${baseName82(d.sp)}の宿舎 Lv${d.lv}</b><div class="hint">${iv}日に1匹・いま${al}/${Y82.cap}匹${al >= Y82.cap ? "（いっぱいで止まっている）" : `・次まで${Math.max(0, iv - (d.t || 0))}日`}</div></div>${up != null ? `<button data-a="y82up" data-v="${d.id}" ${S.dp < up ? "disabled" : ""}>強化 ${up}</button>` : `<span class="hint">最大</span>`}</div>`; }).join("");
-  const sale = sps.map(sp => { const p = dormPrice82(S, sp), k = dormN82(S, sp); return `<div class="y82d"><div class="sim">${img(sp)}</div><div class="tx"><b>${baseName82(sp)}の宿舎</b>${k ? `<small>（${k + 1}個目）</small>` : ""}<div class="hint">3日に1匹・ランクはでたらめ・★${MON[sp].star}</div></div><button class="main" data-a="y82buy" data-v="${sp}" ${S.dp < p ? "disabled" : ""}>DP ${p}</button></div>`; }).join("");
+  const sale = sps.map(sp => { const p = dormPrice82(S, sp), k = dormN82(S, sp); return `<div class="y82d"><div class="sim">${img(sp)}</div><div class="tx"><b>${baseName82(sp)}の宿舎</b>${k ? `<small>（${k + 1}個目）</small>` : ""}<div class="hint">3日に1匹・ランクはでたらめ・★${MON[sp].star}</div></div><button class="main" data-a="y82buy" data-v="${sp}" ${S.dp < p ? "disabled" : ""}>${p ? "DP " + p : "🎁 タダで建てる"}</button></div>`; }).join("");
   return `<div class="y82shelf"><h3>🏠 宿舎</h3><div class="hint">建てると、その種族が何日かに1匹わく（3匹いたら止まる）。食費はいま 💎${upkAll82(S)}/日くらい</div>${own}${sale}</div>`; }
 let shopTab82 = "mon";   /* 12/6 本人：店の一番下だと宿舎が分かりづらい → 店の上に「👾 魔物 / 🏠 宿舎」の切りかえ */
 shopModal = (prev => function () { const h = prev.apply(this, arguments); try { if (!y82on() || !S.y82) return h; const k = h.indexOf("</h2>"); if (k < 0) return h + dormShelf82();
-    const nD = (S.dorms82 || []).length, tabs = `<div class="y82tabs"><button class="${shopTab82 === "mon" ? "on" : ""}" data-a="y82tab" data-v="mon">👾 魔物</button><button class="${shopTab82 === "dorm" ? "on" : ""}" data-a="y82tab" data-v="dorm">🏠 宿舎${nD ? ` <small>${nD}</small>` : ""}</button></div>`;
+    const nD = (S.dorms82 || []).length, tabs = `<div class="y82tabs"><button class="${shopTab82 === "mon" ? "on" : ""}" data-a="y82tab" data-v="mon">👾 魔物</button><button class="${shopTab82 === "dorm" ? "on" : ""}" data-a="y82tab" data-v="dorm">🏠 宿舎${nD ? ` <small>${nD}</small>` : free82(S) ? ` <small class="y82free">1つタダ</small>` : ""}</button></div>`;
     const head = h.slice(0, k + 5), body = h.slice(k + 5); return head + tabs + (shopTab82 === "dorm" ? dormShelf82().replace("<h3>🏠 宿舎</h3>", "") : body); } catch (e) { return h; } })(shopModal);
 
 document.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest("[data-a]"); if (!b || !y82on()) return; const a = b.dataset.a, v = b.dataset.v, f = {
@@ -21213,7 +21216,7 @@ document.addEventListener("click", ev => { const b = ev.target.closest && ev.tar
   if (!f) return; ev.stopImmediatePropagation(); ev.preventDefault(); f(); try { CV.sig = ""; } catch (e) {} render(); }, true);
 { const st = document.createElement("style"); st.textContent = `.y82box{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,.05)}.y82box .hint{flex:1 1 100%;font-size:12px}
 .y82t{font-size:12px;padding:2px 8px;border-radius:999px;font-weight:700}.y82t.nm{background:#6b4a12;color:#ffe2a0}.y82t.gr{background:#3a3a3a;color:#ddd}
-.y82tabs{display:flex;gap:6px;margin:4px 0 6px}.y82tabs button{flex:1;min-height:40px;font-weight:700}.y82tabs button.on{background:linear-gradient(#e8b84a,#b8862a);color:#2a1a08;border-color:#ffd88a}
+.y82tabs{display:flex;gap:6px;margin:4px 0 6px}.y82tabs button{flex:1;min-height:40px;font-weight:700}.y82free{background:#2f8a3a;color:#fff;border-radius:999px;padding:1px 6px;font-size:11px;margin-left:2px}.y82tabs button.on{background:linear-gradient(#e8b84a,#b8862a);color:#2a1a08;border-color:#ffd88a}
 .y82shelf{margin:6px 0;padding:8px;border-radius:12px;background:rgba(0,0,0,.25)}.y82shelf h3{margin:2px 0 4px;font-size:15px}
 .y82d{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid rgba(255,255,255,.08)}.y82d .sim{width:40px;height:40px;flex:0 0 40px}.y82d .sim img,.y82d .sim canvas{width:40px;height:40px}.y82d .tx{flex:1;min-width:0}.y82d button{min-height:36px;white-space:nowrap}`; document.head.appendChild(st); }
 
