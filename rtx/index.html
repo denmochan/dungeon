@@ -7523,7 +7523,7 @@ document.addEventListener("click", ev => {
 { const _oc2 = openChest19; openChest19 = function (S, c) { if (c.kind !== "lvall") return _oc2(S, c); if (!S.mons.length) return _oc2(S, c);
   return { text: "👑 覚醒", sub: "Lv+3 する子を1体えらんでね", sp: null, feed: 1, awaken: true, evos: [] }; }; }
 
-const VER20 = "層x1148／No.350（11/25 00:49）";
+const VER20 = "層x1151／No.350（11/25 00:49）";
 // ================= proto20：ダンジョンを見る画面と、配置する画面を分ける =================
 // ・ダンジョン画面：洞窟を大きく。部屋をタップ → 部屋ボード（全画面）
 // ・🧭育成：育てる→稼ぐ／守るの流れで見る。卒業Lv・毎朝おまかせ
@@ -20711,7 +20711,8 @@ if (FORMN_ON55 && typeof g30home === "function") g30home = (prev => function (S0
     const work = m => { try { return fac && (FRM_ON70 ? ["snipe", "trapw", "cook"] : WORK12.concat(["snipe", "trapw", "cook"])).includes(fac) && jobOf12(S0, m) === fac; } catch (e) { return false; } };   /* FRM_ON70：夜も持ち場で働く子（狙撃・罠・料理）だけ外す。掘る・寝る・鍛える・見張りの子も夜は戦うので並べる */
     const away = m => { if (!FRM_ON70) return false; try { if (typeof restLeft9 === "function" && restLeft9(S0, m) && !(typeof fullHeal7 === "function" && fullHeal7(S0, m.home))) return true; } catch (e) {} try { return (S0.guard30 || []).includes(m.id); } catch (e) { return false; } };   /* 12/3 監査：けがで休む子・近衛は今夜いないので、先頭に並べると穴があく。いない子は後ろのマスへ */
     const ms = S0.mons.filter(m => m.home === i && out[m.id] && !work(m)); if (ms.length < 2) return out;
-    const back = m => { try { const b = body30({ sp: m.sp, role: m.role, s11: m.s11, job: m.job, ref: m, fx: m.fx }, false); let wk = ""; try { wk = FRM_ON70 ? wp30(m).k : ""; } catch (e) {} return b.ranged || b.heal || wk === "bow" || wk === "magic" ? 1 : 0; } catch (e) { return 0; } };
+    const back = m => { if (m.fr83) return m.fr83 === "back" ? 1 : 0;   /* 12/6 本人：前衛・後衛を自分で決められる（room83）。決めていなければ自動 */
+      try { const b = body30({ sp: m.sp, role: m.role, s11: m.s11, job: m.job, ref: m, fx: m.fx }, false); let wk = ""; try { wk = FRM_ON70 ? wp30(m).k : ""; } catch (e) {} return b.ranged || b.heal || wk === "bow" || wk === "magic" ? 1 : 0; } catch (e) { return 0; } };
     /* 12/4 監査（昼6）：「迎え撃つ」を押した瞬間にその日の訓練の経験が入り、Lvが上がった子は体力が増えて、昼に構えていた並びと夜の並びが入れかわった。
        襲撃の日は、その日はじめて並べたときの強さを覚えて、その日のあいだはそれで並べる（あとから来た子だけ、その時の強さ）。?fx80=0 で前のまま */
     const fk80 = (FX_ON80 && S0 && !S0.sim23) ? (S0.day + ":" + (S0.raidNo || 0)) : null; if (fk80 && (!S0.f80 || S0.f80.k !== fk80)) S0.f80 = { k: fk80, v: {} };
@@ -20729,7 +20730,7 @@ if (FORMN_ON55 && typeof g30home === "function") g30home = (prev => function (S0
 
 /* 前衛・後衛の表示（12/2 本人「前衛後衛だそう」）：魔物の札の「得意・いま」の行に出す。近くで戦う子は🛡前衛、弓・魔法・回復の子は🏹後衛。
    夜は前衛が入口側（体力×硬さの大きい子ほど前）、後衛は奥に立つ（上の g30home）。控えの子には出さない */
-function fr70(m) { try { if (!FRM_ON70 || !m || m.home == null) return ""; const b = body30({ sp: m.sp, role: m.role, s11: m.s11, job: m.job, ref: m, fx: m.fx }, false);
+function fr70(m) { try { if (!FRM_ON70 || !m || m.home == null) return ""; if (m.fr83) return m.fr83 === "back" ? "　［後衛］" : "　［前衛］"; const b = body30({ sp: m.sp, role: m.role, s11: m.s11, job: m.job, ref: m, fx: m.fx }, false);
   let wk = ""; try { wk = wp30(m).k; } catch (e) {} return b.ranged || b.heal || wk === "bow" || wk === "magic" ? "　［後衛］" : "　［前衛］"; }   /* 12/3 点検：弓の子（得意🏹狙う）が🛡前衛と出ていた。武器が弓・魔法の子も後衛。記号は得意（🏹）や盾（🛡）とまぎれないよう［前衛］［後衛］に */ catch (e) { return ""; } }
 
 /* leg70（12/2 本人「蜘蛛足伸びすぎ」）：蜘蛛の形（spider・nightspider・stonespider・eyespider・菌糸の巣 fungus）の骨の式は、
@@ -21159,11 +21160,16 @@ act20 = (prev => function (a, d) {
 /* 選んだ子の「移す先」に主の間も出す */
 const wrapSheet83 = prev => { const f = function () {
   let h = prev.apply(this, arguments); if (!ROOM_ON83 || !h) return h;
-  try { const li = lordI83(), m = SW19 != null && S.mons.find(o => o.id === SW19); if (li < 0 || !m || m.home === li) return h;
-    const lab = typeof COST_ON31 !== "undefined" && COST_ON31 ? ` ${used31(S, li)}/${lim31(S, li).tot}` : "";
-    const full = typeof why31 === "function" && why31(S, li, m) ? "full" : "";
+  try { const li = lordI83(), m = SW19 != null && S.mons.find(o => o.id === SW19); if (!m) return h;
+    const lab = li < 0 ? "" : typeof COST_ON31 !== "undefined" && COST_ON31 ? ` ${used31(S, li)}/${lim31(S, li).tot}` : "";
+    const full = li >= 0 && typeof why31 === "function" && why31(S, li, m) ? "full" : "";
     const k = h.indexOf('data-a="mv20"'); if (k < 0) return h; const s = h.lastIndexOf("<button", k);
-    h = h.slice(0, s) + `<button class="chip20 ${full}" data-a="mv20" data-v="${li}">👑 主の間${lab}</button>` + h.slice(s);
+    /* 前衛・後衛を自分で決める（12/6 本人 b）。決めなければ自動（種族で） */
+    if (m.home != null) { const auto = (() => { try { const v = m.fr83; delete m.fr83; const r = fr70(m); if (v) m.fr83 = v; return r.includes("後衛") ? "後衛" : "前衛"; } catch (e) { return ""; } })(), cur = m.fr83 || "";
+      const row = `<div class="chips20 fr83"><button class="chip20 ${cur === "front" ? "on" : ""}" data-a="fr83" data-v="front">🛡 前衛</button><button class="chip20 ${cur === "back" ? "on" : ""}" data-a="fr83" data-v="back">🏹 後衛</button><button class="chip20 ${!cur ? "on" : ""}" data-a="fr83" data-v="">🪄 自動（${auto}）</button></div>`;
+      const c0 = h.lastIndexOf('<div class="chips20"', s); if (c0 >= 0) h = h.slice(0, c0) + row + h.slice(c0); }
+    const k2 = h.indexOf('data-a="mv20"'), s2 = h.lastIndexOf("<button", k2);
+    if (li >= 0 && m.home !== li && k2 >= 0) h = h.slice(0, s2) + `<button class="chip20 ${full}" data-a="mv20" data-v="${li}">👑 主の間${lab}</button>` + h.slice(s2);
   } catch (e) {} return h;
 }; f.__r83 = 1; return f; };
 /* ui30 があとから sheet20 を包みなおすので、描くたびに一番外側か見て包む */
@@ -21171,6 +21177,9 @@ sheet20 = wrapSheet83(sheet20);
 render = (prev => function () { try { if (ROOM_ON83 && !sheet20.__r83) sheet20 = wrapSheet83(sheet20); } catch (e) {} return prev.apply(this, arguments); })(render);
 /* タブが多いと、層のタブが「住む子・部屋の設備」の下にもぐっていた（列が auto で広がる）。層のタブの列を縮められるようにして、横にすべらせる */
 { const st = document.createElement("style"); st.textContent = `html body .pg20{grid-template-columns:minmax(0,1fr) auto!important}html body .pg20>.tabs20{min-width:0!important;overflow-x:auto!important}`; document.head.appendChild(st); }
+document.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest('[data-a="fr83"]'); if (!b || !ROOM_ON83) return; ev.stopImmediatePropagation(); ev.preventDefault();
+  const m = SW19 != null && S.mons.find(o => o.id === SW19); if (!m) return; if (b.dataset.v) m.fr83 = b.dataset.v; else delete m.fr83;
+  try { if (S.f80) S.f80.k = null; } catch (e) {} try { toast(`${m.nick}：${b.dataset.v === "front" ? "前衛" : b.dataset.v === "back" ? "後衛" : "自動"}（夜の立ち位置）`); } catch (e) {} try { CV.sig = ""; } catch (e) {} save(); render(); }, true);
 
 // ================= 第6回テストのあと：壊れの修正 =================
 // ---------- 1) 夜のとちゅうで閉じたら、閉じたところから続ける（前は夜が最初からになっていた） ----------
