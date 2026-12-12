@@ -7539,7 +7539,7 @@ document.addEventListener("click", ev => {
 { const _oc2 = openChest19; openChest19 = function (S, c) { if (c.kind !== "lvall") return _oc2(S, c); if (!S.mons.length) return _oc2(S, c);
   return { text: "👑 覚醒", sub: "Lv+3 する子を1体えらんでね", sp: null, feed: 1, awaken: true, evos: [] }; }; }
 
-const VER20 = "層x1638／No.350（11/25 00:49）";
+const VER20 = "層x1654／No.350（11/25 00:49）";
 // ================= proto20：ダンジョンを見る画面と、配置する画面を分ける =================
 // ・ダンジョン画面：洞窟を大きく。部屋をタップ → 部屋ボード（全画面）
 // ・🧭育成：育てる→稼ぐ／守るの流れで見る。卒業Lv・毎朝おまかせ
@@ -14633,15 +14633,39 @@ function fpOpen30(){
       if (q.k === "F") { cyl(0, 0, 0, 1.3, 1.4, 0.14, [92, 82, 74], 12); cyl(0, 0.14, 0, 1.12, 1.12, 0.03, [150, 58, 46], 12); glow(true); for (let j = 0; j < 4; j++) { const an = j * Math.PI / 2 + 0.4; spike(Math.cos(an) * 1.18, 0.12, Math.sin(an) * 1.18, 0.08, 0.32, [255, 120, 90]); } glow(false); }
       else if (q.k === "B") { box(0, 0, 0, 2.1, 0.14, 2.1, [82, 78, 78]); box(0, 0.14, 0, 1.7, 0.1, 1.7, [104, 100, 100]); glow(true); for (const [sx, sz] of [[-0.95, -0.95], [0.95, -0.95], [-0.95, 0.95], [0.95, 0.95]]) { cyl(sx, 0.24, sz, 0.05, 0.05, 0.35, [120, 120, 140], 5, false); ball(sx, 0.64, sz, 0.1, [130, 175, 255]); } glow(false); }
       else if (q.k === "D") { for (let j = 0; j < 9; j++) { const an = j / 9 * Math.PI * 2; pebble(Math.cos(an) * 1.15, Math.sin(an) * 1.15, 0.15, [96, 112, 84]); } }
-      else if (q.k === "dorm") { const f = q.fam; rk = 1.55; rx = q.x * 0.9; ry = Math.atan2(-q.x, 0.001);   /* 宿舎は大きめに、少し部屋の内側へ。入口（手前）の方を向く */
-        cyl(1.25, 0, -0.9, 0.05, 0.05, 2.4, [90, 70, 50], 5, false); box(1.55, 2.0, -0.9, 0.6, 0.38, 0.03, c); box(1.55, 2.0, -0.88, 0.6, 0.38, 0.03, c);   /* 種族の色の旗 */
-        if (f === "slime") { glow(true); ball(0, 0.02, 0, 1.35, [70, 150, 230], 0.06); for (let j = 0; j < 6; j++) ball(nz(k, j, 1, 1) * 0.9, 0.1, nz(j, k, 2, 2) * 0.9, 0.1 + 0.06 * (j % 3), [170, 225, 255]); glow(false); }
-        else if (f === "beast") { ball(0, 0, 0, 1.35, [96, 74, 52], 0.5); ball(0, 0.2, 0.95, 0.5, [22, 16, 12], 0.75, 0.5); for (let j = 0; j < 8; j++) pebble(nz(k, j, 3, 3) * 1.6, 1.1 + Math.abs(nz(j, k, 4, 4)) * 0.6, 0.12, [110, 90, 66]); for (let j = 0; j < 4; j++) spike(nz(j, k, 5, 5) * 1.2, 0.3, nz(k, j, 6, 6) * 1.0 - 0.3, 0.05, 0.5, [150, 140, 90]); }
-        else if (f === "undead") { box(-0.6, 0, -0.2, 0.55, 0.95, 0.18, [124, 122, 116]); box(0.5, 0, 0.25, 0.48, 0.75, 0.16, [110, 108, 104], 0.3); box(0.1, 0, -0.75, 0.42, 0.62, 0.15, [100, 98, 94], -0.2); box(-0.6, 0.62, -0.2, 0.18, 0.5, 0.2, [124, 122, 116]); for (let j = 0; j < 6; j++) pebble(nz(k, j, 7, 7) * 1.2, nz(j, k, 8, 8) * 1.2, 0.09, [220, 212, 190]); glow(true); ball(0, 0.5, 0.3, 0.16, [130, 255, 160]); glow(false); }
-        else if (f === "nature") { [[0, 0, 1.2, 0.75], [0.8, 0.5, 0.8, 0.5], [-0.75, 0.45, 0.65, 0.42]].forEach(([sx, sz, hh, rr], j) => { cyl(sx, 0, sz, rr * 0.28, rr * 0.34, hh, [226, 214, 190], 7, false); ball(sx, hh, sz, rr, j ? c : [200, 80, 60], 0.45); }); }
-        else if (f === "matter") { box(-0.45, 0, 0, 0.9, 0.9, 0.9, [130, 96, 56]); box(0.55, 0, 0.2, 0.8, 0.8, 0.8, [120, 88, 50], 0.4); box(0.0, 0.9, 0.05, 0.75, 0.7, 0.75, [140, 104, 60], 0.2); }
-        else if (f === "dragon") { for (let j = 0; j < 10; j++) { const an = j / 10 * Math.PI * 2; ball(Math.cos(an) * 1.15, 0.12, Math.sin(an) * 1.15, 0.26, [70, 50, 44], 0.7); } glow(true); ball(0, 0.03, 0, 0.95, [255, 110, 40], 0.08); for (let j = 0; j < 5; j++) ball(nz(k, j, 9, 9) * 0.6, 0.15, nz(j, k, 9, 1) * 0.6, 0.1, [255, 200, 80]); glow(false); }
-        else { const T = tf(0, 2.0, 0), B = [[-1.1, -1.1], [1.1, -1.1], [1.1, 1.1], [-1.1, 1.1]].map(([x, z]) => tf(x, 0.02, z)); for (let j = 0; j < 4; j++) { tri(B[j], B[(j + 1) % 4], T, j === 2 ? [40, 30, 24] : c); tri(B[(j + 1) % 4], B[j], T, j === 2 ? [40, 30, 24] : c); } cyl(0, 2.0, 0, 0.04, 0.04, 0.5, [90, 70, 50], 5, false); box(0.12, 2.3, 0, 0.3, 0.2, 0.02, [200, 60, 50]); } } });
+      else if (q.k === "dorm") dorm86(q, k); });
+    /* 12/12 宿舎の絵：種族の系統×レベル（Lv1→3で大きく、物が増える。本人「宿舎もっとこだわりたい」a） */
+    function dorm86(q, k) { const f = q.fam, lv = Math.max(1, Math.min(3, q.lv || 1)), c = q.col || [150, 110, 80], GOLD = [235, 190, 70], WOOD = [120, 86, 52], DW = [88, 62, 40], ST2 = [104, 98, 92];
+      rk = 1.25 + 0.25 * (lv - 1); rx = q.x * 0.9; ry = Math.atan2(-q.x, 0.001);
+      const flag = (x, z, h, col) => { cyl(x, 0, z, 0.05, 0.05, h, DW, 5, false); box(x + 0.3, h - 0.4, z, 0.6, 0.38, 0.03, col); box(x + 0.3, h - 0.4, z + 0.02, 0.6, 0.38, 0.03, col); if (lv >= 3) ball(x, h + 0.06, z, 0.09, GOLD); };
+      const ring = (n, r, sz, col, y = 0.08) => { for (let j = 0; j < n; j++) { const an = j / n * Math.PI * 2; ball(Math.cos(an) * r, y, Math.sin(an) * r, sz * (0.8 + 0.4 * Math.abs(nz(k, j, 1, 1))), col, 0.7); } };
+      const fire = (x, z, col1, col2) => { for (let j = 0; j < 7; j++) { const an = j / 7 * Math.PI * 2; ball(x + Math.cos(an) * 0.42, 0.1, z + Math.sin(an) * 0.42, 0.13, [80, 76, 72], 0.7); } glow(true); for (let j = 0; j < 5; j++) spike(x + nz(j, k, 2, 2) * 0.15, 0.05, z + nz(k, j, 3, 3) * 0.15, 0.12, 0.45 + 0.2 * (j % 3), j % 2 ? col1 : col2); glow(false); };
+      flag(1.3, -0.9, 2.3 + 0.2 * lv, c);
+      if (f === "slime") { glow(true); ball(0, 0.02, 0, 1.35, [70, 150, 230], 0.06); for (let j = 0; j < 4 + 2 * lv; j++) ball(nz(k, j, 1, 1) * 0.9, 0.1, nz(j, k, 2, 2) * 0.9, 0.08 + 0.05 * (j % 3), [170, 225, 255]); glow(false);
+        if (lv >= 2) { ring(10, 1.55, 0.2, [120, 130, 140]); [[0.9, 0.7, 0.35], [-0.95, 0.5, 0.28], [0.2, -1.0, 0.3]].forEach(([x, z, r]) => ball(x, r * 0.5, z, r, c, 0.7)); }
+        if (lv >= 3) { glow(true); ball(0, 0.35, 0, 0.75, [110, 190, 255], 0.75); cyl(0, 0.3, 0, 0.12, 0.08, 1.0, [150, 215, 255], 7, false); ball(0, 1.35, 0, 0.22, [200, 240, 255]); glow(false); } }
+      else if (f === "beast") { const big = lv >= 3 ? 1.25 : 1; ball(0, 0, 0, 1.35 * big, [96, 74, 52], 0.5); ball(0, 0.22, 0.95 * big, 0.5, [22, 16, 12], 0.75, 0.5); for (let j = 0; j < 8; j++) pebble(nz(k, j, 3, 3) * 1.6, 1.1 + Math.abs(nz(j, k, 4, 4)) * 0.6, 0.12, [110, 90, 66]);
+        for (let j = 0; j < 3 + 2 * lv; j++) spike(nz(j, k, 5, 5) * 1.3, 0.3, nz(k, j, 6, 6) * 1.1 - 0.3, 0.05, 0.5, [170, 150, 90]);   /* わら */
+        if (lv >= 2) { for (let j = 0; j < 5; j++) box(nz(j, k, 7, 7) * 1.4, 0.02, 1.2 + nz(k, j, 8, 8) * 0.4, 0.4, 0.05, 0.06, [228, 220, 198], j);   /* 骨 */ ball(-0.9, 0.12, 1.25, 0.16, [228, 220, 198]); }
+        if (lv >= 3) { ball(-1.1, 0.2, 0.7, 0.36, [22, 16, 12], 0.7, 0.5); cyl(0.95, 0, -0.6, 0.09, 0.07, 1.6, DW, 6, false); ball(0.95, 1.7, -0.6, 0.24, [228, 220, 198], 0.9); ball(0.88, 1.7, -0.4, 0.05, [30, 24, 20]); ball(1.02, 1.7, -0.4, 0.05, [30, 24, 20]); } }
+      else if (f === "undead") { const tomb = (x, z, w, h, r) => { box(x, 0, z, w, h, 0.18, ST2, r); box(x, h, z, w * 0.75, 0.08, 0.2, [118, 112, 106], r); };
+        tomb(-0.6, -0.2, 0.55, 0.95, 0); tomb(0.5, 0.25, 0.48, 0.75, 0.3); if (lv >= 2) { tomb(0.1, -0.85, 0.42, 0.62, -0.2); for (let j = 0; j < 9; j++) { const an = -0.4 + j / 8 * 3.9; cyl(Math.cos(an) * 1.55, 0, Math.sin(an) * 1.55, 0.03, 0.03, 0.75, [50, 48, 52], 4, false); spike(Math.cos(an) * 1.55, 0.75, Math.sin(an) * 1.55, 0.04, 0.12, [60, 58, 62]); } glow(true); ball(-0.6, 1.05, -0.05, 0.06, [255, 220, 140]); glow(false); }
+        for (let j = 0; j < 4 + 2 * lv; j++) pebble(nz(k, j, 7, 7) * 1.2, nz(j, k, 8, 8) * 1.2, 0.09, [220, 212, 190]);
+        if (lv >= 3) { box(0.2, 0, 1.0, 1.3, 1.1, 0.9, [92, 90, 96]); const A = tf(-0.45, 1.1, 1.0), B2 = tf(0.85, 1.1, 1.0), T = tf(0.2, 1.7, 1.0); tri(A, B2, T, [70, 68, 76]); tri(B2, A, T, [70, 68, 76]); box(0.2, 0, 1.46, 0.45, 0.75, 0.03, [30, 26, 30]); glow(true); ball(0.2, 0.95, 1.5, 0.12, [130, 255, 160]); glow(false); } }
+      else if (f === "nature") { const shroom = (x, z, hh, rr, col, gl) => { cyl(x, 0, z, rr * 0.28, rr * 0.34, hh, [226, 214, 190], 7, false); if (gl) glow(true); ball(x, hh, z, rr, col, 0.45); if (gl) glow(false); for (let j = 0; j < 4; j++) ball(x + Math.cos(j * 1.7) * rr * 0.55, hh + rr * 0.3, z + Math.sin(j * 1.7) * rr * 0.55, rr * 0.12, [245, 240, 225], 0.5); };
+        shroom(0, 0, 1.2, 0.75, [200, 80, 60]); shroom(0.8, 0.5, 0.8, 0.5, c); shroom(-0.75, 0.45, 0.65, 0.42, c);
+        if (lv >= 2) { shroom(0.5, -0.9, 0.55, 0.35, [120, 220, 255], 1); shroom(-0.9, -0.6, 0.45, 0.3, [160, 255, 170], 1); }
+        if (lv >= 3) { cyl(-0.2, 0, 1.0, 0.45, 0.55, 1.9, [226, 214, 190], 9, false); ball(-0.2, 1.9, 1.0, 1.15, [180, 60, 70], 0.42); box(-0.2, 0, 1.52, 0.45, 0.7, 0.03, DW); glow(true); ball(0.05, 1.1, 1.5, 0.1, [255, 220, 140]); glow(false); } }
+      else if (f === "matter") { box(-0.45, 0, 0, 0.9, 0.9, 0.9, WOOD); box(0.55, 0, 0.2, 0.8, 0.8, 0.8, [112, 80, 46], 0.4); box(0.0, 0.9, 0.05, 0.75, 0.7, 0.75, [140, 104, 60], 0.2);
+        if (lv >= 2) { cyl(-1.1, 0, 0.8, 0.38, 0.38, 0.9, [110, 76, 44], 9); cyl(-1.1, 0.25, 0.8, 0.4, 0.4, 0.06, [70, 66, 62], 9, false); cyl(-1.1, 0.65, 0.8, 0.4, 0.4, 0.06, [70, 66, 62], 9, false); glow(true); for (let j = 0; j < 10; j++) ball(0.9 + nz(k, j, 1, 1) * 0.35, 0.05 + (j % 3) * 0.06, -0.9 + nz(j, k, 2, 2) * 0.35, 0.09, GOLD, 0.4); glow(false); }
+        if (lv >= 3) { box(0.9, 0, 1.0, 1.0, 0.55, 0.65, [130, 50, 40], 0.2); box(0.9, 0.55, 1.0, 1.02, 0.12, 0.67, GOLD, 0.2); glow(true); for (let j = 0; j < 5; j++) spike(-0.2 + j * 0.2, 0, -1.2, 0.08, 0.3 + 0.1 * (j % 2), j % 2 ? [120, 230, 255] : [255, 120, 200]); glow(false); } }
+      else if (f === "dragon") { ring(10, 1.15, 0.26, [70, 50, 44], 0.12); glow(true); ball(0, 0.03, 0, 0.95, [255, 110, 40], 0.08); for (let j = 0; j < 5; j++) ball(nz(k, j, 9, 9) * 0.6, 0.15, nz(j, k, 9, 1) * 0.6, 0.1, [255, 200, 80]); glow(false);
+        if (lv >= 2) { [[0.35, 0.2], [-0.3, 0.35], [0.05, -0.35]].forEach(([x, z], j) => ball(x, 0.32, z, 0.26, j === 1 ? c : [230, 210, 170], 1.35)); }
+        if (lv >= 3) { for (let j = 0; j < 7; j++) { const an = j / 7 * Math.PI * 2 + 0.3; spike(Math.cos(an) * 1.6, 0, Math.sin(an) * 1.6, 0.22, 1.1 + 0.6 * (j % 2), [34, 26, 34]); } cyl(-1.2, 0, 0.9, 0.12, 0.04, 1.4, [228, 220, 198], 6, false); } }
+      else { const cT = c.map(v => Math.min(255, v * 1.3 + 25)), W2 = lv >= 3 ? 1.4 : lv >= 2 ? 1.2 : 1.1, T = tf(0, 2.0 + 0.2 * lv, 0), B = [[-W2, -W2], [W2, -W2], [W2, W2], [-W2, W2]].map(([x, z]) => tf(x, 0.02, z)); for (let j = 0; j < 4; j++) { tri(B[j], B[(j + 1) % 4], T, j === 2 ? [40, 30, 24] : cT); tri(B[(j + 1) % 4], B[j], T, j === 2 ? [40, 30, 24] : cT); }
+        cyl(0, 2.0 + 0.2 * lv, 0, 0.04, 0.04, 0.5, DW, 5, false); box(0.12, 2.3 + 0.2 * lv, 0, 0.3, 0.2, 0.02, [200, 60, 50]);
+        if (lv >= 2) { fire(1.6, 1.2, [255, 150, 50], [255, 220, 90]); box(-1.5, 0, 1.0, 0.6, 0.5, 0.6, WOOD, 0.3); }
+        if (lv >= 3) { box(-1.6, 0, -0.6, 0.12, 1.3, 1.2, DW); for (let j = 0; j < 3; j++) spike(-1.6, 1.3, -1.0 + j * 0.4, 0.04, 0.5, [180, 180, 190]); cyl(1.6, 0, -1.1, 0.06, 0.06, 1.8, DW, 5, false); ball(1.6, 1.95, -1.1, 0.24, [228, 220, 198], 0.9); } } }
     /* 層ぜんたい：石筍（床から）・鍾乳石（天井から）・小石。壁ぎわに */
     { const G = Rm.G30, mid = (G.W - 1) / 2, F = layerField(Rm); ry = 0; let cnt = 0;
       for (let y = 0; y < G.H; y++) for (let x = 0; x < G.W; x++) { if (!g30at(G, x, y)) continue; for (let t2 = 0; t2 < 3; t2++) { const px = (x - mid + nz(x, y, t2, 1)) * Rm.CS, pz = (-y + nz(y, x, t2, 2)) * Rm.CS, f = F.f(px, pz); if (f < 0.5 || f > 0.75) continue; const hh = F.h(px, pz), k = (x * 7 + y * 3 + t2) % 5; rx = px; rz = pz;
@@ -15264,6 +15288,7 @@ function fpOpen30(){
       for (let i = Math.max(0, curRoom - 1); i <= Math.min(n - 1, curRoom + 1); i++) { const R2 = rooms[i]; (R2.acts || []).forEach(a => { if (a.mode !== "mine" || !a.look || a.hide || a.walking) return; a.chT = a.chT || now + Math.random() * 900; if (now < a.chT) return; a.chT = now + 850; const lx = a.look[0], lz = a.look[1];
           for (let j = 0; j < 6; j++) CHIPS30.push({ x: lx + (Math.random() - 0.5) * 0.3, y: R2.Y + 0.9 + Math.random() * 0.5, z: R2.Z + lz + (Math.random() - 0.5) * 0.3, vx: (a.x - lx) * (0.6 + Math.random()) + (Math.random() - 0.5), vy: 1.5 + Math.random() * 2, vz: (a.z - lz) * (0.6 + Math.random()) + (Math.random() - 0.5), t: now, sp: j < 2 }); }); }
       for (let j = CHIPS30.length - 1; j >= 0; j--) { const q = CHIPS30[j], t = (now - q.t) / 1000; if (t > 0.7) { CHIPS30.splice(j, 1); continue; } const s2 = toScr(q.x + q.vx * t, q.y + q.vy * t - 4.9 * t * t, q.z + q.vz * t); if (!s2) continue; g.fillStyle = q.sp ? `rgba(255,220,120,${1 - t / 0.7})` : `rgba(120,100,80,${1 - t / 0.7})`; const sz = q.sp ? 2.5 : 3.5; g.fillRect(s2[0] - sz / 2, s2[1] - sz / 2, sz, sz); }
+      try { dormFx86(g, now); } catch (e) {}   /* 12/12 宿舎の動く飾り */
       /* 夜：ダメージの数字・倒した印 */ if (FX30.f !== now) { FX30.f = now; drawFx(g, now); try { if (VIS_ON85) ov85(g, now); } catch (e) {} } if (FLAG30 && P.auto && P.auto.pt) { const sF = toScr(FLAG30.x, FLAG30.y + 0.05, FLAG30.z); if (sF) { const ph = (now - FLAG30.t) / 600, rr = 10 + 4 * Math.sin(ph * 3); g.strokeStyle = 'rgba(255,220,120,.9)'; g.lineWidth = 2; g.beginPath(); g.ellipse(sF[0], sF[1], rr * 1.6, rr * 0.6, 0, 0, 7); g.stroke(); g.fillStyle = '#ffd860'; g.font = 'bold 18px system-ui'; g.textAlign = 'center'; g.fillText('▼', sF[0], sF[1] - 14 - 4 * Math.abs(Math.sin(ph * 2))); } }   /* 歩いていく先の印 */
       const NB72 = []; const BX30 = [], free30 = (x, y, w, h) => { for (let k = 0; k < 5; k++) { if (!BX30.some(r => x < r[0] + r[2] && x + w > r[0] && y < r[1] + r[3] && y + h > r[1])) break; y -= h + 3; } BX30.push([x, y, w, h]); return y; };   /* 吹き出し・文字が重なって読めなかった（録画で発見）→ 重なる分だけ上へずらす */
       POPS30.forEach(q => { if (CL39 && (q.cue || !/^\+?\d+!*$/.test(q.txt) || /^\+?0+!*$/.test(q.txt))) return;   /* CLEAN39：吹き出しと文字は出さない。傷・回復の数字だけ（0 は出さない：W2 の撮影で、戦いの上に「0」だけ浮いていた） */ const t = (now - q.t) / ((q.life || 900) * (CL39 ? 0.6 : 1)); if (t > 1) return;   /* CLEAN39：数字は短く（0.54秒） */ const s = toScr(q.x, q.y + (q.cue ? Math.min(t, 0.15) * 1.5 : t * 0.8), q.z); if (!s) return; g.save(); g.globalAlpha = Math.min(1, (1 - t) * (q.cue ? 4 : 2)); if (q.cue) { g.font = "800 16px system-ui"; const w = g.measureText(q.txt).width + 18, x0 = s[0] - w / 2; let y0 = free30(x0, s[1] - 20, w, 34);
@@ -15360,6 +15385,21 @@ function fpOpen30(){
   var WR_ON85 = true; try { const q = /[?&]wr85(?:=(\d))?/.exec(location.search); if (q) WR_ON85 = q[1] !== "0"; } catch (e) {}
   var VIS_ON85 = true; try { const q = /[?&]vis85(?:=(\d))?/.exec(location.search); if (q) VIS_ON85 = q[1] !== "0"; } catch (e) {}
   const KL85 = [], GR85 = [];
+  /* 12/12 宿舎の動く飾り（泡・火の粉・霊火・煙・胞子・きらめき・巣穴の目）。絵は動かないので、上に2Dで描く */
+  function dormFx86(g, now) { const T = now / 1000; g.save();
+    for (let i = Math.max(0, curRoom - 1); i <= Math.min(n - 1, curRoom + 1); i++) { const R2 = rooms[i]; if (!R2 || R2.classic || !R2.props || !R2.props.ped) continue;
+      R2.props.ped.forEach((q, k) => { if (q.k !== "dorm") return; const lv = q.lv || 1, sc = 1.25 + 0.25 * (lv - 1), cx = q.x * 0.9, cz = R2.Z + q.z, y0 = R2.Y; if (Math.hypot(cx - P.x, cz - P.z) > 30) return;
+        const pt = (x, y, z, r, col, a) => { const s0 = toScr(x, y, z), s1 = toScr(x, y + r, z); if (!s0 || !s1) return; const pr = Math.max(0.8, Math.abs(s1[1] - s0[1])); g.globalAlpha = a; g.fillStyle = col; g.beginPath(); g.arc(s0[0], s0[1], pr, 0, 7); g.fill(); };
+        const N2 = 3 + 2 * lv, f = q.fam;
+        for (let j = 0; j < N2; j++) { const ph = (T * (0.35 + 0.07 * (j % 3)) + j / N2 + k * 0.37) % 1, ox = Math.sin(j * 2.4 + k) * 0.8 * sc, oz = Math.cos(j * 1.7 + k) * 0.8 * sc;
+          if (f === "slime") { g.strokeStyle = "#cdefff"; const s0 = toScr(cx + ox * 0.9, y0 + 0.1 + ph * 1.1 * sc, cz + oz * 0.9), s1 = toScr(cx + ox * 0.9, y0 + 0.1 + ph * 1.1 * sc + 0.07, cz + oz * 0.9); if (s0 && s1) { g.globalAlpha = 0.8 * (1 - ph); g.lineWidth = 1.2; g.beginPath(); g.arc(s0[0], s0[1], Math.max(1, Math.abs(s1[1] - s0[1]) * (1 + ph)), 0, 7); g.stroke(); } }
+          else if (f === "dragon") pt(cx + ox * 0.6 + Math.sin(T * 3 + j) * 0.1, y0 + 0.2 + ph * 2.4 * sc, cz + oz * 0.6, 0.035, ph < 0.5 ? "#ffd070" : "#ff7030", 1 - ph);
+          else if (f === "undead") { if (j > 1 + lv) return; const an = T * 0.8 + j * 2.1; pt(cx + Math.cos(an) * 0.9 * sc, y0 + 1.1 + Math.sin(T * 2 + j) * 0.2, cz + Math.sin(an) * 0.9 * sc, 0.09, "#8dffb0", 0.55 + 0.3 * Math.sin(T * 5 + j)); pt(cx + Math.cos(an) * 0.9 * sc, y0 + 1.1 + Math.sin(T * 2 + j) * 0.2, cz + Math.sin(an) * 0.9 * sc, 0.2, "#4aff80", 0.15); }
+          else if (f === "nature") pt(cx + ox + Math.sin(T + j) * 0.3, y0 + 0.6 + ph * 1.8 * sc, cz + oz + Math.cos(T * 0.7 + j) * 0.3, 0.03, j % 2 ? "#d8ffb0" : "#a0e8ff", 0.7 * Math.sin(ph * Math.PI));
+          else if (f === "matter") { const tw = (T * 1.3 + j * 0.61) % 2; if (tw < 0.25) pt(cx + ox * 0.6, y0 + 0.5 + (j % 3) * 0.35, cz + oz * 0.6, 0.06 * (1 - Math.abs(tw - 0.125) * 8), "#fff3b0", 0.9); }
+          else if (f === "beast") { if (j) return; const bl = (T * 0.5 + k) % 4; if (bl < 2.6 && !(bl > 1.2 && bl < 1.35)) { const hz = 0.95 * sc, a = Math.atan2(-q.x, 0.001), hx = Math.sin(a) * hz, hzz = Math.cos(a) * hz; pt(cx + hx - 0.1, y0 + 0.3 * sc, cz + hzz, 0.03, "#ffe060", 0.9); pt(cx + hx + 0.1, y0 + 0.3 * sc, cz + hzz, 0.03, "#ffe060", 0.9); } }
+          else { if (lv >= 2 && j < 3) pt(cx + 1.6 * 0.9, y0 + 0.4 + ph * 1.6, cz + 1.2, 0.05 + ph * 0.15, "#bbb", 0.35 * (1 - ph)); else if (j < 2) pt(cx + Math.sin(T + j) * 0.1, y0 + (2.2 + 0.2 * lv) * sc * 0.8 + ph * 1.2, cz, 0.06 + ph * 0.2, "#aaa", 0.3 * (1 - ph)); } } }); }
+    g.restore(); }
   function ov85(g, now){ if (!NW30 || typeof N === "undefined" || !N) return; const FOC = VH() * 0.78; g.save(); g.globalCompositeOperation = "source-over"; g.lineCap = "round";
     const ft = (R, a) => { try { return footY36(R, a) + (a.y || 0); } catch (e) { return 0; } };
     const near = [curRoom - 1, curRoom, curRoom + 1].map(i => rooms[i]).filter(Boolean);
@@ -16454,6 +16494,7 @@ setInterval(() => { try { const w = document.getElementById("fp26"); if (!w) ret
   /* 寝る：寝床があれば寝床で、なければ自分の場所で。けがの子はずっと寝ていて、ときどき起きて部屋を見る */
   ACT.sleep = { score: (B, n) => B.job === "hurt" ? 5 : 1.3 * Math.max(0, n.slp - 0.5) + 0.25 * Math.max(0, n.fat - 0.6),
     start: (R, a, B, C, nv, H) => { let p = null; const bs = C.beds.slice().sort((u, v) => Math.hypot(u.x - a.x, u.z - a.z) - Math.hypot(v.x - a.x, v.z - a.z));
+      { const D = dorms86(R, a); for (const q of D) { p = spotAround(R, a, B, C, nv, H, q.x, q.z, q.r, "dorm" + q.id); if (p) break; } if (p) { if (QN30() && Math.hypot(p.x - a.x, p.z - a.z) > 4) p = { x: a.x, z: a.z, key: "nap" + a.m.id }; reserve(C, B, a, p.key); B.st = { ph: "go", t: 0, x: p.x, z: p.z, dur: (16 + hsh(B.seed++) * 14) * B.tr.dur, wk: 30 + hsh(B.seed++) * 25, dorm: 1 }; return; } }   /* 12/12 宿舎のある種族は、自分の宿舎のそばで寝る */
       for (const q of bs) { p = spotAround(R, a, B, C, nv, H, q.x, q.z, 0, "bed" + Math.round(q.x * 10) + "_" + Math.round(q.z * 10)); if (p && Math.hypot(p.x - q.x, p.z - q.z) < 1.2) break; p = null; }
       if (!p) p = homeSpot(R, a, B, C, nv, H);
       /* 静かな夜は8秒しかない：寝床が遠ければ、その場で丸くなる（寝床まで歩いて着いたら朝、では眠って見えなかった） */
@@ -16612,6 +16653,20 @@ setInterval(() => { try { const w = document.getElementById("fp26"); if (!w) ret
   /* 夜行性：コウモリ・夜の狼・幽霊・吸血鬼など＋「夜の子」「月に吠える」の特性 */
   const NOCT30 = { bat: 1, firebat: 1, eyebat: 1, nightwolf: 1, nightspider: 1, ghost: 1, wraitheye: 1, ghoul: 1, vampire: 1, count: 1 };
   function noct30(m) { return !!(m && (NOCT30[m.sp] || (m.sk && (m.sk.nightborn || m.sk.moonhowl)))); }
+  /* 12/12 宿舎に帰る：自分の種族の宿舎がこの層にあれば、ときどき宿舎へ行って、そばでくつろぐ・のぞきこむ（本人「宿舎もっとこだわりたい」b） */
+  function dorms86(R, a) { try { return typeof window.dormSpots86 === "function" ? window.dormSpots86(R, a.m) : []; } catch (e) { return []; } }
+  ACT.dorm86 = { score: (B, n, R, a) => { if (B.job === "hurt" || !R || !a || !dorms86(R, a).length) return -1; return 0.25 + 0.6 * Math.max(0, n.fat - 0.3) + 0.15 * Math.max(0, n.slp - 0.3) + (now() - (B.d86t || -1e9) > 35000 ? 0.6 : 0); },   /* 35秒たつと、また宿舎へ帰りたくなる */
+    start: (R, a, B, C, nv, H) => { const D = dorms86(R, a); let p = null, q0 = null; for (const q of D) { p = spotAround(R, a, B, C, nv, H, q.x, q.z, q.r, "dorm" + q.id); if (p) { q0 = q; break; } }
+      B.d86t = now(); if (!p) { B.pen.dorm86 = now() + 20000; p = homeSpot(R, a, B, C, nv, H); } reserve(C, B, a, p.key); B.st = { ph: "go", t: 0, x: p.x, z: p.z, cx: q0 ? q0.x : p.x, cz: q0 ? q0.z : p.z, dur: (7 + hsh(B.seed++) * 7) * B.tr.dur, pk: hsh(B.seed++) }; B.until = now() + (B.st.dur + 6) * 1000; },   /* 歩いて着いて、くつろぎ終わるまでは気を変えない */
+    tick: (R, a, B, C, nv, H, dt) => { const s = B.st; if (s.ph === "go") { const r = goStep(R, a, B, nv, H, dt, s.x, s.z); if (r === "fail") return "done"; if (r !== "arrived") return; s.ph = "do"; if (hsh(B.seed++) < 0.5) say(R, a, B, H, "rest"); }
+      s.t += dt; B.n.fat = Math.max(0, B.n.fat - dt / 14);
+      if (s.pk < 0.45) { pose(a, "idle"); face(a, s.cx, s.cz, dt); } else if (s.pk < 0.75) { pose(a, s.t % 4 < 2 ? "idle" : "sleep"); } else { pose(a, "idle"); face(a, C.hall0[0], C.hall0[1], dt); }   /* 宿舎をのぞく／うとうと／入口を見張る */
+      if (s.t > s.dur) return "done"; } };
+  /* 12/12 宿舎から子がわく：わいた日、その層を見ていたら、宿舎の前に出てきて「✨」と出る（c） */
+  function born86(R, a, B, C, nv, H) { const m = a.m; if (!m || !m.born86 || a.__b86 || R.i !== H.cur()) return; const d = (S.dorms82 || []).find(o => o.id === m.dorm82 && o.room === R.i); if (!d) { delete m.born86; return; }
+    const D = dorms86(R, a).find(q => q.id === d.id); if (!D) return; a.__b86 = 1; delete m.born86;
+    let got = null; for (let r = D.r; r < D.r + 3 && !got; r += 0.3) for (let k = 0; k < 16; k++) { const x = D.x + Math.cos(k / 16 * 6.2832) * r, z = D.z + Math.sin(k / 16 * 6.2832) * r; if (stand(R, nv, H, x, z) && sepStill(R, a, x, z)) { got = [x, z]; break; } }
+    if (got) { a.x = a.tx = got[0]; a.z = a.tz = got[1]; } try { H.pop(R, a, "✨ 宿舎から生まれた！", "#ffe08a"); } catch (e) {} try { sfx16("hatch"); } catch (e) {} B.until = 0; }
   function QN30() { const q = window.__qn30; return !!(q && performance.now() < q.end); }
   window.__noct30 = noct30;
   /* 夜の始まりと朝：みんなすぐ考え直す（「始めたら最低○秒続ける」を待つと、夜のあいだ寝床へ向かわなかった） */
@@ -16619,6 +16674,7 @@ setInterval(() => { try { const w = document.getElementById("fp26"); if (!w) ret
     if (morning) { if (noct30(a.m)) B.n.slp = Math.max(B.n.slp, 0.75); else B.n.slp = Math.min(B.n.slp, 0.1); } })); } catch (e) {} };
   /* ---------- 考える：0.5〜0.9秒おきに、点数がいちばん高いことを選ぶ ---------- */
   const MINT = { ready: 60000, work: 6000, patrol: 5000, rest: 6000, sleep: 12000, eat: 4000, chat: 3000, stroll: 3000 };   /* 始めたら少なくともこの間は続ける（すぐ気が変わると、行っては戻るをくり返した） */
+  MINT.dorm86 = 5000;   /* 12/12 宿舎に帰る */
   function think(R, a, B, C, nv, H) { const n = B.n; let best = null, bs = -1e9;
     if (B.act === "chat" && B.st && (B.st.ph === "wait" || B.st.ph === "talk")) return;   /* 話の途中では考えない（相手を置いて行かない） */
     if (B.act === "work" && B.st && B.st.ph === "pair") return;   /* 手合わせの途中も同じ */
@@ -16647,6 +16703,7 @@ setInterval(() => { try { const w = document.getElementById("fp26"); if (!w) ret
       /* 置かれた所が岩・置き物にかかっていたら、最初の1コマで近くの入る所へずらす（fp30 の描く側の「めりこみ直し」と同じ。掘る子は鉱脈の前に置かれて、岩にかかったままだった） */
       if (!H.fitsM(R, a, a.x, a.z)) { let got = null; for (let r = 0.25; r < 6 && !got; r += 0.25) for (let k = 0; k < 16; k++) { const x = a.x + Math.cos(k / 16 * 6.2832) * r, z = a.z + Math.sin(k / 16 * 6.2832) * r; if (stand(R, nv, H, x, z) && sepStill(R, a, x, z)) { got = [x, z]; break; } } if (got) { a.x = a.tx = got[0]; a.z = a.tz = got[1]; } }
       a.fixd = 1; }   /* fixd：描く側のめりこみ直し（瞬間移動）はもう要らない。この先は道を歩いて動く */
+    try { born86(R, a, B, C, nv, H); } catch (e) {}
     /* わきへ寄る（ほかの子に道をあける）：寄ったら少し待って、相手が通ったら、やっていたことを考え直す */
     if (B.yd) { const Y = B.yd, o = Y.other; if (now() > Y.until || !o) { B.yd = null; } else { if (!Y.hold) { const r = goStep(R, a, B, nv, H, dt, Y.x, Y.z); if (r === "fail") Y.until = 0; else if (r === "arrived") Y.hold = now(); }
         if (Y.hold) { pose(a, "idle"); face(a, o.x, o.z, dt); const ob = o.l30 && o.l30.b; if (now() - Y.hold > 1200 && (!ob || !ob.go || Math.hypot(o.x - a.x, o.z - a.z) > 3.5 || now() - Y.hold > 5000)) Y.until = 0; }
@@ -21582,10 +21639,10 @@ const hex86 = h => { try { const v = parseInt(String(h).slice(1), 16); return [(
 function ped86(Rm) { const out = []; if (!PL_ON84 || !Rm || !Rm.G30) return out; try { const G = Rm.G30, mid = (G.W - 1) / 2, CS = Rm.CS, w = (x, y) => ({ x: (x - mid) * CS, z: -y * CS });
   const D = (S.dorms82 || []).filter(d => d.room === Rm.i && d.cell), has = new Set(D.map(d => d.cell[0] + "," + d.cell[1]));
   (G.sl84 || []).forEach(q => { if (q.k === "D" && has.has(q.x + "," + q.y)) return; out.push({ k: q.k, ...w(q.x, q.y) }); });
-  D.forEach(d => { const M = MON[d.sp] || {}; out.push({ k: "dorm", fam: M.fam || "demon", col: hex86(M.pal && M.pal.a), ...w(d.cell[0], d.cell[1]) }); }); } catch (e) {} return out; }
+  D.forEach(d => { const M = MON[d.sp] || {}; out.push({ k: "dorm", id: d.id, sp: d.sp, lv: d.lv || 1, fam: M.fam || "demon", col: hex86(M.pal && M.pal.a), ...w(d.cell[0], d.cell[1]) }); }); } catch (e) {} return out; }
 const PSIG86 = {};
 setInterval(() => { try { if (!PL_ON84 || !S || !S.path || !window.__fp26 || !__fp26.rooms) return; __fp26.rooms.forEach((Rm, i) => { if (!Rm || Rm.classic || !Rm.G30) return;
-  const sg = (Rm.G30.tp84 || "") + "|" + (S.dorms82 || []).filter(d => d.room === i && d.cell).map(d => d.sp + d.cell.join(",")).join(";"); if (PSIG86[i] == null) { PSIG86[i] = sg; return; } if (PSIG86[i] !== sg) { PSIG86[i] = sg; Rm.ck = null; } }); } catch (e) {} }, 800);
+  const sg = (Rm.G30.tp84 || "") + "|" + (S.dorms82 || []).filter(d => d.room === i && d.cell).map(d => d.sp + (d.lv || 1) + d.cell.join(",")).join(";"); if (PSIG86[i] == null) { PSIG86[i] = sg; return; } if (PSIG86[i] !== sg) { PSIG86[i] = sg; Rm.ck = null; } }); } catch (e) {} }, 800);
 
 /* ---- 朝：採掘・訓練の部屋の稼ぎを見せる（本人 12/12 c） ---- */
 dayJobs9 = (prev => function (S0, rep) { if (!ROLE_ON86 || !S0 || S0.sim23) return prev.apply(this, arguments);
@@ -21596,10 +21653,31 @@ dayJobs9 = (prev => function (S0, rep) { if (!ROLE_ON86 || !S0 || S0.sim23) retu
 function morn86Html(M) { const nm = i => { try { return roomShort20(i).replace(/[⛏📚🛡]/gu, ""); } catch (e) { return "層" + i; } };
   return `<b>🌅 朝の稼ぎ</b>` + M.rows.map(o => `<div>${o.ro === "earn" ? "⛏" : "📚"} ${nm(o.i)}（${TPL84[ROLE_TPL86[o.ro]].name}）　${!o.w ? `<span class="b86">${o.n ? (o.ro === "earn" ? "掘れる子がいない" : "鍛えている子がいない") : "だれもいない"}</span>` : o.ro === "earn" ? `<span class="g86">💎+${o.dp}</span><small>　${o.w}体が掘った</small>` : `<span class="x86">経験+${o.xp}</span><small>　${o.w}体が鍛えた</small>`}</div>`).join("") + `<div class="t86">タップで閉じる</div>`; }
 setInterval(() => { try { if (!ROLE_ON86 || !S || !S.morn86 || S.morn86.shown || (typeof N !== "undefined" && N) || title || modal || (typeof stage !== "undefined" && stage) || (typeof queue !== "undefined" && queue.length)) return;
-  if (S.morn86.d !== S.day || !S.morn86.rows.length || document.querySelector("#pl84,.kk25ov,.buy23")) { S.morn86.shown = 1; return; }
+  if (S.morn86.d !== S.day || !(S.morn86.rows.length || (S.morn86.born || []).length) || document.querySelector("#pl84,.kk25ov,.buy23")) { S.morn86.shown = 1; return; }
   if (!S.morn86.t0) { S.morn86.t0 = Date.now(); return; } if (Date.now() - S.morn86.t0 < 3500) return;   /* ほかの知らせ（宿舎のヒントなど）と重ならないよう、少し待つ */
   S.morn86.shown = 1; const d = document.createElement("div"); d.className = "morn86"; d.innerHTML = morn86Html(S.morn86); document.body.appendChild(d); const kill = () => d.remove(); d.addEventListener("click", kill); setTimeout(kill, 6000); } catch (e) {} }, 600);
 { const st = document.createElement("style"); st.textContent = `.morn86{position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:9400;background:rgba(36,24,12,.95);color:#f3e2c0;border:2px solid #e8b84a;border-radius:12px;padding:10px 16px;font:15px/1.6 "Noto Sans JP",sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.6);max-width:90vw}.morn86 b{font-size:16px}.morn86 .g86{color:#ffd76a;font-weight:700}.morn86 .x86{color:#9fe0ff;font-weight:700}.morn86 small{color:#bba98a}.morn86 .b86{color:#ff9b86}.morn86 .t86{font-size:11px;color:#a8977a;text-align:right}`; document.head.appendChild(st); }
+
+/* ---- 12/12 宿舎の暮らし（本人「宿舎もっとこだわりたい」a・b） ---- */
+const DORM_NM86 = { slime: "水たまり", demon: "テント", beast: "巣穴", undead: "墓場", nature: "キノコの森", matter: "木箱の山", dragon: "溶岩の巣" };
+const dormNm86 = d => { try { return baseName82(d.sp) + "の" + (DORM_NM86[(MON[d.sp] || {}).fam] || "宿舎"); } catch (e) { return "宿舎"; } };
+/* life30 が呼ぶ：この層にある、その子の種族の宿舎のまわり（絵の中心と大きさに合わせる） */
+window.dormSpots86 = function (R, m) { if (!m || !R || !R.G30 || !S || !S.dorms82) return []; const G = R.G30, mid = (G.W - 1) / 2, CS = R.CS;
+  return S.dorms82.filter(d => d.room === R.i && d.cell && d.sp === m.sp).map(d => { const x = (d.cell[0] - mid) * CS, lv = d.lv || 1; return { id: d.id, x: x * 0.9, z: -d.cell[1] * CS, r: 1.6 * (1.25 + 0.25 * (lv - 1)) + 0.4 }; }); };
+/* わいた子：宿舎が層に置いてあって空きがあれば、その層に住む（控えに回さない）。わいた印 born86 を付ける */
+let BORN86 = null;
+spawn82 = (prev => function (S0, d) { const m = prev.apply(this, arguments); try { if (m && d && d.room != null && S0.path[d.room] && S0.path[d.room].kind === "den" && residents5(S0, d.room).length < capOfSlot7(S0, d.room)) { m.home = d.room; } if (m) { m.born86 = 1; if (BORN86) BORN86.push({ id: m.id, d: d.id, home: m.home }); } } catch (e) {} return m; })(spawn82);
+dayJobs9 = (prev => function (S0, rep) { BORN86 = []; let r; try { r = prev.apply(this, arguments); } finally { try { if (S0 && S0.morn86 && S0.morn86.d === S0.day) S0.morn86.born = BORN86.slice(); else if (S0 && BORN86.length) S0.morn86 = { d: S0.day, rows: [], born: BORN86.slice(), shown: 0 }; } catch (e) {} BORN86 = null; } return r; })(dayJobs9);
+morn86Html = (prev => function (M) { const bn = (M.born || []).map(b => { const m = S.mons.find(o => o.id === b.id), d = (S.dorms82 || []).find(o => o.id === b.d); if (!m || !d) return ""; let w = ""; try { w = b.home != null ? roomShort20(b.home).replace(/[⛏📚🛡]/gu, "") : ""; } catch (e) {}
+    return `<div>🏠 ${esc(dormNm86(d))}から <b class="n86">${esc(m.nick)}</b> が生まれた<small>　${b.home != null ? w + "に住む" : "部屋がいっぱい→控えへ"}</small></div>`; }).join("");
+  if (!M.rows.length) return `<b>🌅 朝</b>` + bn + `<div class="t86">タップで閉じる</div>`; return prev(M).replace(`<div class="t86">`, bn + `<div class="t86">`); })(morn86Html);
+{ const st = document.createElement("style"); st.textContent = `.morn86 .n86{color:#ffe08a}`; document.head.appendChild(st); }
+/* 12/12 宿舎を買ったら、すぐ層の角に建てる（置くまで3Dに出なかった）。見ている層→入口に近い層の順で、空いている角へ。🗺配置で動かせる */
+buyDorm82 = (prev => function (S0, sp) { const ok = prev.apply(this, arguments); try { if (!ok || !PL_ON84) return ok; const d = S0.dorms82[S0.dorms82.length - 1]; if (!d || d.cell) return ok;
+    const order = dens20().slice(); if (roomSel != null && order.includes(roomSel)) { order.splice(order.indexOf(roomSel), 1); order.unshift(roomSel); }
+    for (const i of order) { const Z = zones84(S0, i); if (!Z) continue; const used = new Set((S0.dorms82 || []).filter(o => o.room === i && o.cell).map(o => o.cell.join(","))), taken = new Set(S0.mons.filter(m => m.home === i && m.cell83).map(m => m.cell83.x + "," + m.cell83.y));
+      const c = Z.cells.filter(c => c.edge && !used.has(c.x + "," + c.y) && !taken.has(c.x + "," + c.y) && ![...used].some(u => { const [ux, uy] = u.split(",").map(Number); return Math.abs(ux - c.x) + Math.abs(uy - c.y) < 3; })).sort((a, b) => b.d - a.d)[0];
+      if (!c) continue; d.room = i; d.cell = [c.x, c.y]; setTimeout(() => { try { toast(`🏠 ${dormNm86(d)}を${roomShort20(i).replace(/[⛏📚🛡]/gu, "")}の角に建てた（🗺配置で動かせる）`); } catch (e) {} }, 300); break; } } catch (e) {} return ok; })(buyDorm82);
 
 // ================= 第6回テストのあと：壊れの修正 =================
 // ---------- 1) 夜のとちゅうで閉じたら、閉じたところから続ける（前は夜が最初からになっていた） ----------
