@@ -295,6 +295,241 @@ def gob(lv):
             + stakes(13, 3.6, 0.7, 5.6, 1.15)
     return P
 
+# ---------- ほかの系統（12/12 本人「1 かなりいい」→ 残り7系統も同じくらい作り込む）----------
+# どれも「土台・入口の中が光る・中に寝床・入口に看板（系統の印の浮き彫り）・外に暮らしの物」をそろえる
+WATER = (70, 150, 220); WATER2 = (140, 205, 250); GLOWB = (150, 225, 255); MOSS = (90, 120, 60); DIRT = (104, 78, 54); DIRT2 = (84, 62, 44)
+GREEN = (130, 255, 160); TOMB = (118, 114, 120); TOMB2 = (92, 90, 98); CAPR = (196, 70, 58); CAPW = (240, 232, 214); STEM = (222, 208, 180); GLOWG = (170, 255, 190)
+GOLD = (236, 190, 70); GEMB = (90, 170, 255); LAVA = (255, 120, 40); LAVA2 = (255, 190, 80); BASALT = (64, 58, 60); EGG = (226, 210, 170); FEATH = (200, 190, 170)
+
+def plate(sc, w, h, col, emblem, ry=0.0):   # 看板：板＋浮き彫りの印（emblem(fz) が部品を返す）
+    out = [(lambda P: rbox(P, sc, (w, h, 0.035), 0.02, ry), col)]
+    out += emblem(sc, sc[2] + 0.04); return out
+
+def em_slime(sc, fz):   # しずく形の顔
+    f = lambda P: smin(ell(P, (sc[0], sc[1] - 0.03, fz), (0.13, 0.1, 0.04)), cap(P, (sc[0], sc[1] - 0.02, fz), (sc[0], sc[1] + 0.13, fz), 0.07, 0.01), 0.04)
+    return [(f, WATER2), (lambda P: ball(P, (sc[0] - 0.045, sc[1] - 0.03, fz + 0.035), 0.02), INNER), (lambda P: ball(P, (sc[0] + 0.045, sc[1] - 0.03, fz + 0.035), 0.02), INNER)]
+def em_paw(sc, fz):   # 足あと
+    out = [(lambda P: ell(P, (sc[0], sc[1] - 0.04, fz), (0.08, 0.065, 0.03)), BONE)]
+    for k, (dx, dy) in enumerate([(-0.09, 0.05), (-0.035, 0.1), (0.035, 0.1), (0.09, 0.05)]): out.append((lambda P, dx=dx, dy=dy: ell(P, (sc[0] + dx, sc[1] + dy, fz), (0.03, 0.035, 0.03)), BONE))
+    return out
+def em_skull(sc, fz):
+    f = lambda P: np.maximum(smin(ell(P, (sc[0], sc[1] + 0.01, fz), (0.11, 0.1, 0.04)), ell(P, (sc[0], sc[1] - 0.075, fz), (0.065, 0.04, 0.035)), 0.03), -ell(P, (sc[0] - 0.042, sc[1] + 0.01, fz + 0.035), (0.03, 0.028, 0.03)))
+    f2 = lambda P: np.maximum(f(P), -ell(P, (sc[0] + 0.042, sc[1] + 0.01, fz + 0.035), (0.03, 0.028, 0.03)))
+    return [(f2, BONE), (lambda P: ball(P, (sc[0] - 0.042, sc[1] + 0.01, fz + 0.01), 0.022), GREEN), (lambda P: ball(P, (sc[0] + 0.042, sc[1] + 0.01, fz + 0.01), 0.022), GREEN)]
+def em_shroom(sc, fz):
+    return [(lambda P: np.maximum(ell(P, (sc[0], sc[1] + 0.0, fz), (0.15, 0.1, 0.04)), sc[1] - 0.01 - P[..., 1]), CAPR), (lambda P: cap(P, (sc[0], sc[1] - 0.11, fz), (sc[0], sc[1], fz), 0.04), STEM),
+            (lambda P: ball(P, (sc[0] - 0.06, sc[1] + 0.05, fz + 0.03), 0.02), CAPW), (lambda P: ball(P, (sc[0] + 0.05, sc[1] + 0.06, fz + 0.03), 0.018), CAPW)]
+def em_coin(sc, fz):
+    return [(lambda P: np.maximum(np.hypot(P[..., 0] - sc[0], P[..., 1] - sc[1]) - 0.12, np.abs(P[..., 2] - fz) - 0.03), GOLD), (lambda P: np.maximum(np.hypot(P[..., 0] - sc[0], P[..., 1] - sc[1]) - 0.06, np.abs(P[..., 2] - fz - 0.03) - 0.02), (200, 150, 50))]
+def em_flame(sc, fz):
+    f = lambda P: smin(ell(P, (sc[0], sc[1] - 0.05, fz), (0.09, 0.08, 0.035)), cap(P, (sc[0], sc[1] - 0.04, fz), (sc[0] + 0.02, sc[1] + 0.15, fz), 0.07, 0.005), 0.04)
+    return [(f, LAVA2), (lambda P: ell(P, (sc[0], sc[1] - 0.05, fz + 0.02), (0.045, 0.045, 0.03)), (255, 240, 180))]
+def em_wing(sc, fz):
+    out = []
+    for sx in (-1, 1):
+        for k in range(3): out.append((lambda P, sx=sx, k=k: cap(P, (sc[0] + sx * 0.02, sc[1] - 0.02, fz), (sc[0] + sx * (0.16 - 0.03 * k), sc[1] + 0.12 - 0.06 * k, fz), 0.03, 0.012), FEATH))
+    out.append((lambda P: ell(P, (sc[0], sc[1] - 0.02, fz), (0.04, 0.06, 0.035)), (90, 70, 60))); return out
+
+def doorglow(c, r, col=LAMP): return [(lambda P: ball(P, c, r), col)]
+
+def bedpile(x, z, ry, col=STRAW):   # 寝わらの山
+    return [(lambda P: ell(P, (x, 0.12, z), (0.42, 0.13, 0.32)), col), (lambda P: ell(P, (x + 0.1 * np.cos(ry), 0.2, z), (0.25, 0.1, 0.2)), (min(255, col[0] + 25), min(255, col[1] + 25), col[2]))]
+
+# --- スライム：石で囲んだ泉と、丸屋根のあずまや ---
+def slime(lv):
+    R = [1.25, 1.5, 1.75][lv - 1]
+    def basin(P): return np.maximum(np.hypot(P[..., 0], P[..., 2]) - R - 0.18, np.abs(P[..., 1] - 0.15) - 0.15)
+    def bcol(V):
+        c = np.tile(np.array(STONE, float), (len(V), 1)); th = np.arctan2(V[:, 0], V[:, 2]); c[np.abs((th / (2 * np.pi) * 16) % 1 - 0.5) > 0.44] *= 0.72; c[V[:, 1] < 0.12] = MOSS; return c
+    def pool(P): return np.maximum(np.hypot(P[..., 0], P[..., 2]) - R, -P[..., 1] + 0.18) * 1.0
+    out = [(lambda P: np.maximum(basin(P), -pool(P)), bcol), (lambda P: np.maximum(np.hypot(P[..., 0], P[..., 2]) - R, np.abs(P[..., 1] - 0.2) - 0.03), WATER)]
+    out += [(lambda P: ell(P, (0.2, 0.26, -0.3), (0.42, 0.1, 0.36)), GLOWB), (lambda P: ell(P, (-0.55, 0.25, 0.25), (0.34, 0.08, 0.3)), WATER2)]   # ぷるぷるの寝床（浮かぶ）
+    for k in range(5 + 2 * lv): a = k * 2.4; out.append((lambda P, a=a, k=k: ball(P, (np.cos(a) * R * 0.6, 0.28 + 0.06 * (k % 3), np.sin(a) * R * 0.6), 0.05 + 0.02 * (k % 2)), GLOWB))   # 泡
+    sc = (0, 1.05, R + 0.25); out += [(lambda P: cap(P, (-0.42, 0, R + 0.22), (-0.42, 1.15, R + 0.22), 0.04), WOOD2), (lambda P: cap(P, (0.42, 0, R + 0.22), (0.42, 1.15, R + 0.22), 0.04), WOOD2)] + plate(sc, 0.4, 0.2, (60, 100, 150), em_slime)
+    out += lanternpost(R + 0.55, 0.9) + [(lambda P: np.maximum(np.hypot(P[..., 0] + R - 0.2, P[..., 2] - R + 0.1) - 0.17, np.abs(P[..., 1] - 0.2) - 0.2), WOOD), (lambda P: cap(P, (-R + 0.2, 0.4, R - 0.1), (-R + 0.55, 0.62, R - 0.1), 0.02), WOOD2)]   # 手おけ
+    if lv >= 2:   # ふち石の輪・噴き出し口
+        for k in range(12): a = k / 12 * 2 * np.pi; out.append((lambda P, a=a, k=k: ell(P, (np.sin(a) * (R + 0.42), 0.12, np.cos(a) * (R + 0.42)), (0.17, 0.13 + 0.03 * (k % 2), 0.14)), STONE))
+        out += [(lambda P: cap(P, (0, 0.2, -R + 0.25), (0, 0.85, -R + 0.25), 0.12, 0.08), STONE), (lambda P: ball(P, (0, 0.9, -R + 0.25), 0.13), GLOWB)]
+    if lv >= 3:   # 丸屋根のあずまや（4本柱）
+        for a in (0.785, 2.356, 3.927, 5.498): out.append((lambda P, a=a: cap(P, (np.sin(a) * (R + 0.1), 0.25, np.cos(a) * (R + 0.1)), (np.sin(a) * (R + 0.1), 2.3, np.cos(a) * (R + 0.1)), 0.11), STONE))
+        out.append((lambda P: np.maximum(np.maximum(ell(P, (0, 2.25, 0), (R + 0.4, 0.75, R + 0.4)), -ell(P, (0, 2.25, 0), (R + 0.28, 0.63, R + 0.28))), 2.25 - P[..., 1]), (80, 120, 160)))   # 低い丸屋根
+        out.append((lambda P: np.hypot(np.hypot(P[..., 0], P[..., 2]) - (R + 0.2), P[..., 1] - 2.28) - 0.08, STONE))
+        out += [(lambda P: cap(P, (0, 2.95, 0), (0, 3.35, 0), 0.05), STONE), (lambda P: ball(P, (0, 3.45, 0), 0.13), GLOWB)]
+    return out
+
+# --- 獣：土を盛った巣穴。丸太の枠の大きな入口、中が光る ---
+def beast(lv):
+    S = [1.0, 1.2, 1.45][lv - 1]
+    def mound(P):
+        d = ell(P, (0, -0.2, -0.2), (1.55 * S, 1.45 * S, 1.45 * S)) + 0.04 * noise3(P, 4)
+        if lv >= 2: d = smin(d, ell(P, (-1.25 * S, -0.2, -0.6), (0.9 * S, 0.95 * S, 0.9 * S)), 0.3)
+        return d
+    def hole(P): return np.maximum(ell(P, (0, 0.55 * S, 1.0 * S), (0.55 * S, 0.62 * S, 1.2 * S)), -P[..., 1] + 0.02)
+    def mcol(V):
+        c = np.tile(np.array(DIRT, float), (len(V), 1)); c[V[:, 1] > 1.05 * S] = MOSS; c[(noise3(V, 5) > 0.35)] = DIRT2; ins = hole(V) > -0.06; ins &= (V[:, 2] < 1.0 * S); c[ins & (ell(V, (0, 0.55 * S, 0.2 * S), (0.5 * S, 0.55 * S, 0.9 * S)) < 0.08)] = WARM; return c
+    out = [(lambda P: np.maximum(mound(P), -hole(P)), mcol)]
+    zf = 1.0 * S + 0.25   # 丸太の入口の枠
+    for sx in (-1, 1): out.append((lambda P, sx=sx: cap(P, (sx * 0.55 * S, 0, zf - 0.1), (sx * 0.5 * S, 1.15 * S, zf - 0.15), 0.08), WOOD2))
+    out.append((lambda P: cap(P, (-0.75 * S, 1.12 * S, zf - 0.15), (0.75 * S, 1.12 * S, zf - 0.15), 0.08), WOOD))
+    out += doorglow((0, 0.45 * S, 0.15), 0.18) + bedpile(0, 0.2, 0.3)
+    out += [(lambda P: cap(P, (0.9 * S + 0.3, 0, zf + 0.3), (0.9 * S + 0.3, 1.5, zf + 0.3), 0.05), WOOD2)] + skull((0.9 * S + 0.3, 1.62, zf + 0.33), 1.1)   # 入口の骨の看板
+    out += plate((0, 1.12 * S + 0.3, zf - 0.08), 0.32, 0.16, PLANK, em_paw)
+    for k in range(4 + 2 * lv): a = k * 1.9; out.append((lambda P, a=a: cap(P, (np.cos(a) * 1.6 * S + 0.3, 0.04, zf + np.sin(a) * 0.5), (np.cos(a) * 1.6 * S + 0.3 + 0.25 * np.cos(a * 3), 0.05, zf + np.sin(a) * 0.5 + 0.25 * np.sin(a * 3)), 0.035), BONE))   # 骨
+    out.append((lambda P: np.maximum(np.maximum(rbox(P, (-1.0 * S, 0.12, zf + 0.25), (0.35, 0.12, 0.2), 0.04), -rbox(P, (-1.0 * S, 0.2, zf + 0.25), (0.3, 0.1, 0.15), 0.03)), 0), WOOD))   # えさ箱
+    out.append((lambda P: ell(P, (-1.0 * S, 0.17, zf + 0.25), (0.26, 0.05, 0.12)), (150, 60, 50)))   # 肉
+    for k in range(2 + lv): out.append((lambda P, k=k: cap(P, (0.3 * k - 0.3, 0.05, zf + 0.1), (0.3 * k - 0.1, 0.25, zf + 0.45), 0.05, 0.02), STRAW))   # はみ出たわら
+    if lv >= 3: out += totem(-1.5 * S, zf - 0.2, 2.2) + [(lambda P: ell(P, (1.4 * S, 0.0, -1.2), (0.6, 0.5, 0.5)), DIRT2)]
+    return out
+
+# --- アンデッド：石の小さな霊廟。鉄の扉が少し開いて緑に光る。外に墓石と棺 ---
+def undead(lv):
+    W, D, H = [(0.9, 1.0, 1.4), (1.1, 1.2, 1.7), (1.3, 1.5, 2.0)][lv - 1]
+    def hut(P):
+        x, y, z = P[..., 0], P[..., 1], P[..., 2]; body = rbox(P, (0, H / 2, 0), (W, H / 2, D), 0.04)
+        roof = np.maximum(np.maximum(np.abs(x) * 0.8 + (y - H - 0.65 * W) * 0.6, np.abs(z) - D - 0.15), H - 0.05 - y)
+        return np.minimum(body, roof)
+    def door(P): return rbox(P, (0, 0.62, D + 0.05), (0.32, 0.62, 0.2), 0.02)
+    def hcol(V):
+        c = np.tile(np.array(TOMB, float), (len(V), 1)); c[(np.abs((V[:, 1] / 0.28) % 1 - 0.5) > 0.44)] *= 0.72; c[V[:, 1] > H - 0.02] = TOMB2; c[(noise3(V, 4) > 0.45) & (V[:, 1] < 0.6)] = MOSS
+        c[(np.abs(V[:, 0]) < 0.3) & (V[:, 2] > D - 0.15) & (V[:, 1] < 1.2) & (V[:, 2] < D + 0.02)] = (40, 70, 50); return c
+    out = [(lambda P: np.maximum(hut(P), -door(P)), hcol)] + doorglow((0.0, 0.55, D - 0.25), 0.22, GREEN)
+    out.append((lambda P: rbox(P, (0.36, 0.6, D + 0.25), (0.03, 0.6, 0.3), 0.01, 0.9), IRON))   # 少し開いた鉄の扉
+    out += plate((0, H + 0.15, D + 0.08), 0.3, 0.14, (70, 66, 76), em_skull)
+    out += [(lambda P: rbox(P, (0, 0.04, D + 0.45), (0.5, 0.05, 0.35), 0.02), TOMB2)]   # 入口の石段
+    def tomb(x, z, w, h, r): return [(lambda P: np.minimum(rbox(P, (x, h / 2, z), (w, h / 2, 0.09), 0.02, r), cap(P, (x - w * 0.95 * np.cos(r), h, z + w * 0.95 * np.sin(r)), (x + w * 0.95 * np.cos(r), h, z - w * 0.95 * np.sin(r)), w * 0.25)), TOMB)]
+    def coffin(x, z, r, op):
+        out2 = [(lambda P: rbox(P, (x, 0.18, z), (0.25, 0.17, 0.6), 0.03, r), WOOD2)]
+        if op: out2.append((lambda P: rbox(P, (x + 0.35 * np.cos(r), 0.3, z - 0.35 * np.sin(r)), (0.24, 0.03, 0.58), 0.02, r + 0.3), WOOD))
+        else: out2.append((lambda P: rbox(P, (x, 0.37, z), (0.26, 0.03, 0.62), 0.02, r), WOOD))
+        return out2
+    out += tomb(-1.3, 0.6, 0.28, 0.8, 0.2) + tomb(1.35, 0.3, 0.24, 0.65, -0.3) + coffin(-1.2, -0.6, 0.15, True)
+    for k in range(3 + lv): out.append((lambda P, k=k: cap(P, (1.0 + 0.12 * k, 0, D + 0.4 + 0.1 * (k % 2)), (1.0 + 0.12 * k, 0.18 + 0.06 * (k % 3), D + 0.4 + 0.1 * (k % 2)), 0.035), CAPW)); out.append((lambda P, k=k: ball(P, (1.0 + 0.12 * k, 0.24 + 0.06 * (k % 3), D + 0.4 + 0.1 * (k % 2)), 0.025), LAMP))   # ろうそく
+    if lv >= 2:
+        out += tomb(-1.6, -0.2, 0.22, 0.6, 0.5) + coffin(1.3, -0.8, -0.2, False)
+        for k in range(11): a = 1.2 + k / 10 * 3.9; out.append((lambda P, a=a: cap(P, (np.sin(a) * 2.3, 0, np.cos(a) * 2.3), (np.sin(a) * 2.3, 0.85, np.cos(a) * 2.3), 0.025), IRON)); out.append((lambda P, a=a: cap(P, (np.sin(a) * 2.3, 0.85, np.cos(a) * 2.3), (np.sin(a) * 2.3, 0.98, np.cos(a) * 2.3), 0.04, 0.0), IRON))
+        out.append((lambda P: np.maximum(np.hypot(np.hypot(P[..., 0], P[..., 2]) - 2.3, P[..., 1] - 0.7) - 0.02, np.cos(np.arctan2(P[..., 0], P[..., 2])) - 0.35), IRON))
+    if lv >= 3:
+        for sx in (-1, 1): out += [(lambda P, sx=sx: cap(P, (sx * (W + 0.25), 0, D + 0.3), (sx * (W + 0.25), H + 0.2, D + 0.3), 0.12), TOMB2), (lambda P, sx=sx: rbox(P, (sx * (W + 0.25), H + 0.3, D + 0.3), (0.17, 0.08, 0.17), 0.02), TOMB2), (lambda P, sx=sx: ball(P, (sx * (W + 0.25), H + 0.55, D + 0.3), 0.14), GREEN)]
+    return out
+
+# --- キノコ・蜘蛛：大きなキノコの家。軸に扉と丸い窓、窓が光る ---
+def nature(lv):
+    S = [1.0, 1.15, 1.3][lv - 1]
+    def house(x, z, s, capc):
+        def stem(P): return cap(P, (x, 0, z), (x, 1.5 * s, z), 0.6 * s, 0.45 * s) + 0.02 * noise3(P, 6)
+        def door(P): return np.maximum(ell(P, (x, 0.45 * s, z + 0.6 * s), (0.22 * s, 0.45 * s, 0.25 * s)), -P[..., 1])
+        def win(P): return ell(P, (x + 0.38 * s, 0.95 * s, z + 0.38 * s), (0.11 * s, 0.11 * s, 0.2 * s))
+        def capf(P): return np.maximum(ell(P, (x, 1.45 * s, z), (1.15 * s, 0.75 * s, 1.15 * s)), 1.25 * s - P[..., 1])
+        def ccol(V):
+            c = np.tile(np.array(capc, float), (len(V), 1)); sp = np.sin(V[:, 0] * 9 / s) * np.sin(V[:, 2] * 9 / s) * np.sin(V[:, 1] * 7 / s) > 0.55; c[sp] = CAPW; c[V[:, 1] < 1.3 * s] = (220, 200, 170); return c
+        out = [(lambda P: np.maximum(np.maximum(stem(P), -door(P)), -win(P)), STEM), (capf, ccol)]
+        out += doorglow((x, 0.5 * s, z + 0.3 * s), 0.2 * s) + doorglow((x + 0.3 * s, 0.95 * s, z + 0.3 * s), 0.1 * s)
+        out.append((lambda P: rbox(P, (x + 0.2 * s, 0.42 * s, z + 0.72 * s), (0.02, 0.42 * s, 0.17 * s), 0.01, 1.1), WOOD))   # 開いた扉
+        return out
+    out = house(0, 0, S, CAPR)
+    out += plate((0, 1.0 * S + 0.25, 0.72 * S + 0.05), 0.3, 0.14, PLANK, em_shroom)
+    def small(x, z, h, r, col, gl=False): return [(lambda P: cap(P, (x, 0, z), (x, h, z), r * 0.3, r * 0.25), STEM), (lambda P: np.maximum(ell(P, (x, h, z), (r, r * 0.6, r)), h - r * 0.15 - P[..., 1]), GLOWG if gl else col)]
+    out += small(1.2, 0.8, 0.55, 0.32, CAPR) + small(-1.1, 0.9, 0.42, 0.26, (200, 140, 80)) + small(-1.3, -0.5, 0.7, 0.36, CAPR)
+    out += [(lambda P: rbox(P, (0, 0.03, 1.15 * S), (0.35, 0.03, 0.5), 0.02), PLANK2)]   # 入口の板の道
+    for k in range(4): out.append((lambda P, k=k: ell(P, (0.12 * (k - 1.5), 0.07, 1.25 * S + 0.18 * (k % 2)), (0.07, 0.06, 0.07)), STONE))
+    if lv >= 2: out += small(0.9, -1.0, 0.5, 0.3, (0, 0, 0), True) + small(-0.6, 1.4, 0.35, 0.22, (0, 0, 0), True) + house(1.55, -0.8, 0.55, (170, 110, 70))
+    if lv >= 3:
+        out += house(-1.6, -0.9, 0.62, (120, 90, 170))
+        def web(P):   # 蜘蛛の巣のハンモック（キノコとキノコのあいだ）
+            A = np.array([0.0, 1.6 * S, 0.0]); B = np.array([-1.6, 1.1, -0.9]); ab = B - A; t = cl(((P - A) @ ab) / (ab @ ab), 0, 1); Q = A + t[..., None] * ab; Q[..., 1] -= 0.35 * np.sin(np.pi * t)
+            return np.linalg.norm(P - Q, axis=-1) - 0.13 * np.sin(np.pi * t) - 0.01
+        out.append((web, (230, 230, 240)))
+    return out
+
+# --- ゴーレム・ミミック：石と木の倉。両開きの扉、木箱とたる、金貨の山 ---
+def matter(lv):
+    W, D, H = [(1.0, 1.0, 1.3), (1.25, 1.2, 1.5), (1.5, 1.4, 1.75)][lv - 1]
+    def hut(P):
+        x, y, z = P[..., 0], P[..., 1], P[..., 2]; body = rbox(P, (0, H / 2, 0), (W, H / 2, D), 0.05)
+        roof = np.maximum(np.maximum(np.abs(x) * 0.62 + (y - H - 0.5 * W) * 0.78, np.abs(z) - D - 0.22), H - 0.05 - y)
+        return np.minimum(body, roof)
+    def door(P): return rbox(P, (0, 0.6, D + 0.05), (0.45, 0.6, 0.2), 0.03)
+    def hcol(V):
+        c = np.tile(np.array(STONE, float), (len(V), 1)); row = np.floor(V[:, 1] / 0.3); brick = np.abs(((V[:, 0] + V[:, 2] + row * 0.2) / 0.45) % 1 - 0.5) > 0.45; c[brick | (np.abs((V[:, 1] / 0.3) % 1 - 0.5) > 0.44)] *= 0.7
+        rf = V[:, 1] > H - 0.02; c[rf] = PLANK; c[rf & (np.abs((V[:, 2] / 0.25) % 1 - 0.5) > 0.42)] = PLANK2
+        c[(np.abs(V[:, 0]) < 0.45) & (V[:, 2] > D - 0.18) & (V[:, 1] < 1.2) & (V[:, 2] < D + 0.02)] = WARM; return c
+    out = [(lambda P: np.maximum(hut(P), -door(P)), hcol)] + doorglow((0, 0.55, D - 0.3), 0.22)
+    for sx in (-1, 1): out.append((lambda P, sx=sx: rbox(P, (sx * 0.72, 0.6, D + 0.3), (0.03, 0.58, 0.24), 0.01, sx * 1.0), WOOD))   # 開いた両扉
+    out += plate((0, H + 0.12, D + 0.1), 0.3, 0.14, PLANK, em_coin)
+    out += crate(-1.35, 0.5, 0.28, 0.3) + crate(1.4, 0.6, 0.24, -0.4) + offset(crate(0, 0, 0.2, 0.7), (-1.35, 0.56, 0.5)) + barrel(1.5, -0.4)
+    def coins(x, z, r): return [(lambda P: np.maximum(ell(P, (x, 0.0, z), (r, r * 0.6, r)) + 0.02 * np.sin(P[..., 0] * 40) * np.sin(P[..., 2] * 40), -P[..., 1]), GOLD)]
+    out += coins(0.6, D + 0.55, 0.3) + lanternpost(-W - 0.35, D + 0.4)
+    if lv >= 2: out += coins(-0.7, D + 0.6, 0.22) + [(lambda P: np.maximum(rbox(P, (1.1, 0.25, D + 0.5), (0.3, 0.22, 0.22), 0.04, -0.3), -(P[..., 1] - 0.25 + 10)), (140, 90, 50)), (lambda P: rbox(P, (1.1, 0.5, D + 0.5), (0.31, 0.04, 0.23), 0.03, -0.3), GOLD)]   # 宝箱
+    if lv >= 3:
+        for k in range(5): a = k * 1.3; out.append((lambda P, a=a: ell(P, (0.6 + 0.2 * np.cos(a), 0.22 + 0.05 * k, D + 0.55 + 0.2 * np.sin(a)), (0.06, 0.08, 0.06)), GEMB))   # 宝石
+        out += [(lambda P: cap(P, (W + 0.4, 0, -0.6), (W + 0.4, 1.0, -0.6), 0.25, 0.2), STONE), (lambda P: ball(P, (W + 0.4, 1.15, -0.6), 0.22), STONE), (lambda P: ball(P, (W + 0.47, 1.18, -0.42), 0.05), GEMB)]   # 小さな石の見張り
+    return out
+
+# --- 竜・イフリート：玄武岩のアーチの下に、溶岩で温まる巣。卵と金 ---
+def dragon(lv):
+    S = [1.0, 1.2, 1.45][lv - 1]
+    def arch(P):
+        x, y, z = P[..., 0], P[..., 1], P[..., 2]; q = np.hypot(x / (1.5 * S), (y) / (1.7 * S)); ring = np.maximum(np.abs(q - 1) * 1.4 * S - 0.32 * S, np.abs(z + 0.6 * S) - 0.5 * S)
+        return np.maximum(ring, -y) + 0.05 * noise3(P, 3)
+    out = [(arch, BASALT)]
+    def nest(P): return np.maximum(np.maximum(ell(P, (0, 0.05, 0.1), (1.2 * S, 0.35 * S, 1.0 * S)), -ell(P, (0, 0.3 * S, 0.1), (1.0 * S, 0.35 * S, 0.8 * S))), -P[..., 1])
+    def ncol(V): c = np.tile(np.array(BASALT, float), (len(V), 1)); c[ell(V, (0, 0.3 * S, 0.1), (1.0 * S, 0.35 * S, 0.8 * S)) < 0.05] = (120, 60, 40); return c
+    out += [(nest, ncol), (lambda P: np.maximum(ell(P, (0, 0.1 * S, 0.1), (0.95 * S, 0.06, 0.75 * S)), -P[..., 1]), LAVA)]
+    for k in range(1 + lv): a = k * 2.2 + 0.4; out.append((lambda P, a=a: ell(P, (np.cos(a) * 0.35 * S, 0.3 * S, 0.1 + np.sin(a) * 0.3 * S), (0.16, 0.22, 0.16)), EGG))
+    for k in range(9): a = k / 9 * 2 * np.pi; out.append((lambda P, a=a: cap(P, (np.cos(a) * 1.25 * S, 0, 0.1 + np.sin(a) * 1.05 * S), (np.cos(a) * 1.45 * S, 0.55 + 0.15 * (k % 2), 0.1 + np.sin(a) * 1.25 * S), 0.09, 0.0), BASALT))   # 黒いトゲの輪
+    out += plate((1.5 * S + 0.1, 1.1, 0.6), 0.28, 0.14, BASALT, em_flame) + [(lambda P: cap(P, (1.5 * S + 0.1, 0, 0.55), (1.5 * S + 0.1, 1.0, 0.55), 0.05), BASALT)]
+    def coins(x, z, r): return [(lambda P: np.maximum(ell(P, (x, 0.0, z), (r, r * 0.55, r)) + 0.02 * np.sin(P[..., 0] * 40) * np.sin(P[..., 2] * 40), -P[..., 1]), GOLD)]
+    out += coins(-1.35 * S, 0.9, 0.3)
+    for k in range(3): out.append((lambda P, k=k: cap(P, (-1.0 + 0.3 * k, 0.03, 1.4 * S), (-0.8 + 0.3 * k, 0.06, 1.65 * S), 0.04), BONE))
+    if lv >= 2: out += coins(1.3 * S, 1.1, 0.25) + [(lambda P: np.maximum(ell(P, (-1.6 * S, 0.02, -0.3), (0.4, 0.05, 0.35)), -P[..., 1]), LAVA2)]
+    if lv >= 3:
+        for sx in (-1, 1): out.append((lambda P, sx=sx: cap(P, (sx * 1.2 * S, 1.3 * S, -0.6 * S), (sx * 1.9 * S, 2.6 * S, -0.8 * S), 0.22 * S, 0.02), BONE))   # 角
+        out += [(lambda P: ell(P, (0, 1.85 * S, -0.3 * S), (0.4 * S, 0.3 * S, 0.3 * S)), BASALT), (lambda P: ball(P, (-0.14 * S, 1.9 * S, -0.02 * S), 0.07 * S), LAVA2), (lambda P: ball(P, (0.14 * S, 1.9 * S, -0.02 * S), 0.07 * S), LAVA2)]   # アーチの上の竜の頭骨
+    return out
+
+# --- 空を飛ぶ子：止まり木の塔。腕の先に巣箱（三角屋根・丸い穴の中が光る）、穴の下に止まり木 ---
+def perch(lv):
+    H = [2.5, 3.1, 3.7][lv - 1]
+    out = [(lambda P: cap(P, (0, 0, 0), (0, H, 0), 0.15, 0.1) + 0.01 * noise3(P, 8), WOOD2)]
+    for k in range(3): a = k / 3 * 2 * np.pi + 0.5; out.append((lambda P, a=a: cap(P, (np.cos(a) * 0.65, 0, np.sin(a) * 0.65), (0, 0.85, 0), 0.06), WOOD))
+    def house(y, ry, s, col=PLANK):
+        cx, cz = np.sin(ry) * (0.45 + 0.2 * s), np.cos(ry) * (0.45 + 0.2 * s)
+        def loc(P):
+            q = P - np.array([cx, y, cz]); u = q[..., 0] * np.cos(ry) - q[..., 2] * np.sin(ry); w = q[..., 0] * np.sin(ry) + q[..., 2] * np.cos(ry); return u, q[..., 1], w
+        def body(P):
+            u, v, w = loc(P); b = np.maximum(np.maximum(np.abs(u) - 0.22 * s, np.abs(v) - 0.22 * s), np.abs(w) - 0.2 * s)
+            r = np.maximum(np.maximum(np.abs(u) * 0.8 + v - 0.45 * s, 0.2 * s - v), np.abs(w) - 0.26 * s)
+            hole = np.hypot(np.hypot(u, v - 0.03 * s), np.maximum(w - 0.2 * s, 0) * 0 + (w - 0.2 * s)) - 0.085 * s
+            return np.maximum(np.minimum(b, r), -np.maximum(np.hypot(u, v - 0.03 * s) - 0.085 * s, 0.05 * s - w))
+        def bcol(V):
+            u, v, w = loc(V); c = np.tile(np.array(col, float), (len(V), 1)); c[v > 0.21 * s] = (150, 70, 50); c[np.abs((u / (0.11 * s)) % 1 - 0.5) > 0.44] *= 0.8; return c
+        out2 = [(body, bcol), (lambda P: ball(P, (cx + np.sin(ry) * 0.05 * s, y + 0.03 * s, cz + np.cos(ry) * 0.05 * s), 0.09 * s), LAMP)]
+        px, pz = cx + np.sin(ry) * 0.32 * s, cz + np.cos(ry) * 0.32 * s
+        out2.append((lambda P: cap(P, (cx + np.sin(ry) * 0.18 * s, y - 0.1 * s, cz + np.cos(ry) * 0.18 * s), (px, y - 0.1 * s, pz), 0.02), WOOD))   # 止まり木
+        out2.append((lambda P: cap(P, (0, y - 0.25 * s, 0), (cx, y - 0.2 * s, cz), 0.04), WOOD2))   # 腕
+        return out2
+    hs = [(0.42, 0.3, 1.25), (0.66, 2.4, 1.05), (0.85, 4.4, 0.95), (0.3, 3.6, 0.9)][:[2, 3, 4][lv - 1]]
+    for t, ry, s2 in hs: out += house(H * t, ry, s2)
+    out += plate((0, 1.2, 0.2), 0.28, 0.14, PLANK, em_wing)
+    def ladder(P):   # 縄ばしご
+        x, y, z = P[..., 0] + 0.0, P[..., 1], P[..., 2] + 0.3; side = np.minimum(np.hypot(x - 0.17, z), np.hypot(x + 0.17, z)) - 0.015; rung = np.maximum(np.hypot(np.abs(((y + 0.1) % 0.3) - 0.15), z) - 0.02, np.abs(x) - 0.17)
+        return np.maximum(np.minimum(side, rung), np.maximum(-y + 0.05, y - H * 0.6))
+    out.append((ladder, ROPE))
+    for k in range(5 + lv): a = k * 2.3; out.append((lambda P, a=a: ell(P, (np.cos(a) * 0.95, 0.02, np.sin(a) * 0.95), (0.09, 0.02, 0.035)), FEATH))   # 落ちた羽
+    out += bedpile(1.0, -0.4, 0.0, (150, 130, 100))
+    out += [(lambda P: np.hypot(np.hypot(P[..., 0], P[..., 2]) - 0.42, P[..., 1] - H) - 0.07, WOOD), (lambda P: ell(P, (0, H + 0.06, 0), (0.4, 0.09, 0.4)), STRAW)]   # てっぺんの巣
+    if lv >= 2: out += lanternpost(-0.9, 0.6)
+    if lv >= 3:
+        out += [(lambda P: np.maximum(np.hypot(P[..., 0], P[..., 2]) - 0.85, np.abs(P[..., 1] - H * 0.55) - 0.04), PLANK2)]   # 見張り台
+        for k in range(8): a = k / 8 * 2 * np.pi; out.append((lambda P, a=a: cap(P, (np.cos(a) * 0.8, H * 0.55, np.sin(a) * 0.8), (np.cos(a) * 0.8, H * 0.55 + 0.45, np.sin(a) * 0.8), 0.025), WOOD))
+        out.append((lambda P: np.hypot(np.hypot(P[..., 0], P[..., 2]) - 0.8, P[..., 1] - H * 0.55 - 0.45) - 0.03, WOOD))
+        def flag(P):
+            x, y, z = P[..., 0], P[..., 1] - (H + 0.5), P[..., 2]; t = cl(x / 0.6, 0, 1); return np.maximum(np.maximum(np.abs(z - 0.03 * np.sin(x * 8)) - 0.012, np.abs(y) - 0.18 * (1 - t) - 0.01), np.maximum(-x, x - 0.6))
+        out += [(lambda P: cap(P, (0, H, 0), (0, H + 0.75, 0), 0.03), WOOD2), (flag, PAINT)]
+    return out
+
+FAMS = {'gob': gob, 'slime': slime, 'beast': beast, 'undead': undead, 'nature': nature, 'matter': matter, 'dragon': dragon, 'perch': perch}
+
 # ---------- 網にする ----------
 def bake(parts, h):
     g = np.mgrid[-4.2:4.2:0.08, -0.2:3.8:0.08, -4.2:4.2:0.08].reshape(3, -1).T
@@ -330,14 +565,19 @@ def encode(name, V, N, C, F):
     return b
 
 if __name__ == '__main__':
-    J = []
-    for lv, tgt in ((1, 10000), (2, 13000), (3, 17000)):
-        if len(sys.argv) > 1 and str(lv) not in sys.argv[1:]: continue
-        V, N, C, F = bake(gob(lv), 0.02 if lv < 3 else 0.024)
-        WP = np.zeros(len(V), np.uint8); keep, F2 = qem.simplify(V.astype(np.float64), C.astype(np.float64), F.astype(np.int64), WP, tgt, 0.15)
-        V2, N2, C2 = V[keep], N[keep], C[keep]
-        fn_ = np.cross(V2[F2[:, 1]] - V2[F2[:, 0]], V2[F2[:, 2]] - V2[F2[:, 0]]); sg = (fn_ * (N2[F2[:, 0]] + N2[F2[:, 1]] + N2[F2[:, 2]])).sum(1)
-        F2 = np.where((sg < 0)[:, None], F2[:, ::-1], F2)
-        J.append(encode('gob%d' % lv, V2, N2, C2, F2)); print('gob', lv, len(V), '->', len(V2), len(F2), flush=True)
+    import os
+    os.makedirs('dorm_parts', exist_ok=True)
+    want = sys.argv[1:] or list(FAMS)
+    for key in want:   # 例：gob slime3（数字なしは Lv1〜3 ぜんぶ）
+        fam = key.rstrip('123'); lvs = [int(key[-1])] if key[-1] in '123' else [1, 2, 3]
+        for lv in lvs:
+            tgt = {1: 8000, 2: 10000, 3: 13000}[lv]
+            QK = os.environ.get('QUICK'); V, N, C, F = bake(FAMS[fam](lv), 0.05 if QK else (0.022 if lv < 3 else 0.026)); tgt = 2500 if QK else tgt
+            WP = np.zeros(len(V), np.uint8); keep, F2 = qem.simplify(V.astype(np.float64), C.astype(np.float64), F.astype(np.int64), WP, tgt, 0.15)
+            V2, N2, C2 = V[keep], N[keep], C[keep]
+            fn_ = np.cross(V2[F2[:, 1]] - V2[F2[:, 0]], V2[F2[:, 2]] - V2[F2[:, 0]]); sg = (fn_ * (N2[F2[:, 0]] + N2[F2[:, 1]] + N2[F2[:, 2]])).sum(1)
+            F2 = np.where((sg < 0)[:, None], F2[:, ::-1], F2)
+            open('dorm_parts/%s%d.bin' % (fam, lv), 'wb').write(encode('%s%d' % (fam, lv), V2, N2, C2, F2)); print(fam, lv, len(V), '->', len(V2), len(F2), flush=True)
+    J = [open('dorm_parts/' + f, 'rb').read() for f in sorted(os.listdir('dorm_parts'))]
     blob = b'DRM1' + struct.pack('<I', len(J)) + b''.join(J)
-    gzip.open('../lite/dorm30.bin.gz', 'wb', 9).write(blob); print('bytes', len(gzip.compress(blob, 9)))
+    gzip.open('../lite/dorm30.bin.gz', 'wb', 9).write(blob); print('bytes', len(gzip.compress(blob, 9)), len(J))

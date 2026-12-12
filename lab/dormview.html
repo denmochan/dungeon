@@ -1,13 +1,14 @@
-<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>ゴブリンのテント（作り直し）</title>
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>宿舎（作り直し）</title>
 <style>html,body{margin:0;height:100%;background:#120d0b;color:#eee;font-family:sans-serif;overflow:hidden}canvas{display:block;width:100%;height:100%;touch-action:none}
 #ui{position:fixed;left:0;right:0;top:0;display:flex;gap:6px;padding:8px;align-items:center;flex-wrap:wrap}#ui button{background:#3a2a20;color:#f0d890;border:1px solid #6a5034;border-radius:10px;padding:8px 14px;font-size:15px}#ui button.on{background:#a0703a;color:#fff}
 #nt{position:fixed;left:8px;bottom:8px;right:8px;font-size:13px;color:#cbb;line-height:1.4}</style>
-<canvas id="c"></canvas><div id="ui"><b style="color:#f0d890">ゴブリンのテント</b><button data-l="1" class="on">Lv1</button><button data-l="2">Lv2</button><button data-l="3">Lv3</button><button id="rot">回す</button></div>
+<canvas id="c"></canvas><div id="ui"><select id="fm" style="font-size:15px;padding:6px;border-radius:8px;background:#3a2a20;color:#f0d890;border:1px solid #6a5034"><option value="gob">ゴブリン・オーク</option><option value="slime">スライム</option><option value="beast">獣</option><option value="undead">アンデッド</option><option value="nature">キノコ・蜘蛛</option><option value="matter">ゴーレム・ミミック</option><option value="dragon">竜・イフリート</option><option value="perch">空を飛ぶ子</option></select><button data-l="1" class="on">Lv1</button><button data-l="2">Lv2</button><button data-l="3">Lv3</button><button id="rot">回す</button></div>
 <div id="nt"></div>
 <script>
-const NOTE={1:"Lv1：皮を継ぎはぎしたテント。柱が上で縛ってある。入口の布をめくって縛ってあり、中は暗い。たき火と寝わら",2:"Lv2：大きいテント。なべを吊るしたたき火・木箱",3:"Lv3：大きいテント＋小さいテント。武器立て・ドクロの柱・杭の柵"};
+const NOTE0={1:"Lv1：皮を継ぎはぎしたテント。柱が上で縛ってある。入口の布をめくって縛ってあり、中は暗い。たき火と寝わら",2:"Lv2：大きいテント。なべを吊るしたたき火・木箱",3:"Lv3：大きいテント＋小さいテント。武器立て・ドクロの柱・杭の柵"};
+const NOTE={gob:NOTE0,slime:{1:'石で囲んだ泉。ぷるぷるの寝床が浮かび、泡がのぼる',2:'ふち石の輪と、光る噴き出し口',3:'丸屋根のあずまや（4本柱）'},beast:{1:'土を盛った巣穴。丸太の入口、中に寝わら。骨の看板とえさ箱',2:'巣穴が2つつながる',3:'大きな巣穴・ドクロの柱'},undead:{1:'石の霊廟。鉄の扉が開いて緑に光る。墓石・棺・ろうそく',2:'鉄の柵・閉じた棺',3:'入口の左右に緑の火の柱'},nature:{1:'大きなキノコの家。扉と丸窓が光る',2:'小さなキノコの家と光るキノコ',3:'もう1軒・蜘蛛の巣のハンモック'},matter:{1:'石と木の倉。両開きの扉・木箱・たる・金貨',2:'宝箱',3:'宝石と石の見張り'},dragon:{1:'玄武岩のアーチの下の溶岩の巣。卵・黒いトゲ・金',2:'卵がふえる・溶岩だまり',3:'角と竜の頭骨'},perch:{1:'止まり木の塔。光る巣箱・横木・縄ばしご',2:'巣箱がふえる・てっぺんの巣',3:'見張り台と灯り'}};
 const cv=document.getElementById("c"),gl=cv.getContext("webgl",{antialias:true});gl.getExtension("OES_element_index_uint");
-const Q=new URLSearchParams(location.search);let LV=+(Q.get("lv")||1),yaw=+(Q.get("yaw")||0.6),pit=+(Q.get("pit")||0.42),dist=+(Q.get("d")||8.5),auto=!Q.get("still");
+const Q=new URLSearchParams(location.search);let FM=Q.get("f")||"gob",LV=+(Q.get("lv")||1),yaw=+(Q.get("yaw")||0.6),pit=+(Q.get("pit")||0.42),dist=+(Q.get("d")||8.5),auto=!Q.get("still");
 const M={};
 const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));return o;};
 const prog=(v,f)=>{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,v));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,f));gl.linkProgram(p);return p;};
@@ -21,7 +22,7 @@ if(vc.r>0.95&&vc.g>0.5&&vc.b<0.5)col=vc*1.25;gl_FragColor=vec4(col,1.);}`;
 const P=prog(VS,FS);
 const GS=prog(`attribute vec2 p;varying vec2 u;uniform mat4 mvp;void main(){u=p;gl_Position=mvp*vec4(p.x*4.5,0.,p.y*4.5,1.);}`,`precision mediump float;varying vec2 u;void main(){float r=length(u);vec3 c=mix(vec3(0.34,0.26,0.19),vec3(0.07,0.05,0.04),smoothstep(0.35,1.,r));c*=0.92+0.08*sin(u.x*40.)*sin(u.y*37.);gl_FragColor=vec4(c,1.);}`);
 const gb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,gb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,1,1,-1,-1,1,1,-1,1]),gl.STATIC_DRAW);
-fetch("lite/dorm30.bin.gz?v=6").then(r=>new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()).then(b=>{const dv=new DataView(b);let o=8;const n=dv.getUint32(4,true);
+fetch("lite/dorm30.bin.gz?v=10").then(r=>new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()).then(b=>{const dv=new DataView(b);let o=8;const n=dv.getUint32(4,true);
  for(let k=0;k<n;k++){const ln=dv.getUint8(o);o++;const nm=new TextDecoder().decode(new Uint8Array(b,o,ln));o+=ln;const NV=dv.getUint32(o,true),NT=dv.getUint32(o+4,true);o+=8;
   const pos=new Float32Array(NV*3);for(let i=0;i<NV*3;i++)pos[i]=dv.getInt16(o+i*2,true)/4000;o+=NV*6;const nr=new Float32Array(NV*3);for(let i=0;i<NV*3;i++)nr[i]=dv.getInt8(o+i)/127;o+=NV*3;
   const col=new Float32Array(NV*3);for(let i=0;i<NV*3;i++)col[i]=dv.getUint8(o+i)/255;o+=NV*3;const I=new Uint16Array(NT*3);for(let i=0;i<NT*3;i++)I[i]=dv.getUint16(o+i*2,true);o+=NT*6;
@@ -33,14 +34,15 @@ const look=(e,c)=>{const z=[e[0]-c[0],e[1]-c[1],e[2]-c[2]],zl=Math.hypot(...z);z
  return new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-(x[0]*e[0]+x[1]*e[1]+x[2]*e[2]),-(y[0]*e[0]+y[1]*e[1]+y[2]*e[2]),-(z[0]*e[0]+z[1]*e[1]+z[2]*e[2]),1]);};
 let drag=null;cv.addEventListener("pointerdown",e=>{drag=[e.clientX,e.clientY];auto=false;});addEventListener("pointerup",()=>drag=null);addEventListener("pointermove",e=>{if(!drag)return;yaw-=(e.clientX-drag[0])*0.008;pit=Math.max(0.05,Math.min(1.3,pit+(e.clientY-drag[1])*0.006));drag=[e.clientX,e.clientY];});
 cv.addEventListener("wheel",e=>{dist=Math.max(4,Math.min(16,dist*(1+e.deltaY*0.001)));});
-document.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{LV=+b.dataset.l;document.querySelectorAll("[data-l]").forEach(x=>x.classList.toggle("on",x===b));document.getElementById("nt").textContent=NOTE[LV];});
-document.getElementById("rot").onclick=()=>auto=!auto;document.getElementById("nt").textContent=NOTE[LV];document.querySelectorAll("[data-l]").forEach(x=>x.classList.toggle("on",+x.dataset.l===LV));
+document.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{LV=+b.dataset.l;document.querySelectorAll("[data-l]").forEach(x=>x.classList.toggle("on",x===b));document.getElementById("nt").textContent=(NOTE[FM]||{})[LV]||"";});
+const fm=document.getElementById("fm");fm.value=FM;fm.onchange=()=>{FM=fm.value;document.getElementById("nt").textContent=NOTE[FM]&&NOTE[FM][LV]||"";};
+document.getElementById("rot").onclick=()=>auto=!auto;document.getElementById("nt").textContent=(NOTE[FM]||{})[LV]||"";document.querySelectorAll("[data-l]").forEach(x=>x.classList.toggle("on",+x.dataset.l===LV));
 let last=performance.now();function frame(t){const dt=(t-last)/1000;last=t;if(auto)yaw+=dt*0.25;
  const W=cv.clientWidth*devicePixelRatio,H=cv.clientHeight*devicePixelRatio;if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;}gl.viewport(0,0,W,H);
  gl.clearColor(0.07,0.05,0.045,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);
- const c=[0,+(Q.get("cy")||1.1),+(Q.get("cz")||0)],e=[c[0]+Math.sin(yaw)*Math.cos(pit)*dist,c[1]+Math.sin(pit)*dist,c[2]+Math.cos(yaw)*Math.cos(pit)*dist];const mvp=mul(persp(0.75,W/H,0.1,60),look(e,c));
+ const c=[0,window.__cy!=null?window.__cy:+(Q.get("cy")||1.1),+(Q.get("cz")||0)],e=[c[0]+Math.sin(yaw)*Math.cos(pit)*dist,c[1]+Math.sin(pit)*dist,c[2]+Math.cos(yaw)*Math.cos(pit)*dist];const mvp=mul(persp(0.75,W/H,0.1,60),look(e,c));
  gl.useProgram(GS);gl.uniformMatrix4fv(gl.getUniformLocation(GS,"mvp"),false,mvp);gl.bindBuffer(gl.ARRAY_BUFFER,gb);const ga=gl.getAttribLocation(GS,"p");gl.enableVertexAttribArray(ga);gl.vertexAttribPointer(ga,2,gl.FLOAT,false,0,0);gl.drawArrays(gl.TRIANGLES,0,6);gl.disableVertexAttribArray(ga);
- const m=M["gob"+LV];if(m){gl.useProgram(P);gl.uniformMatrix4fv(gl.getUniformLocation(P,"mvp"),false,mvp);gl.uniform3fv(gl.getUniformLocation(P,"eye"),e);
+ const m=M[FM+LV];if(m){gl.useProgram(P);gl.uniformMatrix4fv(gl.getUniformLocation(P,"mvp"),false,mvp);gl.uniform3fv(gl.getUniformLocation(P,"eye"),e);
   [["p",m.p],["n",m.n],["c",m.c]].forEach(([k,bf])=>{const a=gl.getAttribLocation(P,k);gl.bindBuffer(gl.ARRAY_BUFFER,bf);gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,3,gl.FLOAT,false,0,0);});gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,m.i);
   gl.enable(gl.CULL_FACE);gl.cullFace(gl.FRONT);gl.uniform1f(gl.getUniformLocation(P,"ol"),0.025);gl.drawElements(gl.TRIANGLES,m.cnt,gl.UNSIGNED_SHORT,0);
   gl.cullFace(gl.BACK);gl.uniform1f(gl.getUniformLocation(P,"ol"),0);gl.disable(gl.CULL_FACE);gl.drawElements(gl.TRIANGLES,m.cnt,gl.UNSIGNED_SHORT,0);window.__drawn=(window.__drawn||0)+1;}
