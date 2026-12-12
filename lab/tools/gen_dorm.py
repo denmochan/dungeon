@@ -158,19 +158,146 @@ def stakes(n, R, a0, a1, h):   # とがった杭の柵
     out.append((rope, ROPE))
     return out
 
+# ---------- 宿舎らしさ（12/12 本人「しっかり宿舎やなーって一目でわかるくらい」）----------
+# 一目で「住まい」に見せる手がかり：木の床の上に建つ・入口が開いて中が暖かく光る・中に寝床が並ぶ・入口に看板と灯り・外に生活の物（洗濯物・たる・なべ）
+CANVAS = (176, 150, 104); CANVAS2 = (120, 132, 78); CANVAS3 = (160, 96, 62); WARM = (150, 92, 50); LAMP = (255, 214, 120); PLANK = (126, 92, 58); PLANK2 = (98, 70, 44); PAINT = (176, 40, 34); RAG1 = (150, 60, 50); RAG2 = (90, 110, 150); RAG3 = (200, 186, 140)
+
+def rtent(L, W, H, ribs, seed, z0=0.0, x0=0.0, sign=True):
+    """棟のあるテント（入口は +Z の妻側）。骨組みのあいだで布がたるむ。中は暖かい色"""
+    hw = W / 2
+    def half(P):   # 断面の半分の幅（高さ y で）
+        y = P[..., 1]; t = cl(y / H, 0, 1); zz = (P[..., 2] - z0) / L + 0.5
+        sag = np.sin(np.pi * ((zz * ribs) % 1)) ** 2   # 骨と骨のあいだ
+        return hw * (1 - t) * (1 - 0.05 * sag) + 0.06 * np.exp(-y / 0.12) + 0.012 * noise3(P, 7)
+    def outer(P):
+        x = P[..., 0] - x0; y = P[..., 1]; z = P[..., 2] - z0
+        return np.maximum(np.maximum((np.abs(x) - half(P)) * 0.8, np.abs(z) - L / 2), np.maximum(-y, y - H))
+    def inner(P):
+        x = P[..., 0] - x0; y = P[..., 1]; z = P[..., 2] - z0
+        return np.maximum(np.maximum((np.abs(x) - half(P) + 0.06) * 0.8, np.abs(z) - L / 2 + 0.06), np.maximum(-y - 0.1, y - H + 0.08))
+    def door(P):
+        x = P[..., 0] - x0; y = P[..., 1]; z = P[..., 2] - z0; hd = H * 0.86
+        return np.maximum(np.maximum(np.abs(x) - (hw * 0.78 * cl(1 - y / hd, 0, 1) + 0.03), y - hd), L / 2 - 0.12 - z)
+    def shell(P): return np.maximum(np.maximum(outer(P), -inner(P)), -door(P))
+    def col(V):
+        x = V[:, 0] - x0; y = V[:, 1]; z = V[:, 2] - z0; c = np.tile(np.array(CANVAS, float), (len(V), 1))
+        rg = np.random.default_rng(seed + 11); sd = np.sign(x)   # 継ぎはぎ：大きさのちがう当て布を数枚（左右べつべつ）
+        for k in range(10):
+            zc = rg.uniform(-0.45, 0.45) * L; yc = rg.uniform(0.12, 0.7) * H; w = rg.uniform(0.2, 0.5); h2 = rg.uniform(0.15, 0.32); side = rg.choice([-1, 1]); pc = [CANVAS2, CANVAS3, (140, 120, 84)][k % 3]
+            m = (np.abs(z - zc) < w) & (np.abs(y - yc) < h2) & (sd == side); edge = m & ((np.abs(np.abs(z - zc) - w) < 0.025) | (np.abs(np.abs(y - yc) - h2) < 0.025))
+            c[m] = pc; c[edge] *= 0.62   # 縫い目
+        rib = np.abs(((z / L + 0.5) * ribs) % 1 - 0.5) > 0.47; c[rib] *= 0.8   # 骨の線
+        c *= (0.9 + 0.1 * np.sin(y * 13 + z * 3))[:, None]   # 布の色むら
+        hem = y < 0.16; c[hem] *= 0.8
+        din = inner(V); dout = outer(V); ins = np.abs(din) < np.abs(dout) - 0.004
+        lamp = np.exp(-np.linalg.norm(V - np.array([x0, H * 0.62, z0 + L * 0.1]), axis=1) / 1.1)
+        c[ins] = (np.array(WARM, float) * (0.55 + 0.9 * lamp[ins, None])).clip(0, 255)   # 中は灯りで暖かい
+        c *= (0.93 + 0.07 * noise3(V, 9))[:, None]; return c
+    parts = [(shell, col)]
+    # 骨組み：両方の妻に A の字の柱（上で交差して突き出る）・棟木
+    for zz in (z0 - L / 2 - 0.02, z0 + L / 2 + 0.02):
+        for sx in (-1, 1):
+            parts.append((lambda P, zz=zz, sx=sx: cap(P, (x0 + sx * (hw + 0.05), 0, zz), (x0 - sx * 0.22, H + 0.28, zz), 0.05, 0.04), WOOD2))
+    parts.append((lambda P: cap(P, (x0, H + 0.02, z0 - L / 2 - 0.3), (x0, H + 0.02, z0 + L / 2 + 0.3), 0.045), WOOD))
+    if sign:   # 棟の先に赤い三角の旗
+        def pen(P):
+            x = P[..., 0] - x0; y = P[..., 1] - (H + 0.02); z = -(P[..., 2] - (z0 - L / 2 - 0.3))
+            t = cl(z / 0.7, 0, 1); return np.maximum(np.maximum(np.abs(x - 0.03 * np.sin(z * 8)) - 0.012, np.abs(y + 0.22 * (1 - t) - 0.0) - 0.2 * (1 - t) - 0.005), np.maximum(-z, z - 0.7))
+        parts.append((pen, PAINT))
+    for zz in (z0 - L / 2 - 0.02, z0 + L / 2 + 0.02):   # 交差を縛る縄
+        parts.append((lambda P, zz=zz: np.hypot(np.hypot(P[..., 0] - x0, P[..., 1] - H - 0.02) - 0.07, P[..., 2] - zz) - 0.03, ROPE))
+    # 張り綱と杭（左右）
+    for zz in np.linspace(z0 - L / 2 + 0.2, z0 + L / 2 - 0.2, 2):
+        for sx in (-1, 1):
+            a = (x0 + sx * hw * 0.55, H * 0.45, zz); b = (x0 + sx * (hw + 0.75), 0.05, zz)
+            parts.append((lambda P, a=a, b=b: cap(P, a, b, 0.012), ROPE)); parts.append((lambda P, b=b: cap(P, (b[0], 0, b[2]), (b[0] + 0.03 * np.sign(b[0] - x0), 0.22, b[2]), 0.035, 0.015), WOOD2))
+    # 入口の布：両側にめくって縛ってある
+    hd = H * 0.86
+    for sx in (-1, 1):   # 入口の布：両側に巻き上げて縄で留めてある
+        ex = x0 + sx * (hw * 0.78 + 0.08); zz = z0 + L / 2 + 0.05
+        parts.append((lambda P, ex=ex, zz=zz, sx=sx: cap(P, (ex + sx * 0.02, 0.12, zz), (ex - sx * hw * 0.62, hd * 0.92, zz), 0.075, 0.045), CANVAS3))
+        for t in (0.35, 0.7):
+            px = ex - sx * hw * 0.62 * t + sx * 0.02 * (1 - t); py = 0.12 + (hd * 0.92 - 0.12) * t
+            parts.append((lambda P, px=px, py=py, zz=zz: np.hypot(np.hypot(P[..., 0] - px, P[..., 2] - zz) - 0.08, P[..., 1] - py) - 0.02, ROPE))
+    # 中：寝床（左右に並ぶ）・まん中に吊るした灯り
+    nb = max(1, int(L / 1.1))
+    for k in range(nb):
+        zz = z0 - L / 2 + 0.55 + k * (L - 1.1) / max(1, nb - 1) if nb > 1 else z0 - 0.2
+        for sx in (-1, 1):
+            bx = x0 + sx * (hw * 0.55)
+            parts.append((lambda P, bx=bx, zz=zz: rbox(P, (bx, 0.16, zz), (0.24, 0.07, 0.42), 0.02), PLANK2))
+            parts.append((lambda P, bx=bx, zz=zz: rbox(P, (bx, 0.27, zz), (0.21, 0.06, 0.38), 0.05), STRAW))
+            parts.append((lambda P, bx=bx, zz=zz: ell(P, (bx, 0.33, zz - 0.28), (0.13, 0.06, 0.08)), RAG3))   # まくら
+    parts.append((lambda P: cap(P, (x0, H - 0.05, z0 + L * 0.1), (x0, H * 0.7, z0 + L * 0.1), 0.012), ROPE))
+    parts.append((lambda P: ball(P, (x0, H * 0.62, z0 + L * 0.1), 0.11), LAMP))
+    # 看板：入口の上、A の字の交差に釘で打った板。赤いゴブリンの印（角の生えた顔）
+    if sign:
+        sc = (x0, H * 0.93, z0 + L / 2 + 0.1)
+        def board(P): return rbox(P, sc, (0.46, 0.22, 0.035), 0.02, 0.0)
+        def bcol(V):
+            c = np.tile(np.array(PAINT, float), (len(V), 1)); edge = (np.abs(V[:, 0] - sc[0]) > 0.39) | (np.abs(V[:, 1] - sc[1]) > 0.15); c[edge] = PLANK2; return c
+        fz = sc[2] + 0.04   # 印は浮き彫り（板の上に骨色の顔・角・目のあな）
+        def face(P):
+            d = smin(ell(P, (sc[0], sc[1] + 0.01, fz), (0.13, 0.12, 0.04)), ell(P, (sc[0], sc[1] - 0.08, fz + 0.005), (0.08, 0.05, 0.035)), 0.03)
+            for sx in (-1, 1): d = np.maximum(d, -ell(P, (sc[0] + sx * 0.05, sc[1] + 0.02, fz + 0.035), (0.035, 0.03, 0.03)))
+            return d
+        parts.append((face, BONE))
+        for sx in (-1, 1):
+            parts.append((lambda P, sx=sx: cap(P, (sc[0] + sx * 0.1, sc[1] + 0.07, fz), (sc[0] + sx * 0.27, sc[1] + 0.2, fz + 0.01), 0.03, 0.008), BONE))
+            parts.append((lambda P, sx=sx: ball(P, (sc[0] + sx * 0.05, sc[1] + 0.02, fz + 0.012), 0.022), INNER))
+        for k in range(4): parts.append((lambda P, k=k: rbox(P, (sc[0] - 0.045 + k * 0.03, sc[1] - 0.105, fz + 0.03), (0.01, 0.015, 0.012), 0.004), INNER))
+        parts.append((board, bcol))
+        for sx in (-1, 1): parts.append((lambda P, sx=sx: ball(P, (sc[0] + sx * 0.38, sc[1] + 0.13, sc[2] + 0.035), 0.025), IRON))
+    return parts
+
+def deck(w, d, z0=0.0, x0=0.0):   # 木の床（宿舎の土台）と入口の段
+    def f(P): return rbox(P, (x0, 0.06, z0), (w, 0.07, d), 0.02)
+    def col(V):
+        c = np.tile(np.array(PLANK, float), (len(V), 1)); u = (V[:, 0] - x0 + w) / 0.26; c[(np.abs(u % 1 - 0.5) > 0.45)] = (40, 30, 22)
+        c[(np.floor(u).astype(int) % 3) == 1] *= 0.86; c *= (0.92 + 0.08 * noise3(V, 11))[:, None]; return c
+    step = (lambda P: rbox(P, (x0, 0.035, z0 + d + 0.2), (0.45, 0.04, 0.2), 0.02), PLANK2)
+    return [(f, col), step]
+
+def lanternpost(x, z):   # 入口の灯り
+    return [(lambda P: cap(P, (x, 0, z), (x, 1.7, z), 0.045), WOOD2), (lambda P: cap(P, (x, 1.62, z), (x + 0.35, 1.68, z), 0.03), WOOD2),
+            (lambda P: cap(P, (x + 0.33, 1.66, z), (x + 0.33, 1.52, z), 0.008), ROPE), (lambda P: rbox(P, (x + 0.33, 1.5, z), (0.1, 0.025, 0.1), 0.01), IRON), (lambda P: rbox(P, (x + 0.33, 1.25, z), (0.1, 0.025, 0.1), 0.01), IRON),
+            (lambda P: rbox(P, (x + 0.33, 1.375, z), (0.085, 0.11, 0.085), 0.03), LAMP)]
+
+def barrel(x, z, s=1.0):
+    def f(P):
+        q = P - np.array([x, 0.42 * s, z]); r = 0.27 * s * (1 + 0.12 * np.cos(q[..., 1] / (0.42 * s) * np.pi / 2)); return np.maximum(np.hypot(q[..., 0], q[..., 2]) - r, np.abs(q[..., 1]) - 0.42 * s)
+    def col(V):
+        c = np.tile(np.array(WOOD, float), (len(V), 1)); y = (V[:, 1] / s - 0.42); c[np.abs(np.abs(y) - 0.26) < 0.035] = IRON
+        th = np.arctan2(V[:, 0] - x, V[:, 2] - z); c[np.abs((th / (2 * np.pi) * 12) % 1 - 0.5) > 0.45] *= 0.7; return c
+    return [(f, col)]
+
+def laundry(a, b, h):   # 洗濯物の綱とぼろ布
+    out = [(lambda P: cap(P, (a[0], 0, a[1]), (a[0], h + 0.1, a[1]), 0.035), WOOD2), (lambda P: cap(P, (b[0], 0, b[1]), (b[0], h + 0.1, b[1]), 0.035), WOOD2)]
+    def line(P):   # たるんだ綱
+        A = np.array([a[0], h, a[1]]); B = np.array([b[0], h, b[1]]); ab = B - A; t = cl(((P - A) @ ab) / (ab @ ab), 0, 1)
+        Q = A + t[..., None] * ab; Q = Q - np.stack([0 * t, 0.12 * np.sin(np.pi * t), 0 * t], -1); return np.linalg.norm(P - Q, axis=-1) - 0.01
+    out.append((line, ROPE))
+    for k, (t, w, hh, c) in enumerate([(0.25, 0.16, 0.34, RAG1), (0.5, 0.2, 0.26, RAG2), (0.74, 0.13, 0.4, RAG3)]):
+        px = a[0] + (b[0] - a[0]) * t; pz = a[1] + (b[1] - a[1]) * t; py = h - 0.12 * np.sin(np.pi * t)
+        ang = np.arctan2(b[1] - a[1], b[0] - a[0])
+        out.append((lambda P, px=px, py=py, pz=pz, w=w, hh=hh, ang=ang: rbox(P, (px, py - hh, pz), (w, hh, 0.018), 0.008, -ang), c))
+    return out
+
 def gob(lv):
     if lv == 1:
-        P = tent(1.15, 2.0, 5, 1) + campfire(1.3, 1.0, False) + bedroll(-1.25, 0.9, 0.5)
+        P = deck(1.35, 1.55) + rtent(2.4, 2.0, 1.85, 3, 1) + lanternpost(1.25, 1.75) + campfire(1.55, 2.35, False) + barrel(-1.15, 1.6, 0.8)
     elif lv == 2:
-        P = tent(1.4, 2.5, 6, 2) + campfire(1.55, 1.25, True) + crate(-1.55, 0.7, 0.28, 0.4) + crate(-1.85, 0.05, 0.22, -0.2) + offset(crate(0, 0, 0.19, 0.9), (-1.5, 0.56, 0.72)) + bedroll(1.2, -1.2, 1.2)
+        P = deck(1.65, 2.0) + rtent(3.3, 2.5, 2.2, 4, 2) + lanternpost(1.5, 2.25) + campfire(1.9, 2.9, True) + barrel(-1.45, 2.05) + crate(-2.0, 1.2, 0.26, 0.3) + offset(crate(0, 0, 0.18, 0.8), (-2.0, 0.52, 1.2)) \
+            + laundry((-2.3, -1.6), (-2.3, 0.6), 1.45)
     else:
-        P = tent(1.6, 2.9, 7, 3) + offset(tent(0.75, 1.35, 5, 4, door=True), (-1.75, 0, -1.0)) + campfire(1.75, 1.35, True) + crate(-1.6, 1.0, 0.28, 0.4) + offset(crate(0, 0, 0.2, 0.9), (-1.55, 0.56, 1.05)) \
-            + totem(0.9, -1.75, 2.3) + rack(-0.2, 1.95, 0.0) + stakes(9, 2.55, 2.2, 4.1, 1.0)
+        P = deck(2.0, 2.3) + rtent(3.9, 2.9, 2.6, 5, 3) + offset(rtent(1.8, 1.5, 1.4, 2, 4, sign=False), (-2.65, 0, -0.9)) + lanternpost(1.75, 2.55) + lanternpost(-1.75, 2.55)[:0] + campfire(2.15, 3.15, True) \
+            + barrel(-1.65, 2.3) + barrel(-2.05, 2.55, 0.8) + crate(-2.35, 1.4, 0.26, 0.3) + totem(2.2, -1.9, 2.6) + rack(0.2, -2.75, 3.14) + laundry((2.45, -0.9), (2.45, 1.4), 1.6) \
+            + stakes(13, 3.6, 0.7, 5.6, 1.15)
     return P
 
 # ---------- 網にする ----------
 def bake(parts, h):
-    g = np.mgrid[-3.2:3.2:0.08, -0.2:3.8:0.08, -3.2:3.2:0.08].reshape(3, -1).T
+    g = np.mgrid[-4.2:4.2:0.08, -0.2:3.8:0.08, -4.2:4.2:0.08].reshape(3, -1).T
     d = np.full(len(g), 1e9)
     for f, c in parts: d = np.minimum(d, f(g))
     pts = g[d < 0.08]; lo = pts.min(0) - 0.06; hi = pts.max(0) + 0.06; lo[1] = max(lo[1], -0.02)
@@ -204,10 +331,10 @@ def encode(name, V, N, C, F):
 
 if __name__ == '__main__':
     J = []
-    for lv, tgt in ((1, 3000), (2, 4500), (3, 7000)):
+    for lv, tgt in ((1, 10000), (2, 13000), (3, 17000)):
         if len(sys.argv) > 1 and str(lv) not in sys.argv[1:]: continue
-        V, N, C, F = bake(gob(lv), 0.028 if lv < 3 else 0.034)
-        WP = np.zeros(len(V), np.uint8); keep, F2 = qem.simplify(V.astype(np.float64), C.astype(np.float64), F.astype(np.int64), WP, tgt, 0.02)
+        V, N, C, F = bake(gob(lv), 0.02 if lv < 3 else 0.024)
+        WP = np.zeros(len(V), np.uint8); keep, F2 = qem.simplify(V.astype(np.float64), C.astype(np.float64), F.astype(np.int64), WP, tgt, 0.15)
         V2, N2, C2 = V[keep], N[keep], C[keep]
         fn_ = np.cross(V2[F2[:, 1]] - V2[F2[:, 0]], V2[F2[:, 2]] - V2[F2[:, 0]]); sg = (fn_ * (N2[F2[:, 0]] + N2[F2[:, 1]] + N2[F2[:, 2]])).sum(1)
         F2 = np.where((sg < 0)[:, None], F2[:, ::-1], F2)
