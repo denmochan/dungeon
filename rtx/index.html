@@ -7540,7 +7540,7 @@ document.addEventListener("click", ev => {
 { const _oc2 = openChest19; openChest19 = function (S, c) { if (c.kind !== "lvall") return _oc2(S, c); if (!S.mons.length) return _oc2(S, c);
   return { text: "👑 覚醒", sub: "Lv+3 する子を1体えらんでね", sp: null, feed: 1, awaken: true, evos: [] }; }; }
 
-const VER20 = "層x2331／No.350（11/25 00:49）";
+const VER20 = "層x0036／No.350（11/25 00:49）";
 // ================= proto20：ダンジョンを見る画面と、配置する画面を分ける =================
 // ・ダンジョン画面：洞窟を大きく。部屋をタップ → 部屋ボード（全画面）
 // ・🧭育成：育てる→稼ぐ／守るの流れで見る。卒業Lv・毎朝おまかせ
@@ -14636,7 +14636,19 @@ function fpOpen30(){
       else if (q.k === "D") { for (let j = 0; j < 9; j++) { const an = j / 9 * Math.PI * 2; pebble(Math.cos(an) * 1.15, Math.sin(an) * 1.15, 0.15, [96, 112, 84]); } }
       else if (q.k === "dorm") dorm86(q, k); });
     /* 12/12 宿舎の絵：種族の系統×レベル（Lv1→3で大きく、物が増える。本人「宿舎もっとこだわりたい」a） */
-    function dorm86(q, k) { const f = q.fam, lv = Math.max(1, Math.min(3, q.lv || 1)), c = q.col || [150, 110, 80], GOLD = [235, 190, 70], WOOD = [120, 86, 52], DW = [88, 62, 40], ST2 = [104, 98, 92];
+    function dorm86(q, k) { /* 12/13 企画チャットの網があれば、それで描く（頂点ごとに光をつける。入口の灯りなど暖色の光る色は影をつけず1.25倍） */
+      const PZ = typeof window.dormPose86 === "function" ? window.dormPose86(q) : null; if (PZ && PZ.M) { const M = PZ.M, c0 = Math.cos(PZ.ry), s0 = Math.sin(PZ.ry); rk = 1; ry = PZ.ry; rx = PZ.cx; rz = PZ.cz;
+        /* 光らない面は T3（頂点ごとの法線で光をつける本番の描き方）へ、光る面（入口の中の灯りなど暖色）は光る絵へ。T3 がない時のために P/C/I にも入れる */
+        const ec = v => M.C[v * 3] > 242 && M.C[v * 3 + 1] > 127 && M.C[v * 3 + 2] < 127, W = new Float32Array(M.NV * 3), WN = new Float32Array(M.NV * 3);
+        for (let v = 0; v < M.NV; v++) { const p = tf(M.P[v * 3], M.P[v * 3 + 1], M.P[v * 3 + 2]); W[v * 3] = p[0]; W[v * 3 + 1] = p[1]; W[v * 3 + 2] = p[2]; const nx = M.N[v * 3], nz3 = M.N[v * 3 + 2]; WN[v * 3] = nx * c0 - nz3 * s0; WN[v * 3 + 1] = M.N[v * 3 + 1]; WN[v * 3 + 2] = nx * s0 + nz3 * c0; }
+        for (const emis of [false, true]) { glow(emis); const base = P.length / 3, map = new Int32Array(M.NV).fill(-1); let nv = 0;
+          for (let t = 0; t < M.NT; t++) { const vs = [M.I[t * 3], M.I[t * 3 + 1], M.I[t * 3 + 2]]; if ((ec(vs[0]) && ec(vs[1]) && ec(vs[2])) !== emis) continue;
+            for (const v of vs) { if (map[v] < 0) { map[v] = base + nv++; P.push(W[v * 3], W[v * 3 + 1], W[v * 3 + 2]); const r = M.C[v * 3], g = M.C[v * 3 + 1], b = M.C[v * 3 + 2];
+                if (emis) C.push(Math.min(255, r * 1.25), Math.min(255, g * 1.25), Math.min(255, b * 1.25)); else { const k2 = 0.62 + 0.38 * Math.max(0, WN[v * 3 + 1]) + 0.12 * WN[v * 3]; C.push(r * k2, g * k2, b * k2); } }
+              I.push(map[v]); if (!emis && !noT3) { T3.P.push(W[v * 3], W[v * 3 + 1], W[v * 3 + 2]); T3.N.push(WN[v * 3], WN[v * 3 + 1], WN[v * 3 + 2]); T3.C.push(M.C[v * 3], M.C[v * 3 + 1], M.C[v * 3 + 2]); } } }
+          glow(false); }
+        return; }
+      const f = q.fam, lv = Math.max(1, Math.min(3, q.lv || 1)), c = q.col || [150, 110, 80], GOLD = [235, 190, 70], WOOD = [120, 86, 52], DW = [88, 62, 40], ST2 = [104, 98, 92];
       rk = 1.6 + 0.3 * (lv - 1); rx = q.x * 0.82; ry = Math.atan2(-q.x, 0.001);   /* 12/12 本人「宿舎目立たんすぎる」→ 大きく（1.25→1.6倍〜）・もう少し内側へ */
       const flag = (x, z, h, col) => { cyl(x, 0, z, 0.06, 0.06, h, DW, 5, false); box(x + 0.5, h - 0.65, z, 1.0, 0.65, 0.03, col); box(x + 0.5, h - 0.65, z + 0.02, 1.0, 0.65, 0.03, col); glow(true); ball(x, h + 0.1, z, 0.13, lv >= 3 ? GOLD : [255, 210, 120]); glow(false); };   /* 旗を大きく、先に灯り */
       const ring = (n, r, sz, col, y = 0.08) => { for (let j = 0; j < n; j++) { const an = j / n * Math.PI * 2; ball(Math.cos(an) * r, y, Math.sin(an) * r, sz * (0.8 + 0.4 * Math.abs(nz(k, j, 1, 1))), col, 0.7); } };
@@ -15392,9 +15404,9 @@ function fpOpen30(){
   /* 12/12 宿舎の動く飾り（泡・火の粉・霊火・煙・胞子・きらめき・巣穴の目）。絵は動かないので、上に2Dで描く */
   function dormFx86(g, now) { const T = now / 1000; g.save();
     for (let i = Math.max(0, curRoom - 1); i <= Math.min(n - 1, curRoom + 1); i++) { const R2 = rooms[i]; if (!R2 || R2.classic || !R2.props || !R2.props.ped) continue;
-      R2.props.ped.forEach((q, k) => { if (q.k !== "dorm") return; const lv = q.lv || 1, sc = 1.6 + 0.3 * (lv - 1), cx = q.x * 0.82, cz = R2.Z + q.z, y0 = R2.Y; if (Math.hypot(cx - P.x, cz - P.z) > 30) return;
+      R2.props.ped.forEach((q, k) => { if (q.k !== "dorm") return; const lv = q.lv || 1, PZ = typeof window.dormPose86 === "function" ? window.dormPose86(q) : null, sc = PZ && PZ.M ? PZ.h / 2.6 : 1.6 + 0.3 * (lv - 1), cx = PZ && PZ.M ? PZ.cx : q.x * 0.82, cz = R2.Z + (PZ && PZ.M ? PZ.cz : q.z), y0 = R2.Y;   /* 12/13 網の宿舎：中心と高さを網に合わせる */ if (Math.hypot(cx - P.x, cz - P.z) > 30) return;
         const pt = (x, y, z, r, col, a) => { const s0 = toScr(x, y, z), s1 = toScr(x, y + r, z); if (!s0 || !s1) return; const pr = Math.max(0.8, Math.abs(s1[1] - s0[1])); g.globalAlpha = a; g.fillStyle = col; g.beginPath(); g.arc(s0[0], s0[1], pr, 0, 7); g.fill(); };
-        { const hh = (2.9 + 0.2 * lv) * sc, s0 = toScr(cx, y0 + hh, cz), dd = Math.hypot(cx - P.x, cz - P.z);   /* 12/12 名札：「🏠 ゴブリンのテント Lv2」を宿舎の上に */
+        { const hh = PZ && PZ.M ? PZ.h + 0.8 : (2.9 + 0.2 * lv) * sc, s0 = toScr(cx, y0 + hh, cz), dd = Math.hypot(cx - P.x, cz - P.z);   /* 12/12 名札：「🏠 ゴブリンのテント Lv2」を宿舎の上に */
           if (s0 && dd < 26) { const nm = (typeof dormNm86 === "function" ? dormNm86({ sp: q.sp }) : "宿舎") + (lv > 1 ? " Lv" + lv : ""), fs = Math.max(11, Math.min(20, 300 / Math.max(1, dd))); g.globalAlpha = Math.min(1, (26 - dd) / 6);
             g.font = `700 ${fs}px "Noto Sans JP",sans-serif`; const t = "🏠 " + nm, w = g.measureText(t).width + fs * 0.9; g.fillStyle = "rgba(30,20,10,.78)"; g.beginPath(); if (g.roundRect) g.roundRect(s0[0] - w / 2, s0[1] - fs * 0.95, w, fs * 1.5, fs * 0.5); else g.rect(s0[0] - w / 2, s0[1] - fs * 0.95, w, fs * 1.5); g.fill();
             g.strokeStyle = "rgba(232,184,74,.85)"; g.lineWidth = 1.5; g.stroke(); g.fillStyle = "#ffe6a8"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(t, s0[0], s0[1] - fs * 0.2); g.textAlign = "start"; g.textBaseline = "alphabetic"; }
@@ -21689,10 +21701,10 @@ setInterval(() => { try { if (!ROLE_ON86 || !S || !S.morn86 || S.morn86.shown ||
 
 /* ---- 12/12 宿舎の暮らし（本人「宿舎もっとこだわりたい」a・b） ---- */
 const DORM_NM86 = { slime: "水たまり", demon: "テント", beast: "巣穴", undead: "墓場", nature: "キノコの森", matter: "木箱の山", dragon: "溶岩の巣", perch: "止まり木" };
-const dormNm86 = d => { try { return baseName82(d.sp) + "の" + (DORM_NM86[dfam86(d.sp)] || "宿舎"); } catch (e) { return "宿舎"; } };
+const dormNm86 = d => { try { const b = baseName82(d.sp), w = DORM_NM86[dfam86(d.sp)] || "宿舎"; return w.startsWith(b) ? w : b + "の" + w; } catch (e) { return "宿舎"; } };   /* 「キノコのキノコの森」にしない */
 /* life30 が呼ぶ：この層にある、その子の種族の宿舎のまわり（絵の中心と大きさに合わせる） */
 window.dormSpots86 = function (R, m) { if (!m || !R || !R.G30 || !S || !S.dorms82) return []; const G = R.G30, mid = (G.W - 1) / 2, CS = R.CS;
-  return S.dorms82.filter(d => d.room === R.i && d.cell && d.sp === m.sp).map(d => { const x = (d.cell[0] - mid) * CS, lv = d.lv || 1; return { id: d.id, x: x * 0.82, z: -d.cell[1] * CS, r: 1.6 * (1.6 + 0.3 * (lv - 1)) + 0.4 }; }); };
+  return S.dorms82.filter(d => d.room === R.i && d.cell && d.sp === m.sp).map(d => { const x = (d.cell[0] - mid) * CS, lv = d.lv || 1, PZ = window.dormPose86({ x, z: -d.cell[1] * CS, fam: dfam86(d.sp), lv }); return PZ.M ? { id: d.id, x: PZ.cx + PZ.dx * PZ.w * 0.5, z: PZ.cz + PZ.dz * PZ.w * 0.5, r: 1.0 } : { id: d.id, x: x * 0.82, z: -d.cell[1] * CS, r: 1.6 * (1.6 + 0.3 * (lv - 1)) + 0.4 }; }); };   /* 12/13 網の宿舎：入口の前に立つ */
 /* わいた子：宿舎が層に置いてあって空きがあれば、その層に住む（控えに回さない）。わいた印 born86 を付ける */
 let BORN86 = null;
 spawn82 = (prev => function (S0, d) { const m = prev.apply(this, arguments); try { if (m && d && d.room != null && S0.path[d.room] && S0.path[d.room].kind === "den" && residents5(S0, d.room).length < capOfSlot7(S0, d.room)) { m.home = d.room; } if (m) { m.born86 = 1; if (BORN86) BORN86.push({ id: m.id, d: d.id, home: m.home }); } } catch (e) {} return m; })(spawn82);
@@ -21710,6 +21722,27 @@ function placeDorm86(S0, d, quiet) { try { if (!d || d.cell || !PL_ON84) return;
 buyDorm82 = (prev => function (S0, sp) { const ok = prev.apply(this, arguments); try { if (ok) placeDorm86(S0, S0.dorms82[S0.dorms82.length - 1]); } catch (e) {} return ok; })(buyDorm82);
 /* 前の版で建てて、まだ置いていない宿舎も角に置く（置くまで3Dに出なかった） */
 render = (prev => function () { try { if (PL_ON84 && S && S.dorms82 && !(typeof N !== "undefined" && N)) S.dorms82.forEach(d => { if (!d.cell) placeDorm86(S, d, 1); }); } catch (e) {} return prev.apply(this, arguments); })(render);
+
+/* ---- 12/13 宿舎の絵を、企画チャットが作り直した網（lab/lite/dorm30.bin.gz、8系統×Lv1〜3）に置きかえる（lab/HANDOFF.md 12/13 0時半） ----
+   ・重いので、建てた宿舎の系統×Lvだけを a/dorm30/<名前>.bin.gz から読む（1つ120〜250KB。元の1ファイルを分けた）
+   ・原点は地面のまん中、+Yが上、+Zが入口。部屋のまん中へ向ける。大きいので、角から内側へずらす
+   ・読みこむまでは前の絵（球と箱）で描き、読めたらその層の絵を作り直す */
+const DPRE86 = { demon: "gob", slime: "slime", beast: "beast", undead: "undead", nature: "nature", matter: "matter", dragon: "dragon", perch: "perch" };
+const DMESH86 = {}, DLOAD86 = {};
+const dname86 = (fam, lv) => (DPRE86[fam] || "gob") + Math.max(1, Math.min(3, lv || 1));
+window.dormMesh86 = function (fam, lv) { const nm = dname86(fam, lv); if (DMESH86[nm]) return DMESH86[nm]; if (!DLOAD86[nm] && typeof DecompressionStream !== "undefined") { DLOAD86[nm] = 1;
+    fetch("a/dorm30/" + nm + ".bin.gz?v=1").then(r => { if (!r.ok) throw new Error(r.status); return new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer(); }).then(b => { const dv = new DataView(b); let o = 8; const ln = dv.getUint8(o); o += 1 + ln; const NV = dv.getUint32(o, true), NT = dv.getUint32(o + 4, true); o += 8;
+      const P = new Float32Array(NV * 3), Nn = new Float32Array(NV * 3), C = new Uint8Array(NV * 3), I = new Uint32Array(NT * 3); let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, y1 = 0;
+      for (let i = 0; i < NV * 3; i++) P[i] = dv.getInt16(o + i * 2, true) / 4000; o += NV * 6; for (let i = 0; i < NV * 3; i++) Nn[i] = dv.getInt8(o + i) / 127; o += NV * 3; for (let i = 0; i < NV * 3; i++) C[i] = dv.getUint8(o + i); o += NV * 3; for (let i = 0; i < NT * 3; i++) I[i] = dv.getUint16(o + i * 2, true);
+      for (let v = 0; v < NV; v++) { const x = P[v * 3], y = P[v * 3 + 1], z = P[v * 3 + 2]; x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); y1 = Math.max(y1, y); }
+      DMESH86[nm] = { P, N: Nn, C, I, NV, NT, w: x1 - x0, d: z1 - z0, h: y1, zf: z1 };
+      try { (window.__fp26 && __fp26.rooms || []).forEach((Rm, i) => { if (Rm && !Rm.classic && (S.dorms82 || []).some(d => d.room === i && d.cell && dname86(dfam86(d.sp), d.lv) === nm)) Rm.ck = null; }); } catch (e) {} })
+      .catch(e => { DLOAD86[nm] = 0; console.warn("dorm mesh", nm, e); }); }
+  return null; };
+/* 置き場所と向き（3Dの絵・動く飾り・名札・暮らしの立ち位置で同じものを使う）。q.x・q.z は層の中の座標（マスのまん中） */
+window.dormPose86 = function (q) { const M = window.dormMesh86(q.fam, q.lv); let dx = -q.x, dz = Math.abs(q.x) < 1.5 ? 1 : 0; const L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L;
+  const w = M ? Math.max(M.w, M.d) : 3 * (1 + 0.4 * ((q.lv || 1) - 1)), h = M ? M.h : 2.6, push = Math.max(0, w / 2 - 1.6);
+  return { cx: q.x + dx * push, cz: q.z + dz * push, ry: Math.atan2(-dx, dz), dx, dz, w, h, M }; };
 
 /* ================= settei87：設定の整理（12/12 本人「色々設定から何まで変えたから、こだわりを持った描写にするのと設定の見直しと整理を全体的に」） =================
    ・部屋の役目の呼び名を「🛡守り部屋・⛏採掘部屋・📚訓練部屋」にそろえる（前は 掘る時＝稼ぐ・守る・育てる／配置の画面＝守る・採掘・訓練 の2通り）
