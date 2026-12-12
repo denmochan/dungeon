@@ -21439,7 +21439,7 @@ function plDraw84() {
     const cls = !c ? (y === 0 && x === Z.mid ? "ent" : "rock") : c.z; grid += `<div class="c84 ${cls} ${c && c.edge ? "edge" : ""}" data-p="cell" data-x="${x}" data-y="${y}" style="left:${left}px;top:${top}px;width:${cs}px;height:${cs}px"></div>`; }
   const stack = {}; let toks = "";
   ms.forEach(m => { const c = home[m.id]; if (!c) return; const k = c[0] + "," + c[1], n = stack[k] = (stack[k] || 0) + 1, z = Z.at[k], sz = cs * 0.72, left = c[0] * cs + (cs - sz) / 2 + (n - 1) * cs * 0.42, top = (Z.H - 1 - c[1]) * cs + (cs - sz) / 2 - (n - 1) * cs * 0.3;
-    toks += `<div class="t84 ${PL84.sel === "m" + m.id ? "on" : ""} ${m.cell83 ? "hand" : ""} ${z ? z.z : ""}" data-p="mon" data-v="${m.id}" style="left:${left}px;top:${top}px;width:${sz}px;height:${sz}px">${img(m.sp)}</div>`; });
+    toks += `<div class="t84 ${PL84.sel === "m" + m.id ? "on" : ""} ${m.cell83 ? "hand" : ""} ${z ? z.z : ""}" data-p="mon" data-v="${m.id}" style="left:${left}px;top:${top}px;width:${sz}px;height:${sz}px">${img(m.sp)}<span class="nm84">${m.nick.slice(0, 4)}</span></div>`; });
   dorms.filter(d => d.room === i && d.cell).forEach(d => { const sz = cs * 0.7, left = d.cell[0] * cs + (cs - sz) / 2, top = (Z.H - 1 - d.cell[1]) * cs + (cs - sz) / 2; toks += `<div class="t84 dorm ${PL84.sel === "d" + d.id ? "on" : ""}" data-p="dorm" data-v="${d.id}" style="left:${left}px;top:${top}px;width:${sz}px;height:${sz}px">🏠</div>`; });
   const tabs = dens20().map(k => `<button class="${k === i ? "on" : ""}" data-p="room" data-v="${k}">${(() => { try { return roomShort20(k); } catch (e) { return "層" + k; } })()}</button>`).join("");
   const loose = dorms.filter(d => !d.cell || d.room == null).map(d => `<button class="${PL84.sel === "d" + d.id ? "on" : ""}" data-p="dorm" data-v="${d.id}">🏠 ${baseName82(d.sp)}の宿舎（まだ置いていない）</button>`).join("");
@@ -21474,7 +21474,7 @@ document.addEventListener("click", ev => { const b = ev.target.closest && ev.tar
 .c84.front{background:#5a2a24;border:1px solid rgba(255,140,120,.25)}.c84.back{background:#24304e;border:1px solid rgba(140,170,255,.25)}
 .c84.edge{outline:2px dashed rgba(120,230,140,.65);outline-offset:-4px}
 .t84{position:absolute;border-radius:50%;background:#2c2218;border:2px solid #c9a46a;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:18px;box-shadow:0 2px 4px rgba(0,0,0,.6)}
-.t84 img,.t84 canvas{width:100%;height:100%;object-fit:contain}.t84.front{border-color:#ff8a78}.t84.back{border-color:#8fb0ff}.t84.hand::after{content:"✋";position:absolute;right:-2px;bottom:-4px;font-size:11px}
+.t84{overflow:visible}.t84 img,.t84 canvas{width:100%!important;height:100%!important;object-fit:contain;border-radius:50%}.nm84{position:absolute;left:50%;top:100%;transform:translateX(-50%);font-size:10px;line-height:1;white-space:nowrap;color:#fff;background:rgba(0,0,0,.7);padding:1px 3px;border-radius:4px;pointer-events:none}.t84.front{border-color:#ff8a78}.t84.back{border-color:#8fb0ff}.t84.hand::after{content:"✋";position:absolute;right:-6px;top:-6px;font-size:10px}
 .t84.dorm{border-radius:8px;background:#2b3a22;border-color:#8fe39a}.t84.on{outline:3px solid #ffe08a;outline-offset:2px;z-index:3}
 .entl{position:absolute;left:50%;bottom:-20px;transform:translateX(-50%);font-size:12px;color:#d8c3a0}
 .side84{display:flex;flex-direction:column;gap:8px;min-width:0;max-width:300px;color:#ecdcc0}
