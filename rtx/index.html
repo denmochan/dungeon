@@ -7540,7 +7540,7 @@ document.addEventListener("click", ev => {
 { const _oc2 = openChest19; openChest19 = function (S, c) { if (c.kind !== "lvall") return _oc2(S, c); if (!S.mons.length) return _oc2(S, c);
   return { text: "👑 覚醒", sub: "Lv+3 する子を1体えらんでね", sp: null, feed: 1, awaken: true, evos: [] }; }; }
 
-const VER20 = "層x1837／No.350（11/25 00:49）";
+const VER20 = "層x1907／No.350（11/25 00:49）";
 // ================= proto20：ダンジョンを見る画面と、配置する画面を分ける =================
 // ・ダンジョン画面：洞窟を大きく。部屋をタップ → 部屋ボード（全画面）
 // ・🧭育成：育てる→稼ぐ／守るの流れで見る。卒業Lv・毎朝おまかせ
@@ -21686,11 +21686,14 @@ morn86Html = (prev => function (M) { const bn = (M.born || []).map(b => { const 
   if (!M.rows.length) return `<b>🌅 朝</b>` + bn + `<div class="t86">タップで閉じる</div>`; return prev(M).replace(`<div class="t86">`, bn + `<div class="t86">`); })(morn86Html);
 { const st = document.createElement("style"); st.textContent = `.morn86 .n86{color:#ffe08a}`; document.head.appendChild(st); }
 /* 12/12 宿舎を買ったら、すぐ層の角に建てる（置くまで3Dに出なかった）。見ている層→入口に近い層の順で、空いている角へ。🗺配置で動かせる */
-buyDorm82 = (prev => function (S0, sp) { const ok = prev.apply(this, arguments); try { if (!ok || !PL_ON84) return ok; const d = S0.dorms82[S0.dorms82.length - 1]; if (!d || d.cell) return ok;
+function placeDorm86(S0, d, quiet) { try { if (!d || d.cell || !PL_ON84) return;
     const order = dens20().slice(); if (roomSel != null && order.includes(roomSel)) { order.splice(order.indexOf(roomSel), 1); order.unshift(roomSel); }
     for (const i of order) { const Z = zones84(S0, i); if (!Z) continue; const used = new Set((S0.dorms82 || []).filter(o => o.room === i && o.cell).map(o => o.cell.join(","))), taken = new Set(S0.mons.filter(m => m.home === i && m.cell83).map(m => m.cell83.x + "," + m.cell83.y));
       const c = Z.cells.filter(c => c.edge && !used.has(c.x + "," + c.y) && !taken.has(c.x + "," + c.y) && ![...used].some(u => { const [ux, uy] = u.split(",").map(Number); return Math.abs(ux - c.x) + Math.abs(uy - c.y) < 3; })).sort((a, b) => b.d - a.d)[0];
-      if (!c) continue; d.room = i; d.cell = [c.x, c.y]; setTimeout(() => { try { toast(`🏠 ${dormNm86(d)}を${roomShort20(i).replace(/[⛏📚🛡]/gu, "")}の角に建てた（🗺配置で動かせる）`); } catch (e) {} }, 300); break; } } catch (e) {} return ok; })(buyDorm82);
+      if (!c) continue; d.room = i; d.cell = [c.x, c.y]; if (!quiet) setTimeout(() => { try { toast(`🏠 ${dormNm86(d)}を${roomShort20(i).replace(/[⛏📚🛡]/gu, "")}の角に建てた（🗺配置で動かせる）`); } catch (e) {} }, 300); break; } } catch (e) {} }
+buyDorm82 = (prev => function (S0, sp) { const ok = prev.apply(this, arguments); try { if (ok) placeDorm86(S0, S0.dorms82[S0.dorms82.length - 1]); } catch (e) {} return ok; })(buyDorm82);
+/* 前の版で建てて、まだ置いていない宿舎も角に置く（置くまで3Dに出なかった） */
+render = (prev => function () { try { if (PL_ON84 && S && S.dorms82 && !(typeof N !== "undefined" && N)) S.dorms82.forEach(d => { if (!d.cell) placeDorm86(S, d, 1); }); } catch (e) {} return prev.apply(this, arguments); })(render);
 
 /* ================= settei87：設定の整理（12/12 本人「色々設定から何まで変えたから、こだわりを持った描写にするのと設定の見直しと整理を全体的に」） =================
    ・部屋の役目の呼び名を「🛡守り部屋・⛏採掘部屋・📚訓練部屋」にそろえる（前は 掘る時＝稼ぐ・守る・育てる／配置の画面＝守る・採掘・訓練 の2通り）
