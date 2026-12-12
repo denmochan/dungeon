@@ -7540,7 +7540,7 @@ document.addEventListener("click", ev => {
 { const _oc2 = openChest19; openChest19 = function (S, c) { if (c.kind !== "lvall") return _oc2(S, c); if (!S.mons.length) return _oc2(S, c);
   return { text: "👑 覚醒", sub: "Lv+3 する子を1体えらんでね", sp: null, feed: 1, awaken: true, evos: [] }; }; }
 
-const VER20 = "層x2118／No.350（11/25 00:49）";
+const VER20 = "層x2251／No.350（11/25 00:49）";
 // ================= proto20：ダンジョンを見る画面と、配置する画面を分ける =================
 // ・ダンジョン画面：洞窟を大きく。部屋をタップ → 部屋ボード（全画面）
 // ・🧭育成：育てる→稼ぐ／守るの流れで見る。卒業Lv・毎朝おまかせ
@@ -21786,6 +21786,17 @@ autoAll19 = (prev => function (S0) { if (!SET_ON87 || !S0 || S0 !== S || S0.sim2
   try { S0.auto87 = homes87(S0); } catch (e) {} return r; })(autoAll19);
 /* はじめて読んだ時の並びを「前の おまかせ」とみなす（これより後に手で動かした子を守る） */
 render = (prev => function () { try { if (SET_ON87 && S && S.mons && !S.auto87 && !(typeof N !== "undefined" && N)) S.auto87 = homes87(S); } catch (e) {} return prev.apply(this, arguments); })(render);
+
+/* ---- 12/12 本人「シンプルに能力倍数で決めたい。ふつうは等倍だから、能力下げる形でできん？」 ----
+   勇者の体力・攻撃に、難易度ごとの倍率をかけるだけ。ふつう（diff 0）の倍率を下げて、ふつうに遊べば楽にクリアできるようにする。
+   むずかしい・試練は今までどおり（倍率1）。試しで ?hm87=0.6 のように差しかえられる */
+const HERO_MUL87 = { 0: 0.6 };
+try { const q = /[?&]hm87=([\d.]+)/.exec(location.search); if (q) HERO_MUL87[0] = +q[1]; } catch (e) {}
+const heroMul87 = S0 => { const d = (S0 && S0.diff) || 0; return HERO_MUL87[d] != null ? HERO_MUL87[d] : 1; };
+const applyHM87 = (S0, N0) => { try { if (!SET_ON87 || !N0 || !N0.heroes || N0.hm87) return N0; const k = heroMul87(S0); if (k === 1) return N0; N0.hm87 = k;
+  N0.heroes.forEach(h => { h.max = Math.max(1, Math.round(h.max * k)); h.hp = Math.min(h.max, Math.max(1, Math.round((h.hp || h.max) * k))); h.atk = Math.max(1, Math.round(h.atk * k)); }); } catch (e) {} return N0; };
+startRaid9 = (prev => function (S0) { return applyHM87(S0, prev.apply(this, arguments)); })(startRaid9);
+if (typeof startScout9 === "function") startScout9 = (prev => function (S0) { return applyHM87(S0, prev.apply(this, arguments)); })(startScout9);
 
 // ================= 第6回テストのあと：壊れの修正 =================
 // ---------- 1) 夜のとちゅうで閉じたら、閉じたところから続ける（前は夜が最初からになっていた） ----------
