@@ -19,7 +19,7 @@ p{margin:4px 0}ul{margin:4px 0;padding-left:1.2em}li{margin:2px 0}
 </style></head><body><div class="wrap">
 <h1>🏰 ダンジョン設定まとめ（守る側）</h1>
 <p class="lead">2026年12月12日時点・テスト版（/rtx/）の中身。正式版（/rt/）にはまだ入っていない。攻める側は<a href="shinryaku.html" style="color:var(--acc)">侵略モード設計</a>。</p>
-<nav><a href="#flow">1日の流れ</a><a href="#mon">魔物</a><a href="#dorm">宿舎</a><a href="#food">食費</a><a href="#room">部屋の役目</a><a href="#place">配置</a><a href="#night">夜</a><a href="#morning">朝</a><a href="#gone">やめたもの</a><a href="#todo">まだ決めていない</a></nav>
+<nav><a href="#flow">1日の流れ</a><a href="#mon">魔物</a><a href="#rar">レア度</a><a href="#dorm">宿舎</a><a href="#food">食費</a><a href="#room">部屋の役目</a><a href="#place">配置</a><a href="#night">夜</a><a href="#morning">朝</a><a href="#gone">やめたもの</a><a href="#todo">まだ決めていない</a></nav>
 
 <section id="flow"><h2>1日の流れ</h2>
 <ul><li>☀️ <b>昼</b>：魔物は自分の部屋で働く（採掘・訓練）か、待ちかまえる（守り）。宿舎の種族は、ときどき宿舎へ帰ってくつろぐ</li>
@@ -38,6 +38,15 @@ p{margin:4px 0}ul{margin:4px 0;padding-left:1.2em}li{margin:2px 0}
 <li>名を外すと Lv<span class="num">5</span> に戻る（Lv5未満なら Lv<span class="num">1</span>）</li>
 <li>配合：親に名前つきがいれば、子も名前つき</li>
 <li>控え：何体でも置ける。部屋に置かないと働かないし戦わない。換金や育成にも使える</li></ul></section>
+
+<section id="rar"><h2>💎 レア度と色違い</h2>
+<div class="tw"><table><tr><th></th><th>N</th><th>R</th><th>SR</th><th>SSR</th></tr>
+<tr><th>体力・攻撃</th><td>×1.0</td><td>×1.3</td><td>×1.6</td><td class="num">×2.0</td></tr>
+<tr><th>店の値段</th><td>×1</td><td>×1.5</td><td>×2.2</td><td>×3</td></tr>
+<tr><th>店に並ぶ確率</th><td>48%</td><td>30%</td><td>15%</td><td>7%</td></tr></table></div>
+<ul><li>例：スライム Lv3 の体力/攻撃　N 154/8・R 202/11・SR 246/14・SSR 309/17</li>
+<li><b>色違い</b>：どこでも<span class="num">1%</span>（店・宿舎・宝箱の卵・配合）。体力・攻撃+10%、夜はさらに+15%（SSRの色違い 374/21）</li>
+<li>配合の子のレア度は、親の低い方。SSR同士なら子に付けるスキルを多く選べる</li></ul></section>
 
 <section id="dorm"><h2>🏠 宿舎</h2>
 <p>店の「🏠宿舎」タブで建てる。建てると、その種族が何日かおきに<b>わく</b>。</p>

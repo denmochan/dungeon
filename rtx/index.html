@@ -5049,7 +5049,7 @@ function openChest19(S, c) {
     else { S.dp += 300; out.text = "💎 300 DP"; out.sub = "（スキルの書は使える子がいなかった）"; } }
   else if (c.kind === "egg") { const rank = c.val ? 1 : 0, list = Object.keys(MON).filter(k => (MON[k].rank || 0) === rank && !MON[k].lord && MON[k].forms);
     const sp = list[Math.floor(Math.random() * list.length)] || "slime", m = newMon5(sp, 1, 0); m.sk = rollSkills11(sp); if (c.val) { const ks = Object.keys(SK11); while (Object.keys(m.sk).length < 3) m.sk[ks[Math.floor(Math.random() * ks.length)]] = 1; }
-    if (Math.random() < 0.05 + (c.val ? 0.1 : 0)) makeShiny19(m);
+    if (Math.random() < SHINY_P19) makeShiny19(m);   /* 12/12 本人「色違いの排出率を1%にして欲しい全部」（前は5%・金の卵15%） */
     // 宝箱の卵はNにしない：金はR以上（R70・SR25・SSR5）、虹はSR以上（SR70・SSR30）
     { const x = Math.random() * 100; m.rar19 = c.val ? (x < 30 ? "SSR" : "SR") : (x < 5 ? "SSR" : x < 30 ? "SR" : "R"); out.rar19 = m.rar19; }
     S.mons.push(m); const isNew = !S.dex.includes(sp); if (isNew) S.dex.push(sp); m.home = null; if (typeof autoPlace11 === "function") autoPlace11(S);
@@ -5126,8 +5126,9 @@ shop5 = (prev => function (S, rnd = Math.random) {
 // ================= フィーバー：4連続撃破で魔物たちが燃える（6手のあいだ攻撃+30%） =================
 { const _hh = hurtHero5; hurtHero5 = function (S, N, h, d, killer) { const st = h.st; _hh(S, N, h, d, killer); if (st === "in" && h.st === "dead" && (N.chain19 || 0) >= 4 && !(N.fever19 > N.t)) { N.fever19 = N.t + 6; N.feverN19 = (N.feverN19 || 0) + 1; if (N.pops) N.pops.push({ k: "fever" }); } }; }
 { const _mh = monHit11; monHit11 = function (S, N, m, h, d) { if (N.fever19 > N.t) d *= 1.3; return _mh(S, N, m, h, d); }; }
+const SHINY_P19 = 0.01;   // 色違いの出る確率（店・宿舎・宝箱の卵、どこでも同じ。12/12 本人）
 // ================= 色違い（まれ・少し強い）と、配合の突然変異 =================
-const SHINY19 = 0.04, MUT19 = 0.10, SHINYBR19 = [0.01, 0.25, 1];   // 配合の色違い：ノーマルどうし1%・片方25%・両方100%
+const SHINY19 = 0.04, MUT19 = 0.10, SHINYBR19 = [0.01, 0.01, 0.01];   // 配合の色違い：12/12 本人「全部1%」（前は ノーマルどうし1%・片方25%・両方100%）
 function makeShiny19(m) { if (m && !m.shiny19) { m.shiny19 = true; m.nick = m.nick; } return m; }
 { const _br = breed5; breed5 = function (S, a, b) {
   const A = S.mons.find(m => m.id === a), B = S.mons.find(m => m.id === b), ps = (A && A.shiny19 ? 1 : 0) + (B && B.shiny19 ? 1 : 0);
@@ -5136,7 +5137,7 @@ function makeShiny19(m) { if (m && !m.shiny19) { m.shiny19 = true; m.nick = m.ni
   if (Math.random() < MUT19) { c.plus = (c.plus || 0) + 1; const ks = Object.keys(SK11); if (Object.keys(c.sk || {}).length < 4) { for (let g = 0; g < 30; g++) { const k = ks[Math.floor(Math.random() * ks.length)]; if (!(c.sk || {})[k]) { c.sk[k] = 1; r.mutSkill = k; break; } } } r.mutant = true; }
   return r;
 }; }
-shop5 = (prev => function (S, rnd = Math.random) { const r = prev(S, rnd); (S.shop || []).forEach(o => { if (o && o.shiny19 == null) o.shiny19 = rnd() < (o.rar === "SSR" ? 0.25 : 0.02); }); return r; })(shop5);
+shop5 = (prev => function (S, rnd = Math.random) { const r = prev(S, rnd); (S.shop || []).forEach(o => { if (o && o.shiny19 == null) o.shiny19 = rnd() < SHINY_P19;   /* 12/12 全部1%（前は SSR25%・ほか2%） */ }); return r; })(shop5);
 { const _b = buy5; buy5 = function (S, i) { const o = S.shop && S.shop[i], sh = o && o.shiny19; const m = _b(S, i); if (m && sh) makeShiny19(m); return m; }; }
 // 色違いは夜に攻撃・体力+15%
 { const _sn = setupNight10; setupNight10 = function (S, N) { _sn(S, N); N.mons.forEach(b => { if (b.ref && b.ref.shiny19) { b.atk = Math.round(b.atk * 1.15); b.max = Math.round(b.max * 1.15); b.hp = Math.round(b.hp * 1.15); } }); }; }
@@ -5193,7 +5194,7 @@ reroll5 = function (S) { const free = S.freeRoll19 !== S.day; const c = free ? 0
 { const _gx = gainXp9; gainXp9 = function (S, m, xp, rep) { const lv = m.lv; _gx(S, m, xp, rep);
   [10, 20].forEach(t => { if (lv < t && m.lv >= t && Object.keys(m.sk || {}).length) (S.misDone19 = S.misDone19 || []).push({ raw: `<small>${m.nick} Lv${t}！</small><i>📜 スキルが${t === 10 ? "Ⅱ" : "Ⅲ"}に強化</i>` }); }); }; }
 // ================= レア度は魔物に残る：配合では親の低いほうになる（上がらない）。高レアの親は上位種に化けることがある =================
-const RARS19 = ["N", "R", "SR", "SSR"], RARB19 = [0, 0.08, 0.18, 0.30], RARUP19 = [0, 0, 0, 0];   // 上位種に化けるのはなし（育てた得意が変わってしまうため）
+const RARS19 = ["N", "R", "SR", "SSR"], RARB19 = [0, 0.3, 0.6, 1.0],   /* 12/12 本人「NとSSRの強さの差をもっと広げて。最低でも2倍」：体力・攻撃 R×1.3・SR×1.6・SSR×2.0（前は +8%・+18%・+30%） */ RARUP19 = [0, 0, 0, 0];   // 上位種に化けるのはなし（育てた得意が変わってしまうため）
 const rarI19 = m => Math.max(0, RARS19.indexOf((m && m.rar19) || "N"));
 { const _b = buy5; buy5 = function (S, i) { const o = S.shop && S.shop[i], rr = o && o.rar; const m = _b(S, i); if (m && rr) m.rar19 = rr; return m; }; }
 // 同じ種族どうしの配合で、その種族を親に持つ上位種（ランク1）の候補
@@ -5211,7 +5212,7 @@ breedPreview5 = (prev => function (S, A, B) { const r = prev(S, A, B); if (FORCE
   if (r && r.m) { if (ri) r.m.rar19 = RARS19[ri]; r.rar19 = RARS19[ri]; if (r.m.sp !== (A && A.sp) && u && u.cands.includes(r.m.sp)) r.up19 = true; }
   return r;
 }; }
-// レア度は夜の攻撃・体力に少し乗る（R+3% SR+6% SSR+10%）
+// レア度は体力・攻撃にかかる（12/12：R×1.3・SR×1.6・SSR×2.0）
 // レア度の強さは monMul5 に入れた（カードの数字にも出る）。夜にもう一度かけない
 function rarMul23(m) { return 1 + RARB19[rarI19(m)] + (m && m.shiny19 ? 0.1 : 0); }
 { const _sn = setupNight10; setupNight10 = function (S, N) { _sn(S, N); N.mons.forEach(b => { const k = 0; if (k) { b.atk = Math.round(b.atk * (1 + k)); b.max = Math.round(b.max * (1 + k)); b.hp = Math.round(b.hp * (1 + k)); } }); }; }
@@ -7539,7 +7540,7 @@ document.addEventListener("click", ev => {
 { const _oc2 = openChest19; openChest19 = function (S, c) { if (c.kind !== "lvall") return _oc2(S, c); if (!S.mons.length) return _oc2(S, c);
   return { text: "👑 覚醒", sub: "Lv+3 する子を1体えらんでね", sp: null, feed: 1, awaken: true, evos: [] }; }; }
 
-const VER20 = "層x1735／No.350（11/25 00:49）";
+const VER20 = "層x1821／No.350（11/25 00:49）";
 // ================= proto20：ダンジョンを見る画面と、配置する画面を分ける =================
 // ・ダンジョン画面：洞窟を大きく。部屋をタップ → 部屋ボード（全画面）
 // ・🧭育成：育てる→稼ぐ／守るの流れで見る。卒業Lv・毎朝おまかせ
@@ -21237,7 +21238,7 @@ function rollRar82(lv, rnd) { const o = Y82.odds[lv - 1], x = rnd() * 100; retur
 function buyDorm82(S0, sp) { const p = dormPrice82(S0, sp); if (S0.dp < p) return false; S0.dp -= p; S0.dFree82 = 1; S0.dorms82 = S0.dorms82 || []; S0.dormId82 = (S0.dormId82 || 0) + 1; S0.dorms82.push({ id: S0.dormId82, sp, lv: 1, t: 0 }); return true; }
 function upDorm82(S0, id) { const d = (S0.dorms82 || []).find(x => x.id === id); if (!d) return false; const p = dormUpPrice82(d); if (p == null || S0.dp < p) return false; S0.dp -= p; d.lv++; return true; }
 function spawn82(S0, d, rnd = Math.random) { const L = S0.mons.filter(m => m.home != null), avg = L.length ? L.reduce((a, m) => a + m.lv, 0) / L.length : 1, lv = Math.max(1, Math.round(avg * 0.6));
-  const m = newMon5(d.sp, lv); m.rar19 = rollRar82(d.lv, rnd); if (rnd() < (m.rar19 === "SSR" ? 0.25 : 0.02) && typeof makeShiny19 === "function") makeShiny19(m);
+  const m = newMon5(d.sp, lv); m.rar19 = rollRar82(d.lv, rnd); if (rnd() < (typeof SHINY_P19 !== "undefined" ? SHINY_P19 : 0.01) && typeof makeShiny19 === "function") makeShiny19(m);   /* 12/12 全部1% */
   if (typeof EVO_LV5 !== "undefined") m.evos = lv >= 15 ? 2 : lv >= EVO_LV5[0] ? 1 : 0; m.home = null; m.dorm82 = d.id; S0.mons.push(m); return m; }
 function dormDay82(S0, rnd = Math.random) { const born = []; (S0.dorms82 || []).forEach(d => { d.t = (d.t || 0) + 1; const iv = Y82.iv[d.lv - 1]; if (d.t < iv) return; if (dormAlive82(S0, d) >= Y82.cap) { d.t = iv; return; } d.t = 0; born.push(spawn82(S0, d, rnd)); }); return born; }
 
