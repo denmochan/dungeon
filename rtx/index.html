@@ -7539,7 +7539,7 @@ document.addEventListener("click", ev => {
 { const _oc2 = openChest19; openChest19 = function (S, c) { if (c.kind !== "lvall") return _oc2(S, c); if (!S.mons.length) return _oc2(S, c);
   return { text: "👑 覚醒", sub: "Lv+3 する子を1体えらんでね", sp: null, feed: 1, awaken: true, evos: [] }; }; }
 
-const VER20 = "層x0632／No.350（11/25 00:49）";
+const VER20 = "層x1206／No.350（11/25 00:49）";
 // ================= proto20：ダンジョンを見る画面と、配置する画面を分ける =================
 // ・ダンジョン画面：洞窟を大きく。部屋をタップ → 部屋ボード（全画面）
 // ・🧭育成：育てる→稼ぐ／守るの流れで見る。卒業Lv・毎朝おまかせ
@@ -16293,7 +16293,7 @@ setInterval(() => { try { const w = document.getElementById("fp26"); if (!w) ret
 
   /* ---------- 部屋ごとの手がかり（置き物・広間）。部屋を作り直すと props と G が変わるので、そのとき作り直す ---------- */
   const objR = q => q.k === "cart" ? q.w * 0.55 : Math.max(0.3, q.w * 0.35);   /* 置き物の当たりの半径（fp30 の layerGrid と同じ） */
-  const hk74 = R => { try { return S.day + ":" + (S.raidNo || 0) + ":" + S.mons.filter(m => m.home === R.i).map(m => m.id + "." + m.lv + "." + (m.job19 || m.job || "") + "." + (m.role || "") + "." + (m.rest ? 1 : 0) + "." + (m.fr83 || "")).join(","); } catch (e) { return ""; } };   /* m.fr83：前衛・後衛を自分で決めたら、その場で持ち場を変える（12/6 本人） */
+  const hk74 = R => { try { return S.day + ":" + (S.raidNo || 0) + ":" + S.mons.filter(m => m.home === R.i).map(m => m.id + "." + m.lv + "." + (m.job19 || m.job || "") + "." + (m.role || "") + "." + (m.rest ? 1 : 0) + "." + (m.fr83 || "") + "." + (m.cell83 ? m.cell83.x + "_" + m.cell83.y : "")).join(","); } catch (e) { return ""; } };   /* m.fr83：前衛・後衛を自分で決めたら、その場で持ち場を変える（12/6 本人） */
   function ctxOf(R, H) { let C = R.l30c; if (C && C.G === R.G && C.pr === R.props) { if (HK_ON74) { const k = hk74(R); if (C.hk !== k) { C.hk = k; try { C.home = g30home(S, R.i); } catch (e) {} (R.acts || []).forEach(a => { const B = a.l30 && a.l30.b; if (B) B.home = null; }); } }   /* HK_ON74（12/3 監査）：持ち場（夜のマス）を層の形が変わるまで覚えたままで、Lv・住む子・仕事・けがが変わっても古い場所で構えていた。日・襲撃・住む子が変わったら作り直す */
       return C; } const pr = R.props || {}, G30 = R.G30;
     let HL = []; try { HL = g30halls(G30); } catch (e) {} let fac = null; try { fac = g30fac(S, R.i); } catch (e) {}
@@ -21296,6 +21296,93 @@ document.addEventListener("click", ev => { const b = ev.target.closest && ev.tar
 /* GATE_ON84 の関所（fp30 の __rtGate84）：昔の1手ずつの戦いの当たりを、3Dの体の位置で確かめる。リアルタイムの一撃（N._rt30）はそのまま */
 monHit11 = (prev => function (S0, N0, m, h, d) { try { if (N0 && !N0._rt30 && window.__rtGate84 && !window.__rtGate84(m, h)) { (window.__gate84n = (window.__gate84n || 0) + 1); return; } } catch (e) {} return prev.apply(this, arguments); })(monHit11);
 hitMon5 = (prev => function (S0, N0, m, d, h) { try { if (N0 && !N0._rt30 && h && window.__rtGate84 && !window.__rtGate84(m, h, 1)) { (window.__gate84n = (window.__gate84n || 0) + 1); return; } } catch (e) {} return prev.apply(this, arguments); })(hitMon5);   /* 勇者→魔物も関所に通す。立ちつくし（2→7）は、体が広間の外の勇者を止めないことで直す（night30 の __heroOut84） */
+
+/* ================= place84：配置の画面（本人 12/12「いっそ全部配置設定させるか。前衛後衛も鉱石掘る場所も宿舎も、ある程度区画で絞って」→ 地図と3Dの両方で置く c） =================
+   段1（この版）：上から見た層の地図で置く
+   ・層の地図をます目で見せ、区画ごとに置けるものを色で分ける
+       赤＝前衛の区画（入口から近い側）／青＝後衛の区画（奥）／緑の点線＝宿舎を置ける所（壁ぎわ）
+   ・魔物をタップ→ます目をタップで、その子の持ち場が決まる。赤に置けば前衛、青に置けば後衛（前の 🛡/🏹 と同じ m.fr83 も合わせる）
+   ・宿舎をタップ→緑の所をタップで、その層のそこに宿舎が建つ（3Dの絵は段2）
+   ・「🪄 おまかせに戻す」で、この層の手置きを消す
+   段2（まだ）：3Dの中を歩いてその場で置く／宿舎の絵／掘る場所
+   スイッチ：PL_ON84（?pl84=0 で切） */
+var PL_ON84 = true;
+try { const q = /[?&]pl84(?:=(\d))?/.exec(location.search); if (q) PL_ON84 = q[1] !== "0"; } catch (e) {}
+const PL84 = { room: null, sel: null };
+
+/* ---- 区画：入口からの道のりで前衛・後衛を分け、壁ぎわの広間のマスを宿舎の所にする ---- */
+function zones84(S0, i) {
+  const G = g30(S0, i); if (!G) return null; const W = G.W, H = G.H, mid = (W - 1) >> 1, rc = g30reach77(G), ok = (x, y) => g30at(G, x, y) > 0 && !(rc && !rc.has(y * W + x));
+  const d = new Array(W * H).fill(-1), q = [[mid, 0]]; d[mid] = 0;
+  while (q.length) { const [x, y] = q.shift(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (!ok(nx, ny) || d[ny * W + nx] >= 0) continue; d[ny * W + nx] = d[y * W + x] + 1; q.push([nx, ny]); } }
+  const cells = []; for (let y = 1; y < H; y++) for (let x = 0; x < W; x++) if (ok(x, y) && d[y * W + x] >= 0) cells.push({ x, y, v: g30at(G, x, y), d: d[y * W + x] });
+  const ds = cells.map(c => c.d).sort((a, b) => a - b), cut = ds[Math.floor(ds.length * 0.4)] ?? 0;
+  cells.forEach(c => { c.z = c.d <= cut ? "front" : "back"; c.edge = c.v >= 2 && c.d > 2 && [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dy]) => g30at(G, c.x + dx, c.y + dy) === 0).length >= 2;   /* 宿舎の所：入口すぐでない広間の角（岩が2面以上）。前は壁ぎわ全部で、ほぼ全マスが点線になっていた */ });
+  const at = {}; cells.forEach(c => { at[c.x + "," + c.y] = c; }); return { G, W, H, mid, cells, at };
+}
+
+/* ---- 手置きの持ち場を、夜も昼も使う（g30home の一番外側で上書き） ---- */
+g30home = (prev => function (S0, i) { const out = prev.apply(this, arguments); if (!PL_ON84) return out;
+  try { const Z = zones84(S0, i); if (!Z) return out; const cnt = {};
+    Object.values(out).forEach(c => { const k = c[0] + "," + c[1]; cnt[k] = Math.max(cnt[k] || 0, (c[2] || 0) + 1); });
+    S0.mons.filter(m => m.home === i && m.cell83 && m.cell83.r === i).forEach(m => { const k = m.cell83.x + "," + m.cell83.y; if (!Z.at[k]) { delete m.cell83; return; } const o = out[m.id]; if (o) { const ok2 = o[0] + "," + o[1]; cnt[ok2] = Math.max(0, (cnt[ok2] || 1) - 1); } out[m.id] = [m.cell83.x, m.cell83.y, cnt[k] || 0]; cnt[k] = (cnt[k] || 0) + 1; });
+  } catch (e) {} return out; })(g30home);
+
+/* ---- 画面 ---- */
+function plOpen84(i) { if (!PL_ON84) return; const D = dens20(); PL84.room = i != null && S.path[i] ? i : (D.includes(roomSel) ? roomSel : D[0]); PL84.sel = null; plDraw84(); }
+function plClose84() { const e = document.getElementById("pl84"); if (e) e.remove(); try { CV.sig = ""; } catch (e) {} render(); }
+function plDraw84() {
+  let box = document.getElementById("pl84"); if (!box) { box = document.createElement("div"); box.id = "pl84"; document.body.appendChild(box); box.addEventListener("click", plClick84); }
+  const i = PL84.room, Z = zones84(S, i); if (!Z) { box.innerHTML = `<div class="pl84in"><div class="hint">この層は地図がありません</div><button data-p="close">閉じる</button></div>`; return; }
+  const vh = Math.min(innerHeight, innerWidth) * 0.80, cs = Math.max(18, Math.floor(vh / Z.H)), w = cs * Z.W, h = cs * Z.H;
+  const ms = S.mons.filter(m => m.home === i && m.sp !== "maou"), home = (() => { try { return g30home(S, i); } catch (e) { return {}; } })();
+  const dorms = (S.dorms82 || []);
+  let grid = ""; for (let y = 0; y < Z.H; y++) for (let x = 0; x < Z.W; x++) { const c = Z.at[x + "," + y], top = (Z.H - 1 - y) * cs, left = x * cs;
+    const cls = !c ? (y === 0 && x === Z.mid ? "ent" : "rock") : c.z; grid += `<div class="c84 ${cls} ${c && c.edge ? "edge" : ""}" data-p="cell" data-x="${x}" data-y="${y}" style="left:${left}px;top:${top}px;width:${cs}px;height:${cs}px"></div>`; }
+  const stack = {}; let toks = "";
+  ms.forEach(m => { const c = home[m.id]; if (!c) return; const k = c[0] + "," + c[1], n = stack[k] = (stack[k] || 0) + 1, z = Z.at[k], sz = cs * 0.72, left = c[0] * cs + (cs - sz) / 2 + (n - 1) * cs * 0.42, top = (Z.H - 1 - c[1]) * cs + (cs - sz) / 2 - (n - 1) * cs * 0.3;
+    toks += `<div class="t84 ${PL84.sel === "m" + m.id ? "on" : ""} ${m.cell83 ? "hand" : ""} ${z ? z.z : ""}" data-p="mon" data-v="${m.id}" style="left:${left}px;top:${top}px;width:${sz}px;height:${sz}px">${img(m.sp)}</div>`; });
+  dorms.filter(d => d.room === i && d.cell).forEach(d => { const sz = cs * 0.7, left = d.cell[0] * cs + (cs - sz) / 2, top = (Z.H - 1 - d.cell[1]) * cs + (cs - sz) / 2; toks += `<div class="t84 dorm ${PL84.sel === "d" + d.id ? "on" : ""}" data-p="dorm" data-v="${d.id}" style="left:${left}px;top:${top}px;width:${sz}px;height:${sz}px">🏠</div>`; });
+  const tabs = dens20().map(k => `<button class="${k === i ? "on" : ""}" data-p="room" data-v="${k}">${(() => { try { return roomShort20(k); } catch (e) { return "層" + k; } })()}</button>`).join("");
+  const loose = dorms.filter(d => !d.cell || d.room == null).map(d => `<button class="${PL84.sel === "d" + d.id ? "on" : ""}" data-p="dorm" data-v="${d.id}">🏠 ${baseName82(d.sp)}の宿舎（まだ置いていない）</button>`).join("");
+  const selM = PL84.sel && PL84.sel[0] === "m" && S.mons.find(o => o.id === +PL84.sel.slice(1)), selD = PL84.sel && PL84.sel[0] === "d" && dorms.find(o => o.id === +PL84.sel.slice(1));
+  const tip = selM ? `${selM.nick} をどこに置く？ <b class="fz">赤</b>＝前衛　<b class="bz">青</b>＝後衛` : selD ? `宿舎をどこに建てる？ <b class="ez">緑の点線</b>の所` : `魔物か宿舎をタップしてから、置きたいます目をタップ`;
+  box.innerHTML = `<div class="pl84in"><div class="map84" style="width:${w}px;height:${h}px">${grid}${toks}<div class="entl">入口 ▼</div></div>
+    <div class="side84"><div class="hd">🗺 配置</div><div class="tabs84">${tabs}</div><div class="tip84">${tip}</div>
+      <div class="lg84"><span class="fz">■ 前衛</span><span class="bz">■ 後衛</span><span class="ez">▢ 宿舎の所</span></div>
+      ${loose ? `<div class="loose84">${loose}</div>` : ""}
+      <div class="row84"><button data-p="auto">🪄 この層をおまかせに戻す</button><button class="main" data-p="close">閉じる</button></div></div></div>`;
+}
+function plClick84(ev) { const b = ev.target.closest("[data-p]"); if (!b) return; ev.stopPropagation(); const p = b.dataset.p, v = b.dataset.v, i = PL84.room;
+  if (p === "close") return plClose84();
+  if (p === "room") { PL84.room = +v; PL84.sel = null; return plDraw84(); }
+  if (p === "auto") { S.mons.forEach(m => { if (m.home === i && m.cell83) { delete m.cell83; delete m.fr83; } }); PL84.sel = null; try { save(); } catch (e) {} try { toast("この層の配置をおまかせに戻した"); } catch (e) {} return plDraw84(); }
+  if (p === "mon") { PL84.sel = PL84.sel === "m" + v ? null : "m" + v; return plDraw84(); }
+  if (p === "dorm") { PL84.sel = PL84.sel === "d" + v ? null : "d" + v; return plDraw84(); }
+  if (p === "cell") { const x = +b.dataset.x, y = +b.dataset.y, Z = zones84(S, i), c = Z && Z.at[x + "," + y]; if (!PL84.sel) return;
+    if (PL84.sel[0] === "m") { const m = S.mons.find(o => o.id === +PL84.sel.slice(1)); if (!m || !c) { try { toast("岩の中には置けない"); } catch (e) {} return; }
+      m.cell83 = { r: i, x, y }; m.fr83 = c.z; PL84.sel = null; try { save(); } catch (e) {} return plDraw84(); }
+    if (PL84.sel[0] === "d") { const d = (S.dorms82 || []).find(o => o.id === +PL84.sel.slice(1)); if (!d || !c || !c.edge) { try { toast("宿舎は緑の点線（壁ぎわ）の所にだけ建てられる"); } catch (e) {} return; }
+      if ((S.dorms82 || []).some(o => o !== d && o.room === i && o.cell && o.cell[0] === x && o.cell[1] === y)) { try { toast("そこにはもう宿舎がある"); } catch (e) {} return; }
+      d.room = i; d.cell = [x, y]; PL84.sel = null; try { save(); } catch (e) {} return plDraw84(); } } }
+
+/* ---- 入口：部屋の画面のボタン ---- */
+roomPage20 = (prev => function (i) { let h = prev.apply(this, arguments); if (!PL_ON84) return h; try { h = h.replace('<button data-a="mons">👾 一覧</button>', '<button data-a="pl84">🗺 配置</button><button data-a="mons">👾 一覧</button>'); } catch (e) {} return h; })(roomPage20);
+document.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest('[data-a="pl84"]'); if (!b || !PL_ON84) return; ev.stopImmediatePropagation(); ev.preventDefault(); plOpen84(roomSel); }, true);
+{ const st = document.createElement("style"); st.textContent = `#pl84{position:fixed;inset:0;z-index:9000;background:rgba(10,8,6,.94);display:flex;align-items:center;justify-content:center;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 8px max(10px,env(safe-area-inset-left))}
+.pl84in{display:flex;gap:14px;align-items:center;max-width:100%;max-height:100%}
+.map84{position:relative;flex:0 0 auto;border:2px solid #5a4630;border-radius:6px;background:#1a1410}
+.c84{position:absolute;box-sizing:border-box}.c84.rock{background:#14100c}.c84.ent{background:#3a2c1a}
+.c84.front{background:#5a2a24;border:1px solid rgba(255,140,120,.25)}.c84.back{background:#24304e;border:1px solid rgba(140,170,255,.25)}
+.c84.edge{outline:2px dashed rgba(120,230,140,.65);outline-offset:-4px}
+.t84{position:absolute;border-radius:50%;background:#2c2218;border:2px solid #c9a46a;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:18px;box-shadow:0 2px 4px rgba(0,0,0,.6)}
+.t84 img,.t84 canvas{width:100%;height:100%;object-fit:contain}.t84.front{border-color:#ff8a78}.t84.back{border-color:#8fb0ff}.t84.hand::after{content:"✋";position:absolute;right:-2px;bottom:-4px;font-size:11px}
+.t84.dorm{border-radius:8px;background:#2b3a22;border-color:#8fe39a}.t84.on{outline:3px solid #ffe08a;outline-offset:2px;z-index:3}
+.entl{position:absolute;left:50%;bottom:-20px;transform:translateX(-50%);font-size:12px;color:#d8c3a0}
+.side84{display:flex;flex-direction:column;gap:8px;min-width:0;max-width:300px;color:#ecdcc0}
+.side84 .hd{font-size:18px;font-weight:700}.tabs84{display:flex;flex-wrap:wrap;gap:4px}.tabs84 button{min-height:34px;padding:2px 8px}.tabs84 button.on{background:#e8b84a;color:#2a1a08}
+.tip84{font-size:14px;line-height:1.5}.lg84{display:flex;gap:10px;font-size:12px}.fz{color:#ff8a78}.bz{color:#8fb0ff}.ez{color:#8fe39a}
+.loose84{display:flex;flex-direction:column;gap:4px}.loose84 button.on{outline:2px solid #ffe08a}.row84{display:flex;gap:6px;flex-wrap:wrap}.row84 button{min-height:40px}`; document.head.appendChild(st); }
 
 // ================= 第6回テストのあと：壊れの修正 =================
 // ---------- 1) 夜のとちゅうで閉じたら、閉じたところから続ける（前は夜が最初からになっていた） ----------
