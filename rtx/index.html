@@ -7540,7 +7540,7 @@ document.addEventListener("click", ev => {
 { const _oc2 = openChest19; openChest19 = function (S, c) { if (c.kind !== "lvall") return _oc2(S, c); if (!S.mons.length) return _oc2(S, c);
   return { text: "👑 覚醒", sub: "Lv+3 する子を1体えらんでね", sp: null, feed: 1, awaken: true, evos: [] }; }; }
 
-const VER20 = "層x1907／No.350（11/25 00:49）";
+const VER20 = "層x1919／No.350（11/25 00:49）";
 // ================= proto20：ダンジョンを見る画面と、配置する画面を分ける =================
 // ・ダンジョン画面：洞窟を大きく。部屋をタップ → 部屋ボード（全画面）
 // ・🧭育成：育てる→稼ぐ／守るの流れで見る。卒業Lv・毎朝おまかせ
@@ -7756,7 +7756,7 @@ board20 = function (i) {
   const roleM = m => pl[m.id] === "bed" ? "bed" : pl[m.id] || "fight";
   const awake = res.filter(m => roleM(m) !== "bed"), sleep = res.filter(m => roleM(m) === "bed");
   const p = purpose19(S, i), order = [...(LANES21[p] || ["fight"])]; ROLE18.forEach(k => { if (!order.includes(k) && (k === "fight" || L[k])) order.push(k); });
-  let h = `<div class="cnt20"><span>${POL13[p].icon} <b>${POL13[p].name}部屋</b>　${COST_ON31 ? `この部屋 コスト <b>${used31(S, i)}/${LM.tot}</b>　<small>1体まで${LM.one}</small>` : `住む子 <b>${awake.length}/${LM.tot}</b>`}${beds ? `　🛏 ${sleep.length}/${beds}床` : ""}</span><span class="hint">⚔ ここで勇者を倒すと 💎×${depthMul21(S, i).toFixed(1)}${i === 0 ? "（入口は少なめ・前で戦えるのは2体まで）" : "（奥ほど多い）"}</span><span class="hint">子をタップ → 下で変える／もう1体タップで入れかえ</span></div>`;
+  let h = `<div class="cnt20"><span>${POL13[p].icon} <b>${/部屋$/.test(POL13[p].name) ? POL13[p].name : POL13[p].name + "部屋"}</b>　${COST_ON31 ? `この部屋 コスト <b>${used31(S, i)}/${LM.tot}</b>　<small>1体まで${LM.one}</small>` : `住む子 <b>${awake.length}/${LM.tot}</b>`}${beds ? `　🛏 ${sleep.length}/${beds}床` : ""}</span><span class="hint">⚔ ここで勇者を倒すと 💎×${depthMul21(S, i).toFixed(1)}${i === 0 ? "（入口は少なめ・前で戦えるのは2体まで）" : "（奥ほど多い）"}</span><span class="hint">子をタップ → 下で変える／もう1体タップで入れかえ</span></div>`;
   order.forEach(k => { if (k !== "fight" && !L[k]) return;
     const ms = awake.filter(m => roleM(m) === k), I = ROLEI18[k], lim = k === "fight" ? null : L[k];
     const free = !COST_ON31 ? (k === "fight" ? Math.max(0, LM.tot - awake.length) : Math.max(0, Math.min(lim - ms.length, LM.tot - awake.length))) : F31 < 1 ? 0 : k === "fight" ? F31 : Math.max(0, lim - ms.length);   /* スイッチ off は前の頭数 */   /* 戦う＝残りのコスト、働く＝枠の残り（頭数）。どちらもコストが空いているときだけ */
@@ -14637,8 +14637,8 @@ function fpOpen30(){
       else if (q.k === "dorm") dorm86(q, k); });
     /* 12/12 宿舎の絵：種族の系統×レベル（Lv1→3で大きく、物が増える。本人「宿舎もっとこだわりたい」a） */
     function dorm86(q, k) { const f = q.fam, lv = Math.max(1, Math.min(3, q.lv || 1)), c = q.col || [150, 110, 80], GOLD = [235, 190, 70], WOOD = [120, 86, 52], DW = [88, 62, 40], ST2 = [104, 98, 92];
-      rk = 1.25 + 0.25 * (lv - 1); rx = q.x * 0.9; ry = Math.atan2(-q.x, 0.001);
-      const flag = (x, z, h, col) => { cyl(x, 0, z, 0.05, 0.05, h, DW, 5, false); box(x + 0.3, h - 0.4, z, 0.6, 0.38, 0.03, col); box(x + 0.3, h - 0.4, z + 0.02, 0.6, 0.38, 0.03, col); if (lv >= 3) ball(x, h + 0.06, z, 0.09, GOLD); };
+      rk = 1.6 + 0.3 * (lv - 1); rx = q.x * 0.82; ry = Math.atan2(-q.x, 0.001);   /* 12/12 本人「宿舎目立たんすぎる」→ 大きく（1.25→1.6倍〜）・もう少し内側へ */
+      const flag = (x, z, h, col) => { cyl(x, 0, z, 0.06, 0.06, h, DW, 5, false); box(x + 0.5, h - 0.65, z, 1.0, 0.65, 0.03, col); box(x + 0.5, h - 0.65, z + 0.02, 1.0, 0.65, 0.03, col); glow(true); ball(x, h + 0.1, z, 0.13, lv >= 3 ? GOLD : [255, 210, 120]); glow(false); };   /* 旗を大きく、先に灯り */
       const ring = (n, r, sz, col, y = 0.08) => { for (let j = 0; j < n; j++) { const an = j / n * Math.PI * 2; ball(Math.cos(an) * r, y, Math.sin(an) * r, sz * (0.8 + 0.4 * Math.abs(nz(k, j, 1, 1))), col, 0.7); } };
       const fire = (x, z, col1, col2) => { for (let j = 0; j < 7; j++) { const an = j / 7 * Math.PI * 2; ball(x + Math.cos(an) * 0.42, 0.1, z + Math.sin(an) * 0.42, 0.13, [80, 76, 72], 0.7); } glow(true); for (let j = 0; j < 5; j++) spike(x + nz(j, k, 2, 2) * 0.15, 0.05, z + nz(k, j, 3, 3) * 0.15, 0.12, 0.45 + 0.2 * (j % 3), j % 2 ? col1 : col2); glow(false); };
       flag(1.3, -0.9, 2.3 + 0.2 * lv, c);
@@ -15392,8 +15392,13 @@ function fpOpen30(){
   /* 12/12 宿舎の動く飾り（泡・火の粉・霊火・煙・胞子・きらめき・巣穴の目）。絵は動かないので、上に2Dで描く */
   function dormFx86(g, now) { const T = now / 1000; g.save();
     for (let i = Math.max(0, curRoom - 1); i <= Math.min(n - 1, curRoom + 1); i++) { const R2 = rooms[i]; if (!R2 || R2.classic || !R2.props || !R2.props.ped) continue;
-      R2.props.ped.forEach((q, k) => { if (q.k !== "dorm") return; const lv = q.lv || 1, sc = 1.25 + 0.25 * (lv - 1), cx = q.x * 0.9, cz = R2.Z + q.z, y0 = R2.Y; if (Math.hypot(cx - P.x, cz - P.z) > 30) return;
+      R2.props.ped.forEach((q, k) => { if (q.k !== "dorm") return; const lv = q.lv || 1, sc = 1.6 + 0.3 * (lv - 1), cx = q.x * 0.82, cz = R2.Z + q.z, y0 = R2.Y; if (Math.hypot(cx - P.x, cz - P.z) > 30) return;
         const pt = (x, y, z, r, col, a) => { const s0 = toScr(x, y, z), s1 = toScr(x, y + r, z); if (!s0 || !s1) return; const pr = Math.max(0.8, Math.abs(s1[1] - s0[1])); g.globalAlpha = a; g.fillStyle = col; g.beginPath(); g.arc(s0[0], s0[1], pr, 0, 7); g.fill(); };
+        { const hh = (2.9 + 0.2 * lv) * sc, s0 = toScr(cx, y0 + hh, cz), dd = Math.hypot(cx - P.x, cz - P.z);   /* 12/12 名札：「🏠 ゴブリンのテント Lv2」を宿舎の上に */
+          if (s0 && dd < 26) { const nm = (typeof dormNm86 === "function" ? dormNm86({ sp: q.sp }) : "宿舎") + (lv > 1 ? " Lv" + lv : ""), fs = Math.max(11, Math.min(20, 300 / Math.max(1, dd))); g.globalAlpha = Math.min(1, (26 - dd) / 6);
+            g.font = `700 ${fs}px "Noto Sans JP",sans-serif`; const t = "🏠 " + nm, w = g.measureText(t).width + fs * 0.9; g.fillStyle = "rgba(30,20,10,.78)"; g.beginPath(); if (g.roundRect) g.roundRect(s0[0] - w / 2, s0[1] - fs * 0.95, w, fs * 1.5, fs * 0.5); else g.rect(s0[0] - w / 2, s0[1] - fs * 0.95, w, fs * 1.5); g.fill();
+            g.strokeStyle = "rgba(232,184,74,.85)"; g.lineWidth = 1.5; g.stroke(); g.fillStyle = "#ffe6a8"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(t, s0[0], s0[1] - fs * 0.2); g.textAlign = "start"; g.textBaseline = "alphabetic"; }
+          /* 足もとの明かり（ゆっくり明滅） */ const sg = toScr(cx, y0 + 0.05, cz), sg2 = toScr(cx + 2.0 * sc, y0 + 0.05, cz); if (sg && sg2 && dd < 30) { const rr = Math.max(8, Math.abs(sg2[0] - sg[0])), gr = g.createRadialGradient(sg[0], sg[1], 0, sg[0], sg[1], rr); gr.addColorStop(0, "rgba(255,200,110,.22)"); gr.addColorStop(1, "rgba(255,200,110,0)"); g.globalAlpha = 0.75 + 0.25 * Math.sin(T * 1.6 + k); g.fillStyle = gr; g.beginPath(); g.ellipse(sg[0], sg[1], rr, rr * 0.35, 0, 0, 7); g.fill(); } }
         const N2 = 3 + 2 * lv, f = q.fam;
         for (let j = 0; j < N2; j++) { const ph = (T * (0.35 + 0.07 * (j % 3)) + j / N2 + k * 0.37) % 1, ox = Math.sin(j * 2.4 + k) * 0.8 * sc, oz = Math.cos(j * 1.7 + k) * 0.8 * sc;
           if (f === "slime") { g.strokeStyle = "#cdefff"; const s0 = toScr(cx + ox * 0.9, y0 + 0.1 + ph * 1.1 * sc, cz + oz * 0.9), s1 = toScr(cx + ox * 0.9, y0 + 0.1 + ph * 1.1 * sc + 0.07, cz + oz * 0.9); if (s0 && s1) { g.globalAlpha = 0.8 * (1 - ph); g.lineWidth = 1.2; g.beginPath(); g.arc(s0[0], s0[1], Math.max(1, Math.abs(s1[1] - s0[1]) * (1 + ph)), 0, 7); g.stroke(); } }
@@ -21338,7 +21343,7 @@ roomPage20 = (prev => function (i) {
   if (!ROOM_ON83) return prev.apply(this, arguments);
   const isL = i === lordI83(); if (isL) { POL13["null"] = POL13.guard; rtab20 = "mons"; }
   let h; try { h = prev.apply(this, arguments); } finally { if (isL) delete POL13["null"]; }
-  if (isL) { try { const P = POL13.guard; h = h.replace(`${P.icon} <b>${P.name}部屋</b>`, `👑 <b>主の間</b>`).replace(/<div class="sub20">[\s\S]*?<\/div>/, `<div class="sub20"></div>`); } catch (e) {} }
+  if (isL) { try { const P = POL13.guard; h = h.replace(`${P.icon} <b>${/部屋$/.test(P.name) ? P.name : P.name + "部屋"}</b>`, `👑 <b>主の間</b>`).replace(/<div class="sub20">[\s\S]*?<\/div>/, `<div class="sub20"></div>`); } catch (e) {} }
   try {
     const li = lordI83(); if (S.path[i] && S.path[i].kind === "den") lastDen83 = i;
     if (li >= 0) { const tab = `<button class="tab20 ${i === li ? "on" : ""}" data-a="rt20" data-v="${li}">👑主</button>`; const k = h.indexOf('<div class="tabs20">'); if (k >= 0) { const e = h.indexOf("</div>", k); h = h.slice(0, e) + tab + h.slice(e); } }
@@ -21676,7 +21681,7 @@ const DORM_NM86 = { slime: "水たまり", demon: "テント", beast: "巣穴", 
 const dormNm86 = d => { try { return baseName82(d.sp) + "の" + (DORM_NM86[dfam86(d.sp)] || "宿舎"); } catch (e) { return "宿舎"; } };
 /* life30 が呼ぶ：この層にある、その子の種族の宿舎のまわり（絵の中心と大きさに合わせる） */
 window.dormSpots86 = function (R, m) { if (!m || !R || !R.G30 || !S || !S.dorms82) return []; const G = R.G30, mid = (G.W - 1) / 2, CS = R.CS;
-  return S.dorms82.filter(d => d.room === R.i && d.cell && d.sp === m.sp).map(d => { const x = (d.cell[0] - mid) * CS, lv = d.lv || 1; return { id: d.id, x: x * 0.9, z: -d.cell[1] * CS, r: 1.6 * (1.25 + 0.25 * (lv - 1)) + 0.4 }; }); };
+  return S.dorms82.filter(d => d.room === R.i && d.cell && d.sp === m.sp).map(d => { const x = (d.cell[0] - mid) * CS, lv = d.lv || 1; return { id: d.id, x: x * 0.82, z: -d.cell[1] * CS, r: 1.6 * (1.6 + 0.3 * (lv - 1)) + 0.4 }; }); };
 /* わいた子：宿舎が層に置いてあって空きがあれば、その層に住む（控えに回さない）。わいた印 born86 を付ける */
 let BORN86 = null;
 spawn82 = (prev => function (S0, d) { const m = prev.apply(this, arguments); try { if (m && d && d.room != null && S0.path[d.room] && S0.path[d.room].kind === "den" && residents5(S0, d.room).length < capOfSlot7(S0, d.room)) { m.home = d.room; } if (m) { m.born86 = 1; if (BORN86) BORN86.push({ id: m.id, d: d.id, home: m.home }); } } catch (e) {} return m; })(spawn82);
@@ -21747,6 +21752,10 @@ dormShelf82 = (prev => function () { let h = prev.apply(this, arguments); if (!S
   h = h.replace(/3日に1匹・ランクはでたらめ/g, "3日に1匹わく・ランクは運しだい").replace("建てると、その種族が何日かに1匹わく（3匹いたら止まる）", "建てると、その種族が何日かおきにわく（3匹いたら止まる）。わいた子は宿舎のある部屋に住み、昼はそばでくつろぐ"); } catch (e) {} return h; })(dormShelf82);
 { const st = document.createElement("style"); st.textContent = `.r87{display:flex;flex-direction:column;gap:8px;padding:4px 2px}.hd87{font-weight:700;font-size:15px;margin-top:4px}.roles87{display:flex;flex-wrap:wrap;gap:6px}.roles87 button{min-height:38px;padding:4px 10px}.roles87 button.on{background:#e8b84a;color:#2a1a08}.roles87.sm button{min-height:32px}
 .say87{font-size:14px;line-height:1.55}.num87{font-size:13px;color:#ffd38a}.d87{display:flex;gap:8px;align-items:center}.d87 img,.d87 canvas{width:36px!important;height:36px!important}.d87 span{display:flex;flex-direction:column;font-size:13px}.d87 small,.s87{color:#bba98a;font-size:11px;display:block}`; document.head.appendChild(st); }
+/* 12/12 本人：「守り部屋部屋」「採掘部屋部屋」になっていた → 呼び名に「部屋」を足す所を直した（ux21・room83）。掘る画面の「施設＋方針」も役目の説明に */
+digModal = (prev => function () { let h = prev.apply(this, arguments); if (!SET_ON87) return h; try { const k = typeof digSel !== "undefined" && digSel && digSel.tpl, T = ROLE87[k];
+  if (T) h = h.replace(/<div class="box">[\s\S]*?方針：[\s\S]*?<div class="hint">[\s\S]*?<\/div><\/div>/, `<div class="box"><b>${T.icon} ${T.name}</b>　${T.say}<div class="hint">${T.shape}。${T.num}</div></div>`);
+  h = h.replace("<h2>⛏ 大部屋を掘る", "<h2>⛏ 新しい層を掘る").replace("→ 定員と施設の枠が増える", "→ 定員が増える").replace("長いほど、勇者が部屋に着くまでに罠・狙撃を多く受ける", "長いほど、勇者が部屋に着くまでに罠を多く踏む"); } catch (e) {} return h; })(digModal);
 
 // ================= 第6回テストのあと：壊れの修正 =================
 // ---------- 1) 夜のとちゅうで閉じたら、閉じたところから続ける（前は夜が最初からになっていた） ----------
