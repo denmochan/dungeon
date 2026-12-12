@@ -7539,7 +7539,7 @@ document.addEventListener("click", ev => {
 { const _oc2 = openChest19; openChest19 = function (S, c) { if (c.kind !== "lvall") return _oc2(S, c); if (!S.mons.length) return _oc2(S, c);
   return { text: "👑 覚醒", sub: "Lv+3 する子を1体えらんでね", sp: null, feed: 1, awaken: true, evos: [] }; }; }
 
-const VER20 = "層x1235／No.350（11/25 00:49）";
+const VER20 = "層x1612／No.350（11/25 00:49）";
 // ================= proto20：ダンジョンを見る画面と、配置する画面を分ける =================
 // ・ダンジョン画面：洞窟を大きく。部屋をタップ → 部屋ボード（全画面）
 // ・🧭育成：育てる→稼ぐ／守るの流れで見る。卒業Lv・毎朝おまかせ
@@ -14452,6 +14452,7 @@ function fpOpen30(){
     if (false) HL.forEach((h, k) => { const cx = (h.cx - mid) * Rm.CS, cz = -h.cy * Rm.CS; out.signs.push({ x: cx, z: cz, t: k === 0 && fac ? FACNAME(fac) : (k === 0 ? "🏛 広間" : "🏛 たまり場") }); });
     if (fac === "door") { out.up.push({ k: "door", x: 0, z: Rm.ZS - 0.5, w: 3.2, h: 3.2, face: 1 }); }
     out.taken = [];   /* 置いた物の場所（重ならないように） */
+    if (G.sl84) G.sl84.forEach(q => out.taken.push({ x: (q.x - mid) * Rm.CS, z: -q.y * Rm.CS, r: 1.4 }));   /* 12/12 型の台座には置き物を置かない（坑道の小部屋で、台座の子がトロッコの中に立っていた） */
     const free = (x, z, r) => out.taken.every(q => Math.hypot(q.x - x, q.z - z) > q.r + r);
     const put = (L, H0, salt) => { if (!L || !H0) return; const spots = []; H0.cells.forEach(c => { const x = (c[0] - mid) * Rm.CS, z = -c[1] * Rm.CS; for (let a = 0; a < 8; a++) { const dx = Math.cos(a * Math.PI / 4), dz = Math.sin(a * Math.PI / 4); for (let d = 0.6; d < 3; d += 0.3) if (F.f(x + dx * d, z + dz * d) < 0.55) { if (d > 1.0) spots.push({ x: x + dx * (d - 0.9), z: z + dz * (d - 0.9) }); break; } } });
       let si = salt; const pick = r => { for (let t = 0; t < spots.length; t++) { const q = spots[(si++ * 7 + 3) % spots.length]; if (free(q.x, q.z, r)) return q; } return null; };
@@ -21331,7 +21332,11 @@ g30home = (prev => function (S0, i) { const out = prev.apply(this, arguments); i
     /* 型の層：手で置いていない子も台座に入れる（前衛の子は🛡、後衛の子は🏹。足りなければ空いている方） */
     const G = Z.G; if (G.sl84) { const taken = new Set(S0.mons.filter(m => m.home === i && m.cell83 && m.cell83.r === i).map(m => m.cell83.x + "," + m.cell83.y)), free = k => G.sl84.filter(q => q.k === k && !taken.has(q.x + "," + q.y));
       S0.mons.filter(m => m.home === i && m.sp !== "maou" && !(m.cell83 && m.cell83.r === i)).sort((a, b) => a.id - b.id).forEach(m => { let back = m.fr83 === "back"; if (!m.fr83) { try { back = fr70(m).includes("後衛"); } catch (e) {} }
-        const L = free(back ? "B" : "F"), q = L[0] || free(back ? "F" : "B")[0]; if (!q) return; taken.add(q.x + "," + q.y); out[m.id] = [q.x, q.y, 0]; }); }
+        const L = free(back ? "B" : "F"), q = L[0] || free(back ? "F" : "B")[0]; if (q) { taken.add(q.x + "," + q.y); out[m.id] = [q.x, q.y, 0]; return; }
+        /* 台座が足りない子：岩の中に残さない（12/12 坑道で台座より子が多いと、元の形の場所＝岩の中に立っていた）。同じ側の、まだ誰もいない広間のマスへ（壁から離れたマスを先に） */
+        const rockN = c => [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dy]) => g30at(G, c.x + dx, c.y + dy) === 0).length;
+        const C2 = Z.cells.filter(c => c.v >= 2 && !c.slot && !taken.has(c.x + "," + c.y)).sort((a, b) => ((a.z === (back ? "back" : "front")) ? 0 : 10) + rockN(a) - (((b.z === (back ? "back" : "front")) ? 0 : 10) + rockN(b)));
+        const z = C2[0]; if (!z) return; taken.add(z.x + "," + z.y); out[m.id] = [z.x, z.y, 0]; }); }
   } catch (e) {} return out; })(g30home);
 
 /* ---- 画面 ---- */
@@ -21475,6 +21480,84 @@ function setTpl84(i, key) { const R = S.path[i]; if (!R || R.kind === "lord") re
   S.mons.forEach(m => { if (m.cell83 && m.cell83.r === i) delete m.cell83; }); (S.dorms82 || []).forEach(d => { if (d.room === i) { d.cell = null; d.room = null; } });
   /* 3Dの部屋は形の写し（Rm.G30）を持っている。新しい形に差しかえると、fp30 の loop が形の変化（ck）を見て作り直す */
   try { const F = window.__fp26, Rm = F && (F.rooms || []).find(r => r.i === i); if (Rm && G) { Rm.G30 = G; Rm.ck = null; } } catch (e) {} try { save(); } catch (e) {} }
+
+/* ================= role86：部屋の役目で形が決まる（12/12 本人「訓練部屋とか採掘部屋とかをめちゃくちゃ弱くして当てはめれたら」「1番最初の部屋…それも一旦守り部屋」「掘り進めていく上で採掘部屋と訓練部屋も増やしたらいい」） =================
+   ・🛡守る部屋：形を選べる（元の形・縦長・大広間）。台座が多い
+   ・⛏稼ぐ部屋＝採掘部屋：形は「坑道」だけ。細い道と小部屋、台座は少ない
+   ・📚育てる部屋＝訓練部屋：形は「稽古場」だけ。小さな広間が2つ、台座は少ない
+   ・採掘・訓練の部屋で働いている子は、夜も働いたまま（受ける傷+30%・与える傷-20%・最初の一撃の上乗せなし）＝本人 1b
+   ・役目はあとから変えられるが、DPがかかる（ROLE_COST86）＝本人 2b
+   ・新しく始めると、最初の部屋は🛡守る部屋。今のセーブも1回だけ守るに直す
+   ・12/12 の型くらべで弱かった「二段」「迷路」は守りの型から外し、稽古場・坑道のもとにした
+   スイッチ：ROLE_ON86（?role86=0 で切） */
+var ROLE_ON86 = true;
+try { const q = /[?&]role86(?:=(\d))?/.exec(location.search); if (q) ROLE_ON86 = q[1] !== "0"; } catch (e) {}
+const ROLE_COST86 = 100, BUSY_TAKEN86 = 1.3, BUSY_ATK86 = 0.8;
+TPL84.mine86 = { name: "坑道", note: "⛏採掘部屋の形。細い坑道に小部屋。台座が少なく守りにくい", rows: [
+  "......-......",
+  "...#####.....",
+  "...#D#B#.....",
+  "...#####.....",
+  "......-......",
+  "......-......",
+  "......#####..",
+  "......##F##..",
+  "......#####..",
+  "......-......",
+  "......-......",
+  "..#####......",
+  "..##F##......",
+  "....#####D...",
+  "......-......"] };
+TPL84.train86 = { name: "稽古場", note: "📚訓練部屋の形。小さな広間が2つ。台座が少なく守りにくい", rows: [
+  "......-......",
+  "....#####....",
+  "....#B#B#....",
+  "....#####....",
+  "......-......",
+  "......-......",
+  "......-......",
+  "......-......",
+  "....#####....",
+  "....#F#F#....",
+  "....#####....",
+  "......-......",
+  "......-......",
+  "...D#####....",
+  "......-......"] };
+const ROLE_TPL86 = { earn: "mine86", grow: "train86" }, GUARD_TPL86 = ["", "road", "hall"];
+const ROLE_NM86 = { guard: "🛡 守る", earn: "⛏ 採掘", grow: "📚 訓練" };
+const roleOf86 = R => R && R.kind === "den" ? (R.pol === "earn" || R.pol === "grow" ? R.pol : "guard") : null;
+function effTpl86(R) { if (!R || R.kind !== "den") return null; const t = ROLE_TPL86[roleOf86(R)]; if (t) return t; const g = R.gtpl86 != null ? R.gtpl86 : (GUARD_TPL86.includes(R.tpl84 || "") ? R.tpl84 || "" : ""); return g || null; }
+/* 役目と形をそろえる（役目が変わったら層を作り直す。手置きは消える） */
+function sync86(i) { const R = S && S.path[i]; if (!ROLE_ON86 || !R || R.kind !== "den") return; const want = effTpl86(R); if ((R.tpl84 || null) !== want) { try { setTpl84(i, want); } catch (e) {} } }
+function syncAll86() { if (!ROLE_ON86 || typeof S === "undefined" || !S || !S.path) return; if (typeof N !== "undefined" && N) return; S.path.forEach((R, i) => sync86(i)); }
+/* 最初の部屋を守るに（新しく始めた時と、今のセーブの1回だけ） */
+function first86(S0) { if (!ROLE_ON86 || !S0 || !S0.path || S0.r86first) return; S0.r86first = 1; const i = S0.path.findIndex(r => r && r.kind === "den"); if (i >= 0) { S0.path[i].pol = "guard"; S0.mons.forEach(m => { if (m.home === i && (m.job === "mine" || m.job19 === "mine")) { m.job = null; m.job19 = null; } }); } }
+render = (prev => function () { try { first86(S); syncAll86(); } catch (e) {} return prev.apply(this, arguments); })(render);
+/* 夜：採掘・訓練の部屋で働いている子は働いたまま（不意打ち） */
+setupNight10 = (prev => function (S0, N0) { prev.apply(this, arguments); if (!ROLE_ON86) return;
+  try { N0.mons.forEach(b => { const R = S0.path[b.home]; const ro = roleOf86(R); if (ro !== "earn" && ro !== "grow") return; let j = null; try { j = jobOf12(S0, b.ref); } catch (e) {} if (j !== "mine" && j !== "train") return;
+    b.fx.taken = (b.fx.taken || 1) * BUSY_TAKEN86; b.atk = Math.max(1, Math.round(b.atk * BUSY_ATK86)); b.fx.first = 1; b.busy86 = j; }); } catch (e) {} })(setupNight10);
+/* 役目を変える：DPがかかる（部屋の画面の方針ボタン・朝の「方針」ボタンもここを通す） */
+function setRole86(i, ro) { const R = S.path[i]; if (!R || R.kind !== "den") return false; if (roleOf86(R) === ro) return true;
+  if (S.dp < ROLE_COST86) { try { toast(`役目を変えるには 💎${ROLE_COST86} いる`); } catch (e) {} return false; }
+  S.dp -= ROLE_COST86; R.pol = ro; S.mons.forEach(m => { if (m.home === i) { m.job = null; m.job19 = null; } }); sync86(i);
+  try { toast(`${ROLE_NM86[ro]}部屋にした（💎-${ROLE_COST86}）`); } catch (e) {} try { save(); } catch (e) {} return true; }
+document.addEventListener("click", ev => { if (!ROLE_ON86) return; const b = ev.target.closest && ev.target.closest('[data-a="pol"],[data-a="af19p"]'); if (!b) return;
+  let i, k; if (b.dataset.a === "pol") { i = roomSel; k = b.dataset.v || null; } else { const v = (b.dataset.v || "").split(":"); i = +v[0]; k = v[1]; }
+  const R = S.path[i]; if (!R || R.kind !== "den") return; const ro = k === "earn" || k === "grow" ? k : "guard";
+  ev.stopImmediatePropagation(); ev.preventDefault(); if (roleOf86(R) === ro) { if (k && R.pol !== k) { R.pol = k; try { save(); } catch (e) {} } } else setRole86(i, ro); try { CV.sig = ""; } catch (e) {} render(); }, true);
+/* 配置の画面：型のボタンを「役目＋（守るなら）形」にかえる */
+plDraw84 = (prev => function () { prev.apply(this, arguments); if (!ROLE_ON86) return; try { const i = PL84.room, R = S.path[i], box = document.querySelector("#pl84 .tpl84"); if (!box || !R) return; const ro = roleOf86(R), t = effTpl86(R);
+  box.innerHTML = `<div class="hint">部屋の役目（変えると💎${ROLE_COST86}・この層の手置きは消える）</div>` + ["guard", "earn", "grow"].map(k => `<button class="${ro === k ? "on" : ""}" data-p="role86" data-v="${k}">${ROLE_NM86[k]}</button>`).join("")
+    + (ro === "guard" ? `<div class="hint">守りの形（タダ）</div>` + GUARD_TPL86.map(k => `<button class="${(t || "") === k ? "on" : ""}" data-p="tpl" data-v="${k}">${k ? TPL84[k].name : "元の形"}</button>`).join("") : `<div class="hint">形：${TPL84[t].name}</div>`)
+    + `<div class="hint">${t ? TPL84[t].note : "掘ったままの形"}${ro !== "guard" ? "。働いている子は夜もそのまま（受ける傷+30%・与える傷-20%）" : ""}</div>`; } catch (e) {} })(plDraw84);
+plClick84 = (prev => function (ev) { const b = ev.target.closest("[data-p]"); if (ROLE_ON86 && b) { const p = b.dataset.p, v = b.dataset.v, i = PL84.room, R = S.path[i];
+    if (p === "role86") { ev.stopPropagation(); setRole86(i, v); PL84.sel = null; return plDraw84(); }
+    if (p === "tpl" && R && roleOf86(R) === "guard") { ev.stopPropagation(); if (!GUARD_TPL86.includes(v)) return; R.gtpl86 = v; sync86(i); try { toast(`この層を「${v ? TPL84[v].name : "元の形"}」にした`); } catch (e) {} try { save(); } catch (e) {} PL84.sel = null; return plDraw84(); } }
+  return prev.apply(this, arguments); })(plClick84);
+{ const st = document.createElement("style"); st.textContent = `.side84{max-height:calc(100vh - 24px);overflow-y:auto}.side84 .lg84{display:none}.tpl84 .hint{font-size:12px;width:100%}`; document.head.appendChild(st); }
 
 // ================= 第6回テストのあと：壊れの修正 =================
 // ---------- 1) 夜のとちゅうで閉じたら、閉じたところから続ける（前は夜が最初からになっていた） ----------
