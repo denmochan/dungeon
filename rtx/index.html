@@ -7539,7 +7539,7 @@ document.addEventListener("click", ev => {
 { const _oc2 = openChest19; openChest19 = function (S, c) { if (c.kind !== "lvall") return _oc2(S, c); if (!S.mons.length) return _oc2(S, c);
   return { text: "👑 覚醒", sub: "Lv+3 する子を1体えらんでね", sp: null, feed: 1, awaken: true, evos: [] }; }; }
 
-const VER20 = "層x1234／No.350（11/25 00:49）";
+const VER20 = "層x1235／No.350（11/25 00:49）";
 // ================= proto20：ダンジョンを見る画面と、配置する画面を分ける =================
 // ・ダンジョン画面：洞窟を大きく。部屋をタップ → 部屋ボード（全画面）
 // ・🧭育成：育てる→稼ぐ／守るの流れで見る。卒業Lv・毎朝おまかせ
@@ -21328,6 +21328,10 @@ g30home = (prev => function (S0, i) { const out = prev.apply(this, arguments); i
   try { const Z = zones84(S0, i); if (!Z) return out; const cnt = {};
     Object.values(out).forEach(c => { const k = c[0] + "," + c[1]; cnt[k] = Math.max(cnt[k] || 0, (c[2] || 0) + 1); });
     S0.mons.filter(m => m.home === i && m.cell83 && m.cell83.r === i).forEach(m => { const k = m.cell83.x + "," + m.cell83.y; if (!Z.at[k]) { delete m.cell83; return; } const o = out[m.id]; if (o) { const ok2 = o[0] + "," + o[1]; cnt[ok2] = Math.max(0, (cnt[ok2] || 1) - 1); } out[m.id] = [m.cell83.x, m.cell83.y, cnt[k] || 0]; cnt[k] = (cnt[k] || 0) + 1; });
+    /* 型の層：手で置いていない子も台座に入れる（前衛の子は🛡、後衛の子は🏹。足りなければ空いている方） */
+    const G = Z.G; if (G.sl84) { const taken = new Set(S0.mons.filter(m => m.home === i && m.cell83 && m.cell83.r === i).map(m => m.cell83.x + "," + m.cell83.y)), free = k => G.sl84.filter(q => q.k === k && !taken.has(q.x + "," + q.y));
+      S0.mons.filter(m => m.home === i && m.sp !== "maou" && !(m.cell83 && m.cell83.r === i)).sort((a, b) => a.id - b.id).forEach(m => { let back = m.fr83 === "back"; if (!m.fr83) { try { back = fr70(m).includes("後衛"); } catch (e) {} }
+        const L = free(back ? "B" : "F"), q = L[0] || free(back ? "F" : "B")[0]; if (!q) return; taken.add(q.x + "," + q.y); out[m.id] = [q.x, q.y, 0]; }); }
   } catch (e) {} return out; })(g30home);
 
 /* ---- 画面 ---- */
