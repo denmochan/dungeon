@@ -7540,7 +7540,7 @@ document.addEventListener("click", ev => {
 { const _oc2 = openChest19; openChest19 = function (S, c) { if (c.kind !== "lvall") return _oc2(S, c); if (!S.mons.length) return _oc2(S, c);
   return { text: "👑 覚醒", sub: "Lv+3 する子を1体えらんでね", sp: null, feed: 1, awaken: true, evos: [] }; }; }
 
-const VER20 = "層x0104／No.350（11/25 00:49）";
+const VER20 = "層x0120／No.350（11/25 00:49）";
 // ================= proto20：ダンジョンを見る画面と、配置する画面を分ける =================
 // ・ダンジョン画面：洞窟を大きく。部屋をタップ → 部屋ボード（全画面）
 // ・🧭育成：育てる→稼ぐ／守るの流れで見る。卒業Lv・毎朝おまかせ
@@ -21859,6 +21859,12 @@ if (SET_ON87) { try { RAID_GROW9 = 0.75; const q = /[?&]rg87=([\d.]+)/.exec(loca
 var LVG87 = 0.6; try { const q = /[?&]lvg87=([\d.]+)/.exec(location.search); if (q) LVG87 = +q[1]; } catch (e) {}
 startRaid9 = (prev => function (S0) { const N0 = prev.apply(this, arguments); try { if (!SET_ON87 || !N0 || !N0.heroes || N0.scout) return N0; const c = (S0.contract && S0.contract.lv) || 1, cap = Math.round(1 + LVG87 * ((S0.raidNo || 0) + 10 * (c - 1)));
   N0.heroes.forEach(h => { if (h.lv > cap) { const r = heroMul5(cap) / heroMul5(h.lv); h.lv = cap; h.max = Math.max(1, Math.round(h.max * r)); h.hp = Math.min(h.max, Math.max(1, Math.round(h.hp * r))); h.atk = Math.max(1, Math.round(h.atk * r)); } }); } catch (e) {} return N0; })(startRaid9);
+
+/* ---- 12/13 本人「大広間の場合は敵にも利を与えたらいいのでは」 ----
+   大広間は魔物が囲みやすい代わりに、勇者も広さを使って連携できる：大広間の層では、勇者が魔物に与える傷 +20%（HALL_HERO87） */
+const HALL_HERO87 = 1.2;
+hitMon5 = (prev => function (S0, N0, m, d, h) { try { if (SET_ON87 && h && d > 0 && m && m.pos != null && S0.path[m.pos] && S0.path[m.pos].tpl84 === "hall") d *= HALL_HERO87; } catch (e) {} return prev.call(this, S0, N0, m, d, h); })(hitMon5);
+try { ROLE87.guard.shape = "形を選べる（元の形・縦長・大広間）。大広間は囲みやすいが、勇者も連携しやすい（勇者の与える傷+20%）"; TPL84.hall.note = "大きな広間ひとつ。囲みやすいが、勇者も連携しやすい（勇者の与える傷+20%）"; } catch (e) {}
 
 // ================= 第6回テストのあと：壊れの修正 =================
 // ---------- 1) 夜のとちゅうで閉じたら、閉じたところから続ける（前は夜が最初からになっていた） ----------
