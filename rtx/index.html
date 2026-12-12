@@ -7540,7 +7540,7 @@ document.addEventListener("click", ev => {
 { const _oc2 = openChest19; openChest19 = function (S, c) { if (c.kind !== "lvall") return _oc2(S, c); if (!S.mons.length) return _oc2(S, c);
   return { text: "👑 覚醒", sub: "Lv+3 する子を1体えらんでね", sp: null, feed: 1, awaken: true, evos: [] }; }; }
 
-const VER20 = "層x2251／No.350（11/25 00:49）";
+const VER20 = "層x2331／No.350（11/25 00:49）";
 // ================= proto20：ダンジョンを見る画面と、配置する画面を分ける =================
 // ・ダンジョン画面：洞窟を大きく。部屋をタップ → 部屋ボード（全画面）
 // ・🧭育成：育てる→稼ぐ／守るの流れで見る。卒業Lv・毎朝おまかせ
@@ -21797,6 +21797,14 @@ const applyHM87 = (S0, N0) => { try { if (!SET_ON87 || !N0 || !N0.heroes || N0.h
   N0.heroes.forEach(h => { h.max = Math.max(1, Math.round(h.max * k)); h.hp = Math.min(h.max, Math.max(1, Math.round((h.hp || h.max) * k))); h.atk = Math.max(1, Math.round(h.atk * k)); }); } catch (e) {} return N0; };
 startRaid9 = (prev => function (S0) { return applyHM87(S0, prev.apply(this, arguments)); })(startRaid9);
 if (typeof startScout9 === "function") startScout9 = (prev => function (S0) { return applyHM87(S0, prev.apply(this, arguments)); })(startScout9);
+
+/* ---- 12/12 本人「レベルの上げ方下げよう」：勇者のLvは襲撃ごとに +1.5 だったのを半分の +0.75 に（30日目で勇者Lv10 → 5くらい。魔物は4〜5） ---- */
+if (SET_ON87) { try { RAID_GROW9 = 0.75; const q = /[?&]rg87=([\d.]+)/.exec(location.search); if (q) RAID_GROW9 = +q[1]; } catch (e) {} }
+/* 12/12 つづき：上の +0.75 だけでは下がらなかった。勇者は「何回目の襲撃か」で決まる強さの目安（expP28・expPM28）まで後から強くされ、Lvもそこで上がっていた
+   （30日目で Lv8〜10 のまま）。そこで最後に、勇者のLvに上限（1＋0.6×襲撃の回数＝10回目で約6）をかけ、上限をこえた分の体力・攻撃も Lv の伸びと同じ割合で下げる */
+var LVG87 = 0.6; try { const q = /[?&]lvg87=([\d.]+)/.exec(location.search); if (q) LVG87 = +q[1]; } catch (e) {}
+startRaid9 = (prev => function (S0) { const N0 = prev.apply(this, arguments); try { if (!SET_ON87 || !N0 || !N0.heroes || N0.scout) return N0; const c = (S0.contract && S0.contract.lv) || 1, cap = Math.round(1 + LVG87 * ((S0.raidNo || 0) + 10 * (c - 1)));
+  N0.heroes.forEach(h => { if (h.lv > cap) { const r = heroMul5(cap) / heroMul5(h.lv); h.lv = cap; h.max = Math.max(1, Math.round(h.max * r)); h.hp = Math.min(h.max, Math.max(1, Math.round(h.hp * r))); h.atk = Math.max(1, Math.round(h.atk * r)); } }); } catch (e) {} return N0; })(startRaid9);
 
 // ================= 第6回テストのあと：壊れの修正 =================
 // ---------- 1) 夜のとちゅうで閉じたら、閉じたところから続ける（前は夜が最初からになっていた） ----------
