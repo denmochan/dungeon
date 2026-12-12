@@ -7540,7 +7540,7 @@ document.addEventListener("click", ev => {
 { const _oc2 = openChest19; openChest19 = function (S, c) { if (c.kind !== "lvall") return _oc2(S, c); if (!S.mons.length) return _oc2(S, c);
   return { text: "👑 覚醒", sub: "Lv+3 する子を1体えらんでね", sp: null, feed: 1, awaken: true, evos: [] }; }; }
 
-const VER20 = "層x1932／No.350（11/25 00:49）";
+const VER20 = "層x2118／No.350（11/25 00:49）";
 // ================= proto20：ダンジョンを見る画面と、配置する画面を分ける =================
 // ・ダンジョン画面：洞窟を大きく。部屋をタップ → 部屋ボード（全画面）
 // ・🧭育成：育てる→稼ぐ／守るの流れで見る。卒業Lv・毎朝おまかせ
@@ -15548,7 +15548,18 @@ function fpOpen30(){
      勇者から join m 以内、または1手の計算で cell マス以内に来た魔物だけが加わる。一度加わった子は戦いが終わるまで抜けない。
      ほかの子は1手の計算どおり（近くで戦いがあれば寄ってくる）に歩いて、着いた順に加わる＝乱戦が小分けになる。window.__rtJoin30 で試せる（0で前と同じ） */
   const RTJ30 = { join: (typeof window !== "undefined" && window.__rtJoin30 != null) ? window.__rtJoin30 : 11, cell: 2 };
-  const rtJoin30 = (a, Hs, now) => { if (!RTJ30.join || a.lord) return true; if (a.rt30 && now - a.rt30 < 1500) return true; const M = a.M30;
+  /* 12/12 SIGHT_ON88（本人「見えてるけどマス目が離れてるから戦わない。逆に見えてない敵でも近づいたら戦いが始まる」→ a）：
+     戦いに加わるのを「見えたら」にする。見える＝あいだに岩がなく 14m 以内。見えない敵には、すぐそば（2マス＝約9m以内で、計算でも2マス以内）か、
+     近く（16m）の味方が戦っている音で気づく。前の「11m 以内なら壁の向こうでも加わる」はやめる。?sight88=0 で前のまま */
+  var SIGHT_ON88 = true; try { const q = /[?&]sight88(?:=(\d))?/.exec(location.search); if (q) SIGHT_ON88 = q[1] !== "0"; } catch (e) {}
+  const SIGHT88 = { see: 14, near: 2, hear: 16 };
+  const sees88 = (Rm, a, h) => { const d = Math.hypot(h.x - a.x, h.z - a.z); if (d > SIGHT88.see) return false; return losE39(Rm, a.x, a.z, h.x, h.z) < 2; };
+  const rtJoin88 = (Rm, a, Hs, now) => { if (a.lord) return true; if (a.rt30 && now - a.rt30 < 1500) return true; const M = a.M30;
+    if (!a.sg88 || now - a.sg88.t > 250) { a.sg88 = { t: now, v: Hs.some(h => sees88(Rm, a, h)) }; } if (a.sg88.v) { a.why88 = "see"; return true; }   /* 見えた */
+    if (M && M.d30 != null && M.d30 <= SIGHT88.near && !(M.sleep > 0) && Hs.some(h => Math.hypot(h.x - a.x, h.z - a.z) < SIGHT88.near * (Rm.CS || 4.4))) { a.why88 = "near"; return true; }   /* すぐそば */
+    if ((Rm.acts || []).some(o => o !== a && o.m && !o.hero && o.rt30 && now - o.rt30 < 1200 && Math.hypot(o.x - a.x, o.z - a.z) < SIGHT88.hear)) { a.why88 = "hear"; return true; }   /* 味方が戦っている音 */
+    return false; };
+  const rtJoin30 = (a, Hs, now, Rm) => { if (SIGHT_ON88 && Rm && !Rm.classic) return rtJoin88(Rm, a, Hs, now); if (!RTJ30.join || a.lord) return true; if (a.rt30 && now - a.rt30 < 1500) return true; const M = a.M30;
     if (typeof BRAWL_ON37 !== "undefined" && BRAWL_ON37) { if (M && M.d30 != null && M.d30 < 99 && M.c37 != null && N.t - M.c37 <= 1) return true; if ((JN_ON66 || !window.__nh53off) && M && M.d30 != null && M.d30 <= 1 && !(M.sleep > 0)) return true;   /* NH_ON53（12/1）：計算でとなり（d30≦1）の子は加わる。勇者は「となりに魔物」で足を止めるので、加わらないと夜明けまでにらみ合った */ return Hs.some(h => Math.hypot(h.x - a.x, h.z - a.z) < BR37.join); }   /* BRAWL_ON37：向かうと決まった子（1手の計算で駆けつけている子）はすぐ加わる。ほかは勇者が近くに来たときだけ（night30 の BR37） */
     if (M && M.d30 != null && M.d30 <= RTJ30.cell) return true; return Hs.some(h => Math.hypot(h.x - a.x, h.z - a.z) < RTJ30.join); };
   /* 層の中（入口・出口のトンネルと階段をのぞく）にいるか。主の間（classic）はどこでも */
@@ -15831,7 +15842,7 @@ const hm30 = (S, N, o, d, h) => { const p = N._rt30; N._rt30 = 1; try { hitMon5(
     if (a.wp30 && sl > 0.02 && mv < sl * 0.3) a.wp30.bad = 1; return ns < 0.6 ? 0 : mv; };
   function rt30Step(dt, now) { if (!RTON30 || typeof N === "undefined" || !N || N.scout || N.done) return; rooms.forEach(Rm => (Rm.acts || []).forEach(a => { if (PZ_ON74 && !a.lord) { const dead = a.hero ? (a.h && a.h.st === "dead") : (a.m && a.M30 && a.M30.down && !a.M30._h30); if (dead) { if (!a.dn74) a.dn74 = now; a.bst = "down"; a.bk = Math.min(1, (now - a.dn74) / 450); return; } else if (a.dn74) a.dn74 = 0; } if (a.bst && (!a.rt30 || now - a.rt30 > 300)) a.bst = null; }));   /* 戦いから外れた子は、ふつうの歩き・待ちの形に戻す。PZ_ON74（12/3 監査）：倒された子は立ったまま薄れて消えていた。倒れる形（down）にしてから薄れる */ N.rtRooms30 = {}; let any = false; NAV30.frame(5000); PERF30.f = (PERF30.f || 0) + 1;
     /* 夜のはじめ（勇者が来た前ぶれのあいだ）に、層の地図を1コマに1つずつ作っておく（戦いが始まってから作ると、そのコマだけ20ms以上かかった） */ { const Rw = rooms.find(R => !R.classic && R.G30 && !(R.nav30 && R.nav30.G === R.G && R.nav30.ck === R.G30.c)); if (Rw) navOf30(Rw); }
-    rooms.forEach(Rm => { Rm.rtOn30 = false; const acts = Rm.acts || []; const U0 = acts.filter(a => (a.al30 ?? 1) > 0 && (a.hero || a.m) && inHall30(Rm, a) && rtUnit(a, Rm));   /* 層の中に入るまでは、お互い手を出さない（本人 11/28 案1：入口の階段・トンネルで、めりこんだまま殴られていた） */ const H0 = U0.filter(a => a.rt.side === 0), U = Rm.classic ? U0 : U0.filter(a => a.rt.side === 0 || rtJoin30(a, H0, now)); const Hs = H0, Ms = U.filter(a => a.rt.side === 1);   /* 魔物は近くに来た子だけ（RTJ30。エージェントJ） */
+    rooms.forEach(Rm => { Rm.rtOn30 = false; const acts = Rm.acts || []; const U0 = acts.filter(a => (a.al30 ?? 1) > 0 && (a.hero || a.m) && inHall30(Rm, a) && rtUnit(a, Rm));   /* 層の中に入るまでは、お互い手を出さない（本人 11/28 案1：入口の階段・トンネルで、めりこんだまま殴られていた） */ const H0 = U0.filter(a => a.rt.side === 0), U = Rm.classic ? U0 : U0.filter(a => a.rt.side === 0 || rtJoin30(a, H0, now, Rm)); const Hs = H0, Ms = U.filter(a => a.rt.side === 1);   /* 魔物は近くに来た子だけ（RTJ30。エージェントJ） */
       N._dot30 = 1; try { WZ30.tick(Rm, Hs, dt, now); WZH30.tick(Rm, Hs, Ms, dt, now); } finally { N._dot30 = 0; }   /* 12/3 監査：床の炎・胞子などの継続の傷にしるし（dot）。置いた子がよそで空打ちしないように */   /* 床に残ったもの（霜・炎・巣・骨の手・胞子）を、上にいる勇者に効かせる */
       if (!Hs.length || !Ms.length) { U.forEach(a => { a.rt.tg = null; }); Rm.rtPrev30 = null; return; }   /* 同じ層に敵がいれば戦う（見えなくても、戦いの音がする所へ駆けつける） */
       Rm.rtOn30 = true; N.rtRooms30[Rm.i] = 1; any = true; if (Rm.classic) N.rtL30t = performance.now();
