@@ -7540,7 +7540,7 @@ document.addEventListener("click", ev => {
 { const _oc2 = openChest19; openChest19 = function (S, c) { if (c.kind !== "lvall") return _oc2(S, c); if (!S.mons.length) return _oc2(S, c);
   return { text: "👑 覚醒", sub: "Lv+3 する子を1体えらんでね", sp: null, feed: 1, awaken: true, evos: [] }; }; }
 
-const VER20 = "層x1919／No.350（11/25 00:49）";
+const VER20 = "層x1932／No.350（11/25 00:49）";
 // ================= proto20：ダンジョンを見る画面と、配置する画面を分ける =================
 // ・ダンジョン画面：洞窟を大きく。部屋をタップ → 部屋ボード（全画面）
 // ・🧭育成：育てる→稼ぐ／守るの流れで見る。卒業Lv・毎朝おまかせ
@@ -21756,6 +21756,25 @@ dormShelf82 = (prev => function () { let h = prev.apply(this, arguments); if (!S
 digModal = (prev => function () { let h = prev.apply(this, arguments); if (!SET_ON87) return h; try { const k = typeof digSel !== "undefined" && digSel && digSel.tpl, T = ROLE87[k];
   if (T) h = h.replace(/<div class="box">[\s\S]*?方針：[\s\S]*?<div class="hint">[\s\S]*?<\/div><\/div>/, `<div class="box"><b>${T.icon} ${T.name}</b>　${T.say}<div class="hint">${T.shape}。${T.num}</div></div>`);
   h = h.replace("<h2>⛏ 大部屋を掘る", "<h2>⛏ 新しい層を掘る").replace("→ 定員と施設の枠が増える", "→ 定員が増える").replace("長いほど、勇者が部屋に着くまでに罠・狙撃を多く受ける", "長いほど、勇者が部屋に着くまでに罠を多く踏む"); } catch (e) {} return h; })(digModal);
+
+/* ---- 12/12 本人「目の前に置いておいたら、戦う前に消えた（別部屋におる）」 ----
+   原因：「🌅 毎朝おまかせ」が ON だと、⚔迎え撃つ（次の日へ）のたびに おまかせ が全員を並べ直していて、手で置いた子も動かしていた。
+   直し方：前の おまかせ のあとに手で動かした子は、毎朝のおまかせでは元の場所へ戻す（入らなければ、その部屋のほかの子と入れかえる）。
+   自分で「🪄おまかせ」を押した時は、今までどおり全員を並べ直す */
+let DAILY87 = false;
+nextDay = (prev => function () { DAILY87 = true; try { return prev.apply(this, arguments); } finally { DAILY87 = false; } })(nextDay);
+const homes87 = S0 => { const o = {}; S0.mons.forEach(m => { o[m.id] = m.home == null ? -1 : m.home; }); return o; };
+autoAll19 = (prev => function (S0) { if (!SET_ON87 || !S0 || S0 !== S || S0.sim23) return prev.apply(this, arguments);
+  if (!DAILY87) { const r = prev.apply(this, arguments); try { S0.auto87 = homes87(S0); } catch (e) {} return r; }
+  const A = S0.auto87 || {}, hand = S0.mons.filter(m => m.home != null && S0.path[m.home] && S0.path[m.home].kind === "den" && A[m.id] != null && A[m.id] !== m.home).map(m => [m, m.home]);
+  const r = prev.apply(this, arguments);
+  try { const H = new Set(hand.map(x => x[0])); hand.forEach(([m, h]) => { if (m.home === h) return; const from = m.home, fits = () => { try { return used31(S0, h) + cost31(m) <= lim31(S0, h).tot && cost31(m) <= lim31(S0, h).one; } catch (e) { return residents5(S0, h).length < capOfSlot7(S0, h); } };
+      if (!fits()) { const x = S0.mons.filter(o => o.home === h && !H.has(o) && !o.job).sort((a, b) => power13(a) - power13(b))[0]; if (x) { x.home = from; x.job19 = null; x.job19h = from; } }
+      m.home = h; m.job19 = null; m.job19h = h; });
+    if (hand.length) S0.hand87 = hand.map(([m]) => m.nick); } catch (e) { console.error(e); }
+  try { S0.auto87 = homes87(S0); } catch (e) {} return r; })(autoAll19);
+/* はじめて読んだ時の並びを「前の おまかせ」とみなす（これより後に手で動かした子を守る） */
+render = (prev => function () { try { if (SET_ON87 && S && S.mons && !S.auto87 && !(typeof N !== "undefined" && N)) S.auto87 = homes87(S); } catch (e) {} return prev.apply(this, arguments); })(render);
 
 // ================= 第6回テストのあと：壊れの修正 =================
 // ---------- 1) 夜のとちゅうで閉じたら、閉じたところから続ける（前は夜が最初からになっていた） ----------
