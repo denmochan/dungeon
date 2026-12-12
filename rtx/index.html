@@ -7539,7 +7539,7 @@ document.addEventListener("click", ev => {
 { const _oc2 = openChest19; openChest19 = function (S, c) { if (c.kind !== "lvall") return _oc2(S, c); if (!S.mons.length) return _oc2(S, c);
   return { text: "👑 覚醒", sub: "Lv+3 する子を1体えらんでね", sp: null, feed: 1, awaken: true, evos: [] }; }; }
 
-const VER20 = "層x1211／No.350（11/25 00:49）";
+const VER20 = "層x1234／No.350（11/25 00:49）";
 // ================= proto20：ダンジョンを見る画面と、配置する画面を分ける =================
 // ・ダンジョン画面：洞窟を大きく。部屋をタップ → 部屋ボード（全画面）
 // ・🧭育成：育てる→稼ぐ／守るの流れで見る。卒業Lv・毎朝おまかせ
@@ -21318,7 +21318,9 @@ function zones84(S0, i) {
   const cells = []; for (let y = 1; y < H; y++) for (let x = 0; x < W; x++) if (ok(x, y) && d[y * W + x] >= 0) cells.push({ x, y, v: g30at(G, x, y), d: d[y * W + x] });
   const ds = cells.map(c => c.d).sort((a, b) => a - b), cut = ds[Math.floor(ds.length * 0.4)] ?? 0;
   cells.forEach(c => { c.z = c.d <= cut ? "front" : "back"; c.edge = c.v >= 2 && c.d > 2 && [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dy]) => g30at(G, c.x + dx, c.y + dy) === 0).length >= 2;   /* 宿舎の所：入口すぐでない広間の角（岩が2面以上）。前は壁ぎわ全部で、ほぼ全マスが点線になっていた */ });
-  const at = {}; cells.forEach(c => { at[c.x + "," + c.y] = c; }); return { G, W, H, mid, cells, at };
+  const at = {}; cells.forEach(c => { at[c.x + "," + c.y] = c; });
+  const sl = G.sl84 || null; if (sl) { cells.forEach(c => { c.edge = false; }); sl.forEach(q => { const c = at[q.x + "," + q.y]; if (c) { c.slot = q.k; c.z = q.k === "B" ? "back" : q.k === "F" ? "front" : c.z; c.edge = q.k === "D"; } }); }
+  return { G, W, H, mid, cells, at, sl };
 }
 
 /* ---- 手置きの持ち場を、夜も昼も使う（g30home の一番外側で上書き） ---- */
@@ -21338,7 +21340,7 @@ function plDraw84() {
   const ms = S.mons.filter(m => m.home === i && m.sp !== "maou"), home = (() => { try { return g30home(S, i); } catch (e) { return {}; } })();
   const dorms = (S.dorms82 || []);
   let grid = ""; for (let y = 0; y < Z.H; y++) for (let x = 0; x < Z.W; x++) { const c = Z.at[x + "," + y], top = (Z.H - 1 - y) * cs, left = x * cs;
-    const cls = !c ? (y === 0 && x === Z.mid ? "ent" : "rock") : c.z; grid += `<div class="c84 ${cls} ${c && c.edge ? "edge" : ""}" data-p="cell" data-x="${x}" data-y="${y}" style="left:${left}px;top:${top}px;width:${cs}px;height:${cs}px"></div>`; }
+    const cls = !c ? (y === 0 && x === Z.mid ? "ent" : "rock") : c.z; grid += `<div class="c84 ${cls} ${c && c.edge ? "edge" : ""} ${Z.sl ? (c && c.slot ? "sl84c s84" + c.slot : "nos84") : ""}" data-p="cell" data-x="${x}" data-y="${y}" style="left:${left}px;top:${top}px;width:${cs}px;height:${cs}px">${Z.sl && c && c.slot ? `<span class="sl84">${c.slot === "F" ? "🛡" : c.slot === "B" ? "🏹" : "🏠"}</span>` : ""}</div>`; }
   const stack = {}; let toks = "";
   ms.forEach(m => { const c = home[m.id]; if (!c) return; const k = c[0] + "," + c[1], n = stack[k] = (stack[k] || 0) + 1, z = Z.at[k], sz = cs * 0.72, left = c[0] * cs + (cs - sz) / 2 + (n - 1) * cs * 0.42, top = (Z.H - 1 - c[1]) * cs + (cs - sz) / 2 - (n - 1) * cs * 0.3;
     toks += `<div class="t84 ${PL84.sel === "m" + m.id ? "on" : ""} ${m.cell83 ? "hand" : ""} ${z ? z.z : ""}" data-p="mon" data-v="${m.id}" style="left:${left}px;top:${top}px;width:${sz}px;height:${sz}px">${img(m.sp)}<span class="nm84">${m.nick.slice(0, 4)}</span></div>`; });
@@ -21350,17 +21352,20 @@ function plDraw84() {
   box.innerHTML = `<div class="pl84in"><div class="map84" style="width:${w}px;height:${h}px">${grid}${toks}<div class="entl">入口 ▼</div></div>
     <div class="side84"><div class="hd">🗺 配置</div><div class="tabs84">${tabs}</div><div class="tip84">${tip}</div>
       <div class="lg84"><span class="fz">■ 前衛</span><span class="bz">■ 後衛</span><span class="ez">▢ 宿舎の所</span></div>
+      <div class="tpl84"><div class="hint">部屋の型（変えると、この層の手置きは消える）</div>${["", ...Object.keys(TPL84)].map(k => `<button class="${(S.path[i].tpl84 || "") === k ? "on" : ""}" data-p="tpl" data-v="${k}">${k ? TPL84[k].name : "元の形"}</button>`).join("")}${S.path[i].tpl84 ? `<div class="hint">${TPL84[S.path[i].tpl84].note}</div>` : ""}</div>
       ${loose ? `<div class="loose84">${loose}</div>` : ""}
       <div class="row84"><button data-p="auto">🪄 この層をおまかせに戻す</button><button class="main" data-p="close">閉じる</button></div></div></div>`;
 }
 function plClick84(ev) { const b = ev.target.closest("[data-p]"); if (!b) return; ev.stopPropagation(); const p = b.dataset.p, v = b.dataset.v, i = PL84.room;
   if (p === "close") return plClose84();
   if (p === "room") { PL84.room = +v; PL84.sel = null; return plDraw84(); }
+  if (p === "tpl") { if ((S.path[i].tpl84 || "") !== v) { setTpl84(i, v || null); try { toast(`この層を「${v ? TPL84[v].name : "元の形"}」にした`); } catch (e) {} } PL84.sel = null; return plDraw84(); }
   if (p === "auto") { S.mons.forEach(m => { if (m.home === i && m.cell83) { delete m.cell83; delete m.fr83; } }); PL84.sel = null; try { save(); } catch (e) {} try { toast("この層の配置をおまかせに戻した"); } catch (e) {} return plDraw84(); }
   if (p === "mon") { PL84.sel = PL84.sel === "m" + v ? null : "m" + v; return plDraw84(); }
   if (p === "dorm") { PL84.sel = PL84.sel === "d" + v ? null : "d" + v; return plDraw84(); }
   if (p === "cell") { const x = +b.dataset.x, y = +b.dataset.y, Z = zones84(S, i), c = Z && Z.at[x + "," + y]; if (!PL84.sel) return;
     if (PL84.sel[0] === "m") { const m = S.mons.find(o => o.id === +PL84.sel.slice(1)); if (!m || !c) { try { toast("岩の中には置けない"); } catch (e) {} return; }
+      if (Z.sl) { if (!c.slot || c.slot === "D") { try { toast("この型では 🛡・🏹 の台座にだけ置ける"); } catch (e) {} return; } const who = S.mons.find(o => o !== m && o.cell83 && o.cell83.r === i && o.cell83.x === x && o.cell83.y === y); if (who) { if (m.cell83 && m.cell83.r === i) who.cell83 = { ...m.cell83 }; else { delete who.cell83; } } }   /* 台座は1体。いる子とは入れかえ */
       m.cell83 = { r: i, x, y }; m.fr83 = c.z; PL84.sel = null; try { save(); } catch (e) {} return plDraw84(); }
     if (PL84.sel[0] === "d") { const d = (S.dorms82 || []).find(o => o.id === +PL84.sel.slice(1)); if (!d || !c || !c.edge) { try { toast("宿舎は緑の点線（壁ぎわ）の所にだけ建てられる"); } catch (e) {} return; }
       if ((S.dorms82 || []).some(o => o !== d && o.room === i && o.cell && o.cell[0] === x && o.cell[1] === y)) { try { toast("そこにはもう宿舎がある"); } catch (e) {} return; }
@@ -21382,7 +21387,90 @@ document.addEventListener("click", ev => { const b = ev.target.closest && ev.tar
 .side84{display:flex;flex-direction:column;gap:8px;min-width:0;max-width:300px;color:#ecdcc0}
 .side84 .hd{font-size:18px;font-weight:700}.tabs84{display:flex;flex-wrap:wrap;gap:4px}.tabs84 button{min-height:34px;padding:2px 8px}.tabs84 button.on{background:#e8b84a;color:#2a1a08}
 .tip84{font-size:14px;line-height:1.5}.lg84{display:flex;gap:10px;font-size:12px}.fz{color:#ff8a78}.bz{color:#8fb0ff}.ez{color:#8fe39a}
+.c84.nos84{opacity:.55}.c84.sl84c{box-shadow:inset 0 0 0 2px rgba(255,220,140,.55);border-radius:8px}.sl84{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;line-height:1;opacity:.6;overflow:hidden}.sl84 img{width:60%!important;height:60%!important}.tpl84{display:flex;flex-wrap:wrap;gap:4px}.tpl84 .hint{flex:1 1 100%;font-size:12px}.tpl84 button{min-height:34px;padding:2px 8px}.tpl84 button.on{background:#e8b84a;color:#2a1a08}
 .loose84{display:flex;flex-direction:column;gap:4px}.loose84 button.on{outline:2px solid #ffe08a}.row84{display:flex;gap:6px;flex-wrap:wrap}.row84 button{min-height:40px}`; document.head.appendChild(st); }
+
+/* ================= 部屋の型と台座（12/12 本人「おすすめで行ってみるか」＝a 台座＋b 型を選ぶ） =================
+   型：層の形を4つの型から選べる（元の形にも戻せる）。型ごとに台座（🛡前衛の陣・🏹後衛の高台・🏠宿舎の穴）の場所が決まっている
+   配置の画面では、型の層は台座にだけ置ける（1台座に1体・宿舎は1つ） */
+const TPL84 = {   /* 入口（下）にすぐ広間がくっつく形だけ（12/6 本人「入り口の細いところなくそう」）。道（-）は広間と広間の間と、降り口への道だけ */
+  road: { name: "縦長", note: "細長い広間に小部屋。前で止めて少しずつ削る", rows: [
+    "......-......",
+    ".....#B#.....",
+    ".....###.....",
+    "...D##B##D...",
+    ".....###.....",
+    ".....###.....",
+    "....#F#F#....",
+    ".....###.....",
+    ".....###.....",
+    "...D##F##D...",
+    ".....###.....",
+    ".....###.....",
+    "....#F#F#....",
+    ".....###.....",
+    "......-......"] },
+  hall: { name: "大広間", note: "大きな広間ひとつ。囲んで一気にたたく", rows: [
+    "......-......",
+    "......-......",
+    "......-......",
+    "......-......",
+    "..D#B#B#B#D..",
+    "..#########..",
+    "..#########..",
+    "..#########..",
+    "..##F#F#F##..",
+    "..#########..",
+    "..#########..",
+    "..D#######D..",
+    "..#########..",
+    "....#####....",
+    "......-......"] },
+  two: { name: "二段", note: "手前と奥に広間。手前で受けて、細い道の先の奥で仕留める", rows: [
+    "......-......",
+    "......-......",
+    "...#######...",
+    "..D#B#B#B#D..",
+    "...#######...",
+    "......-......",
+    "......-......",
+    "......-......",
+    "......-......",
+    "...#######...",
+    "..D#F#F#F#D..",
+    "...#######...",
+    "...#######...",
+    "....#####....",
+    "......-......"] },
+  maze: { name: "迷路", note: "奥のわき道の小部屋に隠れて、横から待ち伏せ", rows: [
+    "......-......",
+    "......-......",
+    ".B##..-..##B.",
+    ".#D#--#--#D#.",
+    ".###..-..###.",
+    "......-......",
+    "..##--#--##..",
+    "..#F..-..F#..",
+    "..##..-..##..",
+    "......-......",
+    "...#######...",
+    "..F#######F..",
+    "...#######...",
+    "....#####....",
+    "......-......"] }
+};
+function tplMake84(key, i, R) { const T = TPL84[key], W = L30.W, H = L30.H, c = new Array(W * H).fill(0), sl = [];
+  T.rows.forEach((row, r) => { const y = H - 1 - r; for (let x = 0; x < W; x++) { const ch = row[x] || "."; if (ch === "-") c[y * W + x] = 1; else if (ch !== ".") { c[y * W + x] = 2; if ("FBD".includes(ch)) sl.push({ k: ch, x, y }); } } });
+  const t = [], TR = (typeof trapsOf24 === "function" ? trapsOf24(R) : []) || [], cor = []; for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) if (c[y * W + x] === 1) cor.push([x, y]);
+  TR.forEach((tp, k) => { const q = cor[Math.min(cor.length - 1, Math.floor((k + 0.5) * cor.length / Math.max(1, TR.length)))]; if (q && !t.some(z => z[0] === q[0] && z[1] === q[1])) t.push([q[0], q[1], tp.k, tp.lv || 0]); });
+  return { W, H, V: L30.V, c: c.join(""), t, tp84: key, sl84: sl, e30: 1 }; }
+g30make = (prev => function (i, R) { if (PL_ON84 && R && R.tpl84 && TPL84[R.tpl84] && R.kind !== "lord") return tplMake84(R.tpl84, i, R); return prev.apply(this, arguments); })(g30make);
+function setTpl84(i, key) { const R = S.path[i]; if (!R || R.kind === "lord") return; if (key && !TPL84[key]) return;
+  if (!R.tpl84 && R.g30) R.gn84 = R.g30.gn || 0;   /* 元の形で広げた回数を覚えておく（元に戻すとき足し直す） */
+  R.tpl84 = key || null; const gn = key ? 0 : (R.gn84 || 0); R.g30 = null; const G = g30(S, i); if (!key && gn && G) { try { for (let k = 1; k <= gn; k++) { G.gn = k; g30grow(G, i * 31 + k); } } catch (e) {} }
+  S.mons.forEach(m => { if (m.cell83 && m.cell83.r === i) delete m.cell83; }); (S.dorms82 || []).forEach(d => { if (d.room === i) { d.cell = null; d.room = null; } });
+  /* 3Dの部屋は形の写し（Rm.G30）を持っている。新しい形に差しかえると、fp30 の loop が形の変化（ck）を見て作り直す */
+  try { const F = window.__fp26, Rm = F && (F.rooms || []).find(r => r.i === i); if (Rm && G) { Rm.G30 = G; Rm.ck = null; } } catch (e) {} try { save(); } catch (e) {} }
 
 // ================= 第6回テストのあと：壊れの修正 =================
 // ---------- 1) 夜のとちゅうで閉じたら、閉じたところから続ける（前は夜が最初からになっていた） ----------
