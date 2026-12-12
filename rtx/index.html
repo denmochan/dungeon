@@ -7539,7 +7539,7 @@ document.addEventListener("click", ev => {
 { const _oc2 = openChest19; openChest19 = function (S, c) { if (c.kind !== "lvall") return _oc2(S, c); if (!S.mons.length) return _oc2(S, c);
   return { text: "👑 覚醒", sub: "Lv+3 する子を1体えらんでね", sp: null, feed: 1, awaken: true, evos: [] }; }; }
 
-const VER20 = "層x1654／No.350（11/25 00:49）";
+const VER20 = "層x1735／No.350（11/25 00:49）";
 // ================= proto20：ダンジョンを見る画面と、配置する画面を分ける =================
 // ・ダンジョン画面：洞窟を大きく。部屋をタップ → 部屋ボード（全画面）
 // ・🧭育成：育てる→稼ぐ／守るの流れで見る。卒業Lv・毎朝おまかせ
@@ -14659,6 +14659,9 @@ function fpOpen30(){
       else if (f === "matter") { box(-0.45, 0, 0, 0.9, 0.9, 0.9, WOOD); box(0.55, 0, 0.2, 0.8, 0.8, 0.8, [112, 80, 46], 0.4); box(0.0, 0.9, 0.05, 0.75, 0.7, 0.75, [140, 104, 60], 0.2);
         if (lv >= 2) { cyl(-1.1, 0, 0.8, 0.38, 0.38, 0.9, [110, 76, 44], 9); cyl(-1.1, 0.25, 0.8, 0.4, 0.4, 0.06, [70, 66, 62], 9, false); cyl(-1.1, 0.65, 0.8, 0.4, 0.4, 0.06, [70, 66, 62], 9, false); glow(true); for (let j = 0; j < 10; j++) ball(0.9 + nz(k, j, 1, 1) * 0.35, 0.05 + (j % 3) * 0.06, -0.9 + nz(j, k, 2, 2) * 0.35, 0.09, GOLD, 0.4); glow(false); }
         if (lv >= 3) { box(0.9, 0, 1.0, 1.0, 0.55, 0.65, [130, 50, 40], 0.2); box(0.9, 0.55, 1.0, 1.02, 0.12, 0.67, GOLD, 0.2); glow(true); for (let j = 0; j < 5; j++) spike(-0.2 + j * 0.2, 0, -1.2, 0.08, 0.3 + 0.1 * (j % 2), j % 2 ? [120, 230, 255] : [255, 120, 200]); glow(false); } }
+      else if (f === "perch") { const hh = 1.9 + 0.4 * lv; cyl(0, 0, 0, 0.42, 0.32, hh, ST2, 9); for (let j = 0; j < 4; j++) box(0, 0.4 + j * hh / 4, 0, 0.9, 0.06, 0.9, [92, 86, 80], j * 0.4); for (let j = 0; j < 9; j++) { const an = j / 9 * Math.PI * 2; ball(Math.cos(an) * 0.45, hh + 0.08, Math.sin(an) * 0.45, 0.14, [120, 92, 60], 0.7); }   /* 石柱と、上の巣 */
+        cyl(0.2, hh * 0.7, 0, 0.04, 0.03, 0.9, DW, 5, false, 1); if (lv >= 2) { cyl(-1.0, 0, 0.7, 0.25, 0.2, hh * 0.6, ST2, 7); for (let j = 0; j < 6; j++) ball(-1.0 + Math.cos(j) * 0.25, hh * 0.6 + 0.06, 0.7 + Math.sin(j) * 0.25, 0.1, [120, 92, 60], 0.7); for (let j = 0; j < 6; j++) pebble(nz(k, j, 4, 4) * 1.3, nz(j, k, 5, 5) * 1.3, 0.07, [230, 226, 214]); }
+        if (lv >= 3) { glow(true); ball(0, hh + 0.35, 0, 0.16, [255, 120, 200]); ball(-1.0, hh * 0.6 + 0.3, 0.7, 0.12, [140, 200, 255]); glow(false); cyl(1.0, 0, -0.6, 0.06, 0.06, hh * 0.8, DW, 5, false); box(1.0, hh * 0.8, -0.6, 0.9, 0.06, 0.08, DW); } }
       else if (f === "dragon") { ring(10, 1.15, 0.26, [70, 50, 44], 0.12); glow(true); ball(0, 0.03, 0, 0.95, [255, 110, 40], 0.08); for (let j = 0; j < 5; j++) ball(nz(k, j, 9, 9) * 0.6, 0.15, nz(j, k, 9, 1) * 0.6, 0.1, [255, 200, 80]); glow(false);
         if (lv >= 2) { [[0.35, 0.2], [-0.3, 0.35], [0.05, -0.35]].forEach(([x, z], j) => ball(x, 0.32, z, 0.26, j === 1 ? c : [230, 210, 170], 1.35)); }
         if (lv >= 3) { for (let j = 0; j < 7; j++) { const an = j / 7 * Math.PI * 2 + 0.3; spike(Math.cos(an) * 1.6, 0, Math.sin(an) * 1.6, 0.22, 1.1 + 0.6 * (j % 2), [34, 26, 34]); } cyl(-1.2, 0, 0.9, 0.12, 0.04, 1.4, [228, 220, 198], 6, false); } }
@@ -15398,6 +15401,7 @@ function fpOpen30(){
           else if (f === "nature") pt(cx + ox + Math.sin(T + j) * 0.3, y0 + 0.6 + ph * 1.8 * sc, cz + oz + Math.cos(T * 0.7 + j) * 0.3, 0.03, j % 2 ? "#d8ffb0" : "#a0e8ff", 0.7 * Math.sin(ph * Math.PI));
           else if (f === "matter") { const tw = (T * 1.3 + j * 0.61) % 2; if (tw < 0.25) pt(cx + ox * 0.6, y0 + 0.5 + (j % 3) * 0.35, cz + oz * 0.6, 0.06 * (1 - Math.abs(tw - 0.125) * 8), "#fff3b0", 0.9); }
           else if (f === "beast") { if (j) return; const bl = (T * 0.5 + k) % 4; if (bl < 2.6 && !(bl > 1.2 && bl < 1.35)) { const hz = 0.95 * sc, a = Math.atan2(-q.x, 0.001), hx = Math.sin(a) * hz, hzz = Math.cos(a) * hz; pt(cx + hx - 0.1, y0 + 0.3 * sc, cz + hzz, 0.03, "#ffe060", 0.9); pt(cx + hx + 0.1, y0 + 0.3 * sc, cz + hzz, 0.03, "#ffe060", 0.9); } }
+          else if (f === "perch") { if (j > lv) return; const an = T * 0.9 + j * 2.1, hh = (1.9 + 0.4 * lv) * sc; pt(cx + Math.cos(an) * 0.7 * sc, y0 + hh * 0.85 + Math.sin(T * 3 + j) * 0.15, cz + Math.sin(an) * 0.7 * sc, 0.03, "#f4f0e0", 0.7); }   /* 羽がひらひら */
           else { if (lv >= 2 && j < 3) pt(cx + 1.6 * 0.9, y0 + 0.4 + ph * 1.6, cz + 1.2, 0.05 + ph * 0.15, "#bbb", 0.35 * (1 - ph)); else if (j < 2) pt(cx + Math.sin(T + j) * 0.1, y0 + (2.2 + 0.2 * lv) * sc * 0.8 + ph * 1.2, cz, 0.06 + ph * 0.2, "#aaa", 0.3 * (1 - ph)); } } }); }
     g.restore(); }
   function ov85(g, now){ if (!NW30 || typeof N === "undefined" || !N) return; const FOC = VH() * 0.78; g.save(); g.globalCompositeOperation = "source-over"; g.lineCap = "round";
@@ -16167,9 +16171,9 @@ const hm30 = (S, N, o, d, h) => { const p = N._rt30; N._rt30 = 1; try { hitMon5(
     let CZ = 20, OX = 0, OY = 0;
     const draw = (msg) => { const me = [Math.round(P.x / Rm.CS + mid), Math.round(-(P.z - Rm.Z) / Rm.CS)];
       const wide = ov.clientWidth > ov.clientHeight, OW = ov.clientWidth, OH = ov.clientHeight, SIDE = wide ? Math.min(300, Math.max(210, OW * 0.34)) : 0;
-      const modes = [["trap", "🪤 罠を動かす", ""], ["fac", (g30fac(S, Rm.i) && FAC9[g30fac(S, Rm.i)] ? FAC9[g30fac(S, Rm.i)].icon : "🏛") + " 施設の場所", ""]];
+      const modes = [["trap", "🪤 罠を動かす", ""]].concat(typeof SET_ON87 !== "undefined" && SET_ON87 ? [] : [["fac", (g30fac(S, Rm.i) && FAC9[g30fac(S, Rm.i)] ? FAC9[g30fac(S, Rm.i)].icon : "🏛") + " 施設の場所", ""]]);   /* 12/12 施設はなくした */
       const btn = ([k, t, c]) => `<button data-g="m" data-v="${k}" style="all:unset;box-sizing:border-box;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:${wide ? "9px 12px" : "7px 10px"};border-radius:10px;font-size:14px;font-weight:700;${mode === k ? "background:#e8b84a;color:#1a1410" : "background:#2c221b;color:#efe3d3;box-shadow:inset 0 0 0 1px #5a4636"}"><span>${t}</span><small style="font-size:11px;opacity:.85">${c}</small></button>`;
-      const head = `<div style="display:flex;align-items:center;gap:8px;justify-content:space-between"><b style="font-size:15px">🪤 ${Rm.name}の罠と施設</b><button data-g="x" style="all:unset;cursor:pointer;padding:6px 12px;border-radius:10px;background:#3a2c22;color:#fff;font-weight:700;font-size:14px">✕ 閉じる</button></div>`;
+      const head = `<div style="display:flex;align-items:center;gap:8px;justify-content:space-between"><b style="font-size:15px">🪤 ${Rm.name}の${typeof SET_ON87 !== "undefined" && SET_ON87 ? "罠" : "罠と施設"}</b><button data-g="x" style="all:unset;cursor:pointer;padding:6px 12px;border-radius:10px;background:#3a2c22;color:#fff;font-weight:700;font-size:14px">✕ 閉じる</button></div>`;
       const help = `<div class="dgx-help" style="font-size:13px;line-height:1.55;color:${msg ? "#ff9a86" : "#d9c9b4"}">${msg || HELP[mode]}</div><div style="font-size:11px;line-height:1.6;color:#a8977f"><span style="color:#ffd66e">■</span> 光るマス＝今さわれる所　<span style="color:#e05a8a">●</span> 魔物　<span style="color:#7cf08a">○</span> 自分</div>`;
       const avW = wide ? OW - SIDE - 36 : OW - 20, avH = wide ? OH - 20 : OH - 230;
       CZ = Math.max(12, Math.floor(Math.min(avW / G.W, avH / G.H)));
@@ -18260,8 +18264,8 @@ window.__mise30 = { pick: () => mise30pick(MISE30.ev), ev: () => MISE30.ev, M: M
     '.nav [data-a="g20"]': "🧭<b>育成</b>：🪄おまかせで一発で並ぶ。<br><b>⚔戦いおまかせ</b>は守りだけ見て並べる。",
     "#pn .daybox": "勇者は<b>何日かおき</b>に来る。<br>魔物は毎朝💎を食べるから、掘る子も大事。",
     '.nav [data-a="nextday"]': "<b>次の日へ</b>を押してみて！",
-    '.nav [data-a="shop"]': "🛒<b>店</b>で魔物を呼べる。",
-    '.cbar [data-a="dig"]': "⛏<b>掘る</b>と層がふえる。",
+    '.nav [data-a="shop"]': "🛒<b>店</b>で魔物と<b>宿舎</b>が手に入る。<br>宿舎を建てると、その種族が何日かおきにわく（1つ目はタダ）。",
+    '.cbar [data-a="dig"]': "⛏<b>掘る</b>と層がふえる。<br>層は <b>🛡守り・⛏採掘・📚訓練</b> の3つの役目から選ぶ。",
     '.nav [data-a="lord"]': "<b>30日</b>守れば契約達成。<br>主が倒れても<b>魂</b>が残って、次が強くなる。",
     '.top [data-a="tut"]': "おしまい！ 次は<b>歩く画面</b>だよ。<br>わからなくなったら <b>⋯ほか → ❓</b>",
   };
@@ -18327,11 +18331,16 @@ window.__mise30 = { pick: () => mise30pick(MISE30.ev), ev: () => MISE30.ev, M: M
   const LINES = [
     "🏠 <b>部屋</b>：近くの層の部屋を開く。子をタップで強さ、もう1体で入れかえ",
     "🪄 <b>おまかせ</b>：稼ぎと守りで並べる　⚔ <b>戦いおまかせ</b>：守りだけ",
+    "🏷 <b>部屋の役目</b>：🛡守り（待ちかまえて強い）・⛏採掘（💎を掘る）・📚訓練（経験）。採掘と訓練で働く子は夜に出遅れる。変えると💎100",
     "☀️ <b>次の日へ</b>：勇者が来ない日は🌙静かな夜。夜行性の子だけ働く",
     "⚔ <b>襲撃の夜</b>：魔物が自分で戦う。×3・⏭最後まで・⏩戦っていない間は早送り",
     "📖 <b>図鑑</b>：種族ごとの「⚔ 攻撃のしかた」も書いてある",
     "🥚 <b>配合</b>：2体から1体の子。決まった組み合わせで新しい種族",
-    "⛏ <b>掘る</b>：層がふえる　🪤 罠：勇者が踏むと傷",
+    "⛏ <b>掘る</b>：層がふえる。🛡守り部屋（形を選べる）・⛏採掘部屋（坑道）・📚訓練部屋（稽古場）",
+    "🏠 <b>宿舎</b>：店で建てる。その種族が何日かおきにわき、昼はそばでくつろぐ。1つ目はタダ",
+    "📛 <b>名付け</b>：名前つきは倒れても死なず、休むだけ（控えなら倍の速さで治る）。雑兵は倒れると戻らない",
+    "🗺 <b>配置</b>：部屋の画面から。赤＝前衛・青＝後衛・緑の点線＝宿舎の場所",
+    "🍖 <b>食費</b>：控えの子も入れて、毎朝みんなが💎を食べる。大食いの種族は1.5倍",
     "👑 <b>30日</b>守れば契約達成。倒れても魂が残る",
   ];
   function helpCard() { const ov = document.createElement("div"); ov.className = "hp30e";
@@ -19699,10 +19708,10 @@ body.pan30 .fg38{left:auto;right:calc(max(10px,env(safe-area-inset-right)) + 4px
     { t: () => "🏠<b>部屋</b>で、魔物の役目を変えられる", hl: () => dmb("room30"), done: () => document.body.classList.contains("pan30"), skipIf: () => document.body.classList.contains("pan30") },
     { t: () => { const b = backB(); return `見たら <b>${b ? esc(b.textContent.trim()) : "✕"}</b> で戻る`; }, hl: () => backB(), done: () => !document.body.classList.contains("pan30"), inPan: 1 },
     { t: () => raid() ? "⚔<b>迎え撃つ</b>を押そう" : "☀️<b>次の日へ</b>を押そう", hl: () => dmb("nextday"), done: () => S.day > sd() || !!N },
-    { day: 2, t: () => "🛒<b>店</b>で仲間を呼べる", hl: () => dmb("shop"), done: () => false, clk: "shop" },
+    { day: 2, t: () => "🛒<b>店</b>で仲間と<b>宿舎</b>が手に入る（宿舎の1つ目はタダ）", hl: () => dmb("shop"), done: () => false, clk: "shop" },
     /* T3 11/30（Y2：掘るの窓が出た瞬間に案内が消え、そのまま終わった。掘った部屋は空のまま）：掘る → 型を選んで掘る → 空いた部屋に入れる → 次の日へ、を1行ずつ */
     { day: 2, t: () => "⛏<b>掘る</b>で部屋をふやそう", hl: () => dmb("dig"), done: () => digOn(), skipIf: () => S.path.length >= MAX_PATH },   /* clk は付けない：押したときの next と、窓が開いた done の next が重なって、次の1行（型を選んで掘る）を飛ばした */
-    { day: 2, md: 1, t: () => "型を選んで <b>⛏ 掘る</b>（迷ったら<b>稼ぐ部屋</b>）", hl: () => document.querySelector('.mbox [data-a="dig13"]'), done: () => dens() > (F38().n0 ?? 99), back: () => !digOn() },
+    { day: 2, md: 1, t: () => "役目を選んで <b>⛏ 掘る</b>（迷ったら<b>⛏採掘部屋</b>で稼ぐ）", hl: () => document.querySelector('.mbox [data-a="dig13"]'), done: () => dens() > (F38().n0 ?? 99), back: () => !digOn() },
     { day: 2, t: () => `新しい部屋は空っぽ → <button class="go38">🏚 魔物を入れる</button>`, done: () => !fillPlanT2(S).length },
     { day: 2, t: () => raid() ? "⚔ 勇者が来た！ <b>迎え撃つ</b>" : "☀️<b>次の日へ</b>。3日目の夜に<b>勇者</b>が来る", hl: () => dmb("nextday"), done: () => S.day > sd() || !!N },
     { day: 3, raid: 1, t: () => "⚔ 勇者が来た！ <b>迎え撃つ</b>", hl: () => dmb("nextday"), done: () => !!N || S.raidsWon > 0 || S.day > sd() },
@@ -21234,7 +21243,7 @@ function dormDay82(S0, rnd = Math.random) { const born = []; (S0.dorms82 || []).
 
 /* ---- 毎日：宿舎が湧く・維持費・休み ---- */
 dayJobs9 = (prev => function (S0, rep) { const r = prev.apply(this, arguments); try { if (!YADO_ON82 || !S0 || !S0.mons || S0.sim23) return r; migrate82(S0);
-    S0.mons.forEach(m => { if (m.rest82 > 0) { const R = S0.path[m.home], bed = R && (R.fac === "bed" || (R.facs || []).includes("bed")); m.rest82 = Math.max(0, m.rest82 - (bed ? 2 : 1)); m.rest = m.rest82 > 0 ? 1 : 0; } fixEvo82(m); });
+    S0.mons.forEach(m => { if (m.rest82 > 0) { const R = S0.path[m.home], bed = m.home == null || (R && (R.fac === "bed" || (R.facs || []).includes("bed")));   /* 12/12 本人「寝床は普通に控えにしよう」：控えで休むと倍の速さ */ m.rest82 = Math.max(0, m.rest82 - (bed ? 2 : 1)); m.rest = m.rest82 > 0 ? 1 : 0; } fixEvo82(m); });
     const born = dormDay82(S0), up = upkOld82(S0); if (Y82X.u) S0.dp = Math.max(0, S0.dp - up); else S0.y82up = 0; S0.y82up = up; S0.y82upT = (S0.y82upT || 0) + up;
     if (rep) { rep.born82 = born.map(m => m.nick); rep.up82 = up; }
     if (free82(S0) && !S0.dHint82 && typeof toast === "function" && !window.__nolog19) { S0.dHint82 = 1; const iv = setInterval(() => { try { if ((typeof N !== "undefined" && N) || (typeof stage !== "undefined" && stage) || modal) return; clearInterval(iv); toast("🏠 店の「宿舎」で、1つ目はタダで建てられる。建てるとその種族が何日かに1匹わく"); } catch (e) { clearInterval(iv); } }, 900); }   /* 12/12 襲撃の夜の最中に出ていた → 昼の画面に戻ってから */
@@ -21267,7 +21276,7 @@ monCard = (prev => function (id) { const h = prev.apply(this, arguments); try { 
     const tag = m.nm82 ? `<span class="y82t nm">📛 名前つき</span>` : `<span class="y82t gr">雑兵</span>`;
     const btn = m.nm82 ? (nmOffAsk82 === m.id ? `<button class="bad21" data-a="y82off" data-v="${m.id}">本当に外す（Lv${m.lv}→${m.lv >= 5 ? 5 : 1}）</button>` : `<button data-a="y82offask" data-v="${m.id}">名を外す</button>`)
       : `<button ${u >= n ? "disabled" : ""} data-a="y82on" data-v="${m.id}">📛 名付ける（${u}/${n}）</button>`;
-    const note = m.nm82 ? `倒れても死なない（次の襲撃が終わるまで休む）・2段目の進化 Lv10` : `夜に倒れると戻らない・2段目の進化 Lv15`;
+    const note = m.nm82 ? `倒れても死なない（次の襲撃が終わるまで休む。控えなら倍の速さで治る）・2段目の進化 Lv10` : `夜に倒れると戻らない・2段目の進化 Lv15`;
     const add = `<div class="y82box">${tag}${btn}<div class="hint">${note}・食費 ${cost}DP/日</div></div>`;
     let k = h.indexOf('<div class="aptl">'); if (k < 0) k = h.indexOf('<div class="pk"'); return k >= 0 ? h.slice(0, k) + add + h.slice(k) : h + add; } catch (e) { return h; } })(monCard);
 
@@ -21431,7 +21440,7 @@ function plDraw84() {
   const tabs = dens20().map(k => `<button class="${k === i ? "on" : ""}" data-p="room" data-v="${k}">${(() => { try { return roomShort20(k); } catch (e) { return "層" + k; } })()}</button>`).join("");
   const loose = dorms.filter(d => !d.cell || d.room == null).map(d => `<button class="${PL84.sel === "d" + d.id ? "on" : ""}" data-p="dorm" data-v="${d.id}">🏠 ${baseName82(d.sp)}の宿舎（まだ置いていない）</button>`).join("");
   const selM = PL84.sel && PL84.sel[0] === "m" && S.mons.find(o => o.id === +PL84.sel.slice(1)), selD = PL84.sel && PL84.sel[0] === "d" && dorms.find(o => o.id === +PL84.sel.slice(1));
-  const tip = selM ? `${selM.nick} をどこに置く？ <b class="fz">赤</b>＝前衛　<b class="bz">青</b>＝後衛` : selD ? `宿舎をどこに建てる？ <b class="ez">緑の点線</b>の所` : `魔物か宿舎をタップしてから、置きたいます目をタップ`;
+  const tip = selM ? `${selM.nick} をどこに置く？ <b class="fz">赤</b>＝前衛　<b class="bz">青</b>＝後衛` : selD ? `宿舎をどこに建てる？ <b class="ez">緑の点線</b>（広間の角）` : `魔物か宿舎をタップしてから、置きたいます目をタップ`;
   box.innerHTML = `<div class="pl84in"><div class="map84" style="width:${w}px;height:${h}px">${grid}${toks}<div class="entl">入口 ▼</div></div>
     <div class="side84"><div class="hd">🗺 配置</div><div class="tabs84">${tabs}</div><div class="tip84">${tip}</div>
       <div class="lg84"><span class="fz">■ 前衛</span><span class="bz">■ 後衛</span><span class="ez">▢ 宿舎の所</span></div>
@@ -21450,7 +21459,7 @@ function plClick84(ev) { const b = ev.target.closest("[data-p]"); if (!b) return
     if (PL84.sel[0] === "m") { const m = S.mons.find(o => o.id === +PL84.sel.slice(1)); if (!m || !c) { try { toast("岩の中には置けない"); } catch (e) {} return; }
       if (Z.sl) { if (!c.slot || c.slot === "D") { try { toast("この型では 🛡・🏹 の台座にだけ置ける"); } catch (e) {} return; } const who = S.mons.find(o => o !== m && o.cell83 && o.cell83.r === i && o.cell83.x === x && o.cell83.y === y); if (who) { if (m.cell83 && m.cell83.r === i) who.cell83 = { ...m.cell83 }; else { delete who.cell83; } } }   /* 台座は1体。いる子とは入れかえ */
       m.cell83 = { r: i, x, y }; m.fr83 = c.z; PL84.sel = null; try { save(); } catch (e) {} return plDraw84(); }
-    if (PL84.sel[0] === "d") { const d = (S.dorms82 || []).find(o => o.id === +PL84.sel.slice(1)); if (!d || !c || !c.edge) { try { toast("宿舎は緑の点線（壁ぎわ）の所にだけ建てられる"); } catch (e) {} return; }
+    if (PL84.sel[0] === "d") { const d = (S.dorms82 || []).find(o => o.id === +PL84.sel.slice(1)); if (!d || !c || !c.edge) { try { toast("宿舎は緑の点線（広間の角）にだけ建てられる"); } catch (e) {} return; }
       if ((S.dorms82 || []).some(o => o !== d && o.room === i && o.cell && o.cell[0] === x && o.cell[1] === y)) { try { toast("そこにはもう宿舎がある"); } catch (e) {} return; }
       d.room = i; d.cell = [x, y]; PL84.sel = null; try { save(); } catch (e) {} return plDraw84(); } } }
 
@@ -21635,11 +21644,14 @@ plClick84 = (prev => function (ev) { const b = ev.target.closest("[data-p]"); if
 { const st = document.createElement("style"); st.textContent = `.side84{max-height:calc(100vh - 24px);overflow-y:auto}.tpl84 .hint{font-size:12px;width:100%}`; document.head.appendChild(st); }
 
 /* ---- 3Dの台座と宿舎（fp30 の propsFor が呼ぶ）。宿舎を置いた・型を変えた時は、その層の絵を作り直す ---- */
+/* 宿舎の絵の系統：ふつうは種族の系統。空を飛ぶ子は止まり木、火の魔人は溶岩の巣（12/12 浮遊眼が「テント」だった） */
+const DFAM_SP86 = { bat: "perch", eye: "perch", imp: "perch", gargoyle: "perch", wraitheye: "perch", ifrit: "dragon" };
+function dfam86(sp) { return DFAM_SP86[sp] || ((typeof MON !== "undefined" && MON[sp]) || {}).fam || "demon"; }
 const hex86 = h => { try { const v = parseInt(String(h).slice(1), 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255]; } catch (e) { return null; } };
 function ped86(Rm) { const out = []; if (!PL_ON84 || !Rm || !Rm.G30) return out; try { const G = Rm.G30, mid = (G.W - 1) / 2, CS = Rm.CS, w = (x, y) => ({ x: (x - mid) * CS, z: -y * CS });
   const D = (S.dorms82 || []).filter(d => d.room === Rm.i && d.cell), has = new Set(D.map(d => d.cell[0] + "," + d.cell[1]));
   (G.sl84 || []).forEach(q => { if (q.k === "D" && has.has(q.x + "," + q.y)) return; out.push({ k: q.k, ...w(q.x, q.y) }); });
-  D.forEach(d => { const M = MON[d.sp] || {}; out.push({ k: "dorm", id: d.id, sp: d.sp, lv: d.lv || 1, fam: M.fam || "demon", col: hex86(M.pal && M.pal.a), ...w(d.cell[0], d.cell[1]) }); }); } catch (e) {} return out; }
+  D.forEach(d => { const M = MON[d.sp] || {}; out.push({ k: "dorm", id: d.id, sp: d.sp, lv: d.lv || 1, fam: dfam86(d.sp), col: hex86(M.pal && M.pal.a), ...w(d.cell[0], d.cell[1]) }); }); } catch (e) {} return out; }
 const PSIG86 = {};
 setInterval(() => { try { if (!PL_ON84 || !S || !S.path || !window.__fp26 || !__fp26.rooms) return; __fp26.rooms.forEach((Rm, i) => { if (!Rm || Rm.classic || !Rm.G30) return;
   const sg = (Rm.G30.tp84 || "") + "|" + (S.dorms82 || []).filter(d => d.room === i && d.cell).map(d => d.sp + (d.lv || 1) + d.cell.join(",")).join(";"); if (PSIG86[i] == null) { PSIG86[i] = sg; return; } if (PSIG86[i] !== sg) { PSIG86[i] = sg; Rm.ck = null; } }); } catch (e) {} }, 800);
@@ -21659,8 +21671,8 @@ setInterval(() => { try { if (!ROLE_ON86 || !S || !S.morn86 || S.morn86.shown ||
 { const st = document.createElement("style"); st.textContent = `.morn86{position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:9400;background:rgba(36,24,12,.95);color:#f3e2c0;border:2px solid #e8b84a;border-radius:12px;padding:10px 16px;font:15px/1.6 "Noto Sans JP",sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.6);max-width:90vw}.morn86 b{font-size:16px}.morn86 .g86{color:#ffd76a;font-weight:700}.morn86 .x86{color:#9fe0ff;font-weight:700}.morn86 small{color:#bba98a}.morn86 .b86{color:#ff9b86}.morn86 .t86{font-size:11px;color:#a8977a;text-align:right}`; document.head.appendChild(st); }
 
 /* ---- 12/12 宿舎の暮らし（本人「宿舎もっとこだわりたい」a・b） ---- */
-const DORM_NM86 = { slime: "水たまり", demon: "テント", beast: "巣穴", undead: "墓場", nature: "キノコの森", matter: "木箱の山", dragon: "溶岩の巣" };
-const dormNm86 = d => { try { return baseName82(d.sp) + "の" + (DORM_NM86[(MON[d.sp] || {}).fam] || "宿舎"); } catch (e) { return "宿舎"; } };
+const DORM_NM86 = { slime: "水たまり", demon: "テント", beast: "巣穴", undead: "墓場", nature: "キノコの森", matter: "木箱の山", dragon: "溶岩の巣", perch: "止まり木" };
+const dormNm86 = d => { try { return baseName82(d.sp) + "の" + (DORM_NM86[dfam86(d.sp)] || "宿舎"); } catch (e) { return "宿舎"; } };
 /* life30 が呼ぶ：この層にある、その子の種族の宿舎のまわり（絵の中心と大きさに合わせる） */
 window.dormSpots86 = function (R, m) { if (!m || !R || !R.G30 || !S || !S.dorms82) return []; const G = R.G30, mid = (G.W - 1) / 2, CS = R.CS;
   return S.dorms82.filter(d => d.room === R.i && d.cell && d.sp === m.sp).map(d => { const x = (d.cell[0] - mid) * CS, lv = d.lv || 1; return { id: d.id, x: x * 0.9, z: -d.cell[1] * CS, r: 1.6 * (1.25 + 0.25 * (lv - 1)) + 0.4 }; }); };
@@ -21678,6 +21690,59 @@ buyDorm82 = (prev => function (S0, sp) { const ok = prev.apply(this, arguments);
     for (const i of order) { const Z = zones84(S0, i); if (!Z) continue; const used = new Set((S0.dorms82 || []).filter(o => o.room === i && o.cell).map(o => o.cell.join(","))), taken = new Set(S0.mons.filter(m => m.home === i && m.cell83).map(m => m.cell83.x + "," + m.cell83.y));
       const c = Z.cells.filter(c => c.edge && !used.has(c.x + "," + c.y) && !taken.has(c.x + "," + c.y) && ![...used].some(u => { const [ux, uy] = u.split(",").map(Number); return Math.abs(ux - c.x) + Math.abs(uy - c.y) < 3; })).sort((a, b) => b.d - a.d)[0];
       if (!c) continue; d.room = i; d.cell = [c.x, c.y]; setTimeout(() => { try { toast(`🏠 ${dormNm86(d)}を${roomShort20(i).replace(/[⛏📚🛡]/gu, "")}の角に建てた（🗺配置で動かせる）`); } catch (e) {} }, 300); break; } } catch (e) {} return ok; })(buyDorm82);
+
+/* ================= settei87：設定の整理（12/12 本人「色々設定から何まで変えたから、こだわりを持った描写にするのと設定の見直しと整理を全体的に」） =================
+   ・部屋の役目の呼び名を「🛡守り部屋・⛏採掘部屋・📚訓練部屋」にそろえる（前は 掘る時＝稼ぐ・守る・育てる／配置の画面＝守る・採掘・訓練 の2通り）
+   ・「施設」はなくす（本人「施設っていう言い方が良くない。採掘部屋にはすでに鉱石があるし、訓練部屋には訓練がある」「守る施設は伝わってない」）
+       採掘部屋＝鉱脈を掘る・訓練部屋＝訓練台で鍛える、は役目そのもの。守り部屋には何も付けない（見張り台・狙撃台・仕掛け台・扉・横穴・餌場・祭壇・墓所は使わない）
+   ・寝床は控えに（本人「寝床は普通に控えにしよう」）：名前つきの休みは、控えにいると倍の速さで明ける
+   ・部屋の画面の「🏗 設備」タブは「🏷 役目」タブにして、役目・形・この部屋の宿舎をまとめて見せる
+   スイッチ：SET_ON87（?set87=0 で切） */
+var SET_ON87 = true;
+try { const q = /[?&]set87(?:=(\d))?/.exec(location.search); if (q) SET_ON87 = q[1] !== "0"; } catch (e) {}
+const ROLE87 = {
+  guard: { icon: "🛡", name: "守り部屋", short: "守り", say: "働かずに待ちかまえる部屋。勇者が来たら、いちばんに迎え撃つ。",
+    num: "最初の一撃+20%・受ける傷-15%", shape: "形を選べる（元の形・縦長・大広間）" },
+  earn: { icon: "⛏", name: "採掘部屋", short: "採掘", say: "鉱脈を掘って💎にする部屋。坑道の奥ほど、よく掘れる。",
+    num: "働いている子は夜も道具を持ったまま（受ける傷+30%・与える傷-20%）", shape: "形は坑道（細い道に小部屋）" },
+  grow: { icon: "📚", name: "訓練部屋", short: "訓練", say: "訓練台で鍛えて、経験をためる部屋。",
+    num: "働いている子は夜も汗だくのまま（受ける傷+30%・与える傷-20%）", shape: "形は稽古場（小さな広間が2つ）" } };
+if (SET_ON87) {
+  /* 呼び名をそろえる */
+  Object.keys(ROLE87).forEach(k => { const R = ROLE87[k]; if (POL13[k]) { POL13[k].icon = R.icon; POL13[k].name = R.name; POL13[k].text = R.say + R.num; } });
+  try { ROLE_NM86.guard = "🛡 守り"; ROLE_NM86.earn = "⛏ 採掘"; ROLE_NM86.grow = "📚 訓練"; } catch (e) {}
+  /* 掘る時の型：施設つきでなく、役目だけ */
+  TPL13.earn = { name: "⛏ 採掘部屋", facs: ["mine"], pol: "earn" }; TPL13.guard = { name: "🛡 守り部屋", facs: [], pol: "guard" }; TPL13.grow = { name: "📚 訓練部屋", facs: ["train"], pol: "grow" };
+  delete TPL13.free; delete TPL13.rest;
+  try { DM30X.forEach(e => { if (e[0] === "fpdig30") e[2] = "罠を動かす"; }); } catch (e) {}
+}
+/* 施設を役目に合わせる（採掘部屋＝鉱脈、訓練部屋＝訓練台、守り部屋＝なし）。昔の「休む部屋」「自分で決める」は守り部屋に */
+function facs87(S0) { if (!SET_ON87 || !S0 || !S0.path) return; S0.path.forEach(R => { if (!R || R.kind !== "den") return; if (R.pol !== "earn" && R.pol !== "grow" && R.pol !== "guard") R.pol = "guard";
+  const want = R.pol === "earn" ? ["mine"] : R.pol === "grow" ? ["train"] : []; if ((R.facs || []).join() !== want.join()) R.facs = want; if (R.fac && R.fac !== "hall" && R.fac !== "gate") R.fac = "hall"; }); }
+render = (prev => function () { try { if (SET_ON87 && S && !(typeof N !== "undefined" && N)) { facs87(S); if (typeof digSel !== "undefined" && digSel && !TPL13[digSel.tpl]) digSel.tpl = "guard"; } } catch (e) {} return prev.apply(this, arguments); })(render);
+/* 部屋の画面：「🏗 設備」→「🏷 役目」。中身は役目・形・この部屋の宿舎 */
+function rolePanel87(i) { const R = S.path[i]; if (!R || R.kind !== "den") return ""; const ro = roleOf86(R), T = ROLE87[ro], t = effTpl86(R);
+  const ds = (S.dorms82 || []).filter(d => d.room === i), dl = ds.length ? ds.map(d => `<div class="d87">${img(d.sp)}<span><b>${esc(dormNm86(d))}</b> Lv${d.lv}<small>${esc(DORM_SAY87[dfam86(d.sp)] || "")}</small></span></div>`).join("") : `<div class="hint">この部屋に宿舎はない。🛒店の「🏠宿舎」で建てられる</div>`;
+  return `<div class="r87"><div class="hd87">🏷 この部屋の役目</div>
+    <div class="roles87">${["guard", "earn", "grow"].map(k => `<button class="${ro === k ? "on" : ""}" data-a="pol" data-v="${k}">${ROLE87[k].icon} ${ROLE87[k].name}</button>`).join("")}</div>
+    <div class="say87">${T.say}</div><div class="num87">${T.num}</div>
+    <div class="hint">${T.shape}${ro === "guard" ? "" : `　いま：${TPL84[t].name}`}　役目を変えると 💎${ROLE_COST86}（手置きは消える）</div>
+    ${ro === "guard" ? `<div class="roles87 sm">${GUARD_TPL86.map(k => `<button class="${(t || "") === k ? "on" : ""}" data-a="gtpl87" data-v="${k}">${k ? TPL84[k].name : "元の形"}</button>`).join("")}</div><div class="hint">${t ? TPL84[t].note : "掘ったままの形"}（形を変えるのはタダ）</div>` : ""}
+    <div class="hd87">🏠 この部屋の宿舎</div>${dl}
+    <div class="roles87"><button data-a="pl84">🗺 配置（前衛・後衛・宿舎の場所）</button></div><div class="lab" style="display:none">ここに住ませる</div></div>`; }
+roomSheet = (prev => function (i) { try { if (SET_ON87 && typeof rtab20 !== "undefined" && rtab20 === "fac" && typeof noRoles20 !== "undefined" && noRoles20 && S.path[i] && S.path[i].kind === "den") return rolePanel87(i); } catch (e) { console.error(e); } return prev.apply(this, arguments); })(roomSheet);
+roomPage20 = (prev => function (i) { let h = prev.apply(this, arguments); if (!SET_ON87) return h; try { h = h.replace(">🏗 設備</button>", ">🏷 役目</button>").replace(">🏗 部屋の設備</button>", ">🏷 役目</button>"); } catch (e) {} return h; })(roomPage20);
+document.addEventListener("click", ev => { if (!SET_ON87) return; const b = ev.target.closest && ev.target.closest('[data-a="gtpl87"]'); if (!b) return; ev.stopImmediatePropagation(); ev.preventDefault();
+  const i = roomSel, R = S.path[i], v = b.dataset.v || ""; if (!R || roleOf86(R) !== "guard" || !GUARD_TPL86.includes(v)) return; R.gtpl86 = v; sync86(i); try { toast(`この層を「${v ? TPL84[v].name : "元の形"}」にした`); } catch (e) {} try { save(); } catch (e) {} try { CV.sig = ""; } catch (e) {} render(); }, true);
+/* 宿舎のひとこと（店・役目タブ・朝の札で使う） */
+const DORM_SAY87 = { slime: "ひんやりした水たまり。ぷかぷか浮かんで眠る", demon: "ぼろ布のテント。夜はたき火を囲んで悪だくみ", beast: "土を掘った巣穴。奥で光る目は、たいてい寝ぼけている",
+  undead: "古い墓石の並ぶ一角。夜な夜な、だれかが起き上がる", nature: "胞子のただよう湿った一角。気づくと少し増えている", matter: "積み上げた木箱。中身は開けてのお楽しみ", dragon: "熱い石を囲んだ巣。卵がかえるまで火が絶えない", perch: "高い石柱の止まり木。上から入口をじっと見ている" };
+/* 店の宿舎の棚：名前を系統の宿舎名に、ひとことを添える */
+dormShelf82 = (prev => function () { let h = prev.apply(this, arguments); if (!SET_ON87) return h; try {
+  h = h.replace(/<b>([^<]+?)の宿舎( Lv\d)?<\/b>/g, (all, nm, lv) => { const sp = Object.keys(MON).find(k => baseName82(k) === nm); if (!sp) return all; const f = dfam86(sp); return `<b>${nm}の${DORM_NM86[f] || "宿舎"}${lv || ""}</b><small class="s87">${DORM_SAY87[f] || ""}</small>`; });
+  h = h.replace(/3日に1匹・ランクはでたらめ/g, "3日に1匹わく・ランクは運しだい").replace("建てると、その種族が何日かに1匹わく（3匹いたら止まる）", "建てると、その種族が何日かおきにわく（3匹いたら止まる）。わいた子は宿舎のある部屋に住み、昼はそばでくつろぐ"); } catch (e) {} return h; })(dormShelf82);
+{ const st = document.createElement("style"); st.textContent = `.r87{display:flex;flex-direction:column;gap:8px;padding:4px 2px}.hd87{font-weight:700;font-size:15px;margin-top:4px}.roles87{display:flex;flex-wrap:wrap;gap:6px}.roles87 button{min-height:38px;padding:4px 10px}.roles87 button.on{background:#e8b84a;color:#2a1a08}.roles87.sm button{min-height:32px}
+.say87{font-size:14px;line-height:1.55}.num87{font-size:13px;color:#ffd38a}.d87{display:flex;gap:8px;align-items:center}.d87 img,.d87 canvas{width:36px!important;height:36px!important}.d87 span{display:flex;flex-direction:column;font-size:13px}.d87 small,.s87{color:#bba98a;font-size:11px;display:block}`; document.head.appendChild(st); }
 
 // ================= 第6回テストのあと：壊れの修正 =================
 // ---------- 1) 夜のとちゅうで閉じたら、閉じたところから続ける（前は夜が最初からになっていた） ----------

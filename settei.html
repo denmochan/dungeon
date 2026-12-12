@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ダンジョン設定まとめ</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap">
+<style>
+:root{--bg:#17110c;--card:#231a12;--line:#4a3826;--fg:#f0e2c8;--sub:#b9a585;--acc:#e8b84a;--good:#9fe0a0;--bad:#ff9b86;--blue:#9fc4ff;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.7 "Noto Sans JP",system-ui,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left))}
+h1{font-size:22px;margin:4px 0 2px}.lead{color:var(--sub);font-size:13px;margin:0 0 14px}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}nav a{color:var(--fg);text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px 11px;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 14px}
+h2{font-size:17px;margin:0 0 6px;color:var(--acc)}h3{font-size:14px;margin:10px 0 4px}
+p{margin:4px 0}ul{margin:4px 0;padding-left:1.2em}li{margin:2px 0}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px;margin:6px 0}th,td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}th{color:var(--sub);font-weight:400;white-space:nowrap}
+.num{color:var(--acc);font-weight:700}.good{color:var(--good)}.bad{color:var(--bad)}.blue{color:var(--blue)}.sub{color:var(--sub);font-size:12px}
+.tag{display:inline-block;font-size:11px;border:1px solid var(--line);border-radius:6px;padding:0 6px;margin-left:4px;color:var(--sub)}
+.gone li{color:var(--sub)}.gone b{color:var(--fg)}
+.say{font-size:13px;color:var(--sub);border-left:3px solid var(--line);padding-left:8px;margin:6px 0}
+</style></head><body><div class="wrap">
+<h1>🏰 ダンジョン設定まとめ（守る側）</h1>
+<p class="lead">2026年12月12日時点・テスト版（/rtx/）の中身。正式版（/rt/）にはまだ入っていない。攻める側は<a href="shinryaku.html" style="color:var(--acc)">侵略モード設計</a>。</p>
+<nav><a href="#flow">1日の流れ</a><a href="#mon">魔物</a><a href="#dorm">宿舎</a><a href="#food">食費</a><a href="#room">部屋の役目</a><a href="#place">配置</a><a href="#night">夜</a><a href="#morning">朝</a><a href="#gone">やめたもの</a><a href="#todo">まだ決めていない</a></nav>
+
+<section id="flow"><h2>1日の流れ</h2>
+<ul><li>☀️ <b>昼</b>：魔物は自分の部屋で働く（採掘・訓練）か、待ちかまえる（守り）。宿舎の種族は、ときどき宿舎へ帰ってくつろぐ</li>
+<li>🌙 <b>夜</b>：勇者が来る日は戦う（3日目が最初）。来ない日は静かな夜で、夜行性の子だけ働く</li>
+<li>🌅 <b>朝</b>：採掘・訓練の稼ぎと、宿舎から生まれた子が札で出る。みんなが食費を食べる</li>
+<li>👑 <b>30日</b>守れば契約達成。主が倒れても魂が残り、次の周回が強くなる</li></ul></section>
+
+<section id="mon"><h2>魔物：雑兵と名前つき</h2>
+<p>店で買った子も、宿舎から生まれた子も、はじめは全部<b>雑兵</b>（「ゴブリンA」のような名前）。名付けると<b>名前つき</b>になる。</p>
+<div class="tw"><table><tr><th></th><th>雑兵</th><th>名前つき</th></tr>
+<tr><th>夜に倒れたら</th><td class="bad">戻らない（死ぬ）</td><td class="good">死なない。次の襲撃が終わるまで休む</td></tr>
+<tr><th>休みの治り</th><td>—</td><td>控えにいると<span class="num">倍の速さ</span></td></tr>
+<tr><th>1段目の進化</th><td>Lv<span class="num">5</span></td><td>Lv<span class="num">5</span></td></tr>
+<tr><th>2段目の進化</th><td>Lv<span class="num">15</span></td><td>Lv<span class="num">10</span></td></tr></table></div>
+<ul><li>名付けの枠：<span class="num">3</span>体 ＋ 魂の刻印「名付けの枠」で増える</li>
+<li>名を外すと Lv<span class="num">5</span> に戻る（Lv5未満なら Lv<span class="num">1</span>）</li>
+<li>配合：親に名前つきがいれば、子も名前つき</li>
+<li>控え：何体でも置ける。部屋に置かないと働かないし戦わない。換金や育成にも使える</li></ul></section>
+
+<section id="dorm"><h2>🏠 宿舎</h2>
+<p>店の「🏠宿舎」タブで建てる。建てると、その種族が何日かおきに<b>わく</b>。</p>
+<div class="tw"><table><tr><th>レベル</th><th>わく間隔</th><th>値段（★1の例）</th><th>生まれる子のランク</th></tr>
+<tr><td>Lv1</td><td><span class="num">3</span>日に1匹</td><td>建てる <span class="num">600</span>（<b class="good">1つ目はタダ</b>）</td><td>N70・R25・SR5</td></tr>
+<tr><td>Lv2</td><td><span class="num">2</span>日に1匹</td><td>強化 <span class="num">850</span></td><td>N48・R30・SR15・SSR7</td></tr>
+<tr><td>Lv3</td><td>毎日1匹</td><td>強化 <span class="num">2000</span></td><td>N35・R30・SR25・SSR10</td></tr></table></div>
+<ul><li>値段は店の値段の<span class="num">6</span>倍が元。同じ種族の2つ目は<span class="num">2</span>倍、3つ目は<span class="num">4</span>倍</li>
+<li>1つの宿舎から生きている子は<span class="num">3</span>匹まで。いっぱいだと止まる</li>
+<li>建てると、すぐ今の層の広間の角に建つ。🗺配置で動かせる</li>
+<li>生まれた子は、宿舎のある部屋に空きがあればそこに住む（なければ控え）。その層を見ていると「✨宿舎から生まれた！」と宿舎の前に現れる</li>
+<li>昼：その種族の子は、35秒に1回くらい宿舎へ帰る（のぞく・うとうと・見張る）。寝る時も宿舎のそば</li></ul>
+<h3>宿舎の見た目（Lv1 → Lv3で大きく、物が増える）</h3>
+<div class="tw"><table><tr><th>系統</th><th>宿舎</th><th>Lv2で</th><th>Lv3で</th><th>動く飾り</th></tr>
+<tr><td>スライム</td><td>水たまり</td><td>石の輪・ぷるぷる</td><td>光る噴水</td><td>泡がのぼる</td></tr>
+<tr><td>ゴブリン・オーク</td><td>テント</td><td>たき火・木箱</td><td>武器立て・ドクロの柱</td><td>煙</td></tr>
+<tr><td>獣</td><td>巣穴</td><td>骨・わら</td><td>穴が2つ・ドクロの柱</td><td>奥で目が光る</td></tr>
+<tr><td>アンデッド</td><td>墓場</td><td>鉄の柵・ろうそく</td><td>霊廟・緑の火</td><td>霊火がまわる</td></tr>
+<tr><td>キノコ・蜘蛛</td><td>キノコの森</td><td>光るキノコ</td><td>キノコの家</td><td>胞子</td></tr>
+<tr><td>ゴーレム・ミミック</td><td>木箱の山</td><td>樽・金貨</td><td>宝箱・宝石</td><td>きらめき</td></tr>
+<tr><td>竜・イフリート</td><td>溶岩の巣</td><td>卵</td><td>黒いトゲ・角</td><td>火の粉</td></tr>
+<tr><td>空を飛ぶ子（コウモリ・浮遊眼・インプ・ガーゴイル）</td><td>止まり木</td><td>小さい柱・羽</td><td>光る玉・横木</td><td>羽がひらひら</td></tr></table></div>
+<p class="say">ひとこと（店で出る）：水たまり「ぷかぷか浮かんで眠る」／テント「夜はたき火を囲んで悪だくみ」／巣穴「奥で光る目は、たいてい寝ぼけている」／墓場「夜な夜な、だれかが起き上がる」／キノコの森「気づくと少し増えている」／木箱の山「中身は開けてのお楽しみ」／溶岩の巣「卵がかえるまで火が絶えない」／止まり木「上から入口をじっと見ている」</p></section>
+
+<section id="food"><h2>🍖 食費</h2>
+<ul><li>毎朝、<b>控えの子も入れて</b>全員が💎を食べる（主はタダ）</li>
+<li>1体の食費 ＝ <span class="num">2 ＋ Lv×0.35 ＋ ランク×3</span></li>
+<li>大食い（オーク・狼・竜など）は<span class="num">×1.5</span>、少食（スライム・ゴースト・骨・ゴーレムなど）は<span class="num">×0.5</span></li>
+<li>増やしすぎると食費が重くなる。それが宿舎で子が増えることの重さ</li></ul></section>
+
+<section id="room"><h2>🏷 部屋の役目と形</h2>
+<p>層（部屋）は3つの役目のどれか。役目で<b>形</b>と<b>中でやること</b>が決まる。部屋の画面の「🏷 役目」タブで見られる。</p>
+<div class="tw"><table><tr><th>役目</th><th>やること</th><th>形</th><th>夜</th></tr>
+<tr><td>🛡 <b>守り部屋</b></td><td>働かずに待ちかまえる</td><td>選べる：元の形・縦長・大広間（タダで変えられる）</td><td class="good">最初の一撃+20%・受ける傷-15%</td></tr>
+<tr><td>⛏ <b>採掘部屋</b></td><td>鉱脈を掘って💎にする</td><td>坑道（細い道に小部屋が3つ）</td><td class="bad">働いている子は受ける傷+30%・与える傷-20%</td></tr>
+<tr><td>📚 <b>訓練部屋</b></td><td>訓練台で鍛えて経験をためる</td><td>稽古場（小さな広間が2つ）</td><td class="bad">働いている子は受ける傷+30%・与える傷-20%</td></tr></table></div>
+<ul><li>役目を変えると<span class="num">💎100</span>。その層の手置きは消える</li>
+<li>新しく始めると、最初の部屋は守り部屋。掘り進めて、採掘部屋と訓練部屋を足していく</li>
+<li>掘る時に役目を選ぶ（守り・採掘・訓練）。迷ったら採掘部屋で稼ぐ</li>
+<li>浮遊眼など手のない子は、採掘部屋に置いても掘らない（朝の札に「掘れる子がいない」と出る）</li></ul>
+<h3>守りの形</h3>
+<ul><li><b>元の形</b>：掘ったままの形</li><li><b>縦長</b>：細長い広間に小部屋。前で止めて少しずつ削る</li><li><b>大広間</b>：大きな広間ひとつ。囲んで一気にたたく</li></ul>
+<p class="sub">30夜の試し（12/12）：縦長が倒した勇者70人・大広間68人・元の形63人（105人中）。大広間は魔物がいちばん死ににくい。</p></section>
+
+<section id="place"><h2>🗺 配置</h2>
+<ul><li>部屋の画面の「🗺 配置」から。層の地図をます目で見せる</li>
+<li><span class="bad">赤</span>＝前衛の区画（入口に近い4割）、<span class="blue">青</span>＝後衛の区画（奥）。魔物をタップ→ます目をタップで置く</li>
+<li><span class="good">緑の点線</span>＝宿舎を建てられる所（広間の角）</li>
+<li>🛡前衛・🏹後衛・🪄魔法の切りかえでも、立つ場所がすぐ変わる</li>
+<li>「🪄 この層をおまかせに戻す」で手置きを消せる</li></ul></section>
+
+<section id="night"><h2>🌙 夜（戦いに効くこと）</h2>
+<ul><li>守り部屋：最初の一撃+20%・受ける傷-15%</li>
+<li>採掘・訓練部屋で働いている子：受ける傷+30%・与える傷-20%・最初の一撃の上乗せなし</li>
+<li>入口の細い道はなくした（入口にすぐ広間）</li>
+<li>勇者は魔物より賢い：弱った子を狙う・数で負けたら引く・広さを見て距離を取る。魔物も少しだけ同じことをする</li>
+<li>見えるもの：体力の輪・狙っている印・倒した瞬間の白い光とスロー・倒れた所の墓</li></ul></section>
+
+<section id="morning"><h2>🌅 朝の札</h2>
+<ul><li>採掘部屋ごとの💎と、訓練部屋ごとの経験を出す（「⛏ 第1層（坑道）💎+52　2体が掘った」）</li>
+<li>宿舎から生まれた子も出す（「🏠 ゴブリンのテントから ゴブリンC が生まれた」）</li>
+<li>タップで閉じる。6秒で消える</li></ul></section>
+
+<section id="gone"><h2>🗑 やめたもの</h2>
+<ul class="gone"><li><b>施設</b>（採掘場・訓練台・見張り台・狙撃台・仕掛け台・鉄の扉・横穴・餌場・祭壇・墓所）：採掘・訓練は役目そのものになった。守る施設は伝わりにくいので使わない</li>
+<li><b>寝床</b>：控えが休む場所になった（名前つきは控えで倍の速さで治る）</li>
+<li><b>台座</b>（型の決まった場所にしか置けない）：区画（赤・青）に戻した</li>
+<li><b>二段・迷路</b>の守りの形：弱すぎた（迷路は105人中33人しか倒せず、20人が主の間まで来た）。坑道・稽古場のもとにした</li>
+<li>「稼ぐ・育てる・自分で決める・休む部屋」という呼び方：守り・採掘・訓練の3つにそろえた</li></ul></section>
+
+<section id="todo"><h2>❓ まだ決めていないこと</h2>
+<ul><li><b>夜のつり合い</b>：今は30日もたない（試しでは18〜24日目で主が2回倒れて終わる）</li>
+<li><b>訓練部屋の得</b>：今は2体で経験+4と少なすぎて、作る理由がない</li>
+<li>宿舎の1つ目タダは★1だけにするか</li>
+<li>主の間の手前の細い道を残すか</li>
+<li>正式版（/rt/）へ出すのはいつか（出す時は毎回聞く）</li></ul></section>
+</div></body></html>
