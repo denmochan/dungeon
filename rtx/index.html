@@ -7539,7 +7539,7 @@ document.addEventListener("click", ev => {
 { const _oc2 = openChest19; openChest19 = function (S, c) { if (c.kind !== "lvall") return _oc2(S, c); if (!S.mons.length) return _oc2(S, c);
   return { text: "👑 覚醒", sub: "Lv+3 する子を1体えらんでね", sp: null, feed: 1, awaken: true, evos: [] }; }; }
 
-const VER20 = "層x1632／No.350（11/25 00:49）";
+const VER20 = "層x1638／No.350（11/25 00:49）";
 // ================= proto20：ダンジョンを見る画面と、配置する画面を分ける =================
 // ・ダンジョン画面：洞窟を大きく。部屋をタップ → 部屋ボード（全画面）
 // ・🧭育成：育てる→稼ぐ／守るの流れで見る。卒業Lv・毎朝おまかせ
@@ -21325,6 +21325,8 @@ hitMon5 = (prev => function (S0, N0, m, d, h) { try { if (N0 && !N0._rt30 && h &
 var PL_ON84 = true;
 try { const q = /[?&]pl84(?:=(\d))?/.exec(location.search); if (q) PL_ON84 = q[1] !== "0"; } catch (e) {}
 const PL84 = { room: null, sel: null };
+/* 12/12 本人「台座いらんな 概念」→ 台座は切る（型の形と、前衛・後衛の区画・宿舎の壁ぎわだけ残す）。?ped84=1 で戻せる */
+var PED_ON84 = false; try { const q = /[?&]ped84(?:=(\d))?/.exec(location.search); if (q) PED_ON84 = q[1] !== "0"; } catch (e) {}
 
 /* ---- 区画：入口からの道のりで前衛・後衛を分け、壁ぎわの広間のマスを宿舎の所にする ---- */
 function zones84(S0, i) {
@@ -21487,7 +21489,7 @@ function tplMake84(key, i, R) { const T = TPL84[key], W = L30.W, H = L30.H, c = 
   T.rows.forEach((row, r) => { const y = H - 1 - r; for (let x = 0; x < W; x++) { const ch = row[x] || "."; if (ch === "-") c[y * W + x] = 1; else if (ch !== ".") { c[y * W + x] = 2; if ("FBD".includes(ch)) sl.push({ k: ch, x, y }); } } });
   const t = [], TR = (typeof trapsOf24 === "function" ? trapsOf24(R) : []) || [], cor = []; for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) if (c[y * W + x] === 1) cor.push([x, y]);
   TR.forEach((tp, k) => { const q = cor[Math.min(cor.length - 1, Math.floor((k + 0.5) * cor.length / Math.max(1, TR.length)))]; if (q && !t.some(z => z[0] === q[0] && z[1] === q[1])) t.push([q[0], q[1], tp.k, tp.lv || 0]); });
-  return { W, H, V: L30.V, c: c.join(""), t, tp84: key, sl84: sl, e30: 1 }; }
+  const out = { W, H, V: L30.V, c: c.join(""), t, tp84: key, e30: 1 }; if (PED_ON84) out.sl84 = sl; return out; }
 g30make = (prev => function (i, R) { if (PL_ON84 && R && R.tpl84 && TPL84[R.tpl84] && R.kind !== "lord") return tplMake84(R.tpl84, i, R); return prev.apply(this, arguments); })(g30make);
 function setTpl84(i, key) { const R = S.path[i]; if (!R || R.kind === "lord") return; if (key && !TPL84[key]) return;
   if (!R.tpl84 && R.g30) R.gn84 = R.g30.gn || 0;   /* 元の形で広げた回数を覚えておく（元に戻すとき足し直す） */
@@ -21508,7 +21510,7 @@ function setTpl84(i, key) { const R = S.path[i]; if (!R || R.kind === "lord") re
 var ROLE_ON86 = true;
 try { const q = /[?&]role86(?:=(\d))?/.exec(location.search); if (q) ROLE_ON86 = q[1] !== "0"; } catch (e) {}
 const ROLE_COST86 = 100, BUSY_TAKEN86 = 1.3, BUSY_ATK86 = 0.8;
-TPL84.mine86 = { name: "坑道", note: "⛏採掘部屋の形。細い坑道に小部屋。台座が少なく守りにくい", rows: [
+TPL84.mine86 = { name: "坑道", note: "⛏採掘部屋の形。細い坑道に小部屋。狭くて守りにくい", rows: [
   "......-......",
   "...#####.....",
   "...#D#B#.....",
@@ -21524,7 +21526,7 @@ TPL84.mine86 = { name: "坑道", note: "⛏採掘部屋の形。細い坑道に�
   "..##F##......",
   "....#####D...",
   "......-......"] };
-TPL84.train86 = { name: "稽古場", note: "📚訓練部屋の形。小さな広間が2つ。台座が少なく守りにくい", rows: [
+TPL84.train86 = { name: "稽古場", note: "📚訓練部屋の形。小さな広間が2つ。狭くて守りにくい", rows: [
   "......-......",
   "....#####....",
   "....#B#B#....",
@@ -21549,7 +21551,8 @@ function sync86(i) { const R = S && S.path[i]; if (!ROLE_ON86 || !R || R.kind !=
 function syncAll86() { if (!ROLE_ON86 || typeof S === "undefined" || !S || !S.path) return; if (typeof N !== "undefined" && N) return; S.path.forEach((R, i) => sync86(i)); }
 /* 最初の部屋を守るに（新しく始めた時と、今のセーブの1回だけ） */
 function first86(S0) { if (!ROLE_ON86 || !S0 || !S0.path || S0.r86first) return; S0.r86first = 1; const i = S0.path.findIndex(r => r && r.kind === "den"); if (i >= 0) { S0.path[i].pol = "guard"; S0.mons.forEach(m => { if (m.home === i && (m.job === "mine" || m.job19 === "mine")) { m.job = null; m.job19 = null; } }); } }
-render = (prev => function () { try { first86(S); syncAll86(); } catch (e) {} return prev.apply(this, arguments); })(render);
+function noPed86() { if (PED_ON84 || !S || !S.path) return; S.path.forEach((R, i) => { const G = R && R.g30; if (G && G.sl84) { delete G.sl84; S.mons.forEach(m => { if (m.cell83 && m.cell83.r === i) delete m.cell83; }); try { const Rm = window.__fp26 && __fp26.rooms[i]; if (Rm) { if (Rm.G30 && Rm.G30.sl84) delete Rm.G30.sl84; Rm.ck = null; } } catch (e) {} } }); }   /* 前の版で作った型の層から台座を消す（手置きも消える） */
+render = (prev => function () { try { first86(S); noPed86(); syncAll86(); } catch (e) {} return prev.apply(this, arguments); })(render);
 /* 夜：採掘・訓練の部屋で働いている子は働いたまま（不意打ち） */
 setupNight10 = (prev => function (S0, N0) { prev.apply(this, arguments); if (!ROLE_ON86) return;
   try { N0.mons.forEach(b => { const R = S0.path[b.home]; const ro = roleOf86(R); if (ro !== "earn" && ro !== "grow") return; let j = null; try { j = jobOf12(S0, b.ref); } catch (e) {} if (j !== "mine" && j !== "train") return;
@@ -21572,7 +21575,7 @@ plClick84 = (prev => function (ev) { const b = ev.target.closest("[data-p]"); if
     if (p === "role86") { ev.stopPropagation(); setRole86(i, v); PL84.sel = null; return plDraw84(); }
     if (p === "tpl" && R && roleOf86(R) === "guard") { ev.stopPropagation(); if (!GUARD_TPL86.includes(v)) return; R.gtpl86 = v; sync86(i); try { toast(`この層を「${v ? TPL84[v].name : "元の形"}」にした`); } catch (e) {} try { save(); } catch (e) {} PL84.sel = null; return plDraw84(); } }
   return prev.apply(this, arguments); })(plClick84);
-{ const st = document.createElement("style"); st.textContent = `.side84{max-height:calc(100vh - 24px);overflow-y:auto}.side84 .lg84{display:none}.tpl84 .hint{font-size:12px;width:100%}`; document.head.appendChild(st); }
+{ const st = document.createElement("style"); st.textContent = `.side84{max-height:calc(100vh - 24px);overflow-y:auto}.tpl84 .hint{font-size:12px;width:100%}`; document.head.appendChild(st); }
 
 /* ---- 3Dの台座と宿舎（fp30 の propsFor が呼ぶ）。宿舎を置いた・型を変えた時は、その層の絵を作り直す ---- */
 const hex86 = h => { try { const v = parseInt(String(h).slice(1), 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255]; } catch (e) { return null; } };
