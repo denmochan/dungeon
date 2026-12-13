@@ -7540,7 +7540,7 @@ document.addEventListener("click", ev => {
 { const _oc2 = openChest19; openChest19 = function (S, c) { if (c.kind !== "lvall") return _oc2(S, c); if (!S.mons.length) return _oc2(S, c);
   return { text: "👑 覚醒", sub: "Lv+3 する子を1体えらんでね", sp: null, feed: 1, awaken: true, evos: [] }; }; }
 
-const VER20 = "層x1031／No.350（11/25 00:49）";
+const VER20 = "層x1121／No.350（11/25 00:49）";
 // ================= proto20：ダンジョンを見る画面と、配置する画面を分ける =================
 // ・ダンジョン画面：洞窟を大きく。部屋をタップ → 部屋ボード（全画面）
 // ・🧭育成：育てる→稼ぐ／守るの流れで見る。卒業Lv・毎朝おまかせ
@@ -14468,9 +14468,11 @@ function fpOpen30(){
       if (H2) { const n0 = out.up.length; put([[lk, 3.6, 3.6, 1]], H2, 7 + Rm.i); if (out.up.length > n0) { out.lm = out.up[out.up.length - 1]; const cx = (H2.cx - mid) * Rm.CS, cz = -H2.cy * Rm.CS, dx = cx - out.lm.x, dz = cz - out.lm.z; out.lm.ry = Math.atan2(-dx, dz); } } }   /* 層の目印 */
     /* 12/13 本人「各部屋の内装を辛めに直して」：役目が一目で分かるように、どの広間にも役目の物を置く（前はいちばん大きい広間だけ。ほかは たる・骨・岩 だけで、どの部屋も同じに見えた）。数は広間の広さで増やす */
     const ro87 = (() => { try { return typeof roleOf86 === "function" ? roleOf86(S.path[Rm.i]) : null; } catch (e) { return null; } })();
-    const DRESS87 = { earn: [["crystal", 2.4, 2.4, 3], ["cart", 2.4, 1.8, 1], ["pick", 1.2, 1.6, 1], ["barrel", 1.2, 1.5, 1]], grow: [["dummy", 1.5, 2.5, 3], ["rack", 2.4, 2.4, 1], ["bench", 2.6, 1.8, 1]], guard: [["rack", 2.4, 2.4, 1], ["barrel", 1.2, 1.5, 2], ["bench", 2.6, 1.8, 1], ["rock", 1.8, 1.4, 1]] };
-    if (typeof SET_ON87 !== "undefined" && SET_ON87 && ro87 && DRESS87[ro87]) HL.forEach((h, k) => { const n = Math.max(1, Math.min(3, Math.round(h.cells.length / 10))); put(DRESS87[ro87].map(([kk, w, hh, c]) => [kk, w, hh, c * n]).concat([["bones", 1.6, 1.6, 1, "floor"]]), h, k * 3 + Rm.i);
-        if (ro87 === "guard" && k === 0 && h.cells.length >= 24) put([["tower", 2.8, 4.2, 1], ["pot", 2.4, 2.4, 1]], h, 11 + Rm.i); });   /* 大きい守りの広間には見張りの塔とかがり火 */
+    /* 12/13 本人「見た目が色々ありすぎてパニック」→ b1：1部屋に目印1種だけ。採掘＝壁の鉱脈＋トロッコ1台、訓練＝かかし2体、守り＝何も置かない。骨・樽・岩・塔・壺もやめた。?dress87=1 で前の飾り */
+    const DRESS87 = (/[?&]dress87=1/.test(location.search)) ? { earn: [["crystal", 2.4, 2.4, 3], ["cart", 2.4, 1.8, 1], ["pick", 1.2, 1.6, 1], ["barrel", 1.2, 1.5, 1]], grow: [["dummy", 1.5, 2.5, 3], ["rack", 2.4, 2.4, 1], ["bench", 2.6, 1.8, 1]], guard: [["rack", 2.4, 2.4, 1], ["barrel", 1.2, 1.5, 2], ["bench", 2.6, 1.8, 1], ["rock", 1.8, 1.4, 1]] } : null;
+    if (typeof SET_ON87 !== "undefined" && SET_ON87 && !DRESS87) { const H0 = HL.slice().sort((p2, q2) => q2.cells.length - p2.cells.length)[0]; if (ro87 === "earn") put([["cart", 2.4, 1.8, 1]], H0, Rm.i); else if (ro87 === "grow") put([["dummy", 1.5, 2.5, 2]], H0, Rm.i); }
+    else if (typeof SET_ON87 !== "undefined" && SET_ON87 && ro87 && DRESS87[ro87]) HL.forEach((h, k) => { const n = Math.max(1, Math.min(3, Math.round(h.cells.length / 10))); put(DRESS87[ro87].map(([kk, w, hh, c]) => [kk, w, hh, c * n]).concat([["bones", 1.6, 1.6, 1, "floor"]]), h, k * 3 + Rm.i);
+        if (ro87 === "guard" && k === 0 && h.cells.length >= 24) put([["tower", 2.8, 4.2, 1], ["pot", 2.4, 2.4, 1]], h, 11 + Rm.i); });
     else HL.forEach((h, k) => put(k === 0 && FACPROP[fac] ? FACPROP[fac] : FACPROP._, h, k * 3 + Rm.i));
     try { out.ped = typeof ped86 === "function" ? ped86(Rm) : []; } catch (e) { out.ped = []; }   /* 12/12 台座と宿舎の絵（role86） */
     return out;
@@ -15576,6 +15578,21 @@ function fpOpen30(){
   /* 12/12 SIGHT_ON88（本人「見えてるけどマス目が離れてるから戦わない。逆に見えてない敵でも近づいたら戦いが始まる」→ a）：
      戦いに加わるのを「見えたら」にする。見える＝あいだに岩がなく 14m 以内。見えない敵には、すぐそば（2マス＝約9m以内で、計算でも2マス以内）か、
      近く（16m）の味方が戦っている音で気づく。前の「11m 以内なら壁の向こうでも加わる」はやめる。?sight88=0 で前のまま */
+  /* RET_ON89（12/13 本人 b「弱った子が下がる」）：前は、弱っても勇気の低い子が3.5秒だけ後ずさりするだけで、ほとんどの子は倒れるまで殴り合っていた。
+     体力が35%を切り、近く（4m）に勇者がいて、代わりに戦える元気な仲間（体力50%以上）か回復役が同じ層にいるときだけ、勇者から離れて仲間・回復役のほうへ下がる。
+     体力が60%に戻る・6秒たつ・勇者に追いつかれて1秒（追いつめられた）で、また戦う。同じ子は10秒に1回まで。主はしない。?ret89=0 で前のまま */
+  var RET_ON89 = false; try { const q = /[?&]ret89(?:=(\d))?/.exec(location.search); if (q) RET_ON89 = q[1] !== "0"; } catch (e) {}   /* 12/13 試しで効かなかった（下がった10体とも、その夜に倒れた）ので、ふだんは切る。?ret89=1 */
+  const R89L = window.__r89L = [];   /* 検査用：下がった子が、その夜のうちに倒れたか */
+  const ret89 = (Rm, a, u, Hs, Ms, nav, now, dt) => { R89L.forEach(q => { if (!q.d && q.o.hp <= 0) { q.d = 1; AI30("ret89dead"); } }); const hr = o => o.rt.o.hp / (o.rt.o.max || 1), d2 = (p, x, z) => Math.hypot(p.x - x, p.z - z), R = u.ret89;
+    if (R) { const nh = Hs.filter(h => !(h.rt.o.flee)).reduce((m, h) => Math.min(m, d2(h, a.x, a.z)), 99); R.cn = nh < 1.5 ? (R.cn || 0) + dt : 0;
+      if (hr(a) <= 0) { u.ret89 = null; AI30("ret89d"); return; } if (hr(a) >= 0.6 || now > R.until || R.cn > 1) { AI30(hr(a) >= 0.6 ? "ret89h" : R.cn > 1 ? "ret89x" : "ret89t"); u.ret89 = null; u.ret89CD = now + 10000; if (R.cn > 1) { AI30("ret89c"); POPS30.push({ x: a.x, y: Rm.Y + 3.4, z: Rm.Z + a.z, txt: "追いつめられた…！", col: "#ffb070", big: 0, t: now, cue: 1, life: 1300 }); } } return; }
+    if (!nav || now < (u.ret89CD || 0) || hr(a) >= 0.35 || Rm.ret30) return; const HH = Hs.filter(h => !(h.rt.o.flee)); if (!HH.length || !HH.some(h => d2(h, a.x, a.z) < 4)) return;
+    const mates = Ms.filter(o => o !== a && !o.lord && (o.al30 ?? 1) > 0), heal = mates.filter(o => o.rt.b.heal), fresh = mates.filter(o => hr(o) >= 0.5 && !o.rt.b.ranged); if (!heal.length && !fresh.length) return;   /* 代わりがいなければ最後まで戦う */
+    const hx = HH.reduce((q, h) => q + h.x, 0) / HH.length, hz = HH.reduce((q, h) => q + h.z, 0) / HH.length, L = Math.hypot(a.x - hx, a.z - hz) || 1, ux = (a.x - hx) / L, uz = (a.z - hz) / L, nd = NAV30.needOf(nav, rtRad30(a));
+    let best = null, bs = -1e9; for (const an of [0, 0.6, -0.6, 1.2, -1.2]) for (const dd of [3.5, 6, 8]) { const c = Math.cos(an), sn = Math.sin(an), q = NAV30.nearest(nav, a.x + (ux * c - uz * sn) * dd, a.z + (ux * sn + uz * c) * dd, nd, false, 2); if (!q || !NAV30.reach(nav, a.x, a.z, q[0], q[1], rtRad30(a), false)) continue;
+      const dh = Math.min(...HH.map(h => Math.hypot(h.x - q[0], h.z - q[1]))); if (dh < 3) continue; const hl = heal.length ? Math.min(...heal.map(o => Math.hypot(o.x - q[0], o.z - q[1]))) : 99, sh = fresh.filter(o => Math.hypot(o.x - q[0], o.z - q[1]) < 5).length;
+      const sc = Math.min(dh, 8) + (hl < 5 ? 3 : 0) + sh * 0.8 - Math.hypot(q[0] - a.x, q[1] - a.z) * 0.15; if (sc > bs) { bs = sc; best = q; } }
+    if (!best) return; u.ret89 = { x: best[0], z: best[1], until: now + 6000, cn: 0 }; u.mv = null; u.spot = null; u.ring30 = null; R89L.push({ o: u.o }); if (R89L.length > 60) R89L.shift(); AI30("ret89"); POPS30.push({ x: a.x, y: Rm.Y + 3.4, z: Rm.Z + a.z, txt: "💦 いったん下がる", col: "#ffd0c0", big: 0, t: now, cue: 1, life: 1300 }); };
   var SIGHT_ON88 = true; try { const q = /[?&]sight88(?:=(\d))?/.exec(location.search); if (q) SIGHT_ON88 = q[1] !== "0"; } catch (e) {}
   const SIGHT88 = { see: 14, near: 2, hear: 16 };
   const sees88 = (Rm, a, h) => { const d = Math.hypot(h.x - a.x, h.z - a.z); if (d > SIGHT88.see) return false; return losE39(Rm, a.x, a.z, h.x, h.z) < 2; };
@@ -15970,7 +15987,7 @@ const hm30 = (S, N, o, d, h) => { const p = N._rt30; N._rt30 = 1; try { hitMon5(
         /* 持久力：長く戦うと身のこなしが落ちる（持が低いほど早い）。勇気：体力が減ると、勇気が低い子は下がる（気持ちが下がっているほど、主・強い仲間のそばほど逃げにくい） */
         u.ft = (u.ft || 0) + (u.tg ? dt : -dt * 0.5); u.ft = Math.max(0, u.ft); u.fat = Math.max(0, Math.min(0.4, (u.ft - 12 * b.stam) / (30 * b.stam))); if (u.fat > 0.15 && !u.fatS) { u.fatS = 1; POPS30.push({ x: a.x, y: Rm.Y + 2.8, z: Rm.Z + a.z, txt: "💦 息が上がる", col: "#cfe3ff", big: 0, t: now }); }
         const hpR = u.o.hp / (u.o.max || 1), brv = b.brave * Math.max(0.5, Math.min(1.5, u.mor || 1)); if (!u.scare && hpR < 0.3 && brv < 1.1 && Math.random() < dt * (1.2 - brv)) { u.scare = now + 3500; AI30("scare"); POPS30.push({ x: a.x, y: Rm.Y + 3.4, z: Rm.Z + a.z, txt: u.side ? "ひっ…！" : "む、無理だ…！", col: "#e8e0ff", big: 0, t: now, cue: 1, life: 1400 }); if (u.side === 0 && !u.o.boss) u.o.flee = true; }
-        if (u.scare && now > u.scare) u.scare = 0; const T = u.scare ? null : u.tg; if (u.scare && u.tg) { const dx0 = a.x - u.tg.x, dz0 = a.z - u.tg.z, L0 = Math.hypot(dx0, dz0) || 1; gx = a.x + dx0 / L0 * 3; gz = a.z + dz0 / L0 * 3; }
+        if (RET_ON89 && u.side === 1 && !a.lord && !Rm.classic) { try { ret89(Rm, a, u, Hs, Ms, nav, now, dt); } catch (e) { u.ret89 = null; } } if (u.ret89) { gx = u.ret89.x; gz = u.ret89.z; } if (u.scare && now > u.scare) u.scare = 0; const T = (u.scare || u.ret89) ? null : u.tg; if (u.scare && u.tg) { const dx0 = a.x - u.tg.x, dz0 = a.z - u.tg.z, L0 = Math.hypot(dx0, dz0) || 1; gx = a.x + dx0 / L0 * 3; gz = a.z + dz0 / L0 * 3; }
         if (a.kb30) { if (now < a.kb30.u) { step30(Rm, a, a.kb30.vx * dt, a.kb30.vz * dt); a.walking = false; u.vx = u.vz = 0; return; } a.kb30 = null; }   /* 吹き飛ばされている最中は、自分では動かない */
         if (a.stag30 && now < a.stag30) { a.walking = false; u.vx = u.vz = 0; if (u.side === 0 && a.frz40 && now < a.frz40) u.o.rtBusy30 = performance.now(); return; }   /* すくんでいる勇者（FEAR_ON40）：1手の計算でも先へ進めない（戦い中の印を切らさない） */
         /* 逃げる勇者は、出口へ向かって走る（その場に立ったまま、ふっと消えていた：録画で発見）。入口の階段へ上がってよい */ const fleeH = u.side === 0 && u.o.flee; if (fleeH) { const at = heroAt(u.o); if (at && at.i === Rm.i) { gx = at.x; gz = at.z; up = true; } }
@@ -15984,7 +16001,7 @@ const hm30 = (S, N, o, d, h) => { const p = N._rt30; N._rt30 = 1; try { hitMon5(
         if (u.side === 0 && u.tg) u.o.rtBusy30 = performance.now(); if (u.side === 0 && !u.tg && !u.o.flee) { const at = heroAt(u.o); if (at && at.i === Rm.i) { gx = at.x; gz = at.z; } }
         /* 魔物：ねらえる相手がいない（あきらめた・体の幅で行けない）ときも、その場に立ちつくさない。1手の計算のマス（勇者のほうへ寄っていく）へ歩く（エージェントI 11/29）。
            逃げていく勇者は、追いつけなくてもあきらめない（上の giveup から外した）：前は2.5秒で追うのをやめ、逃げかけの勇者の3〜4m先で2秒以上止まっていた（エージェントH の調べ。勇者が早く負ける夜ほど出た） */
-        if (u.side === 1 && !u.tg && !a.lord && !(Rm.ret30) && u.o.c30 && !Rm.classic) { const w = cellW(Rm, u.o.c30), wz = hallZ30(Rm, w[1], 0.3); if (Math.hypot(w[0] - a.x, wz - a.z) > 0.9) { gx = w[0]; gz = wz; } }
+        if (u.side === 1 && !u.tg && !u.ret89 && !a.lord && !(Rm.ret30) && u.o.c30 && !Rm.classic) { const w = cellW(Rm, u.o.c30), wz = hallZ30(Rm, w[1], 0.3); if (Math.hypot(w[0] - a.x, wz - a.z) > 0.9) { gx = w[0]; gz = wz; } }
         const evd = u.ev && now < u.ev.t; if (u.ev && !evd) u.ev = null; const fl = u.flinch && now < u.flinch;
         if (T && !evd) { const dx = T.x - a.x, dz = T.z - a.z, L = Math.hypot(dx, dz) || 1, want = Math.max(rtR(b, T) * 0.85, rtSep(a, T));
           if (fl) { gx = a.x - dx / L * 0.8; gz = a.z - dz / L * 0.8; }   /* ひるむ：半歩さがる */
@@ -21652,10 +21669,12 @@ TPL84.train86 = { name: "稽古場", note: "📚訓練部屋の形。小さな�
   "......-......",
   "...D#####....",
   "......-......"] };
-const ROLE_TPL86 = { earn: "mine86", grow: "train86" }, GUARD_TPL86 = ["", "road", "hall"];
+/* 12/13 本人「ダンジョンの見た目が色々ありすぎてパニック」→ a1：守り部屋の形選び（縦長・大広間）をやめる。形＝役目（守り＝掘ったままの形・採掘＝坑道・訓練＝稽古場）で見分ける。?gshape=1 で前の3択 */
+var GSHAPE_ON89 = false; try { const q = /[?&]gshape(?:=(\d))?/.exec(location.search); if (q) GSHAPE_ON89 = q[1] !== "0"; } catch (e) {}
+const ROLE_TPL86 = { earn: "mine86", grow: "train86" }, GUARD_TPL86 = GSHAPE_ON89 ? ["", "road", "hall"] : [""];
 const ROLE_NM86 = { guard: "🛡 守る", earn: "⛏ 採掘", grow: "📚 訓練" };
 const roleOf86 = R => R && R.kind === "den" ? (R.pol === "earn" || R.pol === "grow" ? R.pol : "guard") : null;
-function effTpl86(R) { if (!R || R.kind !== "den") return null; const t = ROLE_TPL86[roleOf86(R)]; if (t) return t; const g = R.gtpl86 != null ? R.gtpl86 : (GUARD_TPL86.includes(R.tpl84 || "") ? R.tpl84 || "" : ""); return g || null; }
+function effTpl86(R) { if (!R || R.kind !== "den") return null; const t = ROLE_TPL86[roleOf86(R)]; if (t) return t; const g = R.gtpl86 != null && GUARD_TPL86.includes(R.gtpl86) ? R.gtpl86 : (GUARD_TPL86.includes(R.tpl84 || "") ? R.tpl84 || "" : ""); return g || null; }
 /* 役目と形をそろえる（役目が変わったら層を作り直す。手置きは消える） */
 function sync86(i) { const R = S && S.path[i]; if (!ROLE_ON86 || !R || R.kind !== "den") return; const want = effTpl86(R); if ((R.tpl84 || null) !== want) { try { setTpl84(i, want); } catch (e) {} } }
 function syncAll86() { if (!ROLE_ON86 || typeof S === "undefined" || !S || !S.path) return; if (typeof N !== "undefined" && N) return; S.path.forEach((R, i) => sync86(i)); }
@@ -21679,7 +21698,7 @@ document.addEventListener("click", ev => { if (!ROLE_ON86) return; const b = ev.
 /* 配置の画面：型のボタンを「役目＋（守るなら）形」にかえる */
 plDraw84 = (prev => function () { prev.apply(this, arguments); if (!ROLE_ON86) return; try { const i = PL84.room, R = S.path[i], box = document.querySelector("#pl84 .tpl84"); if (!box || !R) return; const ro = roleOf86(R), t = effTpl86(R);
   box.innerHTML = `<div class="hint">部屋の役目（変えると💎${ROLE_COST86}・この層の手置きは消える）</div>` + ["guard", "earn", "grow"].map(k => `<button class="${ro === k ? "on" : ""}" data-p="role86" data-v="${k}">${ROLE_NM86[k]}</button>`).join("")
-    + (ro === "guard" ? `<div class="hint">守りの形（タダ）</div>` + GUARD_TPL86.map(k => `<button class="${(t || "") === k ? "on" : ""}" data-p="tpl" data-v="${k}">${k ? TPL84[k].name : "元の形"}</button>`).join("") : `<div class="hint">形：${TPL84[t].name}</div>`)
+    + (ro === "guard" ? (GUARD_TPL86.length < 2 ? `<div class="hint">形：掘ったままの形</div>` : `<div class="hint">守りの形（タダ）</div>` + GUARD_TPL86.map(k => `<button class="${(t || "") === k ? "on" : ""}" data-p="tpl" data-v="${k}">${k ? TPL84[k].name : "元の形"}</button>`).join("")) : `<div class="hint">形：${TPL84[t].name}</div>`)
     + `<div class="hint">${t ? TPL84[t].note : "掘ったままの形"}${ro !== "guard" ? "。働いている子は夜もそのまま（受ける傷+30%・与える傷-20%）" : ""}</div>`; } catch (e) {} })(plDraw84);
 plClick84 = (prev => function (ev) { const b = ev.target.closest("[data-p]"); if (ROLE_ON86 && b) { const p = b.dataset.p, v = b.dataset.v, i = PL84.room, R = S.path[i];
     if (p === "role86") { ev.stopPropagation(); setRole86(i, v); PL84.sel = null; return plDraw84(); }
@@ -21801,7 +21820,7 @@ function rolePanel87(i) { const R = S.path[i]; if (!R || R.kind !== "den") retur
     <div class="roles87">${["guard", "earn", "grow"].map(k => `<button class="${ro === k ? "on" : ""}" data-a="pol" data-v="${k}">${ROLE87[k].icon} ${ROLE87[k].name}</button>`).join("")}</div>
     <div class="say87">${T.say}</div><div class="num87">${T.num}</div>
     <div class="hint">${T.shape}${ro === "guard" ? "" : `　いま：${TPL84[t].name}`}　役目を変えると 💎${ROLE_COST86}（手置きは消える）</div>
-    ${ro === "guard" ? `<div class="roles87 sm">${GUARD_TPL86.map(k => `<button class="${(t || "") === k ? "on" : ""}" data-a="gtpl87" data-v="${k}">${k ? TPL84[k].name : "元の形"}</button>`).join("")}</div><div class="hint">${t ? TPL84[t].note : "掘ったままの形"}（形を変えるのはタダ）</div>` : ""}
+    ${ro === "guard" && GUARD_TPL86.length < 2 ? `<div class="hint">掘ったままの形</div>` : ""}${ro === "guard" && GUARD_TPL86.length > 1 ? `<div class="roles87 sm">${GUARD_TPL86.map(k => `<button class="${(t || "") === k ? "on" : ""}" data-a="gtpl87" data-v="${k}">${k ? TPL84[k].name : "元の形"}</button>`).join("")}</div><div class="hint">${t ? TPL84[t].note : "掘ったままの形"}（形を変えるのはタダ）</div>` : ""}
     <div class="hd87">🏠 この部屋の宿舎</div>${dl}
     <div class="roles87"><button data-a="pl84">🗺 配置（前衛・後衛・宿舎の場所）</button></div><div class="lab" style="display:none">ここに住ませる</div></div>`; }
 roomSheet = (prev => function (i) { try { if (SET_ON87 && typeof rtab20 !== "undefined" && rtab20 === "fac" && typeof noRoles20 !== "undefined" && noRoles20 && S.path[i] && S.path[i].kind === "den") return rolePanel87(i); } catch (e) { console.error(e); } return prev.apply(this, arguments); })(roomSheet);
