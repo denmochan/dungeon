@@ -7540,7 +7540,7 @@ document.addEventListener("click", ev => {
 { const _oc2 = openChest19; openChest19 = function (S, c) { if (c.kind !== "lvall") return _oc2(S, c); if (!S.mons.length) return _oc2(S, c);
   return { text: "👑 覚醒", sub: "Lv+3 する子を1体えらんでね", sp: null, feed: 1, awaken: true, evos: [] }; }; }
 
-const VER20 = "層x1322／No.350（11/25 00:49）";
+const VER20 = "層x1536／No.350（11/25 00:49）";
 // ================= proto20：ダンジョンを見る画面と、配置する画面を分ける =================
 // ・ダンジョン画面：洞窟を大きく。部屋をタップ → 部屋ボード（全画面）
 // ・🧭育成：育てる→稼ぐ／守るの流れで見る。卒業Lv・毎朝おまかせ
@@ -13827,7 +13827,7 @@ growPage20 = (prev => function () { const h = prev.apply(this, arguments); try {
 function fixCost31(S0) { const out = { moved: [], bench: [] }; if (!S0 || !S0.path || !S0.mons) return out; const li = lordIdx(S0), dens = S0.path.map((r, i) => r && r.kind === "den" ? i : -1).filter(i => i >= 0);
   const pick = i => { const L = lim31(S0, i), B = bed31(S0, i), res = S0.mons.filter(m => m.home === i && !B.has(m)); const big = res.filter(m => cost31(m) > L.one);
     if (!big.length && res.reduce((a, m) => a + cost31(m), 0) <= L.tot) return null;
-    const L2 = (big.length ? big : res).slice().sort((a, b) => (!!a.job) - (!!b.job) || cost31(b) - cost31(a) || power13(a) - power13(b)); return L2[0]; };
+    const L2 = (big.length ? big : res).slice().sort((a, b) => (!!b.born86) - (!!a.born86) || (!!a.job) - (!!b.job) || cost31(b) - cost31(a) || power13(a) - power13(b)); return L2[0]; };
   dens.forEach(i => { for (let g = 0; g < 40; g++) { const m = pick(i); if (!m) break;
     const to = dens.filter(j => j > i).find(j => ok31(S0, j, m)) ?? dens.filter(j => j < i).reverse().find(j => ok31(S0, j, m)) ?? (tooBig31(S0, m) && ok31(S0, li, m) ? li : null);
     m.job = null; m.job19 = null; if (to == null) { m.home = null; out.bench.push(m); } else { m.home = to; m.job19h = to; out.moved.push([m, to]); } } });
@@ -21712,17 +21712,22 @@ function setRole86(i, ro) { const R = S.path[i]; if (!R || R.kind !== "den") ret
   if (S.dp < ROLE_COST86) { try { toast(`役目を変えるには 💎${ROLE_COST86} いる`); } catch (e) {} return false; }
   S.dp -= ROLE_COST86; R.pol = ro; S.mons.forEach(m => { if (m.home === i) { m.job = null; m.job19 = null; } }); sync86(i);
   try { toast(`${ROLE_NM86[ro]}部屋にした（💎-${ROLE_COST86}）`); } catch (e) {} try { save(); } catch (e) {} return true; }
+/* 12/13 本人「軽く押すだけで役目変わるの良くない 簡単に100💎失う」→ 1回目の押しでは変えない。「💎100で〇〇部屋にする？ はい／やめる」を出して、はいで変える（8秒で取り消し） */
+var ASK86 = null; function ask86(i, ro) { if (ASK86 && ASK86.i === i && ASK86.ro === ro && Date.now() - ASK86.t < 8000) { ASK86 = null; return setRole86(i, ro); } ASK86 = { i, ro, t: Date.now() }; setTimeout(() => { if (ASK86 && Date.now() - ASK86.t >= 8000) { ASK86 = null; try { CV.sig = ""; render(); } catch (e) {} try { if (document.querySelector("#pl84")) plDraw84(); } catch (e) {} } }, 8100); return false; }
+function askBar86(i, btn) { if (!ASK86 || ASK86.i !== i || Date.now() - ASK86.t >= 8000) return ""; const ro = ASK86.ro; return `<div class="ask86"><div>💎${ROLE_COST86} 使って<b>「${ROLE_NM86[ro]}部屋」</b>にする？<br><small>手で置いた並びは消える。💎いま ${S.dp}</small></div><button class="on" ${btn}="${ro}">はい（💎${ROLE_COST86}）</button><button data-a="no86">やめる</button></div>`; }
+(() => { const st = document.createElement("style"); st.textContent = ".ask86{margin:6px 0;padding:8px;border:2px solid #e0b040;border-radius:10px;background:rgba(224,176,64,.12)}.ask86 div{margin-bottom:6px}.ask86 button{margin-right:6px}"; document.head.appendChild(st); })();
+document.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest('[data-a="no86"]'); if (!b) return; ev.stopImmediatePropagation(); ev.preventDefault(); ASK86 = null; try { CV.sig = ""; } catch (e) {} try { if (document.querySelector("#pl84") && b.closest("#pl84")) return plDraw84(); } catch (e) {} render(); }, true);
 document.addEventListener("click", ev => { if (!ROLE_ON86) return; const b = ev.target.closest && ev.target.closest('[data-a="pol"],[data-a="af19p"]'); if (!b) return;
   let i, k; if (b.dataset.a === "pol") { i = roomSel; k = b.dataset.v || null; } else { const v = (b.dataset.v || "").split(":"); i = +v[0]; k = v[1]; }
   const R = S.path[i]; if (!R || R.kind !== "den") return; const ro = k === "earn" || k === "grow" ? k : "guard";
-  ev.stopImmediatePropagation(); ev.preventDefault(); if (roleOf86(R) === ro) { if (k && R.pol !== k) { R.pol = k; try { save(); } catch (e) {} } } else setRole86(i, ro); try { CV.sig = ""; } catch (e) {} render(); }, true);
+  ev.stopImmediatePropagation(); ev.preventDefault(); if (roleOf86(R) === ro) { if (k && R.pol !== k) { R.pol = k; try { save(); } catch (e) {} } } else ask86(i, ro); try { CV.sig = ""; } catch (e) {} render(); }, true);
 /* 配置の画面：型のボタンを「役目＋（守るなら）形」にかえる */
 plDraw84 = (prev => function () { prev.apply(this, arguments); if (!ROLE_ON86) return; try { const i = PL84.room, R = S.path[i], box = document.querySelector("#pl84 .tpl84"); if (!box || !R) return; const ro = roleOf86(R), t = effTpl86(R);
-  box.innerHTML = `<div class="hint">部屋の役目（変えると💎${ROLE_COST86}・この層の手置きは消える）</div>` + ["guard", "earn", "grow"].map(k => `<button class="${ro === k ? "on" : ""}" data-p="role86" data-v="${k}">${ROLE_NM86[k]}</button>`).join("")
+  box.innerHTML = `<div class="hint">部屋の役目（変えると💎${ROLE_COST86}・この層の手置きは消える）</div>` + ["guard", "earn", "grow"].map(k => `<button class="${ro === k ? "on" : ""}" data-p="role86" data-v="${k}">${ROLE_NM86[k]}</button>`).join("") + askBar86(i, "data-p=\"role86\" data-v")
     + (ro === "guard" ? (GUARD_TPL86.length < 2 ? `<div class="hint">形：掘ったままの形</div>` : `<div class="hint">守りの形（タダ）</div>` + GUARD_TPL86.map(k => `<button class="${(t || "") === k ? "on" : ""}" data-p="tpl" data-v="${k}">${k ? TPL84[k].name : "元の形"}</button>`).join("")) : `<div class="hint">形：${TPL84[t].name}</div>`)
     + `<div class="hint">${t ? TPL84[t].note : "掘ったままの形"}${ro !== "guard" ? "。働いている子は夜もそのまま（受ける傷+30%・与える傷-20%）" : ""}</div>`; } catch (e) {} })(plDraw84);
 plClick84 = (prev => function (ev) { const b = ev.target.closest("[data-p]"); if (ROLE_ON86 && b) { const p = b.dataset.p, v = b.dataset.v, i = PL84.room, R = S.path[i];
-    if (p === "role86") { ev.stopPropagation(); setRole86(i, v); PL84.sel = null; return plDraw84(); }
+    if (p === "role86") { ev.stopPropagation(); if (roleOf86(R) !== v) ask86(i, v); PL84.sel = null; return plDraw84(); }
     if (p === "tpl" && R && roleOf86(R) === "guard") { ev.stopPropagation(); if (!GUARD_TPL86.includes(v)) return; R.gtpl86 = v; sync86(i); try { toast(`この層を「${v ? TPL84[v].name : "元の形"}」にした`); } catch (e) {} try { save(); } catch (e) {} PL84.sel = null; return plDraw84(); } }
   return prev.apply(this, arguments); })(plClick84);
 { const st = document.createElement("style"); st.textContent = `.side84{max-height:calc(100vh - 24px);overflow-y:auto}.tpl84 .hint{font-size:12px;width:100%}`; document.head.appendChild(st); }
@@ -21762,7 +21767,7 @@ window.dormSpots86 = function (R, m) { if (!m || !R || !R.G30 || !S || !S.dorms8
   return S.dorms82.filter(d => d.room === R.i && d.cell && d.sp === m.sp).map(d => { const x = (d.cell[0] - mid) * CS, lv = d.lv || 1, PZ = window.dormPose86({ x, z: -d.cell[1] * CS, fam: dfam86(d.sp), lv, cell: d.cell, G, CS }); return PZ.M ? { id: d.id, x: PZ.cx + PZ.dx * (PZ.w * 0.5 + 0.6), z: PZ.cz + PZ.dz * (PZ.w * 0.5 + 0.6), r: 1.0 } : { id: d.id, x: x * 0.82, z: -d.cell[1] * CS, r: 1.6 * (1.6 + 0.3 * (lv - 1)) + 0.4 }; }); };   /* 12/13 網の宿舎：入口の前に立つ */
 /* わいた子：宿舎が層に置いてあって空きがあれば、その層に住む（控えに回さない）。わいた印 born86 を付ける */
 let BORN86 = null;
-spawn82 = (prev => function (S0, d) { const m = prev.apply(this, arguments); try { if (m && d && d.room != null && S0.path[d.room] && S0.path[d.room].kind === "den" && residents5(S0, d.room).length < capOfSlot7(S0, d.room)) { m.home = d.room; } if (m) { m.born86 = 1; if (BORN86) BORN86.push({ id: m.id, d: d.id, home: m.home }); } } catch (e) {} return m; })(spawn82);
+spawn82 = (prev => function (S0, d) { const m = prev.apply(this, arguments); try { if (m && d && d.room != null && S0.path[d.room] && S0.path[d.room].kind === "den" && (typeof COST_ON31 !== "undefined" && COST_ON31 && typeof ok31 === "function" ? ok31(S0, d.room, m, [m]) : residents5(S0, d.room).length < capOfSlot7(S0, d.room))) { m.home = d.room; }   /* 12/13 本人「インプが宿舎から仲間になってコストパンパンになって勝手に移動させられた」：前は頭数で見ていて、コストがあふれた分は前からいた子（スケルトン）が追い出されていた。コストで入らなければ、生まれた子が控えに行く */ if (m) { m.born86 = 1; if (BORN86) BORN86.push({ id: m.id, d: d.id, home: m.home }); } } catch (e) {} return m; })(spawn82);
 dayJobs9 = (prev => function (S0, rep) { BORN86 = []; let r; try { r = prev.apply(this, arguments); } finally { try { if (S0 && S0.morn86 && S0.morn86.d === S0.day) S0.morn86.born = BORN86.slice(); else if (S0 && BORN86.length) S0.morn86 = { d: S0.day, rows: [], born: BORN86.slice(), shown: 0 }; } catch (e) {} BORN86 = null; } return r; })(dayJobs9);
 morn86Html = (prev => function (M) { const bn = (M.born || []).map(b => { const m = S.mons.find(o => o.id === b.id), d = (S.dorms82 || []).find(o => o.id === b.d); if (!m || !d) return ""; let w = ""; try { w = b.home != null ? roomShort20(b.home).replace(/[⛏📚🛡]/gu, "") : ""; } catch (e) {}
     return `<div>🏠 ${esc(dormNm86(d))}から <b class="n86">${esc(m.nick)}</b> が生まれた<small>　${b.home != null ? w + "に住む" : "部屋がいっぱい→控えへ"}</small></div>`; }).join("");
@@ -21818,9 +21823,9 @@ const ROLE87 = {
   guard: { icon: "🛡", name: "守り部屋", short: "守り", say: "働かずに待ちかまえる部屋。勇者が来たら、いちばんに迎え撃つ。",
     num: "最初の一撃+20%・受ける傷-15%", shape: "形を選べる（元の形・縦長・大広間）" },
   earn: { icon: "⛏", name: "採掘部屋", short: "採掘", say: "鉱脈を掘って💎にする部屋。坑道の奥ほど、よく掘れる。",
-    num: "働いている子は夜も道具を持ったまま（受ける傷+30%・与える傷-20%）", shape: "形は坑道（細い道に小部屋）" },
+    num: "働いている子は夜も道具を持ったまま（受ける傷+30%・与える傷-20%）", shape: "形は坑道（まっすぐな道から枝道が4本、枝の奥に鉱脈）" },
   grow: { icon: "📚", name: "訓練部屋", short: "訓練", say: "訓練台で鍛えて、経験をためる部屋。",
-    num: "働いている子は夜も汗だくのまま（受ける傷+30%・与える傷-20%）", shape: "形は稽古場（小さな広間が2つ）" } };
+    num: "働いている子は夜も汗だくのまま（受ける傷+30%・与える傷-20%）", shape: "形は道場（大きな四角い部屋。かかしと土俵）" } };
 if (SET_ON87) {
   /* 呼び名をそろえる */
   Object.keys(ROLE87).forEach(k => { const R = ROLE87[k]; if (POL13[k]) { POL13[k].icon = R.icon; POL13[k].name = R.name; POL13[k].text = R.say + R.num; } });
@@ -21839,7 +21844,7 @@ function rolePanel87(i) { const R = S.path[i]; if (!R || R.kind !== "den") retur
   const ds = (S.dorms82 || []).filter(d => d.room === i), dl = ds.length ? ds.map(d => `<div class="d87">${img(d.sp)}<span><b>${esc(dormNm86(d))}</b> Lv${d.lv}<small>${esc(DORM_SAY87[dfam86(d.sp)] || "")}</small></span></div>`).join("") : `<div class="hint">この部屋に宿舎はない。🛒店の「🏠宿舎」で建てられる</div>`;
   return `<div class="r87"><div class="hd87">🏷 この部屋の役目</div>
     <div class="roles87">${["guard", "earn", "grow"].map(k => `<button class="${ro === k ? "on" : ""}" data-a="pol" data-v="${k}">${ROLE87[k].icon} ${ROLE87[k].name}</button>`).join("")}</div>
-    <div class="say87">${T.say}</div><div class="num87">${T.num}</div>
+    ${typeof askBar86 === "function" ? askBar86(i, "data-a=\"pol\" data-v") : ""}<div class="say87">${T.say}</div><div class="num87">${T.num}</div>
     <div class="hint">${T.shape}${ro === "guard" ? "" : `　いま：${TPL84[t].name}`}　役目を変えると 💎${ROLE_COST86}（手置きは消える）</div>
     ${ro === "guard" && GUARD_TPL86.length < 2 ? `<div class="hint">掘ったままの形</div>` : ""}${ro === "guard" && GUARD_TPL86.length > 1 ? `<div class="roles87 sm">${GUARD_TPL86.map(k => `<button class="${(t || "") === k ? "on" : ""}" data-a="gtpl87" data-v="${k}">${k ? TPL84[k].name : "元の形"}</button>`).join("")}</div><div class="hint">${t ? TPL84[t].note : "掘ったままの形"}（形を変えるのはタダ）</div>` : ""}
     <div class="hd87">🏠 この部屋の宿舎</div>${dl}
