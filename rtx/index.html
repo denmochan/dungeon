@@ -7540,7 +7540,7 @@ document.addEventListener("click", ev => {
 { const _oc2 = openChest19; openChest19 = function (S, c) { if (c.kind !== "lvall") return _oc2(S, c); if (!S.mons.length) return _oc2(S, c);
   return { text: "👑 覚醒", sub: "Lv+3 する子を1体えらんでね", sp: null, feed: 1, awaken: true, evos: [] }; }; }
 
-const VER20 = "層x0726／No.350（11/25 00:49）";
+const VER20 = "層x1031／No.350（11/25 00:49）";
 // ================= proto20：ダンジョンを見る画面と、配置する画面を分ける =================
 // ・ダンジョン画面：洞窟を大きく。部屋をタップ → 部屋ボード（全画面）
 // ・🧭育成：育てる→稼ぐ／守るの流れで見る。卒業Lv・毎朝おまかせ
@@ -21949,7 +21949,17 @@ const DEAD88 = { p: ["{dead}が戻りませんでした…あいつの分まで�
 const NB88 = { idle: ["……何だ。用がなければ下がれ", "退屈だな。勇者はまだか", "この迷宮、少しは見られるようになってきた"], again: ["しつこいな。……まあよい、聞いてやろう", "まだ何かあるのか"], raid0: ["今宵か。わしの前に立つ愚か者は、塵にしてくれる", "騒ぐな。わしがいる限り、ここは落ちぬ"], raid1: ["明晩か。せいぜい備えておけ"],
   mine: ["石掘りなど、わしの仕事ではないのだがな"], train: ["鍛錬か。下の者に手本を見せてやろう"], fight: ["前に出るのは、わしだけで足りる"], kills: ["数えるのも飽きた"], bench: ["わしを控えに置くとは、いい度胸だ"], hurt: ["……傷など、すぐに塞がる"], hungry: ["腹が減ると、機嫌が悪くなるぞ。💎を用意せよ"],
   mate: ["下の者どもは、まあ、よく働いておる"], relg: ["あれは、なかなか見どころがある"], relb: ["あれは目障りだ"], like: ["好みなど、そなたに話す義理はない"], master: ["この程度、造作もない"], lord: ["主よ、無様に倒れてくれるなよ"], alone: ["ひとりの方が、静かでよい"] };
-const ICON88 = { voice: "🗨", grunt: "🪖", named: "📛", dorm: "🏠", dormLv: "🏠", nodorm: "🏠", born: "🐣", guard: "🛡", earn: "⛏", grow: "📚", rest: "💤", shiny: "✨", vip: "👑", vipme: "👑", new: "🆕", dead: "🕯" };
+/* 12/13 本人 b「上位3体くらいまで様で呼ばれる（格の差で呼び方も変える）」：1番＝様、2番＝殿・さん・兄貴、3番＝さん・先輩・アニキ（口調の型ごと） */
+const VADR88 = [{ p: "様", s: "さま", r: "様", n: "" }, { p: "殿", s: "さん", r: "の兄貴", n: "" }, { p: "さん", s: "せんぱい", r: "のアニキ", n: "" }];
+const VIP2_88 = { p: ["{vip}は頼りになります。いつか肩を並べたい", "{vip}の戦いぶり、見習わねば"], s: ["{vip}、やさしい。つよい", "{vip}のうしろ、あんしん"], r: ["{vip}もなかなかやるよな！", "{vip}には一目置いてるぜ"], n: ["{vip}も、まあ使える方だ"] };
+const VIP3_88 = { p: ["{vip}には、いろいろ教わっています", "{vip}のようになれたら、と思います"], s: ["{vip}、いろいろ教えてくれる", "{vip}みたいに、なりたいな"], r: ["{vip}、今度手合わせしてくれよ！", "{vip}には、すぐ追いついてやる！"], n: ["{vip}は、伸びしろがあるな"] };
+const VIPNO2_88 = { p: ["{top}様には、まだ及びません。ですが、いつか", "二番手は、悔しいものです"], s: ["{top}さまには、かなわない。…でも、がんばる"], r: ["{top}様の次はおれだ！ いや、いつか抜く！"], n: ["{top}め…いずれ、どちらが上か分からせてやる"] };
+/* 12/13 本人「色違いは色違いでなんか色んな視点がある」：まわりの見方は性格と、同じ種族かどうかで変わる。色違い本人も、誇り・さびしさ・見られる居心地の悪さなど */
+const SHO88 = {
+  same: { brave: ["{sh}は同じ一族の誇りです", "{sh}を見ると、自分も負けていられないと思います"], sturdy: ["{sh}、同じ種族なのに、きれい…", "{sh}とは、色がちがっても、なかま"], quick: ["{sh}だけずるい！ おれもあの色がよかった！", "{sh}の色、どうやったらなれるんだ？"], lucky: ["同じ一族に{sh}がいるなんて、ツイてます♪", "{sh}にさわると、いいことあるって噂です"], lazy: ["{sh}、まぶしくて、ねれない〜", "{sh}の色、ちょっとうらやましい〜"], hot: ["色がちがうからって、{sh}に負ける気はねぇ！", "{sh}とは、いつか本気で勝負する！"] },
+  other: { brave: ["{sh}は珍しい色ですが、仲間は仲間です", "{sh}は目立つから、勇者に狙われないよう気をつけねば"], sturdy: ["{sh}、きらきらしてる", "{sh}を見ると、ちょっと元気になる"], quick: ["{sh}って、なんであんな色なんだ？", "{sh}、目立ちすぎじゃね？"], lucky: ["{sh}は縁起ものです♪ 拝んでおきます", "{sh}がいる夜は、勝てる気がします"], lazy: ["{sh}、光ってて、夜でも見つけやすい〜", "{sh}…きれい…zzz"], hot: ["色なんか関係ねぇ！ 強いかどうかだ！", "{sh}が目立つなら、おれはもっと暴れて目立ってやる！"] } };
+const SHME88 = { p: ["この色、少し誇らしいです。でも、皆と同じ色にも憧れます", "勇者に真っ先に狙われるのは、この色のせいでしょうか", "同じ一族の者に、色のことで気をつかわれるのが少しつらいです"], s: ["色、ちがうの。…変じゃない？", "みんな、ぼくの色、じっと見る。はずかしい", "この色、すき。でも、ちょっとさびしい"], r: ["この色、めったにいないんだぜ！", "じろじろ見んなよ！ …ま、悪い気はしねぇけど", "色じゃなくて、強さで覚えてくれよな！"], n: ["この輝き、凡百の者とは違うのだ", "下の者どもが、わしの色に見とれておる。当然だ"] };
+const ICON88 = { vip2: "🎖", vip3: "🎖", vipno2: "🔥", shother: "✨", voice: "🗨", grunt: "🪖", named: "📛", dorm: "🏠", dormLv: "🏠", nodorm: "🏠", born: "🐣", guard: "🛡", earn: "⛏", grow: "📚", rest: "💤", shiny: "✨", vip: "👑", vipme: "👑", new: "🆕", dead: "🕯" };
 Object.keys(ICON88).forEach(k => { try { TKICON28["t88_" + k] = ICON88[k]; } catch (e) {} });
 /* ---- 仲間の死を記録（雑兵が戻らなかった時のお知らせから）。同じ部屋・同じ種族の子だけが、2日以内に1回だけ、全体で2体まで話す ---- */
 { const _t = toast; toast = function (t) { try { const x = /^💀 (.+?) は戻らなかった/.exec(String(t)); if (x && S && !S.sim23) { S.dead88 = (S.dead88 || []).filter(o => S.day - o.d <= 3); x[1].split("・").forEach(nk => { const m = S.mons.find(o => o.nick === nk); S.dead88.push({ nk, sp: m ? m.sp : "", room: m ? m.home : null, d: S.day, said: 0, by: [] }); }); } } catch (e) {} return _t.apply(this, arguments); }; }
@@ -21976,11 +21986,15 @@ const wrapTalk88 = prev => function (m) { if (!TALK_ON88 || !m || !S) return pre
     /* 部屋の役目・休み・色違い */
     const ro = m.home != null && typeof roleOf86 === "function" ? roleOf86(S.path[m.home]) : null; if (ro && SYS88[ro]) C.push([ro, 0.7, () => pk(sysL(ro))]);
     if (m.rest82 > 0) C.push(["rest", 1.2, () => pk(sysL("rest"))]);
-    if (m.shiny19) C.push(["shiny", 0.6, () => pk(sysL("shiny"))]);
+    if (m.shiny19) C.push(["shiny", 0.8, () => pk(SHME88[T])]);
     /* 一目置かれる子 */
-    const vips = S.mons.filter(o => o !== m && isVIP88(o)).sort((a, b) => score88(b) - score88(a)), iAmVIP = isVIP88(m) && !S.mons.some(o => o !== m && isVIP88(o) && score88(o) > score88(m));
-    if (vips.length && !iAmVIP && !isLord) { const v = vips[0], vn = v.nm82 ? v.nick : formNm88(v); C.push(["vip", H.vipT && S.day === H.vipT ? 0.15 : 0.6, () => pk(VIP88[T]).replace(/\{vip\}/g, vn)]); }
-    if (iAmVIP) { const best = S.mons.filter(o => o !== m && !isLord82(o)).sort((a, b) => power13(b) - power13(a))[0]; if (best) C.push(["vipme", 1.5, () => pk(VIPME88[T]).replace(/\{best\}/g, best.nick)]); }
+    const VL = S.mons.filter(o => !(typeof isLord82 === "function" && isLord82(o)) && isVIP88(o)).sort((a, b) => score88(b) - score88(a)).slice(0, 3), myI = VL.indexOf(m), vnm = v => v.nm82 ? v.nick : formNm88(v);
+    VL.forEach((v, k) => { if (v === m || isLord) return; const adr = vnm(v) + (VADR88[k][T] || ""); const L = k === 0 ? VIP88[T] : k === 1 ? VIP2_88[T] : VIP3_88[T];
+      C.push([k === 0 ? "vip" : k === 1 ? "vip2" : "vip3", (H.vipT === S.day ? 0.12 : 0.55) * (k === 0 ? 1 : 0.7), () => { H.vipT = S.day; return pk(L).replace(/\{vip\}(様|さま|さん)?/g, adr); }]); });
+    if (myI === 0) { const best = S.mons.filter(o => o !== m && !isLord82(o)).sort((a, b) => power13(b) - power13(a))[0]; if (best) C.push(["vipme", 1.5, () => pk(VIPME88[T]).replace(/\{best\}/g, best.nick)]); }
+    if (myI === 1) C.push(["vipno2", 1.1, () => pk(VIPNO2_88[T]).replace(/\{top\}/g, vnm(VL[0]))]);
+    /* 色違いへの、まわりのいろんな見方（同じ種族かどうか・性格で変わる） */
+    const shs = S.mons.filter(o => o !== m && o.shiny19 && !(typeof isLord82 === "function" && isLord82(o))); if (shs.length && !isLord && T !== "n") { const o = shs.find(x => x.sp === m.sp) || shs[0], Q = SHO88[o.sp === m.sp ? "same" : "other"][TK28[m.quirk] ? m.quirk : "brave"]; C.push(["shother", o.sp === m.sp ? 0.9 : 0.45, () => pk(Q).replace(/\{sh\}/g, o.nick)]); }
     /* 新入り（2日以内に来た子。自分以外。同じ部屋なら重め） */
     const news = S.mons.filter(o => o !== m && !isLord82(o) && (S.seen88 || {})[o.id] != null && S.day - S.seen88[o.id] <= 2 && S.day - S.seen88[o.id] >= 0); if (news.length && H.mem < 1) { const o = news.find(x => x.home === m.home) || news[0]; C.push(["new", o.home === m.home ? 0.6 : 0.25, () => pk(NEW88[T]).replace(/\{new\}/g, o.nick)]); }
     /* 仲間の死（思い出話。同じ部屋か同じ種族だけ・2日以内・1体1回・全体で2体まで・思い出話は続けない） */
