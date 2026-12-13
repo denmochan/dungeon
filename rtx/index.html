@@ -7540,7 +7540,7 @@ document.addEventListener("click", ev => {
 { const _oc2 = openChest19; openChest19 = function (S, c) { if (c.kind !== "lvall") return _oc2(S, c); if (!S.mons.length) return _oc2(S, c);
   return { text: "👑 覚醒", sub: "Lv+3 する子を1体えらんでね", sp: null, feed: 1, awaken: true, evos: [] }; }; }
 
-const VER20 = "層x1121／No.350（11/25 00:49）";
+const VER20 = "層x1322／No.350（11/25 00:49）";
 // ================= proto20：ダンジョンを見る画面と、配置する画面を分ける =================
 // ・ダンジョン画面：洞窟を大きく。部屋をタップ → 部屋ボード（全画面）
 // ・🧭育成：育てる→稼ぐ／守るの流れで見る。卒業Lv・毎朝おまかせ
@@ -14470,7 +14470,7 @@ function fpOpen30(){
     const ro87 = (() => { try { return typeof roleOf86 === "function" ? roleOf86(S.path[Rm.i]) : null; } catch (e) { return null; } })();
     /* 12/13 本人「見た目が色々ありすぎてパニック」→ b1：1部屋に目印1種だけ。採掘＝壁の鉱脈＋トロッコ1台、訓練＝かかし2体、守り＝何も置かない。骨・樽・岩・塔・壺もやめた。?dress87=1 で前の飾り */
     const DRESS87 = (/[?&]dress87=1/.test(location.search)) ? { earn: [["crystal", 2.4, 2.4, 3], ["cart", 2.4, 1.8, 1], ["pick", 1.2, 1.6, 1], ["barrel", 1.2, 1.5, 1]], grow: [["dummy", 1.5, 2.5, 3], ["rack", 2.4, 2.4, 1], ["bench", 2.6, 1.8, 1]], guard: [["rack", 2.4, 2.4, 1], ["barrel", 1.2, 1.5, 2], ["bench", 2.6, 1.8, 1], ["rock", 1.8, 1.4, 1]] } : null;
-    if (typeof SET_ON87 !== "undefined" && SET_ON87 && !DRESS87) { const H0 = HL.slice().sort((p2, q2) => q2.cells.length - p2.cells.length)[0]; if (ro87 === "earn") put([["cart", 2.4, 1.8, 1]], H0, Rm.i); else if (ro87 === "grow") put([["dummy", 1.5, 2.5, 2]], H0, Rm.i); }
+    if (typeof SET_ON87 !== "undefined" && SET_ON87 && !DRESS87) { const H0 = HL.slice().sort((p2, q2) => q2.cells.length - p2.cells.length)[0]; if (ro87 === "earn") put([["cart", 2.4, 1.8, 1]], H0, Rm.i); else if (ro87 === "grow" && H0) { const hcx = (H0.cx - mid) * Rm.CS, hcz = -H0.cy * Rm.CS; out.floor.push({ k: "dohyo", x: hcx, z: hcz, w: 4.4, h: 0.2 }); out.taken.push({ x: hcx, z: hcz, r: 2.6 }); put([["dummy", 1.5, 2.5, 6]], H0, Rm.i); } }   /* 道場：真ん中に土俵、壁ぞいにかかし */
     else if (typeof SET_ON87 !== "undefined" && SET_ON87 && ro87 && DRESS87[ro87]) HL.forEach((h, k) => { const n = Math.max(1, Math.min(3, Math.round(h.cells.length / 10))); put(DRESS87[ro87].map(([kk, w, hh, c]) => [kk, w, hh, c * n]).concat([["bones", 1.6, 1.6, 1, "floor"]]), h, k * 3 + Rm.i);
         if (ro87 === "guard" && k === 0 && h.cells.length >= 24) put([["tower", 2.8, 4.2, 1], ["pot", 2.4, 2.4, 1]], h, 11 + Rm.i); });
     else HL.forEach((h, k) => put(k === 0 && FACPROP[fac] ? FACPROP[fac] : FACPROP._, h, k * 3 + Rm.i));
@@ -14516,6 +14516,7 @@ function fpOpen30(){
       barrel: (w, h) => { cyl(0, 0, 0, w * 0.34, w * 0.4, h * 0.5, WOOD, 10, false); cyl(0, h * 0.5, 0, w * 0.4, w * 0.34, h * 0.5, WOOD, 10, true); for (const y of [0.15, 0.85]) cyl(0, h * y, 0, w * 0.37, w * 0.37, 0.06, [60, 60, 64], 10, false); },
       bones: (w) => { box(0, 0.03, 0, w * 0.7, 0.07, 0.07, [226, 218, 196], 0.7); box(0.1, 0.03, 0.1, w * 0.5, 0.07, 0.07, [226, 218, 196], -0.5); ball(w * 0.3, 0.12, -0.1, 0.13, [230, 222, 200]); },
       rock: (w, h) => { ball(0, h * 0.35, 0, w * 0.45, [86, 76, 66], h / w); ball(w * 0.3, h * 0.2, w * 0.2, w * 0.25, [74, 66, 58], 0.8); },
+      dohyo: (w) => { cyl(0, 0, 0, w * 0.5, w * 0.5, 0.16, [150, 118, 70], 24, true); cyl(0, 0.01, 0, w * 0.44, w * 0.44, 0.17, [206, 182, 132], 24, true); cyl(0, 0.02, 0, 0.12, 0.12, 0.17, [240, 236, 226], 6, true); },   /* 12/13 道場の土俵（俵の輪と砂） */
       door: (w, h) => { box(0, 0, 0, w, h, 0.25, [70, 70, 78]); for (let k = 0; k < 4; k++) box(-w / 2 + w * (k + 0.5) / 4, 0, 0.14, w / 4 - 0.08, h * 0.96, 0.05, [96, 96, 106]); for (const y of [0.25, 0.75]) box(0, h * y, 0.18, w, 0.12, 0.05, [44, 44, 48]); ball(w * 0.3, h * 0.5, 0.22, 0.08, [200, 160, 70]); } };
     /* 細かい飾りを足す（形の上書き） */
     const cone = (x, y, z, r, h, col, seg = 6) => cyl(x, y, z, r, r * 0.08, h, col, seg, true);
@@ -15119,6 +15120,7 @@ function fpOpen30(){
     /* 近くに来たら足を止めて、こちらを向く（気づいたら ♪） */ { const dx = P.x - a.x, dz = P.z - (R.Z + a.z), d = Math.hypot(dx, dz); if (R.i === curRoom && d < 3.4 + (a.H || 0) * 0.45) { a.walking = false; a.wait = Math.max(a.wait, 1.5); const tr = Math.atan2(dx, dz), dr = ((tr - a.r) % 6.2832 + 9.4248) % 6.2832 - 3.1416; a.r += dr * Math.min(1, dt * 5); if (!a.nt) a.nt = performance.now(); return; } else if (d > 6 + (a.H || 0) * 0.45) a.nt = 0; }
     if (!a.walking) { a.wait -= dt; if (a.wait <= 0) { for (let k = 0; k < 8; k++) { const ang = Math.random() * 6.28, d = 2 + Math.random() * 5, x = a.hx + Math.cos(ang) * d, z = a.hz + Math.sin(ang) * d; let okp = fitsM(R, a, x, z) && sepOK(R, a, x, z, 1); for (let t = 0.25; okp && t < 1; t += 0.25) okp = fitsM(R, a, a.x + (x - a.x) * t, a.z + (z - a.z) * t); if (okp) { a.tx = x; a.tz = z; a.walking = true; break; }   /* 体の大きさで通れる所だけ（大きい子が壁にめりこんでいた） */ } a.wait = 2 + Math.random() * 4; } return; }
     const dx = a.tx - a.x, dz = a.tz - a.z, L = Math.hypot(dx, dz); if (L < 0.1) { a.walking = false; return; } const s = Math.min(L, 2.2 * Math.sqrt(a.mult || 1) * dt); a.x += dx / L * s; a.z += dz / L * s; a.dist += s; a.r = Math.atan2(dx, dz); }); }
+  window.__look30 = (i, back, up, yaw) => { const R = rooms[i]; if (!R) return "no"; window.__ovh30 = { free: 1, yaw: yaw ?? Math.PI, up: up ?? 16, back: back ?? 14, cut: 2.4, big: 1.4, z: 1, li: i, t: [0, R.Y, R.Z + ((R.ZS || 0) + (R.ZE || 0)) / 2] }; return [R.Z, R.ZS, R.ZE, R.name]; };   /* 検査用：その層を上から見る */
   let curRoom = rooms.reduce((b, R, i) => { const zc = R.Z + ((R.ZS || 0) + (R.ZE || 0)) / 2, zb = rooms[b].Z + ((rooms[b].ZS || 0) + (rooms[b].ZE || 0)) / 2; return Math.abs(zc - P.z) < Math.abs(zb - P.z) ? i : b; }, 0), lastT = performance.now()   /* 始まりの層を、立っている場所から決める（層が増えたあと、まっ暗なところに出ていた） */, ft = [];
   const FPQ = window.__FPQ29 = window.__FPQ29 || { q: 1, t: 0 };
   function loop(now){ if (now - (loop.t30 || 0) > 700) (loop.t30 = now, rooms).forEach(Rm => { if (!Rm.classic && Rm.mb && Rm.ck !== Rm.G30.c) rebuild(Rm); });   /* 部屋の画面で広げたら、層の絵も作り直す */ if (!alive) return; requestAnimationFrame(loop);
@@ -21637,44 +21639,63 @@ function setTpl84(i, key) { const R = S.path[i]; if (!R || R.kind === "lord") re
 var ROLE_ON86 = true;
 try { const q = /[?&]role86(?:=(\d))?/.exec(location.search); if (q) ROLE_ON86 = q[1] !== "0"; } catch (e) {}
 const ROLE_COST86 = 100, BUSY_TAKEN86 = 1.3, BUSY_ATK86 = 0.8;
-TPL84.mine86 = { name: "坑道", note: "⛏採掘部屋の形。細い坑道に小部屋。狭くて守りにくい", rows: [
-  "......-......",
-  "...#####.....",
-  "...#D#B#.....",
-  "...#####.....",
-  "......-......",
-  "......-......",
-  "......#####..",
-  "......##F##..",
-  "......#####..",
-  "......-......",
-  "......-......",
-  "..#####......",
-  "..##F##......",
-  "....#####D...",
-  "......-......"] };
-TPL84.train86 = { name: "稽古場", note: "📚訓練部屋の形。小さな広間が2つ。狭くて守りにくい", rows: [
-  "......-......",
-  "....#####....",
-  "....#B#B#....",
-  "....#####....",
-  "......-......",
-  "......-......",
-  "......-......",
-  "......-......",
-  "....#####....",
-  "....#F#F#....",
-  "....#####....",
-  "......-......",
-  "......-......",
-  "...D#####....",
-  "......-......"] };
+/* 12/13 本人「守り部屋って感じも採掘部屋って感じも訓練部屋って感じもせん」→ 形を作り直し（本人「採掘部屋と訓練部屋の形は良い」）。
+   坑道：まっすぐな道から左右に枝道が4本。枝の奥が鉱脈。魔物がばらけるので守りは弱い。道場：大きな四角い部屋ひとつ。壁ぞいにかかし、真ん中に土俵 */
+TPL84.mine86 = { name: "坑道", note: "⛏採掘部屋の形。まっすぐな道から枝道が4本。枝の奥が鉱脈。魔物がばらけて守りにくい", rows: [
+    "......-......",
+    "......#......",
+    ".######......",
+    ".######......",
+    "......#......",
+    "......######.",
+    "......######.",
+    "......#......",
+    ".######......",
+    ".######......",
+    "......#......",
+    "......######.",
+    "......######.",
+    "......#......",
+    "......-......"] };
+TPL84.train86 = { name: "道場", note: "📚訓練部屋の形。大きな四角い部屋ひとつ。広いので勇者も戦いやすい", rows: [
+    "......-......",
+    "......-......",
+    "......-......",
+    "..#########..",
+    "..#########..",
+    "..#########..",
+    "..#########..",
+    "..#########..",
+    "..#########..",
+    "..#########..",
+    "..#########..",
+    "..#########..",
+    "..#########..",
+    "....#####....",
+    "......-......"] };
+/* 砦（試し・12/13 本人 a「砦は試しに作って、掘ったままの形と30夜ずつ比べる」）：入口の間 → 細い関所 → 迎え撃つ間 → 奥の間。?fort89=1 で守り部屋がこの形になる */
+TPL84.fort89 = { name: "砦", note: "🛡守り部屋の形。細い関所の奥に、迎え撃つ広間", rows: [
+    "......-......",
+    "....#####....",
+    "....#####....",
+    "......#......",
+    "..#########..",
+    "..#########..",
+    "..#########..",
+    "..#########..",
+    "..#########..",
+    "......-......",
+    "......-......",
+    "......-......",
+    "....#####....",
+    "....#####....",
+    "......-......"] };
 /* 12/13 本人「ダンジョンの見た目が色々ありすぎてパニック」→ a1：守り部屋の形選び（縦長・大広間）をやめる。形＝役目（守り＝掘ったままの形・採掘＝坑道・訓練＝稽古場）で見分ける。?gshape=1 で前の3択 */
 var GSHAPE_ON89 = false; try { const q = /[?&]gshape(?:=(\d))?/.exec(location.search); if (q) GSHAPE_ON89 = q[1] !== "0"; } catch (e) {}
-const ROLE_TPL86 = { earn: "mine86", grow: "train86" }, GUARD_TPL86 = GSHAPE_ON89 ? ["", "road", "hall"] : [""];
+const ROLE_TPL86 = { earn: "mine86", grow: "train86" }, GUARD_TPL86 = GSHAPE_ON89 ? ["", "road", "hall"] : (/[?&]fort89=1/.test(location.search) ? ["fort89"] : [""]);
 const ROLE_NM86 = { guard: "🛡 守る", earn: "⛏ 採掘", grow: "📚 訓練" };
 const roleOf86 = R => R && R.kind === "den" ? (R.pol === "earn" || R.pol === "grow" ? R.pol : "guard") : null;
-function effTpl86(R) { if (!R || R.kind !== "den") return null; const t = ROLE_TPL86[roleOf86(R)]; if (t) return t; const g = R.gtpl86 != null && GUARD_TPL86.includes(R.gtpl86) ? R.gtpl86 : (GUARD_TPL86.includes(R.tpl84 || "") ? R.tpl84 || "" : ""); return g || null; }
+function effTpl86(R) { if (!R || R.kind !== "den") return null; const t = ROLE_TPL86[roleOf86(R)]; if (t) return t; const g = R.gtpl86 != null && GUARD_TPL86.includes(R.gtpl86) ? R.gtpl86 : (GUARD_TPL86.includes(R.tpl84 || "") ? R.tpl84 || "" : GUARD_TPL86[0]); return g || null; }
 /* 役目と形をそろえる（役目が変わったら層を作り直す。手置きは消える） */
 function sync86(i) { const R = S && S.path[i]; if (!ROLE_ON86 || !R || R.kind !== "den") return; const want = effTpl86(R); if ((R.tpl84 || null) !== want) { try { setTpl84(i, want); } catch (e) {} } }
 function syncAll86() { if (!ROLE_ON86 || typeof S === "undefined" || !S || !S.path) return; if (typeof N !== "undefined" && N) return; S.path.forEach((R, i) => sync86(i)); }
