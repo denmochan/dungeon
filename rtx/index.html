@@ -7540,7 +7540,7 @@ document.addEventListener("click", ev => {
 { const _oc2 = openChest19; openChest19 = function (S, c) { if (c.kind !== "lvall") return _oc2(S, c); if (!S.mons.length) return _oc2(S, c);
   return { text: "👑 覚醒", sub: "Lv+3 する子を1体えらんでね", sp: null, feed: 1, awaken: true, evos: [] }; }; }
 
-const VER20 = "層x1859／No.350（11/25 00:49）";
+const VER20 = "層x1916／No.350（11/25 00:49）";
 // ================= proto20：ダンジョンを見る画面と、配置する画面を分ける =================
 // ・ダンジョン画面：洞窟を大きく。部屋をタップ → 部屋ボード（全画面）
 // ・🧭育成：育てる→稼ぐ／守るの流れで見る。卒業Lv・毎朝おまかせ
@@ -14473,12 +14473,14 @@ function fpOpen30(){
     if (typeof SET_ON87 !== "undefined" && SET_ON87 && !DRESS87) { const H0 = HL.slice().sort((p2, q2) => q2.cells.length - p2.cells.length)[0]; if (ro87 === "earn") put([["cart", 2.4, 1.8, 1]], H0, Rm.i); else if (ro87 === "grow" && H0) { const hcx = (H0.cx - mid) * Rm.CS, hcz = -H0.cy * Rm.CS, CS = Rm.CS, xs = H0.cells.map(c => c[0]), ys = H0.cells.map(c => c[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
       /* 12/14 本人「訓練部屋ただ広いだけって感じする」→ おすすめ（見た目＋動き）：板張りの床・奥に一段高い師範の座（座布団と旗2枚）・武器棚1つ。土俵とかかしは前のまま */
       const bx = ((x0 + x1) / 2 - mid) * CS, bz = -((y0 + y1) / 2) * CS, top = -y0 * CS + CS / 2, sw = Math.min(2 * CS, 7, (x1 - x0 + 1) * CS * 0.4);
-      for (let y = y0; y <= y1; y++) { const rx = H0.cells.filter(c => c[1] === y).map(c => c[0]); if (!rx.length) continue; const ra = Math.min(...rx), rb = Math.max(...rx), ins = (rb - ra + 1) * CS - 2.2;   /* 板張りは行ごとに、その行の床の幅だけ。洞窟の壁はでこぼこなので、壁ぎわは1m あけて岩から板がはみ出さないように */
+      const RA = {}, RB = {}; H0.cells.forEach(c => { RA[c[1]] = Math.min(RA[c[1]] ?? 99, c[0]); RB[c[1]] = Math.max(RB[c[1]] ?? -99, c[0]); }); const md = o => { const v = Object.values(o).sort((p2, q2) => p2 - q2); return v[v.length >> 1]; }, MA = md(RA), MB = md(RB);   /* 宿舎の間（壁のくぼみ）には板を張らない：行の幅は、たいていの行の幅まで */
+      for (let y = y0; y <= y1; y++) { const rx = H0.cells.filter(c => c[1] === y).map(c => c[0]); if (!rx.length) continue; const ra = Math.max(MA, Math.min(...rx)), rb = Math.min(MB, Math.max(...rx)); if (rb < ra) continue; const ins = (rb - ra + 1) * CS - 2.2;   /* 板張りは行ごとに、その行の床の幅だけ。洞窟の壁はでこぼこなので、壁ぎわは1m あけて岩から板がはみ出さないように */
         const up = y > y0 && H0.cells.some(c => c[1] === y - 1 && c[0] >= ra && c[0] <= rb), dn = y < y1 && H0.cells.some(c => c[1] === y + 1 && c[0] >= ra && c[0] <= rb), cut0 = up ? 0 : 1.1, cut1 = dn ? 0 : 1.1;
         out.floor.push({ k: "planks87", x: ((ra + rb) / 2 - mid) * CS, z: -y * CS + (cut1 - cut0) / 2, w: ins, h: CS + 0.02 - cut0 - cut1, face: 1 }); }
       /* 師範の座は横の壁（上下の端は層の出入り口の道なので、ふさがない）。右の壁の真ん中に、部屋の中を向けて置く。武器棚はそのとなり */
       const sx87 = (x1 - mid) * CS + CS / 2 - 1.05; out.floor.push({ k: "seat87", x: sx87, z: bz, w: sw, h: 0.5, face: 1, ry: Math.PI / 2 }); out.taken.push({ x: sx87, z: bz, r: sw / 2 + 0.8 });
       const rz87 = bz - sw / 2 - 1.6; out.up.push({ k: "rack", x: sx87 + 0.3, z: rz87, w: 2.4, h: 2.4, face: 1, ry: Math.PI / 2 }); out.taken.push({ x: sx87 + 0.3, z: rz87, r: 1.6 });
+      try { if (typeof slots89 === "function" && DSLOT_ON89) slots89(S, Rm.i).forEach(([qx, qy]) => out.taken.push({ x: (qx + 0.5 - mid) * CS, z: -(qy + 0.5) * CS, r: CS * 1.2 })); } catch (e) {}   /* 宿舎の間には、かかしを置かない */
       out.floor.push({ k: "dohyo", x: hcx, z: hcz, w: 4.4, h: 0.2 }); out.taken.push({ x: hcx, z: hcz, r: 2.6 }); put([["dummy", 1.5, 2.5, 6]], H0, Rm.i); } }   /* 道場：真ん中に土俵、壁ぞいにかかし */
     else if (typeof SET_ON87 !== "undefined" && SET_ON87 && ro87 && DRESS87[ro87]) HL.forEach((h, k) => { const n = Math.max(1, Math.min(3, Math.round(h.cells.length / 10))); put(DRESS87[ro87].map(([kk, w, hh, c]) => [kk, w, hh, c * n]).concat([["bones", 1.6, 1.6, 1, "floor"]]), h, k * 3 + Rm.i);
         if (ro87 === "guard" && k === 0 && h.cells.length >= 24) put([["tower", 2.8, 4.2, 1], ["pot", 2.4, 2.4, 1]], h, 11 + Rm.i); });
@@ -21677,7 +21679,7 @@ TPL84.mine86 = { name: "坑道", note: "⛏採掘部屋の形。まっすぐな�
     "......#......",
     "......-......"] };
 /* 12/14 本人「余白が多い気がする」→ a：9×10マスを7×7マスに小さくした */
-TPL84.train86 = { name: "道場", note: "📚訓練部屋の形。板張りの道場（7×7マス）", rows: [
+TPL84.train86 = { name: "道場", note: "📚訓練部屋の形。板張りの道場（7×7マス）と、宿舎の間2つ", rows: [
     "......-......",
     "......-......",
     "......-......",
@@ -21685,14 +21687,14 @@ TPL84.train86 = { name: "道場", note: "📚訓練部屋の形。板張りの�
     "......-......",
     "......-......",
     "...#######...",
+    ".#########...",
+    ".#########...",
     "...#######...",
-    "...#######...",
-    "...#######...",
-    "...#######...",
-    "...#######...",
+    ".#########...",
+    ".#########...",
     "...#######...",
     "....#####....",
-    "......-......"] };
+    "......-......"], dorm89: [[1, 7], [1, 10]] };
 /* 砦（試し・12/13 本人 a「砦は試しに作って、掘ったままの形と30夜ずつ比べる」）：入口の間 → 細い関所 → 迎え撃つ間 → 奥の間。?fort89=1 で守り部屋がこの形になる */
 TPL84.fort89 = { name: "砦", note: "🛡守り部屋の形。細い関所の奥に、迎え撃つ広間", rows: [
     "......-......",
@@ -21763,7 +21765,7 @@ function ped86(Rm) { const out = []; if (!PL_ON84 || !Rm || !Rm.G30) return out;
   D.forEach(d => { const M = MON[d.sp] || {}; out.push({ k: "dorm", id: d.id, sp: d.sp, lv: d.lv || 1, fam: dfam86(d.sp), col: hex86(M.pal && M.pal.a), cell: d.cell, G, CS, ...w(d.cell[0], d.cell[1]) }); }); } catch (e) {} return out; }
 const PSIG86 = {};
 setInterval(() => { try { if (!PL_ON84 || !S || !S.path || !window.__fp26 || !__fp26.rooms) return; __fp26.rooms.forEach((Rm, i) => { if (!Rm || Rm.classic || !Rm.G30) return;
-  const sg = (Rm.G30.tp84 || "") + "|" + (S.dorms82 || []).filter(d => d.room === i && d.cell).map(d => d.sp + (d.lv || 1) + d.cell.join(",")).join(";"); if (PSIG86[i] == null) { PSIG86[i] = sg; return; } if (PSIG86[i] !== sg) { PSIG86[i] = sg; Rm.ck = null; } }); } catch (e) {} }, 800);
+  const sg = (Rm.G30.tp84 || "") + "|" + (S.dorms82 || []).filter(d => d.room === i && d.cell).map(d => d.sp + (d.lv || 1) + d.cell.join(",")).join(";"); if (PSIG86[i] == null) { PSIG86[i] = sg; if (!/\|$/.test(sg)) Rm.ck = null; return; }   /* 12/14 宿舎のある層だけ、初回も作り直す：読みこみ直後に宿舎を宿舎の間へ移すと、古い置き場所の絵のまま宿舎が出ないことがあった（全部の層を作り直すと読みこみが重いので、宿舎のある層だけ） */ if (PSIG86[i] !== sg) { PSIG86[i] = sg; Rm.ck = null; } }); } catch (e) {} }, 800);
 
 /* ---- 朝：採掘・訓練の部屋の稼ぎを見せる（本人 12/12 c） ---- */
 dayJobs9 = (prev => function (S0, rep) { if (!ROLE_ON86 || !S0 || S0.sim23) return prev.apply(this, arguments);
@@ -21830,6 +21832,27 @@ window.dormPose86 = function (q) { const M = window.dormMesh86(q.fam, q.lv), lv 
   const tgt = two ? 7.2 + 0.6 * (lv - 1) : 4.0, sc = M ? Math.min(tgt / Math.max(M.w, M.d), 5.8 / Math.max(0.5, M.h)) : 1, w = M ? Math.max(M.w, M.d) * sc : 3 * (1 + 0.4 * (lv - 1)), h = M ? M.h * sc : 2.6;
   return { cx, cz, ry: Math.atan2(-dx, dz), dx, dz, w, h, sc, M, two }; };
 
+/* ---- 12/14 本人「ワンチャン宿舎はここっていうルール作るのは？」→ a（宿舎の間を形に作る）＋「宿舎は訓練部屋だけ」 ----
+   ・宿舎は📚訓練部屋（道場）の「宿舎の間」にだけ建てられる。道場の左の壁に2つ（壁をへこませた2×2マスの小部屋）。守り部屋・採掘部屋には置けない
+   ・宿舎の間が全部うまっていたら、店で宿舎を買えない（「訓練部屋をふやすと置ける」と出す）
+   ・前の版で守り部屋・採掘部屋に建てた宿舎は「置き場待ち」になり、宿舎の間が空いたら自動で入る。置き場待ちのあいだは子が生まれない
+   ・?dslot89=0 で前のまま（どの部屋の角にも置ける） */
+var DSLOT_ON89 = true; try { const q = /[?&]dslot89(?:=(\d))?/.exec(location.search); if (q) DSLOT_ON89 = q[1] !== "0"; } catch (e) {}
+function slots89(S0, i) { const R = S0.path[i]; if (!R || R.kind !== "den" || roleOf86(R) !== "grow") return []; const T = TPL84[effTpl86(R) || ""]; if (!T || !T.dorm89) return []; const H = T.rows.length;
+  return T.dorm89.map(([c, r]) => [c, H - 2 - r]); }   /* 型の行（上から）→ マスのy（下から）。2×2の左下 */
+function freeSlot89(S0) { for (const i of dens20()) { const used = new Set((S0.dorms82 || []).filter(o => o.room === i && o.cell).map(o => o.cell.join(","))); const c = slots89(S0, i).find(c => !used.has(c.join(","))); if (c) return { i, c }; } return null; }
+const isSlot89 = (S0, d) => !!(d && d.cell && d.room != null && slots89(S0, d.room).some(c => c[0] === d.cell[0] && c[1] === d.cell[1]));
+placeDorm86 = (prev => function (S0, d, quiet) { if (!DSLOT_ON89) return prev.apply(this, arguments); try { if (!d || d.cell) return; const f = freeSlot89(S0); if (!f) return; d.room = f.i; d.cell = f.c;
+  if (!quiet) setTimeout(() => { try { toast(`🏠 ${dormNm86(d)}を${roomShort20(f.i).replace(/[⛏📚🛡]/gu, "")}の宿舎の間に建てた`); } catch (e) {} }, 300); } catch (e) {} })(placeDorm86);
+/* 置き場のない宿舎は買えない */
+buyDorm82 = (prev => function (S0, sp) { if (DSLOT_ON89 && !freeSlot89(S0)) { const n = dens20().filter(i => roleOf86(S0.path[i]) === "grow").length; try { toast(n ? "📚訓練部屋の宿舎の間がいっぱい。訓練部屋をふやすと、宿舎を建てられる（1部屋に2つ）" : "🏠 宿舎は📚訓練部屋の宿舎の間にだけ建てられる。まず部屋の役目を訓練部屋にしよう"); } catch (e) {} return false; } return prev.apply(this, arguments); })(buyDorm82);
+/* 前の版の置き場所（守り部屋・採掘部屋・角）の宿舎は、置き場待ちにして宿舎の間へ入れなおす */
+render = (prev => function () { try { if (DSLOT_ON89 && S && S.dorms82 && !simS87() && !(typeof N !== "undefined" && N)) { S.dorms82.forEach(d => { if (d.cell && !isSlot89(S, d)) { d.cell = null; d.room = null; } }); S.dorms82.forEach(d => { if (!d.cell) placeDorm86(S, d, 1); }); } } catch (e) {} return prev.apply(this, arguments); })(render);
+/* 置き場待ちの宿舎からは生まれない */
+dormDay82 = (prev => function (S0) { if (!DSLOT_ON89 || !S0 || !S0.dorms82) return prev.apply(this, arguments); const all = S0.dorms82; S0.dorms82 = all.filter(d => d.cell && d.room != null); try { return prev.apply(this, arguments); } finally { S0.dorms82 = all; } })(dormDay82);
+/* 配置の画面：緑の点線（宿舎を置ける所）は宿舎の間だけ */
+zones84 = (prev => function (S0, i) { const Z = prev.apply(this, arguments); try { if (DSLOT_ON89 && Z && Z.cells) { const sl = slots89(S0, i); Z.cells.forEach(c => { c.edge = sl.some(([x, y]) => x === c.x && y === c.y); }); } } catch (e) {} return Z; })(zones84);
+
 /* ================= settei87：設定の整理（12/12 本人「色々設定から何まで変えたから、こだわりを持った描写にするのと設定の見直しと整理を全体的に」） =================
    ・部屋の役目の呼び名を「🛡守り部屋・⛏採掘部屋・📚訓練部屋」にそろえる（前は 掘る時＝稼ぐ・守る・育てる／配置の画面＝守る・採掘・訓練 の2通り）
    ・「施設」はなくす（本人「施設っていう言い方が良くない。採掘部屋にはすでに鉱石があるし、訓練部屋には訓練がある」「守る施設は伝わってない」）
@@ -21844,7 +21867,7 @@ const ROLE87 = {
     num: "最初の一撃+20%・受ける傷-15%", shape: "形を選べる（元の形・縦長・大広間）" },
   earn: { icon: "⛏", name: "採掘部屋", short: "採掘", say: "鉱脈を掘って💎にする部屋。坑道の奥ほど、よく掘れる。",
     num: "働いている子は夜も道具を持ったまま（受ける傷+30%・与える傷-20%）", shape: "形は坑道（まっすぐな道から枝道が4本、枝の奥に鉱脈）" },
-  grow: { icon: "📚", name: "訓練部屋", short: "訓練", say: "訓練台で鍛えて、経験をためる部屋。",
+  grow: { icon: "📚", name: "訓練部屋", short: "訓練", say: "道場で鍛えて、経験をためる部屋。🏠宿舎はこの部屋の「宿舎の間」（2つ）にだけ建てられる。",
     num: "働いている子は夜も汗だくのまま（受ける傷+30%・与える傷-20%）", shape: "形は道場（板張りの大部屋。土俵で組み手、横の壁に師範の座、壁ぞいにかかし）" } };
 if (SET_ON87) {
   /* 呼び名をそろえる */
