@@ -5064,7 +5064,7 @@ const MIS19 = {
   lvup:  { icon: "⬆️", t: n => `魔物を${n}回レベルアップ（📚鍛える・🍖ごちそう・夜の戦い）` },
   buy:   { icon: "🛒", t: n => `魔物を${n}体呼ぶ` },
   breed: { icon: "🥚", t: n => `配合を${n}回する` },
-  build: { icon: "🔨", t: n => `部屋か施設を${n}回 強くする（掘る・広げる・施設・強化）` },
+  build: { icon: "🔨", t: n => `部屋を${n}回 強くする（掘る・広げる・強化）` },
   combo: { icon: "🔥", t: n => `${n}連続撃破を出す`, raid: true },
 };
 // 日課から、やる場所へ飛べるボタン
@@ -7540,7 +7540,7 @@ document.addEventListener("click", ev => {
 { const _oc2 = openChest19; openChest19 = function (S, c) { if (c.kind !== "lvall") return _oc2(S, c); if (!S.mons.length) return _oc2(S, c);
   return { text: "👑 覚醒", sub: "Lv+3 する子を1体えらんでね", sp: null, feed: 1, awaken: true, evos: [] }; }; }
 
-const VER20 = "層x2053／No.350（11/25 00:49）";
+const VER20 = "層x0725／No.350（11/25 00:49）";
 // ================= proto20：ダンジョンを見る画面と、配置する画面を分ける =================
 // ・ダンジョン画面：洞窟を大きく。部屋をタップ → 部屋ボード（全画面）
 // ・🧭育成：育てる→稼ぐ／守るの流れで見る。卒業Lv・毎朝おまかせ
@@ -14473,7 +14473,7 @@ function fpOpen30(){
     if (typeof SET_ON87 !== "undefined" && SET_ON87 && !DRESS87) { const H0 = HL.slice().sort((p2, q2) => q2.cells.length - p2.cells.length)[0]; if (ro87 === "earn") put([["cart", 2.4, 1.8, 1]], H0, Rm.i); else if (ro87 === "grow" && H0) { const hcx = (H0.cx - mid) * Rm.CS, hcz = -H0.cy * Rm.CS, CS = Rm.CS, xs = H0.cells.map(c => c[0]), ys = H0.cells.map(c => c[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
       /* 12/14 本人「訓練部屋ただ広いだけって感じする」→ おすすめ（見た目＋動き）：板張りの床・奥に一段高い師範の座（座布団と旗2枚）・武器棚1つ。土俵とかかしは前のまま */
       const bx = ((x0 + x1) / 2 - mid) * CS, bz = -((y0 + y1) / 2) * CS, top = -y0 * CS + CS / 2, sw = Math.min(2 * CS, 7, (x1 - x0 + 1) * CS * 0.4);
-      const RA = {}, RB = {}; H0.cells.forEach(c => { RA[c[1]] = Math.min(RA[c[1]] ?? 99, c[0]); RB[c[1]] = Math.max(RB[c[1]] ?? -99, c[0]); }); const md = o => { const v = Object.values(o).sort((p2, q2) => p2 - q2); return v[v.length >> 1]; }, MA = md(RA), MB = md(RB);   /* 宿舎の間（壁のくぼみ）には板を張らない：行の幅は、たいていの行の幅まで */
+      const RA = {}, RB = {}; H0.cells.forEach(c => { RA[c[1]] = Math.min(RA[c[1]] ?? 99, c[0]); RB[c[1]] = Math.max(RB[c[1]] ?? -99, c[0]); }); const ym = Math.round((y0 + y1) / 2), MA = RA[ym] ?? x0, MB = RB[ym] ?? x1;   /* 12/15 本番の目視で見つけた：中央値だと宿舎の間の列になり、師範の座が壁の向こう（岩の中）に出ていた。部屋の真ん中の行の幅を「壁」とする */   /* 宿舎の間（壁のくぼみ）には板を張らない：行の幅は、たいていの行の幅まで */
       for (let y = y0; y <= y1; y++) { const rx = H0.cells.filter(c => c[1] === y).map(c => c[0]); if (!rx.length) continue; const ra = Math.max(MA, Math.min(...rx)), rb = Math.min(MB, Math.max(...rx)); if (rb < ra) continue; const ins = (rb - ra + 1) * CS - 2.2;   /* 板張りは行ごとに、その行の床の幅だけ。洞窟の壁はでこぼこなので、壁ぎわは1m あけて岩から板がはみ出さないように */
         const up = y > y0 && H0.cells.some(c => c[1] === y - 1 && c[0] >= ra && c[0] <= rb), dn = y < y1 && H0.cells.some(c => c[1] === y + 1 && c[0] >= ra && c[0] <= rb), cut0 = up ? 0 : 1.1, cut1 = dn ? 0 : 1.1;
         out.floor.push({ k: "planks87", x: ((ra + rb) / 2 - mid) * CS, z: -y * CS + (cut1 - cut0) / 2, w: ins, h: CS + 0.02 - cut0 - cut1, face: 1 }); }
@@ -18178,7 +18178,7 @@ window.__mise30 = { pick: () => mise30pick(MISE30.ev), ev: () => MISE30.ev, M: M
       busy = true; qnAt = performance.now(); const args = arguments, self = this, k50 = typeof fxKey50 === "function" ? fxKey50() : "";   /* fx50（B1）：幕を出したときの日の印 */
       let nn = 0, nw = 0; S.mons.forEach(m => { if (m.home == null) return; if (noct(m)) nn++; else nw++; });
       const el = document.createElement("div"); el.id = "qn30";
-      el.innerHTML = `<div class="t">🌙 静かな夜</div><div class="s">${nn ? `夜行性 ${nn}体が起きて働いている・ほかの${nw}体は寝床へ` : `みんな寝床へ。夜行性の子がいれば、夜も働く`}</div><div class="bar"><i></i></div><div class="h">画面をさわると夜のまま歩ける</div><button class="k">☀ 朝にする</button>`;
+      el.innerHTML = `<div class="t">🌙 静かな夜</div><div class="s">${nn ? `夜行性 ${nn}体が起きて働いている・ほかの${nw}体は宿舎や部屋で眠る` : `みんな眠りにつく。夜行性の子がいれば、夜も働く`}</div><div class="bar"><i></i></div><div class="h">画面をさわると夜のまま歩ける</div><button class="k">☀ 朝にする</button>`;
       document.body.appendChild(el);
       window.__qn30 = { end: performance.now() + QN_MS + 400 }; if (window.__life30kick) window.__life30kick(false);
       /* 夜のあいだ、カメラが魔物のいる所を順に上から映す（入口に立っていると、寝ている子も夜行性の子も映らなかった）。夜行性の子を先に。画面をさわったら主の目線に戻す */
@@ -21524,7 +21524,7 @@ function plDraw84() {
   const tabs = dens20().map(k => `<button class="${k === i ? "on" : ""}" data-p="room" data-v="${k}">${(() => { try { return roomShort20(k); } catch (e) { return "層" + k; } })()}</button>`).join("");
   const loose = dorms.filter(d => !d.cell || d.room == null).map(d => `<button class="${PL84.sel === "d" + d.id ? "on" : ""}" data-p="dorm" data-v="${d.id}">🏠 ${baseName82(d.sp)}の宿舎（まだ置いていない）</button>`).join("");
   const selM = PL84.sel && PL84.sel[0] === "m" && S.mons.find(o => o.id === +PL84.sel.slice(1)), selD = PL84.sel && PL84.sel[0] === "d" && dorms.find(o => o.id === +PL84.sel.slice(1));
-  const tip = selM ? `${selM.nick} をどこに置く？ <b class="fz">赤</b>＝前衛　<b class="bz">青</b>＝後衛` : selD ? `宿舎をどこに建てる？ <b class="ez">緑の点線</b>（広間の角）` : `魔物か宿舎をタップしてから、置きたいます目をタップ`;
+  const tip = selM ? `${selM.nick} をどこに置く？ <b class="fz">赤</b>＝前衛　<b class="bz">青</b>＝後衛` : selD ? `宿舎をどこに建てる？ <b class="ez">緑の点線</b>（📚訓練部屋の宿舎の間）` : `魔物か宿舎をタップしてから、置きたいマス目をタップ`;
   box.innerHTML = `<div class="pl84in"><div class="map84" style="width:${w}px;height:${h}px">${grid}${toks}<div class="entl">入口 ▼</div></div>
     <div class="side84"><div class="hd">🗺 配置</div><div class="tabs84">${tabs}</div><div class="tip84">${tip}</div>
       <div class="lg84"><span class="fz">■ 前衛</span><span class="bz">■ 後衛</span><span class="ez">▢ 宿舎の所</span></div>
@@ -21749,7 +21749,7 @@ document.addEventListener("click", ev => { if (!ROLE_ON86) return; const b = ev.
 /* 配置の画面：型のボタンを「役目＋（守るなら）形」にかえる */
 plDraw84 = (prev => function () { prev.apply(this, arguments); if (!ROLE_ON86) return; try { const i = PL84.room, R = S.path[i], box = document.querySelector("#pl84 .tpl84"); if (!box || !R) return; const ro = roleOf86(R), t = effTpl86(R);
   box.innerHTML = `<div class="hint">部屋の役目（変えると💎${ROLE_COST86}・この層の手置きは消える）</div>` + ["guard", "earn", "grow"].map(k => `<button class="${ro === k ? "on" : ""}" data-p="role86" data-v="${k}">${ROLE_NM86[k]}</button>`).join("") + askBar86(i, "data-p=\"role86\" data-v")
-    + (ro === "guard" ? (GUARD_TPL86.length < 2 ? `<div class="hint">形：掘ったままの形</div>` : `<div class="hint">守りの形（タダ）</div>` + GUARD_TPL86.map(k => `<button class="${(t || "") === k ? "on" : ""}" data-p="tpl" data-v="${k}">${k ? TPL84[k].name : "元の形"}</button>`).join("")) : `<div class="hint">形：${TPL84[t].name}</div>`)
+    + (ro === "guard" ? (GUARD_TPL86.length < 2 ? `` : `<div class="hint">守りの形（タダ）</div>` + GUARD_TPL86.map(k => `<button class="${(t || "") === k ? "on" : ""}" data-p="tpl" data-v="${k}">${k ? TPL84[k].name : "元の形"}</button>`).join("")) : `<div class="hint">形：${TPL84[t].name}</div>`)
     + `<div class="hint">${t ? TPL84[t].note : "掘ったままの形"}${ro !== "guard" ? "。働いている子は夜もそのまま（受ける傷+30%・与える傷-20%）" : ""}</div>`; } catch (e) {} })(plDraw84);
 plClick84 = (prev => function (ev) { const b = ev.target.closest("[data-p]"); if (ROLE_ON86 && b) { const p = b.dataset.p, v = b.dataset.v, i = PL84.room, R = S.path[i];
     if (p === "role86") { ev.stopPropagation(); if (roleOf86(R) !== v) ask86(i, v); PL84.sel = null; return plDraw84(); }
@@ -21779,8 +21779,8 @@ dayJobs9 = (prev => function (S0, rep) { if (!ROLE_ON86 || !S0 || S0.sim23) retu
 function morn86Html(M) { const nm = i => { try { return roomShort20(i).replace(/[⛏📚🛡]/gu, ""); } catch (e) { return "層" + i; } };
   return `<b>🌅 朝の稼ぎ</b>` + M.rows.map(o => `<div>${o.ro === "earn" ? "⛏" : "📚"} ${nm(o.i)}（${TPL84[ROLE_TPL86[o.ro]].name}）　${!o.w ? `<span class="b86">${o.n ? (o.ro === "earn" ? "掘れる子がいない" : "鍛えている子がいない") : "だれもいない"}</span>` : o.ro === "earn" ? `<span class="g86">💎+${o.dp}</span><small>　${o.w}体が掘った</small>` : `<span class="x86">経験+${o.xp}</span><small>　${o.w}体が鍛えた</small>`}</div>`).join("") + `<div class="t86">タップで閉じる</div>`; }
 setInterval(() => { try { if (!ROLE_ON86 || !S || !S.morn86 || S.morn86.shown || (typeof N !== "undefined" && N) || title || modal || (typeof stage !== "undefined" && stage) || (typeof queue !== "undefined" && queue.length)) return;
-  if (S.morn86.d !== S.day || !(S.morn86.rows.length || (S.morn86.born || []).length) || document.querySelector("#pl84,.kk25ov,.buy23")) { S.morn86.shown = 1; return; }
-  if (!S.morn86.t0) { S.morn86.t0 = Date.now(); return; } if (Date.now() - S.morn86.t0 < 3500) return;   /* ほかの知らせ（宿舎のヒントなど）と重ならないよう、少し待つ */
+  if ((S.morn86.d !== S.day && S.morn86.d !== S.day - 1) || !(S.morn86.rows.length || (S.morn86.born || []).length) || document.querySelector("#pl84,.kk25ov,.buy23")) { S.morn86.shown = 1; return; }
+  if (!S.morn86.t0) { S.morn86.t0 = Date.now(); return; } if (Date.now() - S.morn86.t0 < 3500) return;   /* ほかの知らせ（宿舎のヒントなど）と重ならないよう、少し待つ。12/15 PCで目視：記録は日が進む前の日付で付くので、前は「日付が違う」で一度も出ていなかった（前日の日付も通す） */
   S.morn86.shown = 1; const d = document.createElement("div"); d.className = "morn86"; d.innerHTML = morn86Html(S.morn86); document.body.appendChild(d); const kill = () => d.remove(); d.addEventListener("click", kill); setTimeout(kill, 6000); } catch (e) {} }, 600);
 { const st = document.createElement("style"); st.textContent = `.morn86{position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:9400;background:rgba(36,24,12,.95);color:#f3e2c0;border:2px solid #e8b84a;border-radius:12px;padding:10px 16px;font:15px/1.6 "Noto Sans JP",sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.6);max-width:90vw}.morn86 b{font-size:16px}.morn86 .g86{color:#ffd76a;font-weight:700}.morn86 .x86{color:#9fe0ff;font-weight:700}.morn86 small{color:#bba98a}.morn86 .b86{color:#ff9b86}.morn86 .t86{font-size:11px;color:#a8977a;text-align:right}`; document.head.appendChild(st); }
 
@@ -21888,7 +21888,7 @@ function facs87(S0) { if (!SET_ON87 || !S0 || !S0.path) return; S0.path.forEach(
 render = (prev => function () { try { if (SET_ON87 && S && !simS87() && !(typeof N !== "undefined" && N)) { facs87(S); if (typeof digSel !== "undefined" && digSel && !TPL13[digSel.tpl]) digSel.tpl = "guard"; } } catch (e) {} return prev.apply(this, arguments); })(render);
 /* 部屋の画面：「🏗 設備」→「🏷 役目」。中身は役目・形・この部屋の宿舎 */
 function rolePanel87(i) { const R = S.path[i]; if (!R || R.kind !== "den") return ""; const ro = roleOf86(R), T = ROLE87[ro], t = effTpl86(R);
-  const ds = (S.dorms82 || []).filter(d => d.room === i), dl = ds.length ? ds.map(d => `<div class="d87">${img(d.sp)}<span><b>${esc(dormNm86(d))}</b> Lv${d.lv}<small>${esc(DORM_SAY87[dfam86(d.sp)] || "")}</small></span></div>`).join("") : `<div class="hint">この部屋に宿舎はない。🛒店の「🏠宿舎」で建てられる</div>`;
+  const ds = (S.dorms82 || []).filter(d => d.room === i), dl = ds.length ? ds.map(d => `<div class="d87">${img(d.sp)}<span><b>${esc(dormNm86(d))}</b> Lv${d.lv}<small>${esc(DORM_SAY87[dfam86(d.sp)] || "")}</small></span></div>`).join("") : (roleOf86(S.path[i]) === "grow" ? `<div class="hint">この部屋に宿舎はまだない。🛒店の「🏠宿舎」で、宿舎の間（4つ）に建てられる</div>` : `<div class="hint">宿舎は📚訓練部屋の「宿舎の間」にだけ建てられる。この部屋には建てられない</div>`);
   return `<div class="r87"><div class="hd87">🏷 この部屋の役目</div>
     <div class="roles87">${["guard", "earn", "grow"].map(k => `<button class="${ro === k ? "on" : ""}" data-a="pol" data-v="${k}">${ROLE87[k].icon} ${ROLE87[k].name}</button>`).join("")}</div>
     ${typeof askBar86 === "function" ? askBar86(i, "data-a=\"pol\" data-v") : ""}<div class="say87">${T.say}</div><div class="num87">${T.num}</div>
@@ -21912,6 +21912,7 @@ dormShelf82 = (prev => function () { let h = prev.apply(this, arguments); if (!S
 /* 12/12 本人：「守り部屋部屋」「採掘部屋部屋」になっていた → 呼び名に「部屋」を足す所を直した（ux21・room83）。掘る画面の「施設＋方針」も役目の説明に */
 digModal = (prev => function () { let h = prev.apply(this, arguments); if (!SET_ON87) return h; try { const k = typeof digSel !== "undefined" && digSel && digSel.tpl, T = ROLE87[k];
   if (T) h = h.replace(/<div class="box">[\s\S]*?方針：[\s\S]*?<div class="hint">[\s\S]*?<\/div><\/div>/, `<div class="box"><b>${T.icon} ${T.name}</b>　${T.say}<div class="hint">${T.shape}。${T.num}</div></div>`);
+  h = h.replace(/<button[^>]*data-a="digtpl" data-v="rest"[^>]*>[\s\S]*?<\/button>/, "");   /* 12/15 目視：役目は3つなのに「💤休む部屋」が残っていた */
   h = h.replace("<h2>⛏ 大部屋を掘る", "<h2>⛏ 新しい層を掘る").replace("→ 定員と施設の枠が増える", "→ 定員が増える").replace("長いほど、勇者が部屋に着くまでに罠・狙撃を多く受ける", "長いほど、勇者が部屋に着くまでに罠を多く踏む"); } catch (e) {} return h; })(digModal);
 
 /* ---- 12/12 本人「目の前に置いておいたら、戦う前に消えた（別部屋におる）」 ----
@@ -21956,7 +21957,7 @@ startRaid9 = (prev => function (S0) { const N0 = prev.apply(this, arguments); tr
    大広間は魔物が囲みやすい代わりに、勇者も広さを使って連携できる：大広間の層では、勇者が魔物に与える傷 +20%（HALL_HERO87） */
 const HALL_HERO87 = 1.2;
 hitMon5 = (prev => function (S0, N0, m, d, h) { try { if (SET_ON87 && h && d > 0 && m && m.pos != null && S0.path[m.pos] && S0.path[m.pos].tpl84 === "hall") d *= HALL_HERO87; } catch (e) {} return prev.call(this, S0, N0, m, d, h); })(hitMon5);
-try { ROLE87.guard.shape = "形を選べる（元の形・縦長・大広間）。大広間は囲みやすいが、勇者も連携しやすい（勇者の与える傷+20%）"; TPL84.hall.note = "大きな広間ひとつ。囲みやすいが、勇者も連携しやすい（勇者の与える傷+20%）"; } catch (e) {}
+try { ROLE87.guard.shape = (typeof GUARD_TPL86 !== "undefined" && GUARD_TPL86.length > 1) ? "形を選べる（元の形・縦長・大広間）。大広間は囲みやすいが、勇者も連携しやすい（勇者の与える傷+20%）" : "形は掘ったままの形（層ごとに違う）";   /* 12/15 目視：形選びをやめたのに説明が古いままだった */ TPL84.hall.note = "大きな広間ひとつ。囲みやすいが、勇者も連携しやすい（勇者の与える傷+20%）"; } catch (e) {}
 
 /* ================= talk88：魔物との会話の質を上げる（12/13 本人 a・b・d「d 若干しわくなる気がしてるから、そこのだるさが出んように」「魔王とかまで配合したら一目置かれる、誰がおるかとかも」） =================
    a 種族ごとの口調：竜・冥王・吸血鬼などの上位は偉そうな口ぶり（性格より種族が勝つ）。スライムは「ぷるん」、骨は「カタカタ」など、ときどき鳴き声がまじる。種族ごとの話を全種族ぶん足す
@@ -22953,7 +22954,7 @@ const TKICON28 = { hurt: "🩹", hungry: "🍖", raid0: "⚔️", raid1: "⚔️
 // ---------- 2) 種族の話（一族ごと＋目立つ種族は専用） ----------
 const TKFAM28 = {
   slime: ["体がぷるぷるするのは、元気なしるし", "床のしめりけで、だれが通ったか分かる", "分かれても、また一つにもどれる", "溶かしたものの味は、だいたい覚えてる"],
-  demon: ["角は毎朝みがいてる", "人間の村の話？ 子どものころ、よくおどかしに行った", "火の匂いを嗅ぐと、故郷を思い出す", "悪魔にも、礼儀ってもんがある"],
+  demon: ["爪は毎朝みがいてる", "人間の村の話？ 子どものころ、よくおどかしに行った", "火の匂いを嗅ぐと、故郷を思い出す", "悪魔にも、礼儀ってもんがある"],
   beast: ["鼻がきくから、勇者が来る前に分かる", "くんくん…この部屋、だれかの匂いがする", "群れでいると、強くなった気がする", "なわばりの印、つけておいた"],
   undead: ["もう死んでるから、死ぬのは怖くない", "昔のことは、ほとんど覚えていない", "夜は、体が軽くなる", "骨が鳴るのは、寒いからじゃない"],
   nature: ["胞子をまくと、部屋がちょっと明るくなる", "ここの土、栄養があって好き", "糸を張るのは、待つのが好きだから", "根っこは、迷宮のずっと下まで伸びてる"],
