@@ -1,6 +1,6 @@
 'use strict';
 // 世界の試作（2D・上から見た地図）。手触りを確かめるためだけの試作。数値はすべて仮。
-const VER = 'sekai 9';
+const VER = 'sekai 10';
 const SAVE_KEY = 'sekai-v1';
 const WW = 2400, WH = 1500;           // 世界の大きさ（px）
 const DAY = 90;                        // 1日の長さ（実時間の秒、×1のとき）
@@ -272,7 +272,7 @@ function trapHitMons(lord, ids, l) { const r = Math.min(.5, l.rooms * .04); ids.
 // 人間の町・城がどれだけ落ちたか（0〜1）。多く落ちるほど王都と城が弱る
 // あなたが落とした分は1、他の主が落とした分は0.75として数える
 function humanFall() { let a = 0, b = 0; G.P.forEach(p => { if (p.set && p.set !== 'capital') { b++; if (p.own === 0) a++; else if (p.own !== -2) a += .75; } }); return b ? a / b : 0; }
-const DIFF = { 0: ['やさしい', .7], 1: ['ふつう', 1], 2: ['むずかしい', 1.4] };
+const DIFF = { 0: ['やさしい', .6], 1: ['ふつう', 1], 2: ['むずかしい', 1.8] };
 function heroF() { return (.38 + G.t / 2400 + G.alert * .03) * DIFF[G.diff ?? 1][1]; }
 function partyPow(pt) {
   if (pt.units) return pt.units.reduce((s, u) => s + Math.sqrt(u.hp * u.atk), 0);
@@ -448,7 +448,7 @@ function step(dt) {
     p.gar = Math.min(1, p.gar + dt / 240);
     if (!SET[p.set].hero) return;
     p.heroT += dt;
-    const iv = Math.max(120, { town: 320, castle: 260, capital: 220 }[p.set] - G.alert * 3);
+    const iv = Math.max(120, { town: 320, castle: 260, capital: 220 }[p.set] - G.alert * 3) / Math.sqrt(DIFF[G.diff ?? 1][1]);
     if (p.heroT >= iv) {
       p.heroT = rnd(-40, 20);
       if (G.t < 200) return;
