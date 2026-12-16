@@ -211,7 +211,7 @@ function incomeOf(l) {
 }
 function homePow(l) { return l.mons.filter(m => !m.away && !m.ko).reduce((s, m) => s + mPow(m) * (m.hp / mMax(m)), 0) + (l.master ? Math.sqrt(Math.max(0, l.master.hp) * masterAtk(l)) : 0); }
 function garUnits(gp) {
-  const s = SET[gp.set], fall = humanFall(), f = (1 + G.t / 3600) * (gp.set === 'capital' ? 2.4 - 2 * fall : gp.set === 'castle' ? 1.3 - .5 * fall : 1);
+  const s = SET[gp.set], fall = humanFall(), f = (1 + G.t / 3600) * (gp.set === 'capital' ? 2.1 - 1.8 * fall : gp.set === 'castle' ? 1.3 - .5 * fall : 1);
   const n = Math.max(1, Math.round(s.units * gp.gar));
   const u = []; for (let i = 0; i < n; i++) u.push({ hp: s.hp * f, max: s.hp * f, atk: s.atk * f, e: i === 0 && s.hero ? '🛡️' : '🧑' });
   return u;
@@ -270,7 +270,8 @@ const masterAtk = l => 8 + 2 * l.rooms;
 function trapHit(units, l) { const r = Math.min(.5, l.rooms * .04); units.forEach(u => { u.hp -= u.max * r; if (u.hp < 1) u.hp = 1; }); }
 function trapHitMons(lord, ids, l) { const r = Math.min(.5, l.rooms * .04); ids.forEach(id => { const m = lord.mons.find(x => x.id === id); if (m) m.hp = Math.max(1, m.hp - mMax(m) * r); }); }
 // 人間の町・城がどれだけ落ちたか（0〜1）。多く落ちるほど王都と城が弱る
-function humanFall() { let a = 0, b = 0; G.P.forEach(p => { if (p.set && p.set !== 'capital') { b++; if (p.own !== -2) a++; } }); return b ? a / b : 0; }
+// あなたが落とした分は1、他の主が落とした分は0.75として数える
+function humanFall() { let a = 0, b = 0; G.P.forEach(p => { if (p.set && p.set !== 'capital') { b++; if (p.own === 0) a++; else if (p.own !== -2) a += .75; } }); return b ? a / b : 0; }
 const DIFF = { 0: ['やさしい', .7], 1: ['ふつう', 1], 2: ['むずかしい', 1.4] };
 function heroF() { return (.38 + G.t / 2400 + G.alert * .03) * DIFF[G.diff ?? 1][1]; }
 function partyPow(pt) {
