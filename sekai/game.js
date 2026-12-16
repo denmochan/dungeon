@@ -1,6 +1,6 @@
 'use strict';
 // 世界の試作（2D・上から見た地図）。手触りを確かめるためだけの試作。数値はすべて仮。
-const VER = 'sekai 8';
+const VER = 'sekai 9';
 const SAVE_KEY = 'sekai-v1';
 const WW = 2400, WH = 1500;           // 世界の大きさ（px）
 const DAY = 90;                        // 1日の長さ（実時間の秒、×1のとき）
@@ -388,6 +388,7 @@ function absorbLord(l, o) {
   G.P.forEach(p => { if (p.own === o.i) p.own = l.i; });
   const join = o.mons.filter(m => !m.ko && R() < .4);
   join.forEach(m => { m.away = 0; m.role = 'mine'; m.name = ''; m.hp = Math.max(1, m.hp); l.mons.push(m); });
+  o.mons = o.mons.filter(m => !join.includes(m)); // 寝返った子は元の主からは消える
   if (l.i === 0) toast(`${o.nm}を倒した！ 領土をまるごと奪い、${join.length}体が仲間になった`, 'good', l.core);
   else if (o.i !== 0 && (VIS.has(o.core) || VIS.has(l.core))) toast(`${l.nm}が${o.nm}を食った`, '', o.core);
   killLord(o, l.nm, true);
@@ -551,7 +552,6 @@ function aiThink(l) {
   }
   // 6) 攻める：見えている中で、勝てそうな相手
   if (G.parties.some(p => p.lord === l.i)) return;
-  if ((l.atkCD || 0) > G.t) { /* 少し休む */ }
   const sq = G.parties.find(q => q.lord >= 0 && q.lord !== l.i && q.work && G.P[q.target].own === l.i);
   if (sq) { const go = home.filter(m => m.role !== 'mine').sort((a, b) => mPow(b) - mPow(a)); if (go.length && go.reduce((s, m) => s + mPow(m), 0) > partyPow(sq) * 1.1) { sendParty(l, go.map(m => m.id), sq.target, 'attack'); return; } }
   const vis = new Set(); G.P.forEach((p, i) => { if (p.own === l.i) { vis.add(i); W.prov[i].nb.forEach(n => vis.add(n)); } });
@@ -835,7 +835,12 @@ function renderSide(force) {
   } else {
     const i = sel.i, g = G.P[i], vis = VIS.has(i), l = me();
     if (!g.seen) { t = '？'; h = '<p>まだ見たことがない土地。</p>'; }
-    else if (!vis) { t = TER[g.t].n + '（昔の記憶）'; h = '<p class="sub">今は見えていない。前に見たときの姿。</p>'; }
+    else if (!vis) {
+      const m = g.mem || {}; t = (m.set ? SET[m.set].e + ' ' + SET[m.set].n : TER[g.t].n) + '（前に見たとき）';
+      h = '<p class="sub">今は見えていない。前に見たときの姿。群れを送ると、行った先が見える。</p>';
+      if (m.set && m.own !== 0) h += `<p>${m.own === -2 ? '人間の' + SET[m.set].n : (G.lords[m.own] ? G.lords[m.own].nm + 'の支配下' : '')}${m.set === 'capital' ? '<br><b>王都を落とせば世界征服</b>。町や城が落ちるほど弱くなる。' : ''}</p><p><button class="btn big red" onclick="attackPick(${i})">攻める</button></p>`;
+      else if (m.own > 0) h += `<p><button class="btn red" onclick="attackPick(${i})">群れを送る</button></p>`;
+    }
     else if (g.own === 0 && l.core === i) { t = '🕳 あなたの穴'; h = homePanel(); }
     else if (g.own === 0) { t = TER[g.t].n + (g.set ? `・${SET[g.set].n}（支配下）` : '') + '（あなたの領土）'; h = g.set ? `<p>人間が奴隷として働いている：💎+${SET[g.set].slave}/秒</p>` : '<p>あなたの領土。この下までダンジョンを広げられる。</p>'; const rc = l.roomsAt.filter(p => p === i).length; if (rc) h += `<p class="sub">この下に部屋が${rc}つある。奪われると崩れる。</p>`; const sq = G.parties.find(q => q.lord > 0 && q.work && q.target === i); if (sq) h += `<p style="color:var(--bad)"><b>${G.lords[sq.lord].nm}の群れが居座っている！</b> あと${Math.ceil(sq.workT)}で奪われる</p><p><button class="btn big red" onclick="attackPick(${i})">追い払う</button></p>`; }
     else if (g.own === -1) {
@@ -922,10 +927,11 @@ function attackPick(i, kind) {
   const l = me(), ms = l.mons.filter(m => !m.away && !m.ko).sort((a, b) => mPow(b) - mPow(a));
   if (!ms.length) { toast('出せる子がいない', 'bad'); return; }
   const g = G.P[i], sq = G.parties.find(q => q.lord >= 0 && q.lord !== 0 && q.work && q.target === i);
-  const need = sq ? partyPow(sq) : g.own === -2 ? garPow(g) * g.gar : g.own > 0 && G.lords[g.own].core === i ? homePow(G.lords[g.own]) : 0;
+  const unseen = !VIS.has(i);
+  const need = unseen ? 0 : sq ? partyPow(sq) : g.own === -2 ? garPow(g) * g.gar : g.own > 0 && G.lords[g.own].core === i ? homePow(G.lords[g.own]) : 0;
   const was = G.paused; G.paused = true;
   openModal(`<h2>${kind === 'claim' ? '群れを送る' : sq ? '追い払う' : '攻める'}：${g.set ? SET[g.set].n : g.own >= 0 ? G.lords[g.own].nm : TER[g.t].n}</h2>
-  ${need ? `<p>相手の強さ：${stars(need)} <span class="sub">（${Math.round(need)}）</span></p>` : ''}
+  ${need ? `<p>相手の強さ：${stars(need)} <span class="sub">（${Math.round(need)}）</span></p>` : unseen ? '<p>相手の強さ：？ <span class="sub">（見えていない）</span></p>' : ''}
   <p id="atkS"></p>
   <p><button class="btn big red" onclick="atkGo(${i},'${kind || 'attack'}',${was})">出撃</button> <button class="btn" onclick="closeModal();G.paused=${was};refreshTop()">やめる</button>
   <button class="btn" onclick="atkSel(1,${need})">全員</button> <button class="btn" onclick="atkSel(0,${need})">守り以外</button></p>
