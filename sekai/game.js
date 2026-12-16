@@ -1,6 +1,6 @@
 'use strict';
 // 世界の試作（2D・上から見た地図）。手触りを確かめるためだけの試作。数値はすべて仮。
-const VER = 'sekai 6';
+const VER = 'sekai 7';
 const SAVE_KEY = 'sekai-v1';
 const WW = 2400, WH = 1500;           // 世界の大きさ（px）
 const DAY = 90;                        // 1日の長さ（実時間の秒、×1のとき）
