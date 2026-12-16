@@ -1,6 +1,6 @@
 'use strict';
 // 世界の試作（2D・上から見た地図）。手触りを確かめるためだけの試作。数値はすべて仮。
-const VER = 'sekai 3';
+const VER = 'sekai 4';
 const SAVE_KEY = 'sekai-v1';
 const WW = 2400, WH = 1500;           // 世界の大きさ（px）
 const DAY = 90;                        // 1日の長さ（実時間の秒、×1のとき）
@@ -135,11 +135,11 @@ function jaggedPoly(pl, seed, segs) {
   return out;
 }
 
-function newGame(seed) {
+function newGame(seed, diff) {
   seed = seed || (Math.random() * 1e9 | 0);
   buildGeometry(seed);
   R = mulberry(seed ^ 0x5eed);
-  G = { seed, uid: 0, t: 0, speed: 1, paused: false, alert: 0, lords: [], parties: [], battles: [], known: [], log: [], deaths: 0, won: 0, P: [] };
+  G = { seed, diff: diff ?? 1, uid: 0, t: 0, speed: 1, paused: false, alert: 0, lords: [], parties: [], battles: [], known: [], log: [], deaths: 0, won: 0, P: [] };
   const P = W.prov;
   // 地形：ゆるいノイズ
   const nz = (x, y, s) => { let v = 0; for (let o = 1; o <= 3; o++) { const f = o * s; v += Math.sin(x * f * .002 + s * 3 + o) * Math.cos(y * f * .0023 - s + o * 2) / o; } return v; };
@@ -265,7 +265,8 @@ function trapHit(units, l) { const r = Math.min(.5, l.rooms * .04); units.forEac
 function trapHitMons(lord, ids, l) { const r = Math.min(.5, l.rooms * .04); ids.forEach(id => { const m = lord.mons.find(x => x.id === id); if (m) m.hp = Math.max(1, m.hp - mMax(m) * r); }); }
 // 人間の町・城がどれだけ落ちたか（0〜1）。多く落ちるほど王都と城が弱る
 function humanFall() { let a = 0, b = 0; G.P.forEach(p => { if (p.set && p.set !== 'capital') { b++; if (p.own !== -2) a++; } }); return b ? a / b : 0; }
-function heroF() { return .4 + G.t / 2400 + G.alert * .03; }
+const DIFF = { 0: ['やさしい', .7], 1: ['ふつう', 1], 2: ['むずかしい', 1.4] };
+function heroF() { return (.38 + G.t / 2400 + G.alert * .03) * DIFF[G.diff ?? 1][1]; }
 function partyPow(pt) {
   if (pt.units) return pt.units.reduce((s, u) => s + Math.sqrt(u.hp * u.atk), 0);
   const l = G.lords[pt.lord]; return pt.mons.map(id => l.mons.find(m => m.id === id)).filter(Boolean).reduce((s, m) => s + mPow(m) * m.hp / mMax(m), 0);
@@ -478,7 +479,11 @@ function step(dt) {
   // 倒れた主のかわりに、新しい主がどこかで生まれる
   G.spawnT = (G.spawnT || 0) + dt;
   if (G.spawnT > DAY * 1.5) { G.spawnT = 0; const dead = G.lords.find(l => l.i > 0 && !l.alive); if (dead) spawnRival(dead.i); }
-  if (Math.floor((G.t - dt) * 2) !== Math.floor(G.t * 2)) updVis();
+  if (Math.floor((G.t - dt) * 2) !== Math.floor(G.t * 2)) {
+    updVis();
+    // どの群れにもいないのに「出撃中」のままの子は、穴に戻す（気絶して置いていかれた子など）
+    G.lords.forEach(l => { if (!l.alive) return; const inP = new Set(); G.parties.forEach(p => { if (p.lord === l.i) p.mons.forEach(id => inP.add(id)); }); l.mons.forEach(m => { if (m.away && !inP.has(m.id)) m.away = 0; }); });
+  }
 }
 function minePow(l) { return l.mons.filter(m => !m.away && !m.ko && m.role === 'mine').reduce((s, m) => s + SP[m.sp].mine, 0); }
 function comeHome(pt) {
@@ -571,7 +576,17 @@ function rebirth() {
   if (keep) { keep.away = 0; keep.ko = 0; keep.hp = mMax(keep); keep.role = 'guard'; n.mons.push(keep); }
   closeModal(); G.paused = false; updVis(); centerOn(at.id, .6); toast(`${n.gen}度目の転生。${keep ? (keep.name || SP[keep.sp].n) + 'がついてきた' : ''}`, 'good', at.id);
 }
-function restart() { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} closeModal(); newGame(); centerOn(me().core, .6); }
+function restart() { openTitle(); }
+function openTitle(first) {
+  openModal(`<h2>🌍 世界の試作</h2>
+  <p>あなたは砕けた魔王の魂のかけら。<br>広い世界の片すみに、小さな穴として生まれた。</p>
+  <p>掘って、仲間を増やし、人間の村を落とし、他の主を食らって、<b>王都を落とせば世界征服</b>。</p>
+  <p class="sub">これは手触りを確かめるための試作。数字はすべて仮。時間は流れっぱなし（⏸で止まる）。</p>
+  <p><b>難しさ</b>（勇者の強さ）</p>
+  <p>${[0, 1, 2].map(d => `<button class="btn big ${d === 1 ? 'on' : ''}" onclick="startNew(${d})">${DIFF[d][0]}</button>`).join(' ')}</p>
+  ${first ? '' : '<p><button class="btn" onclick="closeModal()">やめる</button></p>'}`, !!first);
+}
+function startNew(d) { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} closeModal(); closeSide(); newGame(0, d); centerOn(me().core, .6); }
 
 // ---------- 保存 ----------
 function save() { if (!G) return; try { localStorage.setItem(SAVE_KEY, JSON.stringify(G)); } catch (e) {} }
@@ -762,7 +777,7 @@ function toast(msg, cls, prov, bid) {
 let tab = 'mon', pend = null;
 function ui(kind) {
   if (kind === 'home') { sel = { type: 'prov', i: me().core }; centerOn(me().core); kind = 'prov'; }
-  if (kind === 'menu') { openModal(`<h2>メニュー</h2><p>世界の種：${G.seed}／転生 ${G.deaths}回</p><p class="sub">これは手触りを確かめるための試作。数値はすべて仮。</p><p><button class="btn" onclick="closeModal()">閉じる</button> <button class="btn red" onclick="if(confirm2())restart()">最初から</button></p><h2>これまでの出来事</h2><div class="sub">${G.log.slice().reverse().map(x => `${Math.floor(x[0] / DAY) + 1}日目 ${x[1]}`).join('<br>')}</div>`); return; }
+  if (kind === 'menu') { openModal(`<h2>メニュー</h2><p>難しさ：${DIFF[G.diff ?? 1][0]}／世界の種：${G.seed}／転生 ${G.deaths}回</p><p class="sub">これは手触りを確かめるための試作。数値はすべて仮。</p><p><button class="btn" onclick="closeModal()">閉じる</button> <button class="btn red" onclick="openTitle()">最初から</button></p><h2>これまでの出来事</h2><div class="sub">${G.log.slice().reverse().map(x => `${Math.floor(x[0] / DAY) + 1}日目 ${x[1]}`).join('<br>')}</div>`); return; }
   $('side').hidden = false; renderSide();
 }
 let conf2 = 0; function confirm2() { if (Date.now() - conf2 < 4000) return true; conf2 = Date.now(); toast('もう一度押すと最初からになる', 'bad'); return false; }
@@ -863,12 +878,15 @@ function attackPick(i, kind) {
   const was = G.paused; G.paused = true;
   openModal(`<h2>${kind === 'claim' ? '群れを送る' : '攻める'}：${g.set ? SET[g.set].n : g.own >= 0 ? G.lords[g.own].nm : TER[g.t].n}</h2>
   ${need ? `<p>相手の強さ：${stars(need)} <span class="sub">（${Math.round(need)}）</span></p>` : ''}
+  <p id="atkS"></p>
+  <p><button class="btn big red" onclick="atkGo(${i},'${kind || 'attack'}',${was})">出撃</button> <button class="btn" onclick="closeModal();G.paused=${was};refreshTop()">やめる</button>
+  <button class="btn" onclick="atkSel(1,${need})">全員</button> <button class="btn" onclick="atkSel(0,${need})">守り以外</button></p>
   <p class="sub">連れていく子を選ぶ。🛡守り役の子は最初は外してある。出ている間、穴は手薄になる。</p>
   ${ms.map(m => `<label class="chk"><input type="checkbox" value="${m.id}" ${m.role !== 'guard' ? 'checked' : ''} onchange="atkSum(${need})"> ${SP[m.sp].e} ${m.name || SP[m.sp].n} <span class="sub">★${m.star} Lv${m.lv}・強さ${Math.round(mPow(m))}</span></label>`).join('')}
-  <p id="atkS"></p>
-  <p><button class="btn big red" onclick="atkGo(${i},'${kind || 'attack'}',${was})">出撃</button> <button class="btn" onclick="closeModal();G.paused=${was};refreshTop()">やめる</button></p>`);
+`);
   atkSum(need);
 }
+function atkSel(all, need) { const l = me(); document.querySelectorAll('#modalB input[type=checkbox]').forEach(x => { const m = l.mons.find(m => m.id === +x.value); x.checked = all || (m && m.role !== 'guard'); }); atkSum(need); }
 function atkSum(need) { const ids = [...document.querySelectorAll('#modalB input[type=checkbox]:checked')].map(x => +x.value), l = me(); const p = ids.map(id => l.mons.find(m => m.id === id)).reduce((s, m) => s + mPow(m) * m.hp / mMax(m), 0); const e = $('atkS'); if (e) e.innerHTML = `こちらの強さ：<b>${Math.round(p)}</b>` + (need ? (p > need * 1.3 ? ' <span style="color:var(--good)">勝てそう</span>' : p > need * .8 ? ' <span style="color:var(--acc)">五分五分</span>' : ' <span style="color:var(--bad)">厳しい</span>') : ''); }
 function atkGo(i, kind, was) { const ids = [...document.querySelectorAll('#modalB input[type=checkbox]:checked')].map(x => +x.value); closeModal(); G.paused = was; if (!ids.length) return; if (!sendParty(me(), ids, i, kind)) toast('そこへは行けない', 'bad'); else toast('出撃した', ''); refreshTop(); renderSide(1); }
 
@@ -915,7 +933,7 @@ function loop(now) {
 // ---------- はじめ ----------
 resize();
 $('ver').textContent = VER;
-if (!load()) newGame();
+if (!load()) { newGame(); openTitle(true); }
 centerOn(me().alive ? me().core : 0, .6);
 refreshTop();
 requestAnimationFrame(loop);
