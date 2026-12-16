@@ -1,6 +1,6 @@
 'use strict';
 // 世界の試作（2D・上から見た地図）。手触りを確かめるためだけの試作。数値はすべて仮。
-const VER = 'sekai 5';
+const VER = 'sekai 6';
 const SAVE_KEY = 'sekai-v1';
 const WW = 2400, WH = 1500;           // 世界の大きさ（px）
 const DAY = 90;                        // 1日の長さ（実時間の秒、×1のとき）
@@ -53,7 +53,7 @@ const SET = {
   castle:  { n: '城',   e: '🏰', units: 12, hp: 70,  atk: 11, slave: 2.6, hero: 1 },
   capital: { n: '王都', e: '👑', units: 24, hp: 110, atk: 16, slave: 6,  hero: 1 },
 };
-const LORD_COL = ['#c43cff', '#ff6a3d', '#3dd6ff', '#ffd83d', '#7dff6a', '#ff3d8b'];
+const LORD_COL = ['#c43cff', '#ff9a2e', '#3dd6ff', '#f2e94e', '#7dff6a', '#ff3b3b'];
 const LORD_NM = ['あなた', '骸の主', '沼の女王', '炎の穴', '牙の巣', '影の王'];
 const LORD_NM2 = ['霧の穴', '鉄の巣', '闇の口', '毒の主', '石の王', '蟲の巣', '氷の穴', '血の主', '骨の巣', '雷の穴'];
 
@@ -294,18 +294,21 @@ function sideUnits(s) {
 }
 function stepBattle(b, dt) {
   b.t += dt; b.tick += dt;
-  while (b.tick >= .5) {
-    b.tick -= .5;
+  while (b.tick >= .6) {
+    b.tick -= .6;
     const a = sideUnits(b.A), c = sideUnits(b.B);
     if (!a.length || !c.length) { endBattle(b, a.length > 0); return; }
-    a.forEach(u => { const t = pick(c); t.hit(u.atk * rnd(.6, 1.2) * .5); });
-    c.forEach(u => { const t = pick(a); t.hit(u.atk * rnd(.6, 1.2) * .5); });
+    a.forEach(u => { const t = pick(c); t.hit(u.atk * rnd(.6, 1.2) * .42); });
+    c.forEach(u => { const t = pick(a); t.hit(u.atk * rnd(.6, 1.2) * .42); });
     // 倒れた魔物
     [b.A, b.B].forEach(s => { if (s.kind !== 'lord') return; const l = G.lords[s.lord]; s.ids.forEach(id => { const m = l.mons.find(x => x.id === id); if (m && m.hp <= 0 && !m.ko) { if (m.name) { m.ko = 1; m.hp = 0; } else { m.dead = 1; } } }); l.mons = l.mons.filter(m => !m.dead); });
   }
 }
 function endBattle(b, aWin) {
   b.over = 1; G.battles = G.battles.filter(x => x !== b);
+  G.done = G.done || {}; const mineA = sideHas(b.A, 0), mineB = sideHas(b.B, 0);
+  G.done[b.id] = { why: b.why, res: mineA ? (aWin ? 'あなたの勝ち' : 'あなたの負け') : mineB ? (aWin ? 'あなたの負け' : 'あなたの勝ち') : (aWin ? '攻めた側の勝ち' : '守った側の勝ち'), t: G.t };
+  const ks = Object.keys(G.done); if (ks.length > 30) delete G.done[ks[0]];
   const W_ = aWin ? b.A : b.B, L_ = aWin ? b.B : b.A;
   const pA = b.pA, pB = b.pB;
   b.onEnd && b.onEnd(aWin);
@@ -336,7 +339,9 @@ function arrive(pt) {
     if (gp.own === -1) { pt.work = 1; pt.workT = 8; } else pt.home = 1;
     return;
   }
-  // 攻める
+  // 攻める：そこに居座っている敵の群れがいれば、まずそれと戦う
+  const squat = G.parties.find(q => q !== pt && q.lord >= 0 && q.lord !== l.i && !q.busy && q.work && q.target === tgt);
+  if (squat) { partyBattle(pt, squat, tgt); return; }
   if (gp.own === l.i) { pt.home = 1; return; }
   if (gp.own === -2 && gp.set) {
     pt.busy = 1;
@@ -367,7 +372,7 @@ function arrive(pt) {
         if (aWin) { absorbLord(l, o); xpGain(b.A, 30); } else xpGain(b.B, 20);
         pt.home = 1;
       };
-    } else { pt.work = 1; pt.workT = 5; pt.workKind = 'take'; }
+    } else { pt.work = 1; pt.workT = 20; pt.workKind = 'take'; if (o.i === 0) toast(`${l.nm}の群れが領土に居座っている（20秒で奪われる）`, 'bad', tgt); }
     return;
   }
   if (gp.own === -1) { pt.work = 1; pt.workT = 8; return; }
@@ -494,6 +499,19 @@ function comeHome(pt) {
   // 気絶した子も戻る
   l.mons.forEach(m => { if (m.away && !G.parties.some(p => p.lord === l.i && p.mons.includes(m.id))) m.away = 0; });
 }
+function partyBattle(a, b, prov) {
+  a.busy = b.busy = 1;
+  const la = G.lords[a.lord], lb = G.lords[b.lord];
+  const bt = startBattle(prov, { kind: 'lord', lord: la.i, ids: a.mons.slice(), home: 0 }, { kind: 'lord', lord: lb.i, ids: b.mons.slice(), home: 0 }, `${la.i === 0 ? 'あなた' : la.nm}の群れと${lb.i === 0 ? 'あなた' : lb.nm}の群れがぶつかった`);
+  bt.onEnd = aWin => {
+    a.busy = b.busy = 0;
+    a.mons = a.mons.filter(id => la.mons.find(m => m.id === id && !m.ko)); b.mons = b.mons.filter(id => lb.mons.find(m => m.id === id && !m.ko));
+    const W_ = aWin ? a : b, L_ = aWin ? b : a; xpGain(aWin ? bt.A : bt.B, 12);
+    L_.work = 0; L_.home = 1; if (!L_.mons.length) G.parties = G.parties.filter(x => x !== L_);
+    if (W_ === a) { W_.home = 1; } // 追い払ったら帰る
+    if (la.i === 0 || lb.i === 0) toast((W_.lord === 0) ? '敵の群れを追い払った' : 'あなたの群れが負けた', W_.lord === 0 ? 'good' : 'bad', prov);
+  };
+}
 function fieldBattle(mon, hero) {
   mon.busy = hero.busy = 1;
   const l = G.lords[mon.lord], prov = nearestProv(mon.x, mon.y);
@@ -528,6 +546,8 @@ function aiThink(l) {
   }
   // 6) 攻める：見えている中で、勝てそうな相手
   if (G.parties.some(p => p.lord === l.i)) return;
+  const sq = G.parties.find(q => q.lord >= 0 && q.lord !== l.i && q.work && G.P[q.target].own === l.i);
+  if (sq) { const go = home.filter(m => m.role !== 'mine').sort((a, b) => mPow(b) - mPow(a)); if (go.length && go.reduce((s, m) => s + mPow(m), 0) > partyPow(sq) * 1.1) { sendParty(l, go.map(m => m.id), sq.target, 'attack'); return; } }
   const vis = new Set(); G.P.forEach((p, i) => { if (p.own === l.i) { vis.add(i); W.prov[i].nb.forEach(n => vis.add(n)); } });
   const hp = homePow(l); if (hp < 30) return;
   const cands = [];
@@ -755,8 +775,10 @@ function topHTML() {
 function goal() {
   const l = me(); if (!l.alive) return null;
   const own = G.P.filter(p => p.own === 0);
-  if (l.mons.length < 5) return ['店で仲間を買う', () => { tab = 'shop'; ui('home'); }];
-  if (own.length < 2) return ['隣の空き地を掘り広げる', () => { const c = W.prov[l.core].nb.find(n => G.P[n].own === -1 && TER[G.P[n].t].spd > 0); if (c != null) { sel = { type: 'prov', i: c }; ui('prov'); centerOn(c); } }];
+  const digging = G.P.some(p => p.dig > 0 && p.digBy === 0);
+  if (own.length < 2 && !digging) return ['隣の空き地を掘り広げる', () => { const c = W.prov[l.core].nb.find(n => G.P[n].own === -1 && TER[G.P[n].t].spd > 0); if (c != null) { sel = { type: 'prov', i: c }; ui('prov'); centerOn(c); } }];
+  if (l.mons.length < 5) return [l.dp < 20 ? '💎がたまったら店で仲間を買う' : '店で仲間を買う', () => { tab = 'shop'; ui('home'); }];
+  if (own.length < 2) return ['掘り広げるのを待つ', () => { const c = G.P.findIndex(p => p.dig > 0 && p.digBy === 0); if (c >= 0) { sel = { type: 'prov', i: c }; ui('prov'); centerOn(c); } }];
   if (!own.some(p => p.set)) return ['近くの村を攻め落とす', () => { const v = G.P.map((p, i) => i).filter(i => G.P[i].seen && G.P[i].set === 'village' && G.P[i].own === -2).sort((a, b) => dist(W.prov[a], W.prov[l.core]) - dist(W.prov[b], W.prov[l.core]))[0]; if (v != null) { sel = { type: 'prov', i: v }; ui('prov'); centerOn(v); } else toast('まだ村が見えていない。領土を広げよう'); }];
   if (l.rooms < 3) return ['部屋を掘ってダンジョンを広げる', () => { tab = 'dig'; ui('home'); }];
   if (!own.some(p => p.set === 'town')) return ['町を落として勇者の出どころを断つ', () => {}];
@@ -793,14 +815,14 @@ function renderSide(force) {
   let t = '', h = '';
   if (sel.type === 'battle') {
     const b = G.battles.find(x => x.id === sel.id);
-    if (!b) { t = '戦い'; h = '<p>この戦いは終わった。</p>'; }
+    if (!b) { const d = G.done && G.done[sel.id]; t = d ? '⚔ ' + d.why : '戦い'; h = d ? `<p style="font-size:18px"><b>${d.res}</b></p><p class="sub">この戦いは終わった。</p>` : '<p>この戦いは終わった。</p>'; }
     else { const mineB = sideHas(b.B, 0); t = '⚔ ' + b.why; h = (mineB ? sideList(b.B) : sideList(b.A)) + '<p style="text-align:center;margin:4px 0;color:var(--acc)">VS</p>' + (mineB ? sideList(b.A) : sideList(b.B)) + '<p class="sub">本番ではここが3Dの戦いの画面になる。</p>'; }
   } else {
     const i = sel.i, g = G.P[i], vis = VIS.has(i), l = me();
     if (!g.seen) { t = '？'; h = '<p>まだ見たことがない土地。</p>'; }
     else if (!vis) { t = TER[g.t].n + '（昔の記憶）'; h = '<p class="sub">今は見えていない。前に見たときの姿。</p>'; }
     else if (g.own === 0 && l.core === i) { t = '🕳 あなたの穴'; h = homePanel(); }
-    else if (g.own === 0) { t = TER[g.t].n + (g.set ? `・${SET[g.set].n}（支配下）` : '') + '（あなたの領土）'; h = g.set ? `<p>人間が奴隷として働いている：💎+${SET[g.set].slave}/秒</p>` : '<p>あなたの領土。この下までダンジョンを広げられる。</p>'; }
+    else if (g.own === 0) { t = TER[g.t].n + (g.set ? `・${SET[g.set].n}（支配下）` : '') + '（あなたの領土）'; h = g.set ? `<p>人間が奴隷として働いている：💎+${SET[g.set].slave}/秒</p>` : '<p>あなたの領土。この下までダンジョンを広げられる。</p>'; const rc = l.roomsAt.filter(p => p === i).length; if (rc) h += `<p class="sub">この下に部屋が${rc}つある。奪われると崩れる。</p>`; const sq = G.parties.find(q => q.lord > 0 && q.work && q.target === i); if (sq) h += `<p style="color:var(--bad)"><b>${G.lords[sq.lord].nm}の群れが居座っている！</b> あと${Math.ceil(sq.workT)}秒で奪われる</p><p><button class="btn big red" onclick="attackPick(${i})">追い払う</button></p>`; }
     else if (g.own === -1) {
       t = TER[g.t].n + '（空き地）';
       const adj = W.prov[i].nb.some(n => G.P[n].own === 0);
@@ -884,9 +906,10 @@ function digLand(i) { const l = me(), g = G.P[i]; if (l.dp < 20 || g.own !== -1)
 function attackPick(i, kind) {
   const l = me(), ms = l.mons.filter(m => !m.away && !m.ko).sort((a, b) => mPow(b) - mPow(a));
   if (!ms.length) { toast('出せる子がいない', 'bad'); return; }
-  const g = G.P[i], need = g.own === -2 ? garPow(g) * g.gar : g.own >= 0 && G.lords[g.own].core === i ? homePow(G.lords[g.own]) : 0;
+  const g = G.P[i], sq = G.parties.find(q => q.lord >= 0 && q.lord !== 0 && q.work && q.target === i);
+  const need = sq ? partyPow(sq) : g.own === -2 ? garPow(g) * g.gar : g.own > 0 && G.lords[g.own].core === i ? homePow(G.lords[g.own]) : 0;
   const was = G.paused; G.paused = true;
-  openModal(`<h2>${kind === 'claim' ? '群れを送る' : '攻める'}：${g.set ? SET[g.set].n : g.own >= 0 ? G.lords[g.own].nm : TER[g.t].n}</h2>
+  openModal(`<h2>${kind === 'claim' ? '群れを送る' : sq ? '追い払う' : '攻める'}：${g.set ? SET[g.set].n : g.own >= 0 ? G.lords[g.own].nm : TER[g.t].n}</h2>
   ${need ? `<p>相手の強さ：${stars(need)} <span class="sub">（${Math.round(need)}）</span></p>` : ''}
   <p id="atkS"></p>
   <p><button class="btn big red" onclick="atkGo(${i},'${kind || 'attack'}',${was})">出撃</button> <button class="btn" onclick="closeModal();G.paused=${was};refreshTop()">やめる</button>
