@@ -51,7 +51,7 @@ const SET = {
   village: { n: '村',   e: '🛖', units: 4,  hp: 30,  atk: 5,  slave: .6, hero: 0 },
   town:    { n: '町',   e: '🏘️', units: 7,  hp: 45,  atk: 7,  slave: 1.4, hero: 1 },
   castle:  { n: '城',   e: '🏰', units: 12, hp: 70,  atk: 11, slave: 2.6, hero: 1 },
-  capital: { n: '王都', e: '👑', units: 24, hp: 110, atk: 16, slave: 6,  hero: 1 },
+  capital: { n: '王都', e: '👑', units: 18, hp: 110, atk: 16, slave: 6,  hero: 1 },
 };
 const LORD_COL = ['#c43cff', '#ff9a2e', '#3dd6ff', '#f2e94e', '#7dff6a', '#ff3b3b'];
 const LORD_NM = ['あなた', '骸の主', '沼の女王', '炎の穴', '牙の巣', '影の王'];
@@ -170,6 +170,8 @@ function newGame(seed, diff) {
     for (const md of [560, 480, 400, 330]) { c = land.filter(p => G.P[p.id].own === -1 && !G.P[p.id].set && TER[G.P[p.id].t].spd > 0 && G.lords.every(l => dist(p, P[l.core]) > md) && dist(p, cap) > 450); if (c.length) break; }
     if (!c.length) break; const at = c.reduce((a, b) => (G.lords.reduce((s, l) => s + Math.min(900, dist(b, P[l.core])), 0) > G.lords.reduce((s, l) => s + Math.min(900, dist(a, P[l.core])), 0)) ? b : a); G.lords.push(mkLord(i, at.id));
   }
+  // 王都の場所はみんな知っている（うわさ）
+  { const ci = G.P.findIndex(p => p.set === 'capital'); G.P[ci].seen = 1; G.P[ci].mem = { own: -2, set: 'capital' }; }
   // 最初の魔物
   G.lords.forEach(l => { ['kobold', 'goblin', 'slime'].forEach(s => { const m = mkMon(s); m.hp = mMax(m); l.mons.push(m); }); l.mons[1].role = 'guard'; l.mons[2].role = 'guard'; });
   const me = G.lords[0]; me.mons[0].name = 'ポチ'; // 名付けの見本
@@ -209,7 +211,7 @@ function incomeOf(l) {
 }
 function homePow(l) { return l.mons.filter(m => !m.away && !m.ko).reduce((s, m) => s + mPow(m) * (m.hp / mMax(m)), 0) + (l.master ? Math.sqrt(Math.max(0, l.master.hp) * masterAtk(l)) : 0); }
 function garUnits(gp) {
-  const s = SET[gp.set], fall = humanFall(), f = (1 + G.t / 2400) * (gp.set === 'capital' ? 1 - .6 * fall : gp.set === 'castle' ? 1 - .3 * fall : 1);
+  const s = SET[gp.set], fall = humanFall(), f = (1 + G.t / 3600) * (gp.set === 'capital' ? 2.4 - 2 * fall : gp.set === 'castle' ? 1.3 - .5 * fall : 1);
   const n = Math.max(1, Math.round(s.units * gp.gar));
   const u = []; for (let i = 0; i < n; i++) u.push({ hp: s.hp * f, max: s.hp * f, atk: s.atk * f, e: i === 0 && s.hero ? '🛡️' : '🧑' });
   return u;
@@ -783,8 +785,10 @@ function goal() {
   if (own.length < 2) return ['掘り広げるのを待つ', () => { const c = G.P.findIndex(p => p.dig > 0 && p.digBy === 0); if (c >= 0) { sel = { type: 'prov', i: c }; ui('prov'); centerOn(c); } }];
   if (!own.some(p => p.set)) return ['近くの村を攻め落とす', () => { const v = G.P.map((p, i) => i).filter(i => G.P[i].seen && G.P[i].set === 'village' && G.P[i].own === -2).sort((a, b) => dist(W.prov[a], W.prov[l.core]) - dist(W.prov[b], W.prov[l.core]))[0]; if (v != null) { sel = { type: 'prov', i: v }; ui('prov'); centerOn(v); } else toast('まだ村が見えていない。領土を広げよう'); }];
   if (l.rooms < 3) return ['部屋を掘ってダンジョンを広げる', () => { tab = 'dig'; ui('home'); }];
-  if (!own.some(p => p.set === 'town')) return ['町を落として勇者の出どころを断つ', () => {}];
-  return ['王都を落として世界征服', () => {}];
+  const near = kind => G.P.map((p, i) => i).filter(i => G.P[i].seen && G.P[i].set === kind && G.P[i].own === -2).sort((a, b) => dist(W.prov[a], W.prov[l.core]) - dist(W.prov[b], W.prov[l.core]))[0];
+  const go = i => { if (i == null) { toast('まだ見つけていない。領土を広げるか、群れを送って見に行こう'); return; } sel = { type: 'prov', i }; ui('prov'); centerOn(i); };
+  if (!own.some(p => p.set === 'town') && near('town') != null) return ['町を落として勇者の出どころを断つ', () => go(near('town'))];
+  return ['王都を落として世界征服', () => go(G.P.findIndex(p => p.set === 'capital'))];
 }
 function goalHTML() { const g = goal(); return g ? `<button onclick="goal()[1]()" title="次にやること">🎯 ${g[0]}</button>` : ''; }
 function togglePause() { G.paused = !G.paused; refreshTop(); }
