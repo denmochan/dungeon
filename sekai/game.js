@@ -1,6 +1,6 @@
 'use strict';
 // 世界の試作（2D・上から見た地図）。手触りを確かめるためだけの試作。数値はすべて仮。
-const VER = 'sekai 4';
+const VER = 'sekai 5';
 const SAVE_KEY = 'sekai-v1';
 const WW = 2400, WH = 1500;           // 世界の大きさ（px）
 const DAY = 90;                        // 1日の長さ（実時間の秒、×1のとき）
@@ -178,7 +178,7 @@ function newGame(seed, diff) {
 }
 function mkLord(i, core) {
   G.P[core].own = i; if (G.P[core].t === 'lake' || G.P[core].t === 'mount') G.P[core].t = 'hill';
-  return { i, nm: LORD_NM[i], col: LORD_COL[i], core, alive: 1, dp: 60, rooms: 1, roomsAt: [core], born: G ? G.t : 0, master: { hp: 155, max: 155 }, digRoom: 0, mons: [], dorms: [], dormT: 0, ai: i > 0, aiT: rnd(0, 3), kills: 0, wins: 0, gen: 0 };
+  return { i, nm: LORD_NM[i], col: LORD_COL[i], core, alive: 1, dp: 60, rooms: 1, roomsAt: [core], depth: 1, deepT: 0, trait: i ? pick(['aggr', 'def', 'land']) : '', born: G ? G.t : 0, master: { hp: 155, max: 155 }, digRoom: 0, mons: [], dorms: [], dormT: 0, ai: i > 0, aiT: rnd(0, 3), kills: 0, wins: 0, gen: 0 };
 }
 
 // ---------- 便利 ----------
@@ -186,13 +186,14 @@ const me = () => G.lords[0];
 const provOf = l => G.P.map((p, i) => p.own === l.i ? i : -1).filter(i => i >= 0);
 const capOf = l => 4 + 4 * l.rooms;
 const usedOf = l => l.mons.reduce((s, m) => s + SP[m.sp].cost, 0);
-const maxRooms = l => 2 * provOf(l).length;
+const maxRooms = l => 2 * (l.depth || 1) * provOf(l).length;
+const deepCost = l => Math.round(250 * Math.pow(2, (l.depth || 1) - 1));
 // 部屋は領土の下に掘る。1つの区画の下に2部屋まで。穴から近い区画から順に。
 function placeRoom(l) {
   const own = new Set(provOf(l)), d = { [l.core]: 0 }, q = [l.core];
   while (q.length) { const u = q.shift(); W.prov[u].nb.forEach(v => { if (own.has(v) && d[v] == null) { d[v] = d[u] + 1; q.push(v); } }); }
   const cnt = {}; l.roomsAt.forEach(p => cnt[p] = (cnt[p] || 0) + 1);
-  const c = [...own].filter(p => (cnt[p] || 0) < 2).sort((a, b) => (d[a] ?? 99) - (d[b] ?? 99));
+  const c = [...own].filter(p => (cnt[p] || 0) < 2 * (l.depth || 1)).sort((a, b) => (d[a] ?? 99) - (d[b] ?? 99));
   if (!c.length) return false; l.roomsAt.push(c[0]); l.rooms = l.roomsAt.length; return true;
 }
 // 土地を失うと、その下の部屋も失う
@@ -422,6 +423,7 @@ function step(dt) {
     // 部屋を掘っている
     if (l.digRoom > 0) { l.digRoom -= dt; if (l.digRoom <= 0) { l.digRoom = 0; if (placeRoom(l) && l.i === 0) toast(`ダンジョンの部屋が増えた（${l.rooms}部屋）`, 'good', l.core); } }
     if (l.roomsAt.some(p => G.P[p].own !== l.i)) pruneRooms(l);
+    if (l.deepT > 0) { l.deepT -= dt; if (l.deepT <= 0) { l.deepT = 0; l.depth = (l.depth || 1) + 1; if (l.i === 0) toast(`地下${l.depth}層まで掘り下げた。部屋をもっと掘れる`, 'good', l.core); } }
     // 宿舎
     l.dorms.forEach(d => { d.t += dt; if (d.t >= 45) { if (usedOf(l) + SP[d.sp].cost <= capOf(l)) { d.t = 0; const m = mkMon(d.sp); m.hp = mMax(m); m.role = 'mine'; l.mons.push(m); if (l.i === 0) toast(`宿舎から${SP[d.sp].n}が生まれた`, 'good', l.core); } else d.t = 45; } });
     // 土地を掘り広げる
@@ -514,12 +516,13 @@ function aiThink(l) {
   }
   // 2) 部屋を掘る
   if (!l.digRoom && l.rooms < maxRooms(l) && l.dp >= roomCost(l) + 20 && free < 3) { l.dp -= roomCost(l); l.digRoom = 25; }
+  if (!l.deepT && !l.digRoom && l.rooms >= maxRooms(l) && l.dp > deepCost(l) + 100) { l.dp -= deepCost(l); l.deepT = 60; }
   // 3) 宿舎
   if (l.dorms.length < Math.floor(l.rooms / 2) && l.dp > 220) { const s = pick(['goblin', 'kobold', 'skel']); l.dp -= SP[s].price * 3; l.dorms.push({ sp: s, t: 0 }); }
   // 4) 配合
   if (R() < .25) { const pairs = []; l.mons.forEach(a => l.mons.forEach(b => { if (a.id < b.id && !a.away && !b.away && !a.ko && !b.ko && recipeOf(a.sp, b.sp) && (a.sp !== b.sp || a.star === b.star)) pairs.push([a, b]); })); const pr = pairs.find(([a, b]) => a.sp !== b.sp) || (l.mons.length > 6 && pairs[0]); if (pr) breed(l, pr[0], pr[1]); }
   // 5) 隣の空き地を掘り広げる
-  if (!G.P.some(p => p.dig > 0 && p.digBy === l.i)) {
+  if (!G.P.some(p => p.dig > 0 && p.digBy === l.i) && (l.trait === 'land' || R() < .6)) {
     const own = provOf(l), c = [...new Set(own.flatMap(i => W.prov[i].nb))].filter(i => G.P[i].own === -1 && TER[G.P[i].t].spd > 0);
     if (c.length && l.dp > 30) { const t = pick(c); G.P[t].dig = 30 + dist(W.prov[t], W.prov[l.core]) / 20; G.P[t].digBy = l.i; l.dp -= 20; }
   }
@@ -533,10 +536,11 @@ function aiThink(l) {
     if (p.own === -2 && p.set && p.set !== 'capital') cands.push({ i, need: garPow(p) * p.gar * 1.0 + 5 });
     else if (p.own >= 0 && p.own !== l.i) { const o = G.lords[p.own]; cands.push({ i, need: i === o.core ? homePow(o) * 1.15 : 8 }); }
   });
-  const ok = cands.filter(c => hp * .7 > c.need * 1.4).sort((a, b) => a.need - b.need);
+  const bold = l.trait === 'aggr' ? 1.1 : l.trait === 'def' ? 1.8 : 1.4;
+  const ok = cands.filter(c => hp * .7 > c.need * bold).sort((a, b) => a.need - b.need);
   if (!ok.length) return;
   const sendable = home.filter(m => m.role !== 'mine' || home.length > 4).sort((a, b) => mPow(b) - mPow(a));
-  const keep = Math.ceil(sendable.length * .45); const go = sendable.slice(0, Math.max(1, sendable.length - keep));
+  const keep = Math.ceil(sendable.length * (l.trait === 'aggr' ? .3 : l.trait === 'def' ? .6 : .45)); const go = sendable.slice(0, Math.max(1, sendable.length - keep));
   if (go.reduce((s, m) => s + mPow(m), 0) < ok[0].need * 1.3) return;
   sendParty(l, go.map(m => m.id), ok[0].i, 'attack');
 }
@@ -593,7 +597,7 @@ function save() { if (!G) return; try { localStorage.setItem(SAVE_KEY, JSON.stri
 function load() {
   let s = null; try { s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (e) {}
   if (!s || !s.seed) return false;
-  buildGeometry(s.seed); R = Math.random; G = s; G.paused = false; G.lords.forEach(l => { if (!l.roomsAt) l.roomsAt = Array(l.rooms).fill(l.core); }); updVis(); return true;
+  buildGeometry(s.seed); R = Math.random; G = s; G.paused = false; G.lords.forEach(l => { if (!l.roomsAt) l.roomsAt = Array(l.rooms).fill(l.core); if (!l.depth) l.depth = 1; if (l.i && !l.trait) l.trait = 'aggr'; }); updVis(); return true;
 }
 
 // =================== 画面 ===================
@@ -651,7 +655,7 @@ function drawUnder() {
   [[16, '#20160d'], [10, '#5a4026']].forEach(([w, c]) => { cx.strokeStyle = c; cx.lineWidth = w; edges.forEach(([a, b]) => { cx.beginPath(); cx.moveTo(P[a].x, P[a].y); cx.lineTo(P[b].x, P[b].y); cx.stroke(); }); });
   const types = roomTypes(l), cnt = {};
   l.roomsAt.forEach((pi, k) => {
-    const n = cnt[pi] = (cnt[pi] || 0) + 1, p = P[pi], ox = n === 1 ? -26 : 26, oy = n === 1 ? 12 : -12;
+    const n = cnt[pi] = (cnt[pi] || 0) + 1, p = P[pi], an = n * 2.4 + 2.6, rr = 28 + 16 * Math.floor((n - 1) / 2), ox = Math.cos(an) * rr, oy = Math.sin(an) * rr * .75;
     const x = p.x + ox, y = p.y + oy, w = 46, h = 32;
     cx.beginPath(); cx.moveTo(p.x, p.y); cx.lineTo(x, y); cx.strokeStyle = '#5a4026'; cx.lineWidth = 8; cx.stroke();
     cx.beginPath(); cx.roundRect ? cx.roundRect(x - w / 2, y - h / 2, w, h, 9) : cx.rect(x - w / 2, y - h / 2, w, h);
@@ -660,7 +664,7 @@ function drawUnder() {
   });
   if (l.digRoom > 0) { const p = P[l.core]; cx.font = 'bold 13px system-ui'; cx.fillStyle = '#e8b84a'; cx.fillText('⛏ 掘っている…', p.x, p.y + 44); }
   cx.font = 'bold 14px system-ui'; cx.fillStyle = '#e8b84a'; cx.textAlign = 'center';
-  const c = P[l.core]; cx.fillText(`地下：${l.rooms}部屋／最大${maxRooms(l)}`, c.x, c.y - 40);
+  const c = P[l.core]; cx.fillText(`地下${l.depth || 1}層：${l.rooms}部屋／最大${maxRooms(l)}`, c.x, c.y - 52);
 }
 function draw(now) {
   cx.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -811,9 +815,11 @@ function renderSide(force) {
     } else if (g.own >= 0) {
       const o = G.lords[g.own], core = o.core === i;
       t = (core ? '🕳 ' : '') + o.nm + (core ? 'の穴' : 'の領土');
-      h = core ? `<p>守り：${stars(homePow(o))} <span class="sub">（${Math.round(homePow(o))}）</span></p><p class="sub">穴を落とすと、領土をまるごと奪い、魔物の一部が仲間になる。</p><p><button class="btn big red" onclick="attackPick(${i})">攻める</button></p>` : `<p>群れを送って居座れば奪える。</p><p><button class="btn red" onclick="attackPick(${i})">奪いに行く</button></p>`;
+      const TR = { aggr: '攻め好き', def: '守り固め', land: '土地好き' };
+      h = `<p class="sub">性格：${TR[o.trait] || '？'}／領土${provOf(o).length}／地下${o.depth || 1}層${o.rooms}部屋</p>` + (core ? `<p>守り：${stars(homePow(o))} <span class="sub">（${Math.round(homePow(o))}）</span></p><p class="sub">穴を落とすと、領土をまるごと奪い、魔物の一部が仲間になる。</p><p><button class="btn big red" onclick="attackPick(${i})">攻める</button></p>` : `<p>群れを送って居座れば奪える。</p><p><button class="btn red" onclick="attackPick(${i})">奪いに行く</button></p>`);
     }
     h = `<p class="sub">${TER[g.t].n}</p>` + h;
+    if (vis) { const here = G.parties.filter(pt => nearestProv(pt.x, pt.y) === i); if (here.length) h += '<p><b>ここにいる群れ</b></p>' + here.map(pt => pt.kind === 'hero' ? `<div class="row"><span>⚔</span><div class="nm">勇者${pt.units.filter(u => u.hp > 0).length}人 <span class="sub">強さ${stars(partyPow(pt))}${pt.tl === 0 ? '・あなたを狙っている' : '・' + (G.lords[pt.tl] ? G.lords[pt.tl].nm + 'を狙っている' : '')}</span></div></div>` : `<div class="row"><span>👾</span><div class="nm" style="color:${G.lords[pt.lord].col}">${pt.lord === 0 ? 'あなた' : G.lords[pt.lord].nm}の群れ×${pt.mons.length} <span class="sub">強さ${stars(partyPow(pt))}</span></div></div>`).join(''); }
   }
   const key = t + h; if (!force && key === lastSide) return; lastSide = key;
   $('sideT').textContent = t; const sc = $('sideB').scrollTop; $('sideB').innerHTML = h; $('sideB').scrollTop = sc;
@@ -856,7 +862,10 @@ function homePanel() {
     const mr = maxRooms(l);
     h += `<p>部屋：<b>${l.rooms}</b>／${mr} <span class="sub">（領土が増えるほど広げられる）</span></p><p>魔物の空き：大きさ ${capOf(l)} まで（1部屋で+4）</p>`;
     if (l.digRoom > 0) h += `<p>掘っている… あと${Math.ceil(l.digRoom)}</p>`;
-    else h += `<p><button class="btn big" onclick="digRoom()" ${l.dp < roomCost(l) || l.rooms >= mr ? 'disabled' : ''}>⛏ 部屋を掘る（💎${roomCost(l)}）</button></p>${l.rooms >= mr ? '<p class="sub">これ以上は領土を広げないと掘れない。</p>' : ''}`;
+    else h += `<p><button class="btn big" onclick="digRoom()" ${l.dp < roomCost(l) || l.rooms >= mr ? 'disabled' : ''}>⛏ 部屋を掘る（💎${roomCost(l)}）</button></p>${l.rooms >= mr ? '<p class="sub">部屋がいっぱい。領土を広げるか、もっと深く掘る。</p>' : ''}`;
+    h += `<p>深さ：地下<b>${l.depth || 1}</b>層 <span class="sub">（1層ごとに、区画1つの下に2部屋ずつ増やせる）</span></p>`;
+    if (l.deepT > 0) h += `<p>掘り下げている… あと${Math.ceil(l.deepT)}</p>`;
+    else h += `<p><button class="btn" onclick="digDeep()" ${l.dp < deepCost(l) || l.rooms < mr ? 'disabled' : ''}>⬇ もっと深く掘る（💎${deepCost(l)}）</button>${l.rooms < mr ? ' <span class="sub">部屋を全部掘ってから</span>' : ''}</p>`;
   }
   return h;
 }
@@ -867,6 +876,7 @@ function buy(s) { const l = me(), d = SP[s]; if (l.dp < d.price || usedOf(l) + d
 function buyDorm(s) { const l = me(), c = SP[s].price * 3; if (l.dp < c || l.dorms.length >= Math.floor(l.rooms / 2)) return; l.dp -= c; l.dorms.push({ sp: s, t: 0 }); renderSide(1); }
 function pickBreed(id) { pend = pend || []; if (pend.includes(id)) pend = pend.filter(x => x !== id); else if (pend.length < 2) pend.push(id); if (!pend.length) pend = null; renderSide(1); }
 function doBreed() { const l = me(); const a = l.mons.find(x => x.id === pend[0]), b = l.mons.find(x => x.id === pend[1]); pend = null; if (!a || !b) return; const c = breed(l, a, b); if (c) toast(`${SP[c.sp].n}★${c.star}が生まれた！`, 'good'); renderSide(1); }
+function digDeep() { const l = me(); if (l.deepT || l.dp < deepCost(l) || l.rooms < maxRooms(l)) return; l.dp -= deepCost(l); l.deepT = 60; renderSide(1); }
 function digRoom() { const l = me(); if (l.digRoom || l.dp < roomCost(l) || l.rooms >= maxRooms(l)) return; l.dp -= roomCost(l); l.digRoom = 25; renderSide(1); }
 function digLand(i) { const l = me(), g = G.P[i]; if (l.dp < 20 || g.own !== -1) return; l.dp -= 20; g.dig = 30 + dist(W.prov[i], W.prov[l.core]) / 20; g.digBy = 0; renderSide(1); }
 
@@ -898,10 +908,10 @@ $('modal').addEventListener('pointerdown', e => { if (e.target.id === 'modal' &&
 
 // ---------- 操作（ドラッグ・ピンチ・タップ） ----------
 const ptrs = new Map(); let drag = null, pinch = null, moved = 0;
-cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); moved = 0; if (ptrs.size === 1) drag = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y }; if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), z: cam.z }; drag = null; } });
+cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); moved = 0; if (ptrs.size === 1) drag = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y }; if (ptrs.size === 2) { const [a, b] = [...ptrs.values()], mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), z: cam.z, w: s2w(mx, my) }; drag = null; } });
 cv.addEventListener('pointermove', e => {
   if (!ptrs.has(e.pointerId)) return; ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  if (pinch && ptrs.size === 2) { const [a, b] = [...ptrs.values()]; cam.z = pinch.z * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d; clampCam(); moved = 99; return; }
+  if (pinch && ptrs.size === 2) { const [a, b] = [...ptrs.values()], mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2; cam.z = clamp(pinch.z * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d, .2, 3); cam.x = pinch.w.x - (mx - VW / 2) / cam.z; cam.y = pinch.w.y - (my - VH / 2) / cam.z; clampCam(); moved = 99; return; }
   if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 6) moved = 99; cam.x = drag.cx - dx / cam.z; cam.y = drag.cy - dy / cam.z; clampCam(); }
 });
 const up = e => {
