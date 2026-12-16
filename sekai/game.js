@@ -702,7 +702,7 @@ function draw(now) {
     const g = G.P[i]; if (!g.seen) return; const own = VIS.has(i) ? g.own : (g.mem ? g.mem.own : -1);
     polyPath(p.jag); cx.strokeStyle = '#00000045'; cx.lineWidth = 1.2; cx.stroke();
     if (own >= 0) {
-      const c = G.lords[own].col; polyPath(p.jag); cx.fillStyle = c + '2a'; cx.fill();
+      const c = G.lords[own].col; polyPath(p.jag); cx.fillStyle = c + (own === 0 ? '48' : '2a'); cx.fill();
       // 領土の外側のふちだけ太く
       cx.strokeStyle = c; cx.lineWidth = 3.5 / Math.max(.6, cam.z); cx.lineJoin = 'round';
       p.segs.forEach(sg => { const o2 = sg.nb < 0 ? -9 : (VIS.has(sg.nb) ? G.P[sg.nb].own : (G.P[sg.nb].mem ? G.P[sg.nb].mem.own : -9)); if (o2 === own) return; cx.beginPath(); sg.pts.forEach((v, k) => k ? cx.lineTo(v.x, v.y) : cx.moveTo(v.x, v.y)); cx.stroke(); });
