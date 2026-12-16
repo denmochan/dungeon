@@ -1,6 +1,6 @@
 'use strict';
 // 世界の試作（2D・上から見た地図）。手触りを確かめるためだけの試作。数値はすべて仮。
-const VER = 'sekai 2';
+const VER = 'sekai 3';
 const SAVE_KEY = 'sekai-v1';
 const WW = 2400, WH = 1500;           // 世界の大きさ（px）
 const DAY = 90;                        // 1日の長さ（実時間の秒、×1のとき）
@@ -178,7 +178,7 @@ function newGame(seed) {
 }
 function mkLord(i, core) {
   G.P[core].own = i; if (G.P[core].t === 'lake' || G.P[core].t === 'mount') G.P[core].t = 'hill';
-  return { i, nm: LORD_NM[i], col: LORD_COL[i], core, alive: 1, dp: 60, rooms: 1, master: { hp: 155, max: 155 }, digRoom: 0, mons: [], dorms: [], dormT: 0, ai: i > 0, aiT: rnd(0, 3), kills: 0, wins: 0, gen: 0 };
+  return { i, nm: LORD_NM[i], col: LORD_COL[i], core, alive: 1, dp: 60, rooms: 1, roomsAt: [core], born: G ? G.t : 0, master: { hp: 155, max: 155 }, digRoom: 0, mons: [], dorms: [], dormT: 0, ai: i > 0, aiT: rnd(0, 3), kills: 0, wins: 0, gen: 0 };
 }
 
 // ---------- 便利 ----------
@@ -186,7 +186,17 @@ const me = () => G.lords[0];
 const provOf = l => G.P.map((p, i) => p.own === l.i ? i : -1).filter(i => i >= 0);
 const capOf = l => 4 + 4 * l.rooms;
 const usedOf = l => l.mons.reduce((s, m) => s + SP[m.sp].cost, 0);
-const maxRooms = l => 1 + 2 * (provOf(l).length - 1) + 1;
+const maxRooms = l => 2 * provOf(l).length;
+// 部屋は領土の下に掘る。1つの区画の下に2部屋まで。穴から近い区画から順に。
+function placeRoom(l) {
+  const own = new Set(provOf(l)), d = { [l.core]: 0 }, q = [l.core];
+  while (q.length) { const u = q.shift(); W.prov[u].nb.forEach(v => { if (own.has(v) && d[v] == null) { d[v] = d[u] + 1; q.push(v); } }); }
+  const cnt = {}; l.roomsAt.forEach(p => cnt[p] = (cnt[p] || 0) + 1);
+  const c = [...own].filter(p => (cnt[p] || 0) < 2).sort((a, b) => (d[a] ?? 99) - (d[b] ?? 99));
+  if (!c.length) return false; l.roomsAt.push(c[0]); l.rooms = l.roomsAt.length; return true;
+}
+// 土地を失うと、その下の部屋も失う
+function pruneRooms(l) { const n = l.roomsAt.length; l.roomsAt = l.roomsAt.filter(p => G.P[p].own === l.i); if (!l.roomsAt.length) l.roomsAt = [l.core]; l.rooms = l.roomsAt.length; if (l.rooms < n && l.i === 0) toast(`土地を失い、その下の部屋が${n - l.rooms}つ崩れた`, 'bad', l.core); if (l.dorms.length > Math.floor(l.rooms / 2)) l.dorms.length = Math.floor(l.rooms / 2); }
 const roomCost = l => Math.round(40 * Math.pow(1.45, l.rooms - 1));
 const isNight = () => (G.t % DAY) / DAY > .62;
 const dayNo = () => Math.floor(G.t / DAY) + 1;
@@ -255,7 +265,7 @@ function trapHit(units, l) { const r = Math.min(.5, l.rooms * .04); units.forEac
 function trapHitMons(lord, ids, l) { const r = Math.min(.5, l.rooms * .04); ids.forEach(id => { const m = lord.mons.find(x => x.id === id); if (m) m.hp = Math.max(1, m.hp - mMax(m) * r); }); }
 // 人間の町・城がどれだけ落ちたか（0〜1）。多く落ちるほど王都と城が弱る
 function humanFall() { let a = 0, b = 0; G.P.forEach(p => { if (p.set && p.set !== 'capital') { b++; if (p.own !== -2) a++; } }); return b ? a / b : 0; }
-function heroF() { return .4 + G.t / 1800 + G.alert * .035; }
+function heroF() { return .4 + G.t / 2400 + G.alert * .03; }
 function partyPow(pt) {
   if (pt.units) return pt.units.reduce((s, u) => s + Math.sqrt(u.hp * u.atk), 0);
   const l = G.lords[pt.lord]; return pt.mons.map(id => l.mons.find(m => m.id === id)).filter(Boolean).reduce((s, m) => s + mPow(m) * m.hp / mMax(m), 0);
@@ -267,6 +277,7 @@ function startBattle(prov, A, B, why) {
   const b = { id: ++G.uid, prov, A, B, why, t: 0, tick: 0, over: 0 };
   G.battles.push(b);
   const mine = sideHas(A, 0) || sideHas(B, 0);
+  if (mine && prov === me().core && G.speed > 1) { G.speed = 1; refreshTop(); }
   if (mine || VIS.has(prov)) toast('⚔ ' + why, mine ? 'bad' : '', prov, b.id);
   return b;
 }
@@ -332,7 +343,7 @@ function arrive(pt) {
     b.onEnd = aWin => {
       pt.busy = 0; pt.mons = pt.mons.filter(id => l.mons.find(m => m.id === id && !m.ko));
       if (aWin) {
-        gp.own = l.i; gp.gar = 0; G.alert += gp.set === 'village' ? 1 : gp.set === 'town' ? 2 : gp.set === 'castle' ? 4 : 10;
+        gp.own = l.i; gp.gar = 0; G.alert += (gp.set === 'village' ? 1 : gp.set === 'town' ? 2 : gp.set === 'castle' ? 4 : 10) * (l.i === 0 ? 1 : .5);
         const loot = Math.round(garPow({ set: gp.set, gar: 1 }) * .8); l.dp += loot; xpGain(b.A, 15);
         if (l.i === 0) toast(`${SET[gp.set].n}を落とした！ 人間は奴隷として働く（💎+${loot}）`, 'good', tgt);
         else if (VIS.has(tgt)) toast(`${l.nm}が${SET[gp.set].n}を落とした`, '', tgt);
@@ -377,7 +388,7 @@ function spawnRival(i) {
   // 世界が進むほど、生まれたての主も少し強い
   const k = Math.min(4, Math.floor(G.t / (DAY * 8)));
   ['kobold', 'goblin', 'skel', 'skel', 'imp', 'orc', 'vamp'].slice(0, 3 + k).forEach(s => { const m = mkMon(s); m.hp = mMax(m); m.role = s === 'kobold' ? 'mine' : 'guard'; l.mons.push(m); });
-  l.rooms = 1 + k; l.dp = 60 + k * 60;
+  for (let r = 0; r < Math.min(1, k); r++) placeRoom(l); l.dp = 60 + k * 90;
   if (VIS.has(l.core)) toast(`新しい主「${nm}」が生まれた`, '', l.core);
 }
 function killLord(l, by, absorbed) {
@@ -393,6 +404,7 @@ function killLord(l, by, absorbed) {
 function step(dt) {
   if (!G || G.over) return;
   G.t += dt;
+  G.alert = Math.max(0, G.alert - dt / DAY * .7); // 警戒は日ごとに少しずつ下がる
   const night = isNight();
   G.lords.forEach(l => {
     if (!l.alive) return;
@@ -407,7 +419,8 @@ function step(dt) {
     });
     if (l.master) { l.master.max = masterMax(l); l.master.hp = Math.min(l.master.max, l.master.hp + l.master.max * .01 * dt); }
     // 部屋を掘っている
-    if (l.digRoom > 0) { l.digRoom -= dt; if (l.digRoom <= 0) { l.digRoom = 0; l.rooms++; if (l.i === 0) toast(`ダンジョンの部屋が増えた（${l.rooms}部屋）`, 'good', l.core); } }
+    if (l.digRoom > 0) { l.digRoom -= dt; if (l.digRoom <= 0) { l.digRoom = 0; if (placeRoom(l) && l.i === 0) toast(`ダンジョンの部屋が増えた（${l.rooms}部屋）`, 'good', l.core); } }
+    if (l.roomsAt.some(p => G.P[p].own !== l.i)) pruneRooms(l);
     // 宿舎
     l.dorms.forEach(d => { d.t += dt; if (d.t >= 45) { if (usedOf(l) + SP[d.sp].cost <= capOf(l)) { d.t = 0; const m = mkMon(d.sp); m.hp = mMax(m); m.role = 'mine'; l.mons.push(m); if (l.i === 0) toast(`宿舎から${SP[d.sp].n}が生まれた`, 'good', l.core); } else d.t = 45; } });
     // 土地を掘り広げる
@@ -424,9 +437,9 @@ function step(dt) {
     if (p.heroT >= iv) {
       p.heroT = rnd(-40, 20);
       if (G.t < 200) return;
-      const cand = G.lords.filter(l => l.alive).map(l => { const d = path(i, l.core); return { l, d: d ? d.length : 99, n: provOf(l).length }; }).filter(c => c.d <= 6);
+      const cand = G.lords.filter(l => l.alive && G.t - (l.born || 0) > DAY * 2).map(l => { const d = path(i, l.core); return { l, d: d ? d.length : 99, n: provOf(l).length }; }).filter(c => c.d <= 6);
       if (!cand.length) return;
-      const w = cand.map(c => Math.pow(c.n + 1, 1.5) / (c.d * c.d)); let r = R() * w.reduce((a, b) => a + b, 0), k = 0; for (; k < w.length - 1; k++) { r -= w[k]; if (r <= 0) break; }
+      const w = cand.map(c => Math.pow(c.n + 1, 2) / (c.d * c.d)); let r = R() * w.reduce((a, b) => a + b, 0), k = 0; for (; k < w.length - 1; k++) { r -= w[k]; if (r <= 0) break; }
       heroParty(i, cand[k].l.i);
     }
   });
@@ -541,15 +554,20 @@ function openRebirth(by) {
   G.paused = true;
   const l = me(), all = l.mons.slice().sort((a, b) => (b.name ? 1 : 0) - (a.name ? 1 : 0) || mPow(b) - mPow(a));
   const list = all.length ? all.map(m => `<label class="chk"><input type="radio" name="keep" value="${m.id}"${m === all[0] ? ' checked' : ''}> ${SP[m.sp].e} ${m.name || SP[m.sp].n} <span class="sub">★${m.star} Lv${m.lv}</span></label>`).join('') : '<p class="sub">連れていける子がいない。</p>';
-  openModal(`<h2>💀 穴が落とされた</h2><p>${by}にコアを壊された。世界はそのまま続く。<br>別の場所で、小さな穴として生まれ直す。</p><p><b>1体だけ連れていける：</b></p>${list}<p><button class="btn big" onclick="rebirth()">生まれ直す</button></p>`, true);
+  openModal(`<h2>💀 穴が落とされた</h2><p>${by}にコアを壊された。世界はそのまま続く。<br>別の場所で、小さな穴として生まれ直す。</p><p class="sub">生まれたての穴は、2日のあいだ勇者に見つからない。</p><p><b>1体だけ連れていける：</b></p>${list}<p><button class="btn big" onclick="rebirth()">生まれ直す</button></p>`, true);
 }
 function rebirth() {
   const l = me(), sel = document.querySelector('input[name=keep]:checked'), keep = sel ? l.mons.find(m => m.id === +sel.value) : null;
-  const c = W.prov.filter(p => G.P[p.id].own === -1 && TER[G.P[p.id].t].spd > 0 && G.lords.every(o => !o.alive || o.i === 0 || dist(p, W.prov[o.core]) > 420) && p.nb.every(n => G.P[n].own === -1));
+  const towns = W.prov.filter(p => G.P[p.id].own === -2 && SET[G.P[p.id].set] && SET[G.P[p.id].set].hero);
+  let c = [];
+  for (const md of [420, 320, 220]) { c = W.prov.filter(p => G.P[p.id].own === -1 && TER[G.P[p.id].t].spd > 0 && G.lords.every(o => !o.alive || o.i === 0 || dist(p, W.prov[o.core]) > md) && towns.every(t => dist(p, t) > md) && p.nb.every(n => G.P[n].own === -1)); if (c.length) break; }
   const at = c.length ? pick(c) : W.prov.find(p => G.P[p.id].own === -1);
   if (!at) { openModal('<h2>もう生まれ直せる空き地がない</h2><p><button class="btn big" onclick="restart()">最初から</button></p>'); return; }
   const n = mkLord(0, at.id); n.gen = l.gen + 1; n.kills = l.kills; G.lords[0] = n;
-  ['kobold', 'goblin'].forEach(s => { const m = mkMon(s); m.hp = mMax(m); n.mons.push(m); }); n.mons[1].role = 'guard';
+  // 世界が進んでいるほど、生まれ直しも少し強く（生まれたての主と同じ）
+  const k = Math.min(4, Math.floor(G.t / (DAY * 8)));
+  ['kobold', 'goblin', 'skel', 'skel', 'imp', 'orc', 'vamp'].slice(0, 2 + k).forEach((s, j) => { const m = mkMon(s); m.hp = mMax(m); m.role = j === 0 ? 'mine' : 'guard'; n.mons.push(m); });
+  n.dp = 60 + k * 90; if (k) placeRoom(n);
   if (keep) { keep.away = 0; keep.ko = 0; keep.hp = mMax(keep); keep.role = 'guard'; n.mons.push(keep); }
   closeModal(); G.paused = false; updVis(); centerOn(at.id, .6); toast(`${n.gen}度目の転生。${keep ? (keep.name || SP[keep.sp].n) + 'がついてきた' : ''}`, 'good', at.id);
 }
@@ -560,7 +578,7 @@ function save() { if (!G) return; try { localStorage.setItem(SAVE_KEY, JSON.stri
 function load() {
   let s = null; try { s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (e) {}
   if (!s || !s.seed) return false;
-  buildGeometry(s.seed); R = Math.random; G = s; G.paused = false; updVis(); return true;
+  buildGeometry(s.seed); R = Math.random; G = s; G.paused = false; G.lords.forEach(l => { if (!l.roomsAt) l.roomsAt = Array(l.rooms).fill(l.core); }); updVis(); return true;
 }
 
 // =================== 画面 ===================
@@ -596,6 +614,38 @@ function bakeTerrain(key) {
     cx.restore();
   });
   cx = keep;
+}
+let UNDER = false;
+function roomTypes(l) {
+  const t = ['👹'];
+  l.dorms.forEach(d => t.push(SP[d.sp].e));
+  const roles = { mine: 0, train: 0, guard: 0 }; l.mons.forEach(m => roles[m.role]++);
+  const tot = Math.max(1, roles.mine + roles.train + roles.guard), rest = l.rooms - t.length;
+  const seq = []; ['mine', 'train', 'guard'].forEach(r => { for (let k = 0; k < Math.round(rest * roles[r] / tot); k++) seq.push({ mine: '⛏', train: '🏋', guard: '🛡' }[r]); });
+  while (seq.length < rest) seq.push('⛏');
+  return t.concat(seq).slice(0, l.rooms);
+}
+function drawUnder() {
+  const l = me(); if (!l.alive) return; const P = W.prov;
+  cx.fillStyle = 'rgba(12,8,5,.78)'; cx.fillRect(-50, -50, WW + 100, WH + 100);
+  const own = new Set(provOf(l)), seen = new Set([l.core]), q = [l.core], edges = [];
+  while (q.length) { const u = q.shift(); P[u].nb.forEach(v => { if (own.has(v) && !seen.has(v)) { seen.add(v); q.push(v); edges.push([u, v]); } }); }
+  // 領土のうっすらした輪郭
+  own.forEach(i => { polyPath(P[i].jag); cx.strokeStyle = l.col + '40'; cx.lineWidth = 2; cx.stroke(); });
+  cx.lineCap = 'round';
+  [[16, '#20160d'], [10, '#5a4026']].forEach(([w, c]) => { cx.strokeStyle = c; cx.lineWidth = w; edges.forEach(([a, b]) => { cx.beginPath(); cx.moveTo(P[a].x, P[a].y); cx.lineTo(P[b].x, P[b].y); cx.stroke(); }); });
+  const types = roomTypes(l), cnt = {};
+  l.roomsAt.forEach((pi, k) => {
+    const n = cnt[pi] = (cnt[pi] || 0) + 1, p = P[pi], ox = n === 1 ? -26 : 26, oy = n === 1 ? 12 : -12;
+    const x = p.x + ox, y = p.y + oy, w = 46, h = 32;
+    cx.beginPath(); cx.moveTo(p.x, p.y); cx.lineTo(x, y); cx.strokeStyle = '#5a4026'; cx.lineWidth = 8; cx.stroke();
+    cx.beginPath(); cx.roundRect ? cx.roundRect(x - w / 2, y - h / 2, w, h, 9) : cx.rect(x - w / 2, y - h / 2, w, h);
+    cx.fillStyle = k === 0 ? '#3a1f2c' : '#2c1e12'; cx.fill(); cx.strokeStyle = k === 0 ? l.col : '#a8845a'; cx.lineWidth = 2.5; cx.stroke();
+    cx.font = '18px system-ui'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillStyle = '#fff'; cx.fillText(types[k] || '⛏', x, y + 1);
+  });
+  if (l.digRoom > 0) { const p = P[l.core]; cx.font = 'bold 13px system-ui'; cx.fillStyle = '#e8b84a'; cx.fillText('⛏ 掘っている…', p.x, p.y + 44); }
+  cx.font = 'bold 14px system-ui'; cx.fillStyle = '#e8b84a'; cx.textAlign = 'center';
+  const c = P[l.core]; cx.fillText(`地下：${l.rooms}部屋／最大${maxRooms(l)}`, c.x, c.y - 40);
 }
 function draw(now) {
   cx.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -648,6 +698,7 @@ function draw(now) {
   G.parties.forEach(pt => {
     const pi = nearestProv(pt.x, pt.y); if (!VIS.has(pi)) return;
     const col = pt.lord >= 0 ? G.lords[pt.lord].col : '#f2f2f2', n = pt.units ? pt.units.filter(u => u.hp > 0).length : pt.mons.length;
+    if (pt.kind === 'hero' && pt.tl === 0 && !pt.busy && pt.path) { cx.setLineDash([10, 8]); cx.strokeStyle = '#ff5a4acc'; cx.lineWidth = 3; cx.beginPath(); cx.moveTo(pt.x, pt.y); for (let k = pt.step; k < pt.path.length; k++) cx.lineTo(P[pt.path[k]].x, P[pt.path[k]].y); cx.stroke(); cx.setLineDash([]); }
     if (pt.lord === 0 && !pt.back && pt.path) { cx.setLineDash([6, 6]); cx.strokeStyle = '#fff8'; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(pt.x, pt.y); for (let k = pt.step; k < pt.path.length; k++) cx.lineTo(P[pt.path[k]].x, P[pt.path[k]].y); cx.stroke(); cx.setLineDash([]); }
     cx.beginPath(); cx.arc(pt.x, pt.y, 11, 0, 7); cx.fillStyle = pt.kind === 'hero' ? '#e9e2cf' : '#1a120c'; cx.fill(); cx.lineWidth = 3; cx.strokeStyle = col; cx.stroke();
     cx.font = '13px system-ui'; cx.fillText(pt.kind === 'hero' ? '⚔' : '👾', pt.x, pt.y + 1);
@@ -659,6 +710,7 @@ function draw(now) {
     if (!VIS.has(b.prov)) return; const p = P[b.prov], s = 1 + .15 * Math.sin(now / 120);
     cx.font = Math.round(30 * s) + 'px system-ui'; cx.fillText('💥', p.x + 18, p.y - 18);
   });
+  if (UNDER) drawUnder();
   // 夜
   cx.setTransform(DPR, 0, 0, DPR, 0, 0);
   const ph = (G.t % DAY) / DAY; let dark = 0;
@@ -674,8 +726,9 @@ function topHTML() {
   <span class="st">👾 ${usedOf(l)}/${capOf(l)}</span>
   <span class="st">🗺️ ${provOf(l).length}</span>
   <span class="st">${n ? '🌙' : '☀️'} ${dayNo()}日目</span>
-  <span class="st" title="王国の警戒">🔔 ${G.alert}</span>
+  <span class="st" title="王国の警戒">🔔 ${Math.round(G.alert)}</span>
   <button onclick="ui('home')">🕳 穴</button>
+  <button class="${UNDER ? 'on' : ''}" onclick="UNDER=!UNDER;refreshTop()">${UNDER ? '🌍 地上' : '⛏ 地下'}</button>
   <button class="${G.paused ? 'on' : ''}" onclick="togglePause()">${G.paused ? '▶' : '⏸'}</button>
   <button class="${G.paused ? '' : 'on'}" onclick="setSpeed(G.speed === 1 ? 2 : G.speed === 2 ? 4 : 1)">×${G.speed}</button>
   <button onclick="ui('menu')">≡</button><div style="flex-basis:100%;height:0"></div>${goalHTML()}`;
@@ -769,6 +822,8 @@ function homePanel() {
       ${m.name ? '' : `<button class="btn" style="padding:2px 6px" onclick="nameMon(${m.id})" ${l.mons.filter(x => x.name).length >= NAME_SLOTS ? 'disabled' : ''}>名</button>`}</div>`;
     }).join('') || '<p>まだ誰もいない。</p>';
     h += `<p class="sub">名付けた子（最大${NAME_SLOTS}体）は倒れても死なない。名前のない子は倒れると死ぬ。</p>`;
+    const out = G.parties.filter(p => p.lord === 0 && !p.back);
+    if (out.length) h += '<p><b>出ている群れ</b></p>' + out.map(p => `<div class="row"><div class="nm">👾×${p.mons.length} → ${G.P[p.target].set ? SET[G.P[p.target].set].n : TER[G.P[p.target].t].n}${p.busy ? '（戦い中）' : p.work ? '（作業中）' : ''}</div><button class="btn" onclick="recall(${p.id})" ${p.busy ? 'disabled' : ''}>呼び戻す</button></div>`).join('');
   } else if (tab === 'shop') {
     const free = capOf(l) - usedOf(l);
     h += `<p class="sub">空き：${free}（大きさの合計が ${capOf(l)} まで）</p>` + SHOP.map(s => { const d = SP[s]; return `<div class="row"><span style="font-size:20px">${d.e}</span><div class="nm">${d.n} <span class="sub">大きさ${d.cost}・採掘${d.mine}${d.night > 1 ? '・夜に強い' : ''}</span></div><button class="btn" onclick="buy('${s}')" ${l.dp < d.price || d.cost > free ? 'disabled' : ''}>💎${d.price}</button></div>`; }).join('');
@@ -790,6 +845,7 @@ function homePanel() {
   }
   return h;
 }
+function recall(id) { const p = G.parties.find(x => x.id === id); if (!p || p.busy) return; p.work = 0; p.home = 1; renderSide(1); }
 function setRole(id, r) { const m = me().mons.find(x => x.id === id); if (m) m.role = r; renderSide(1); }
 function nameMon(id) { const l = me(), m = l.mons.find(x => x.id === id); if (!m || l.mons.filter(x => x.name).length >= NAME_SLOTS) return; const used = new Set(l.mons.map(x => x.name)); m.name = NAMES.find(n => !used.has(n)) || '名無し'; toast(`${SP[m.sp].n}に「${m.name}」と名付けた`, 'good'); renderSide(1); }
 function buy(s) { const l = me(), d = SP[s]; if (l.dp < d.price || usedOf(l) + d.cost > capOf(l)) return; l.dp -= d.price; const m = mkMon(s); m.hp = mMax(m); l.mons.push(m); renderSide(1); }

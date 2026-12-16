@@ -38,6 +38,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 .chk{display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid #3a2c1f}
 .chk input{width:20px;height:20px}
 .pill{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 5px;font-size:11px;color:var(--sub)}
+@media (max-width:760px){#top{gap:4px}#top .st,#top button{padding:1px 6px;font-size:12px;border-radius:7px}#side{width:min(300px,50vw)}#log{width:min(260px,44vw)}}
 .ver{position:fixed;right:max(8px,env(safe-area-inset-right));bottom:2px;font-size:10px;color:#6b5a44;pointer-events:none}
 </style></head><body>
 <canvas id="cv"></canvas>
@@ -46,5 +47,5 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 <div id="log"></div>
 <div id="modal" hidden><div class="box" id="modalB"></div></div>
 <div class="ver" id="ver"></div>
-<script src="game.js?v=2"></script>
+<script src="game.js?v=3"></script>
 </body></html>
