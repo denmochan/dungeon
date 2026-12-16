@@ -372,7 +372,7 @@ function arrive(pt) {
         if (aWin) { absorbLord(l, o); xpGain(b.A, 30); } else xpGain(b.B, 20);
         pt.home = 1;
       };
-    } else { pt.work = 1; pt.workT = 20; pt.workKind = 'take'; if (o.i === 0) toast(`${l.nm}の群れが領土に居座っている（20秒で奪われる）`, 'bad', tgt); }
+    } else { pt.work = 1; pt.workT = 45; pt.workKind = 'take'; if (o.i === 0) { toast(`${l.nm}の群れが領土に居座っている（45秒で奪われる）`, 'bad', tgt); if (G.speed > 1) { G.speed = 1; refreshTop(); } } }
     return;
   }
   if (gp.own === -1) { pt.work = 1; pt.workT = 8; return; }
@@ -546,6 +546,7 @@ function aiThink(l) {
   }
   // 6) 攻める：見えている中で、勝てそうな相手
   if (G.parties.some(p => p.lord === l.i)) return;
+  if ((l.atkCD || 0) > G.t) { /* 少し休む */ }
   const sq = G.parties.find(q => q.lord >= 0 && q.lord !== l.i && q.work && G.P[q.target].own === l.i);
   if (sq) { const go = home.filter(m => m.role !== 'mine').sort((a, b) => mPow(b) - mPow(a)); if (go.length && go.reduce((s, m) => s + mPow(m), 0) > partyPow(sq) * 1.1) { sendParty(l, go.map(m => m.id), sq.target, 'attack'); return; } }
   const vis = new Set(); G.P.forEach((p, i) => { if (p.own === l.i) { vis.add(i); W.prov[i].nb.forEach(n => vis.add(n)); } });
@@ -554,7 +555,7 @@ function aiThink(l) {
   vis.forEach(i => {
     const p = G.P[i];
     if (p.own === -2 && p.set && p.set !== 'capital') cands.push({ i, need: garPow(p) * p.gar * 1.0 + 5 });
-    else if (p.own >= 0 && p.own !== l.i) { const o = G.lords[p.own]; cands.push({ i, need: i === o.core ? homePow(o) * 1.15 : 8 }); }
+    else if (p.own >= 0 && p.own !== l.i && G.t > DAY * 3) { const o = G.lords[p.own]; cands.push({ i, need: i === o.core ? homePow(o) * 1.15 : 10 + homePow(o) * .35 }); }
   });
   const bold = l.trait === 'aggr' ? 1.1 : l.trait === 'def' ? 1.8 : 1.4;
   const ok = cands.filter(c => hp * .7 > c.need * bold).sort((a, b) => a.need - b.need);
@@ -562,7 +563,8 @@ function aiThink(l) {
   const sendable = home.filter(m => m.role !== 'mine' || home.length > 4).sort((a, b) => mPow(b) - mPow(a));
   const keep = Math.ceil(sendable.length * (l.trait === 'aggr' ? .3 : l.trait === 'def' ? .6 : .45)); const go = sendable.slice(0, Math.max(1, sendable.length - keep));
   if (go.reduce((s, m) => s + mPow(m), 0) < ok[0].need * 1.3) return;
-  sendParty(l, go.map(m => m.id), ok[0].i, 'attack');
+  if ((l.atkCD || 0) > G.t) return;
+  if (sendParty(l, go.map(m => m.id), ok[0].i, 'attack')) l.atkCD = G.t + DAY * rnd(.5, 1.2);
 }
 function breed(l, a, b) {
   const sp = recipeOf(a.sp, b.sp); if (!sp) return null;
@@ -822,7 +824,7 @@ function renderSide(force) {
     if (!g.seen) { t = '？'; h = '<p>まだ見たことがない土地。</p>'; }
     else if (!vis) { t = TER[g.t].n + '（昔の記憶）'; h = '<p class="sub">今は見えていない。前に見たときの姿。</p>'; }
     else if (g.own === 0 && l.core === i) { t = '🕳 あなたの穴'; h = homePanel(); }
-    else if (g.own === 0) { t = TER[g.t].n + (g.set ? `・${SET[g.set].n}（支配下）` : '') + '（あなたの領土）'; h = g.set ? `<p>人間が奴隷として働いている：💎+${SET[g.set].slave}/秒</p>` : '<p>あなたの領土。この下までダンジョンを広げられる。</p>'; const rc = l.roomsAt.filter(p => p === i).length; if (rc) h += `<p class="sub">この下に部屋が${rc}つある。奪われると崩れる。</p>`; const sq = G.parties.find(q => q.lord > 0 && q.work && q.target === i); if (sq) h += `<p style="color:var(--bad)"><b>${G.lords[sq.lord].nm}の群れが居座っている！</b> あと${Math.ceil(sq.workT)}秒で奪われる</p><p><button class="btn big red" onclick="attackPick(${i})">追い払う</button></p>`; }
+    else if (g.own === 0) { t = TER[g.t].n + (g.set ? `・${SET[g.set].n}（支配下）` : '') + '（あなたの領土）'; h = g.set ? `<p>人間が奴隷として働いている：💎+${SET[g.set].slave}/秒</p>` : '<p>あなたの領土。この下までダンジョンを広げられる。</p>'; const rc = l.roomsAt.filter(p => p === i).length; if (rc) h += `<p class="sub">この下に部屋が${rc}つある。奪われると崩れる。</p>`; const sq = G.parties.find(q => q.lord > 0 && q.work && q.target === i); if (sq) h += `<p style="color:var(--bad)"><b>${G.lords[sq.lord].nm}の群れが居座っている！</b> あと${Math.ceil(sq.workT)}で奪われる</p><p><button class="btn big red" onclick="attackPick(${i})">追い払う</button></p>`; }
     else if (g.own === -1) {
       t = TER[g.t].n + '（空き地）';
       const adj = W.prov[i].nb.some(n => G.P[n].own === 0);
