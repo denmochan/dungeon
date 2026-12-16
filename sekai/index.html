@@ -25,9 +25,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 .row{display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid #3a2c1f}
 .row .nm{flex:1;min-width:0}
 .sub{color:var(--sub);font-size:11px}
-.bar{height:4px;background:#3a2c1f;border-radius:2px;overflow:hidden;margin-top:2px}.bar i{display:block;height:100%;background:var(--good)}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 4px}.chip{display:inline-flex;flex-direction:column;align-items:center;width:38px;font-size:18px;line-height:1.1}.chip .bar{width:34px}
+.bar{display:block;height:4px;background:#3a2c1f;border-radius:2px;overflow:hidden;margin-top:2px}.bar i{display:block;height:100%;background:var(--good)}
 #log{position:fixed;left:max(6px,env(safe-area-inset-left));bottom:max(6px,env(safe-area-inset-bottom));width:min(300px,40vw);display:flex;flex-direction:column;gap:3px;pointer-events:none}
-#log div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:3px 8px;font-size:12px;pointer-events:auto;cursor:pointer;animation:fi .3s}
+#log div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:2px 8px;font-size:11.5px;line-height:1.35;pointer-events:auto;cursor:pointer;animation:fi .3s}
 #log div.bad{border-color:var(--bad)}#log div.good{border-color:var(--good)}
 @keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
 #modal{position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;padding:12px}
@@ -45,5 +46,5 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 <div id="log"></div>
 <div id="modal" hidden><div class="box" id="modalB"></div></div>
 <div class="ver" id="ver"></div>
-<script src="game.js?v=1"></script>
+<script src="game.js?v=2"></script>
 </body></html>

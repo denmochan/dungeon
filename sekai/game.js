@@ -1,6 +1,6 @@
 'use strict';
 // 世界の試作（2D・上から見た地図）。手触りを確かめるためだけの試作。数値はすべて仮。
-const VER = 'sekai 1';
+const VER = 'sekai 2';
 const SAVE_KEY = 'sekai-v1';
 const WW = 2400, WH = 1500;           // 世界の大きさ（px）
 const DAY = 90;                        // 1日の長さ（実時間の秒、×1のとき）
@@ -55,6 +55,7 @@ const SET = {
 };
 const LORD_COL = ['#c43cff', '#ff6a3d', '#3dd6ff', '#ffd83d', '#7dff6a', '#ff3d8b'];
 const LORD_NM = ['あなた', '骸の主', '沼の女王', '炎の穴', '牙の巣', '影の王'];
+const LORD_NM2 = ['霧の穴', '鉄の巣', '闇の口', '毒の主', '石の王', '蟲の巣', '氷の穴', '血の主', '骨の巣', '雷の穴'];
 
 let G = null; // 状態（保存される）
 let W = null; // 形（seedから毎回作る。保存しない）
@@ -75,7 +76,7 @@ function buildGeometry(seed) {
   // 隣どうしの対称を保証
   prov.forEach(p => p.nb.forEach(n => { if (!prov[n].nb.includes(p.id)) prov[n].nb.push(p.id); }));
   // 境目をでこぼこに（両側で同じ形になるよう辺ごとの乱数）
-  prov.forEach(p => { p.jag = jaggedPoly(p.poly, seed); });
+  prov.forEach(p => { p.segs = []; p.jag = jaggedPoly(p.poly, seed, p.segs); });
   W = { prov, seed }; TL = null;
 }
 function voronoiCell(pts, i) {
@@ -112,12 +113,14 @@ function voronoiCell(pts, i) {
   return { poly: poly.map(v => ({ x: v.x, y: v.y, nb: v.nb })), nbs };
 }
 function centroid(pl) { let x = 0, y = 0; pl.forEach(v => { x += v.x; y += v.y; }); return { x: x / pl.length, y: y / pl.length }; }
-function jaggedPoly(pl, seed) {
+function jaggedPoly(pl, seed, segs) {
   const out = [];
   for (let k = 0; k < pl.length; k++) {
     const a = pl[k], b = pl[(k + 1) % pl.length]; out.push({ x: a.x, y: a.y });
-    if (a.nb < 0) continue; // 世界の端はまっすぐ
-    const L = dist(a, b); if (L < 30) continue;
+    const seg = { nb: a.nb, pts: [{ x: a.x, y: a.y }] }; segs && segs.push(seg);
+    const fin = () => seg.pts.push({ x: b.x, y: b.y });
+    if (a.nb < 0) { fin(); continue; } // 世界の端はまっすぐ
+    const L = dist(a, b); if (L < 30) { fin(); continue; }
     // 辺の向きに依らない乱数：端点の座標を丸めて並べ替えたものから
     const ka = Math.round(a.x) * 7919 + Math.round(a.y), kb = Math.round(b.x) * 7919 + Math.round(b.y);
     const flip = ka > kb, rr = mulberry((Math.min(ka, kb) * 31 + Math.max(ka, kb)) ^ seed);
@@ -125,8 +128,9 @@ function jaggedPoly(pl, seed) {
     const offs = []; for (let s = 1; s < n; s++) offs.push((rr() - .5) * 18 * Math.sin(Math.PI * s / n));
     for (let s = 1; s < n; s++) {
       const t = s / n, o = flip ? -offs[n - 1 - s] : offs[s - 1];
-      out.push({ x: a.x + (b.x - a.x) * t + nx * o, y: a.y + (b.y - a.y) * t + ny * o });
+      const v = { x: a.x + (b.x - a.x) * t + nx * o, y: a.y + (b.y - a.y) * t + ny * o }; out.push(v); seg.pts.push(v);
     }
+    fin();
   }
   return out;
 }
@@ -194,7 +198,7 @@ function incomeOf(l) {
 }
 function homePow(l) { return l.mons.filter(m => !m.away && !m.ko).reduce((s, m) => s + mPow(m) * (m.hp / mMax(m)), 0) + (l.master ? Math.sqrt(Math.max(0, l.master.hp) * masterAtk(l)) : 0); }
 function garUnits(gp) {
-  const s = SET[gp.set], f = 1 + G.t / 1500;
+  const s = SET[gp.set], fall = humanFall(), f = (1 + G.t / 2400) * (gp.set === 'capital' ? 1 - .6 * fall : gp.set === 'castle' ? 1 - .3 * fall : 1);
   const n = Math.max(1, Math.round(s.units * gp.gar));
   const u = []; for (let i = 0; i < n; i++) u.push({ hp: s.hp * f, max: s.hp * f, atk: s.atk * f, e: i === 0 && s.hero ? '🛡️' : '🧑' });
   return u;
@@ -249,6 +253,8 @@ const masterAtk = l => 8 + 2 * l.rooms;
 // 穴に攻めこんだ側は、道中の罠で少し削られる
 function trapHit(units, l) { const r = Math.min(.5, l.rooms * .04); units.forEach(u => { u.hp -= u.max * r; if (u.hp < 1) u.hp = 1; }); }
 function trapHitMons(lord, ids, l) { const r = Math.min(.5, l.rooms * .04); ids.forEach(id => { const m = lord.mons.find(x => x.id === id); if (m) m.hp = Math.max(1, m.hp - mMax(m) * r); }); }
+// 人間の町・城がどれだけ落ちたか（0〜1）。多く落ちるほど王都と城が弱る
+function humanFall() { let a = 0, b = 0; G.P.forEach(p => { if (p.set && p.set !== 'capital') { b++; if (p.own !== -2) a++; } }); return b ? a / b : 0; }
 function heroF() { return .4 + G.t / 1800 + G.alert * .035; }
 function partyPow(pt) {
   if (pt.units) return pt.units.reduce((s, u) => s + Math.sqrt(u.hp * u.atk), 0);
@@ -363,6 +369,17 @@ function absorbLord(l, o) {
   else if (o.i !== 0 && (VIS.has(o.core) || VIS.has(l.core))) toast(`${l.nm}が${o.nm}を食った`, '', o.core);
   killLord(o, l.nm, true);
 }
+function spawnRival(i) {
+  const c = W.prov.filter(p => G.P[p.id].own === -1 && TER[G.P[p.id].t].spd > 0 && !p.edge && G.lords.every(o => !o.alive || dist(p, W.prov[o.core]) > 380) && p.nb.every(n => G.P[n].own === -1));
+  if (!c.length) return;
+  const used = new Set(G.lords.filter(l => l.alive).map(l => l.nm)), nm = pick(LORD_NM2.filter(n => !used.has(n))) || '名もなき主';
+  const l = mkLord(i, pick(c).id); l.nm = nm; G.lords[i] = l;
+  // 世界が進むほど、生まれたての主も少し強い
+  const k = Math.min(4, Math.floor(G.t / (DAY * 8)));
+  ['kobold', 'goblin', 'skel', 'skel', 'imp', 'orc', 'vamp'].slice(0, 3 + k).forEach(s => { const m = mkMon(s); m.hp = mMax(m); m.role = s === 'kobold' ? 'mine' : 'guard'; l.mons.push(m); });
+  l.rooms = 1 + k; l.dp = 60 + k * 60;
+  if (VIS.has(l.core)) toast(`新しい主「${nm}」が生まれた`, '', l.core);
+}
 function killLord(l, by, absorbed) {
   if (!l.alive) return;
   l.alive = 0;
@@ -445,6 +462,9 @@ function step(dt) {
     if (!pt.busy && !pt.back) G.parties.forEach(q => { if (q === pt || q.busy || pt.busy) return; if (Math.hypot(q.x - pt.x, q.y - pt.y) > 22) return; const hero = pt.kind === 'hero' ? pt : q.kind === 'hero' ? q : null, mon = hero === pt ? q : pt; if (!hero || mon.kind === 'hero') return; fieldBattle(mon, hero); });
   });
   G.battles.slice().forEach(b => stepBattle(b, dt));
+  // 倒れた主のかわりに、新しい主がどこかで生まれる
+  G.spawnT = (G.spawnT || 0) + dt;
+  if (G.spawnT > DAY * 1.5) { G.spawnT = 0; const dead = G.lords.find(l => l.i > 0 && !l.alive); if (dead) spawnRival(dead.i); }
   if (Math.floor((G.t - dt) * 2) !== Math.floor(G.t * 2)) updVis();
 }
 function minePow(l) { return l.mons.filter(m => !m.away && !m.ko && m.role === 'mine').reduce((s, m) => s + SP[m.sp].mine, 0); }
@@ -498,7 +518,7 @@ function aiThink(l) {
   const ok = cands.filter(c => hp * .7 > c.need * 1.4).sort((a, b) => a.need - b.need);
   if (!ok.length) return;
   const sendable = home.filter(m => m.role !== 'mine' || home.length > 4).sort((a, b) => mPow(b) - mPow(a));
-  const keep = Math.ceil(sendable.length * .3); const go = sendable.slice(0, Math.max(1, sendable.length - keep));
+  const keep = Math.ceil(sendable.length * .45); const go = sendable.slice(0, Math.max(1, sendable.length - keep));
   if (go.reduce((s, m) => s + mPow(m), 0) < ok[0].need * 1.3) return;
   sendParty(l, go.map(m => m.id), ok[0].i, 'attack');
 }
@@ -589,8 +609,13 @@ function draw(now) {
   // 持ち主の色
   P.forEach((p, i) => {
     const g = G.P[i]; if (!g.seen) return; const own = VIS.has(i) ? g.own : (g.mem ? g.mem.own : -1);
-    if (own >= 0) { const c = G.lords[own].col; polyPath(p.jag); cx.fillStyle = c + '38'; cx.fill(); cx.strokeStyle = c; cx.lineWidth = 3 / Math.max(.6, cam.z); cx.stroke(); }
-    else { polyPath(p.jag); cx.strokeStyle = '#00000055'; cx.lineWidth = 1.2; cx.stroke(); }
+    polyPath(p.jag); cx.strokeStyle = '#00000045'; cx.lineWidth = 1.2; cx.stroke();
+    if (own >= 0) {
+      const c = G.lords[own].col; polyPath(p.jag); cx.fillStyle = c + '2a'; cx.fill();
+      // 領土の外側のふちだけ太く
+      cx.strokeStyle = c; cx.lineWidth = 3.5 / Math.max(.6, cam.z); cx.lineJoin = 'round';
+      p.segs.forEach(sg => { const o2 = sg.nb < 0 ? -9 : (VIS.has(sg.nb) ? G.P[sg.nb].own : (G.P[sg.nb].mem ? G.P[sg.nb].mem.own : -9)); if (o2 === own) return; cx.beginPath(); sg.pts.forEach((v, k) => k ? cx.lineTo(v.x, v.y) : cx.moveTo(v.x, v.y)); cx.stroke(); });
+    }
     if (g.dig > 0 && VIS.has(i)) { polyPath(p.jag); cx.setLineDash([8, 8]); cx.strokeStyle = G.lords[g.digBy].col; cx.lineWidth = 2.5; cx.stroke(); cx.setLineDash([]); }
   });
   // 選択
@@ -675,8 +700,8 @@ function refreshTop() { const h = topHTML(); if (h !== lastTop) { $('top').inner
 function toast(msg, cls, prov, bid) {
   const d = document.createElement('div'); d.textContent = msg; if (cls) d.className = cls;
   d.onclick = () => { if (prov != null) { centerOn(prov); if (bid) { sel = { type: 'battle', id: bid }; ui('battle'); } else { sel = { type: 'prov', i: prov }; ui('prov'); } } d.remove(); };
-  const L = $('log'); L.appendChild(d); while (L.children.length > 5) L.firstChild.remove();
-  setTimeout(() => d.remove(), 9000);
+  const L = $('log'); L.appendChild(d); while (L.children.length > 3) L.firstChild.remove();
+  setTimeout(() => d.remove(), cls === 'bad' ? 9000 : 6000);
   if (G) { G.log.push([Math.floor(G.t), msg]); if (G.log.length > 80) G.log.shift(); }
 }
 
@@ -697,7 +722,7 @@ function renderSide(force) {
   if (sel.type === 'battle') {
     const b = G.battles.find(x => x.id === sel.id);
     if (!b) { t = '戦い'; h = '<p>この戦いは終わった。</p>'; }
-    else { t = '⚔ ' + b.why; h = sideList(b.A) + '<p style="text-align:center;margin:4px 0">VS</p>' + sideList(b.B) + '<p class="sub">本番ではここが3Dの戦いの画面になる。</p>'; }
+    else { const mineB = sideHas(b.B, 0); t = '⚔ ' + b.why; h = (mineB ? sideList(b.B) : sideList(b.A)) + '<p style="text-align:center;margin:4px 0;color:var(--acc)">VS</p>' + (mineB ? sideList(b.A) : sideList(b.B)) + '<p class="sub">本番ではここが3Dの戦いの画面になる。</p>'; }
   } else {
     const i = sel.i, g = G.P[i], vis = VIS.has(i), l = me();
     if (!g.seen) { t = '？'; h = '<p>まだ見たことがない土地。</p>'; }
@@ -725,11 +750,12 @@ function renderSide(force) {
   const key = t + h; if (!force && key === lastSide) return; lastSide = key;
   $('sideT').textContent = t; const sc = $('sideB').scrollTop; $('sideB').innerHTML = h; $('sideB').scrollTop = sc;
 }
+const chip = (e, r, nm, gold) => `<span class="chip" title="${nm || ''}"><span>${e}</span><span class="bar"><i style="width:${clamp(r * 100, 0, 100)}%${gold ? ';background:#e8b84a' : r <= 0 ? '' : ''}"></i></span></span>`;
 function sideList(s) {
-  if (s.kind === 'units') return s.units.map(u => `<div class="row"><span>${u.e}</span><div class="nm">人間<div class="bar"><i style="width:${clamp(u.hp / u.max * 100, 0, 100)}%"></i></div></div></div>`).join('');
+  if (s.kind === 'units') return `<div class="sub">人間（${s.units.filter(u => u.hp > 0).length}/${s.units.length}）</div><div class="chips">` + s.units.map(u => u.hp > 0 ? chip(u.e, u.hp / u.max) : chip('✖', 0)).join('') + '</div>';
   const l = G.lords[s.lord];
-  const ms = s.home && l.master ? `<div class="row"><span>👹</span><div class="nm"><b>主</b><div class="bar"><i style="width:${clamp(l.master.hp / l.master.max * 100, 0, 100)}%;background:#e8b84a"></i></div></div></div>` : '';
-  return `<div class="sub" style="color:${l.col}">${l.nm}</div>` + ms + s.ids.map(id => l.mons.find(m => m.id === id)).map(m => m ? `<div class="row"><span>${SP[m.sp].e}</span><div class="nm">${m.name || SP[m.sp].n}<div class="bar"><i style="width:${clamp(m.hp / mMax(m) * 100, 0, 100)}%"></i></div></div></div>` : `<div class="row sub">💀 倒れた</div>`).join('');
+  const ms = s.home && l.master ? chip('👹', l.master.hp / l.master.max, '主', 1) : '';
+  return `<div class="sub" style="color:${l.col}">${l.nm}${s.home ? '（守る側）' : ''}</div><div class="chips">` + ms + s.ids.map(id => l.mons.find(m => m.id === id)).map(m => m && !m.ko ? chip(SP[m.sp].e, m.hp / mMax(m), m.name || SP[m.sp].n) : chip(m ? '💫' : '💀', 0)).join('') + '</div>';
 }
 function homePanel() {
   const l = me();
