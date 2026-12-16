@@ -1,6 +1,6 @@
 'use strict';
 // 世界の試作（2D・上から見た地図）。手触りを確かめるためだけの試作。数値はすべて仮。
-const VER = 'sekai 7';
+const VER = 'sekai 8';
 const SAVE_KEY = 'sekai-v1';
 const WW = 2400, WH = 1500;           // 世界の大きさ（px）
 const DAY = 90;                        // 1日の長さ（実時間の秒、×1のとき）
@@ -226,7 +226,10 @@ function updVis() {
   if (window.__reveal) { G.P.forEach((p, i) => VIS.add(i)); }
   G.P.forEach((p, i) => { if (p.own === 0) { VIS.add(i); W.prov[i].nb.forEach(n => VIS.add(n)); } });
   G.parties.forEach(pt => { if (pt.lord === 0) { const n = nearestProv(pt.x, pt.y); VIS.add(n); } });
-  VIS.forEach(i => { const g = G.P[i]; g.seen = 1; g.mem = { own: g.own, set: g.set }; });
+  VIS.forEach(i => { const g = G.P[i]; if (!g.seen && g.set && !window.__reveal) toast(`${SET[g.set].e} 人間の${SET[g.set].n}を見つけた`, '', i); g.seen = 1; g.mem = { own: g.own, set: g.set }; });
+  // 他の主と初めて出会ったとき
+  G.met = G.met || {};
+  if (!window.__reveal) VIS.forEach(i => { const o = G.P[i].own; if (o > 0 && G.lords[o].alive) { const key = G.lords[o].nm; if (!G.met[key]) { G.met[key] = 1; toast(`他の主「${key}」の領土が見えた`, 'bad', i); } } });
 }
 function nearestProv(x, y) { let b = 0, bd = 1e18; W.prov.forEach((p, i) => { const d = (p.x - x) ** 2 + (p.y - y) ** 2; if (d < bd) { bd = d; b = i; } }); return b; }
 
@@ -774,7 +777,7 @@ function topHTML() {
   <button class="${UNDER ? 'on' : ''}" onclick="UNDER=!UNDER;refreshTop()">${UNDER ? '🌍 地上' : '⛏ 地下'}</button>
   <button class="${G.paused ? 'on' : ''}" onclick="togglePause()">${G.paused ? '▶' : '⏸'}</button>
   <button class="${G.paused ? '' : 'on'}" onclick="setSpeed(G.speed === 1 ? 2 : G.speed === 2 ? 4 : 1)">×${G.speed}</button>
-  <button onclick="ui('menu')">≡</button><div style="flex-basis:100%;height:0"></div>${goalHTML()}`;
+  <button onclick="ui('menu')">≡</button><div style="flex-basis:100%;height:0"></div>${goalHTML()}<div style="flex-basis:100%;height:0"></div>${rankHTML()}`;
 }
 function goal() {
   const l = me(); if (!l.alive) return null;
@@ -791,6 +794,12 @@ function goal() {
   return ['王都を落として世界征服', () => go(G.P.findIndex(p => p.set === 'capital'))];
 }
 function goalHTML() { const g = goal(); return g ? `<button onclick="goal()[1]()" title="次にやること">🎯 ${g[0]}</button>` : ''; }
+let RANK = true;
+function rankHTML() {
+  const L = G.lords.filter(l => l.alive).map(l => ({ l, n: provOf(l).length })).sort((a, b) => b.n - a.n);
+  if (!RANK) return `<button onclick="RANK=true;refreshTop()" title="順位">🏆</button>`;
+  return `<div class="st rank" onclick="RANK=false;refreshTop()">${L.map((x, k) => `<div style="color:${x.l.col}${x.l.i === 0 ? ';font-weight:700' : ''}">${k + 1}. ${x.l.nm} <span class="sub">${x.n}</span></div>`).join('')}</div>`;
+}
 function togglePause() { G.paused = !G.paused; refreshTop(); }
 function setSpeed(s) { G.speed = s; G.paused = false; refreshTop(); }
 let lastTop = '';

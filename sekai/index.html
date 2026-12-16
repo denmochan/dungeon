@@ -11,6 +11,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 #top{position:fixed;left:0;right:0;top:0;display:flex;gap:6px;align-items:center;padding:calc(4px + env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) 4px max(8px,env(safe-area-inset-left));background:linear-gradient(#000c,#0000);pointer-events:none;flex-wrap:wrap}
 #top .st{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:2px 8px;white-space:nowrap;pointer-events:auto}
 #top .st b{color:var(--acc)}
+#top .rank{font-size:11px;line-height:1.35;padding:3px 8px;cursor:pointer}
 #top button,.btn{pointer-events:auto;background:#3a2b1c;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:3px 10px;font:inherit;cursor:pointer;white-space:nowrap}
 #top button.on,.btn.on{background:var(--acc);color:#2a1d0c;border-color:var(--acc);font-weight:700}
 .btn:disabled{opacity:.4;cursor:default}
@@ -47,5 +48,5 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 <div id="log"></div>
 <div id="modal" hidden><div class="box" id="modalB"></div></div>
 <div class="ver" id="ver"></div>
-<script src="game.js?v=7"></script>
+<script src="game.js?v=8"></script>
 </body></html>
