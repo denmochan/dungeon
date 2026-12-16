@@ -818,7 +818,7 @@ function toast(msg, cls, prov, bid) {
 let tab = 'mon', pend = null;
 function ui(kind) {
   if (kind === 'home') { sel = { type: 'prov', i: me().core }; centerOn(me().core); kind = 'prov'; }
-  if (kind === 'menu') { openModal(`<h2>メニュー</h2><p>難しさ：${DIFF[G.diff ?? 1][0]}／世界の種：${G.seed}／転生 ${G.deaths}回</p><p class="sub">これは手触りを確かめるための試作。数値はすべて仮。</p><p><button class="btn" onclick="closeModal()">閉じる</button> <button class="btn red" onclick="openTitle()">最初から</button></p><h2>これまでの出来事</h2><div class="sub">${G.log.slice().reverse().map(x => `${Math.floor(x[0] / DAY) + 1}日目 ${x[1]}`).join('<br>')}</div>`); return; }
+  if (kind === 'menu') { openModal(`<h2>メニュー</h2><p>難しさ：${DIFF[G.diff ?? 1][0]}／世界の種：${G.seed}／転生 ${G.deaths}回</p><p class="sub">これは手触りを確かめるための試作。数値はすべて仮。</p><h2>遊び方</h2><ul class="sub" style="margin:0 0 8px;padding-left:1.2em"><li>ドラッグで地図を動かす。2本指で拡大・縮小</li><li>区画をタップすると右に中身が出る。自分の穴では魔物・店・宿舎・配合・掘る</li><li>隣の空き地は「掘り広げる」で領土になる。村・町・他の主は「攻める」</li><li>⛏地下：領土の下のダンジョン。部屋は領土1区画につき2つまで（深く掘ると増える）</li><li>赤い点線は、あなたを狙う勇者の道。🛡守り役と主が穴を守る</li><li>穴を落とされたら、1体だけ連れて生まれ直す。王都を落とせば世界征服</li></ul><p><button class="btn" onclick="closeModal()">閉じる</button> <button class="btn red" onclick="openTitle()">最初から</button></p><h2>これまでの出来事</h2><div class="sub">${G.log.slice().reverse().map(x => `${Math.floor(x[0] / DAY) + 1}日目 ${x[1]}`).join('<br>')}</div>`); return; }
   $('side').hidden = false; renderSide();
 }
 let conf2 = 0; function confirm2() { if (Date.now() - conf2 < 4000) return true; conf2 = Date.now(); toast('もう一度押すと最初からになる', 'bad'); return false; }
