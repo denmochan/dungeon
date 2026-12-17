@@ -14950,7 +14950,7 @@ function fpOpen30(){
   rooms.forEach(R => { R.sign = signCv(R); R.sx = 1.7; R.sz = R.ZS - 1.6; });
   // 主（プレイヤー）
   const r0 = (typeof roomSel === "number" && rooms[roomSel]) ? roomSel : 0, P = (window.__fpLast26 && window.__fpLast26.n === -n && roomSel === window.__fpLast26.sel) ? window.__fpLast26.P : { x: 0, y: rooms[r0].Y, z: rooms[r0].Z - 0.5, yaw: 0, pit: -0.18, eye: 3.3, seg: "r0" }; window.__fpLast26 = { n: -n, sel: roomSel, P }; const P_new30 = !P.set;   /* 前に歩いていた所から。選んだ部屋があればそこから */   /* 部屋の中ほどから。入口の穴の中から始まって、壁しか見えなかった */
-  if (!P.set) { P.set = 1; const A = []; if (A.length) {   /* 奥（次の部屋の方）を向いて始める */ const cx = A.reduce((s, a) => s + a.x, 0) / A.length, cz = A.reduce((s, a) => s + a.z, 0) / A.length - 3; P.yaw = Math.atan2(cx - P.x, -(cz)); } } window.__fp26 = { P, gl, TORCH, setCur: i => { curRoom = i; }, where: (x, z) => where(x, z), rooms, loadAll: () => rooms.forEach(loadRoom), go: i => { for (let k = Math.max(0, i - 1); k <= Math.min(rooms.length - 1, i + 1); k++) loadRoom(rooms[k]); curRoom = i; } }; if (P_new30 && window.__place30 && !rooms[r0].classic) { try { window.__place30({ P }, r0, rooms[r0]); } catch (e) {} }   /* 12/16 はじめて歩く画面を開いたときも、最初の広間の入り口から */
+  if (!P.set) { P.set = 1; const A = []; if (A.length) {   /* 奥（次の部屋の方）を向いて始める */ const cx = A.reduce((s, a) => s + a.x, 0) / A.length, cz = A.reduce((s, a) => s + a.z, 0) / A.length - 3; P.yaw = Math.atan2(cx - P.x, -(cz)); } } window.__fp26 = { rebuild90: Rm => rebuild(Rm), cur90: () => curRoom, P, gl, TORCH, setCur: i => { curRoom = i; }, where: (x, z) => where(x, z), rooms, loadAll: () => rooms.forEach(loadRoom), go: i => { for (let k = Math.max(0, i - 1); k <= Math.min(rooms.length - 1, i + 1); k++) loadRoom(rooms[k]); curRoom = i; } }; if (P_new30 && window.__place30 && !rooms[r0].classic) { try { window.__place30({ P }, r0, rooms[r0]); } catch (e) {} }   /* 12/16 はじめて歩く画面を開いたときも、最初の広間の入り口から */
   /* (x, zl) のまわり半径 rad に、高さ h の体が入るか */
   const gAt = (G, x, zl) => { const ix = Math.floor((x - G.x0) / G.c), iz = Math.floor((zl - G.z0) / G.c); return ix < 0 || iz < 0 || ix >= G.W || iz >= G.H ? -1 : iz * G.W + ix; };
   const gFree = (G, x, zl, rad, h) => { for (let k = 0; k < 9; k++) { const an = k * 0.785, rr = k === 8 ? 0 : rad, j = gAt(G, x + Math.cos(an) * rr, zl + Math.sin(an) * rr); if (j < 0 || G.fl[j] === 255 || G.cl[j] / 20 < h) return false; } return true; };
@@ -23346,7 +23346,7 @@ overlay25 = (prev => function (now) { prev.apply(this, arguments);
    スイッチ：window.__w90（sekai3d のページだけ） */
 var W90_ON = typeof window !== "undefined" && !!window.__w90;
 if (W90_ON) (() => {
-const VER = 'w90 2';
+const VER = 'w90 3';
 const SAVE_KEY = 'w90-world';
 const WW = 2400, WH = 1500;           // 世界の大きさ（px）
 const DAY = 90;                        // 1日の長さ（実時間の秒、×1のとき）
@@ -24080,7 +24080,7 @@ const HUD = document.createElement('div'); HUD.id = 'w90hud'; HUD.hidden = true;
 // 画面の中の押す所：data-w90（クリック）・data-w90c（チェックの変化）の中身をここ（この中の名前が見える所）で動かす
 ROOT.addEventListener('click', e => { const t = e.target.closest('[data-w90]'); if (!t || t.disabled) return; try { eval(t.dataset.w90); } catch (er) { console.error('w90', er); } });
 ROOT.addEventListener('change', e => { const t = e.target.closest('[data-w90c]'); if (!t) return; try { eval(t.dataset.w90c); } catch (er) { console.error('w90', er); } });
-HUD.addEventListener('click', e => { if (e.target.closest('[data-w90o]')) openWorld(); else if (e.target.closest('[data-w90s]')) { G.speed = G.speed === 1 ? 2 : G.speed === 2 ? 4 : 1; hudKey = ''; hud(); } else if (e.target.closest('[data-w90z]')) sleepToMorning(); });
+HUD.addEventListener('click', e => { if (e.target.closest('[data-w90o]')) openWorld(); else if (e.target.closest('[data-w90s]')) { G.speed = G.speed === 1 ? 2 : G.speed === 2 ? 4 : 1; hudKey = ''; hud(); } else if (e.target.closest('[data-w90z]')) sleepToMorning(); else if (e.target.closest('[data-w90c2]')) openCraft(); });
 let OPEN = false;
 const cv = $('cv'); let cx = cv.getContext('2d');
 let DPR = 1, VW = 0, VH = 0;
@@ -24465,9 +24465,105 @@ function hud() {
   HUD.hidden = !show; if (!show) return;
   const l = me(), toMe = G.parties.filter(p => p.kind === 'hero' && p.tl === 0 && !p.busy), ph = (G.t % DAY) / DAY;
   const left = Math.ceil((DAY - G.t % DAY) / G.speed), mm = Math.floor(left / 60), ss = String(left % 60).padStart(2, '0');
-  const h = `<span>${isNight() ? '🌙' : '☀️'} <b>${dayNo()}</b>日目</span><span class="w90clk" title="次の朝（店の入れかえ）まで">⏳ 次の朝まで <b>${mm}:${ss}</b><i class="w90bar"><i style="width:${Math.round(ph * 100)}%"></i></i></span><span>💎 <b>${typeof fmt8 === 'function' ? fmt8(S.dp) : S.dp}</b></span><span>🗺 <b>${provOf(l).length}</b></span>${toMe.length ? '<span class="r">⚔ 勇者が向かっている</span>' : ''}<button data-w90s="1" class="${G.speed > 1 ? '' : 'off'}">⏩×${G.speed}</button><button data-w90z="1" class="off">🛌 朝まで</button><button data-w90o="1">🌍 世界</button>`;
+  const h = `<span>${isNight() ? '🌙' : '☀️'} <b>${dayNo()}</b>日目</span><span class="w90clk" title="次の朝（店の入れかえ）まで">⏳ 次の朝まで <b>${mm}:${ss}</b><i class="w90bar"><i style="width:${Math.round(ph * 100)}%"></i></i></span><span>💎 <b>${typeof fmt8 === 'function' ? fmt8(S.dp) : S.dp}</b></span><span>🗺 <b>${provOf(l).length}</b></span>${toMe.length ? '<span class="r">⚔ 勇者が向かっている</span>' : ''}<span title="掘って集めた物">${S.mat90 ? `🪨${S.mat90.stone} 🔩${S.mat90.iron} 🥈${S.mat90.silver} 💠${S.mat90.gem}` : '🪨0'}</span><button data-w90c2="1" class="off">🔨 作る</button><button data-w90s="1" class="${G.speed > 1 ? '' : 'off'}">⏩×${G.speed}</button><button data-w90z="1" class="off">🛌 朝まで</button><button data-w90o="1">🌍 世界</button>`;
   if (h !== hudKey) { HUD.innerHTML = h; hudKey = h; }
 }
+
+// =================== ⛏ 自分で掘る ＋ 🔨 集めて作る（12/17 本人「やることを作りたい」→ おすすめの a＋b） ===================
+// 歩く画面で、向いている先の岩を主が掘る。掘ると石・鉄・銀・宝石・宝箱・眠っている魔物が出る。集めた物で罠を作る・魔物を鍛える・売る
+const MAT = { stone: ['🪨', '石'], iron: ['🔩', '鉄'], silver: ['🥈', '銀'], gem: ['💠', '宝石'] };
+const mats = () => (S.mat90 = S.mat90 || { stone: 0, iron: 0, silver: 0, gem: 0 });
+const F26 = () => window.__fp26;
+function digTarget() {
+  const F = F26(); if (!F || !F.rooms || !F.cur90) return null;
+  const Rm = F.rooms[F.cur90()]; if (!Rm || Rm.classic || Rm.lord36 || !S.path[Rm.i] || S.path[Rm.i].kind !== 'den') return null;
+  const G = g30(S, Rm.i); if (!G) return null;
+  const P = F.P, mid = (G.W - 1) / 2, mx = Math.round(P.x / Rm.CS + mid), my = Math.round(-(P.z - Rm.Z) / Rm.CS);
+  const fx = Math.sin(P.yaw), fy = Math.cos(P.yaw); const ax = Math.abs(fx) > Math.abs(fy);
+  const tx = mx + (ax ? Math.sign(fx) : 0), ty = my + (ax ? 0 : Math.sign(fy));
+  if (g30at(G, mx, my) === 0) return null; // 自分が道の上にいないとき
+  if (tx <= 0 || tx >= G.W - 1 || ty < 0 || ty >= G.H) return { Rm, G, x: tx, y: ty, no: 'いちばん外の岩は掘れない' };
+  if (g30at(G, tx, ty) !== 0) return null;
+  // 主のすぐ前（1.6マス以内）の岩だけ
+  const cx = (tx - mid) * Rm.CS, cz = Rm.Z - ty * Rm.CS; if (Math.hypot(cx - P.x, cz - P.z) > Rm.CS * 1.6) return null;
+  return { Rm, G, x: tx, y: ty };
+}
+let DIG = { key: '', hits: 0 };
+const hitsNeed = Rm => 3 + Math.floor((Rm.i || 0) / 3);
+function digHit() {
+  const T = digTarget(); if (!T || T.no) { if (T && T.no) try { window.toast(T.no); } catch (e) {} return; }
+  const key = T.Rm.i + ':' + T.x + ':' + T.y; if (DIG.key !== key) DIG = { key, hits: 0 };
+  DIG.hits++; try { tone16(180 + DIG.hits * 40, 0, 0.05, 'square', 0.05); noise16(0, 0.06, 0.06, 900); } catch (e) {}
+  if (navigator.vibrate) try { navigator.vibrate(15); } catch (e) {}
+  if (DIG.hits < hitsNeed(T.Rm)) { digUI(); return; }
+  DIG = { key: '', hits: 0 };
+  g30set(T.G, T.x, T.y, 1); try { T.Rm.G30 = T.G; F26().rebuild90(T.Rm); } catch (e) { console.error('w90 dig', e); }
+  dropAt(T.Rm);
+  try { window.save && window.save(); } catch (e) {}
+  digUI();
+}
+// 掘ったら何が出るか。深い層ほど良い物が出やすい
+function dropAt(Rm) {
+  const d = Math.max(0, (S.path.slice(0, Rm.i + 1).filter(r => r && r.kind === 'den').length - 1)), M = mats(), r = Math.random();
+  const say = t => { try { window.toast(t); } catch (e) {} };
+  const pMon = .03 + .004 * d, pBox = .05, pGem = .02 + .01 * d, pSil = .08 + .02 * d, pIron = .25;
+  if (r < pMon) { try { const pool = ['slime', 'goblin', 'kobold', 'rat', 'bat', 'skeleton', 'imp'].filter(k => typeof MON !== 'undefined' && MON[k]); const sp = pool[Math.floor(Math.random() * pool.length)] || 'goblin'; const m = newMon5(sp, Math.max(1, Math.round(1 + S.day / 3 + d))); m.home = null; S.mons.push(m); say(`⛏ 岩の中で眠っていた${monName5(m)}が目を覚まし、仲間になった！（控えにいる）`); return; } catch (e) {} }
+  if (r < pMon + pBox) { const v = Math.round((30 + Math.random() * 60) * (1 + .4 * d)); S.dp += v; say(`⛏ 古い宝箱が出てきた！ 💎+${v}`); return; }
+  if (r < pMon + pBox + pGem) { M.gem++; say('⛏ 💠宝石を見つけた！'); return; }
+  if (r < pMon + pBox + pGem + pSil) { M.silver++; say('⛏ 🥈銀を見つけた'); return; }
+  if (r < pMon + pBox + pGem + pSil + pIron) { M.iron++; say('⛏ 🔩鉄を見つけた'); return; }
+  const n = 1 + (Math.random() < .3 ? 1 : 0); M.stone += n; say(`⛏ 🪨石 ×${n}`);
+}
+// 掘るボタン（向いている先が掘れるときだけ出る）
+const DBTN = document.createElement('button'); DBTN.id = 'w90dig'; DBTN.hidden = true; document.body.appendChild(DBTN);
+{ const st = document.createElement('style'); st.textContent = `#w90dig{position:fixed;right:calc(max(12px,env(safe-area-inset-right)) + 190px);bottom:calc(max(14px,env(safe-area-inset-bottom)) + 40px);z-index:7990;width:76px;height:76px;border-radius:50%;border:3px solid #ffd36a;background:rgba(40,28,18,.86);color:#fff;font:700 13px/1.1 system-ui,"Hiragino Sans",sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;margin:0;padding:0;touch-action:manipulation}#w90dig[hidden]{display:none}#w90dig b{font-size:28px;line-height:1}#w90dig:active{transform:scale(.93)}#w90dig.no{border-color:#8a7560;opacity:.7}
+#w90craft{position:fixed;inset:0;z-index:8500;background:#000a;display:flex;align-items:center;justify-content:center;padding:10px}#w90craft[hidden]{display:none}#w90craft .bx{background:rgba(28,21,15,.97);border:1px solid #6a5444;border-radius:14px;max-width:560px;width:100%;max-height:100%;overflow:auto;padding:12px 14px;color:#f3e6cf;font:13px/1.5 system-ui,"Hiragino Sans",sans-serif}#w90craft h3{margin:0 0 6px;color:#ffd36a;font-size:16px}#w90craft .rw{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #3a2c1f}#w90craft .rw .t{flex:1;min-width:0}#w90craft small{color:#bba786}#w90craft button{background:#e8b84a;color:#2a1d0c;border:0;border-radius:8px;padding:5px 10px;font:700 13px system-ui,"Hiragino Sans",sans-serif;margin:0;width:auto;height:auto;min-height:0;white-space:nowrap}#w90craft button:disabled{opacity:.35}#w90craft button.g{background:#3a2b1c;color:#f3e6cf;border:1px solid #6a5444}`; document.head.appendChild(st); }
+DBTN.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); digHit(); });
+DBTN.addEventListener('pointerdown', e => e.stopPropagation());
+let digKey = '';
+function digUI() {
+  let T = null, show = false; try { show = !OPEN && !!S && !title && !N && !modal && !!document.getElementById('fp26') && !document.querySelector('#fp26 .dig30'); if (show) T = digTarget(); } catch (e) {}
+  DBTN.hidden = !(show && T); if (DBTN.hidden) return;
+  const need = T.no ? 0 : hitsNeed(T.Rm), cur = DIG.key === T.Rm.i + ':' + T.x + ':' + T.y ? DIG.hits : 0;
+  const h = T.no ? `<b>⛏</b>掘れない` : `<b>⛏</b>掘る ${cur}/${need}`; DBTN.className = T.no ? 'no' : '';
+  if (h !== digKey) { DBTN.innerHTML = h; digKey = h; }
+}
+// 🔨 作る
+const CR = document.createElement('div'); CR.id = 'w90craft'; CR.hidden = true; document.body.appendChild(CR);
+const matTxt = c => Object.entries(c).map(([k, n]) => `${MAT[k][0]}${MAT[k][1]}${n}`).join('・');
+const can = c => Object.entries(c).every(([k, n]) => (mats()[k] || 0) >= n);
+const pay = c => Object.entries(c).forEach(([k, n]) => { mats()[k] -= n; });
+const SELL = { iron: 10, silver: 40, gem: 150 };
+let crPick = 0;
+function curDen() { try { const F = F26(), Rm = F && F.rooms[F.cur90()]; return Rm && S.path[Rm.i] && S.path[Rm.i].kind === 'den' ? Rm.i : null; } catch (e) { return null; } }
+function craftHTML() {
+  const M = mats(), i = curDen(), R = i != null ? S.path[i] : null;
+  const T = R ? trapsOf24(R) : [], slots = R ? slots24(S, i) : 0, weak = T.map((t, k) => ({ t, k })).filter(o => o.t.lv < 2).sort((a, b) => a.t.lv - b.t.lv)[0];
+  const cNew = { stone: 6, iron: 2 }, cUp = { iron: 4, silver: 2 }, cTrain = { iron: 3, silver: 1 };
+  let h = `<h3>🔨 作る</h3><div>持っている物：${matTxt(M)}</div><div><small>素材は、歩く画面で岩の前に立って ⛏ で掘ると出てくる。深い層ほど良い物が出る。</small></div>`;
+  h += `<div class="rw"><div class="t">🪤 <b>罠を作る</b>（${R ? roomTitle(S, i) : 'いる部屋'}の手前）<br><small>${matTxt(cNew)}${R ? `・この部屋の罠 ${T.length}/${slots}` : '・部屋のある層に立って使う'}</small></div><button data-c="trap" ${R && T.length < slots && can(cNew) ? '' : 'disabled'}>作る</button></div>`;
+  h += `<div class="rw"><div class="t">🪤 <b>罠を強くする</b>${weak ? `（${TRAP24[weak.t.k].n}）` : ''}<br><small>${matTxt(cUp)}</small></div><button data-c="trapup" ${R && weak && can(cUp) ? '' : 'disabled'}>強くする</button></div>`;
+  const ms = S.mons.filter(m => m.home != null && !m.away90).sort((a, b) => (b.home === i) - (a.home === i) || rtPow(b) - rtPow(a)).slice(0, 12);
+  h += `<div class="rw"><div class="t">🗡 <b>魔物を鍛える</b>（Lv+1）<br><small>${matTxt(cTrain)}</small></div></div>`;
+  h += ms.map(m => `<div class="rw" style="padding-left:14px"><div class="t">${esc(rtName(m))} <small>Lv${m.lv}</small></div><button class="g" data-c="train" data-v="${m.id}" ${can(cTrain) ? '' : 'disabled'}>鍛える</button></div>`).join('');
+  h += `<div class="rw"><div class="t">💎 <b>売る</b><br><small>${Object.entries(SELL).map(([k, v]) => `${MAT[k][0]}${MAT[k][1]}＝💎${v}`).join('・')}（石は売れない）</small></div></div>`;
+  h += `<div class="rw" style="padding-left:14px">${Object.keys(SELL).map(k => `<button class="g" data-c="sell" data-v="${k}" ${M[k] ? '' : 'disabled'}>${MAT[k][0]}${MAT[k][1]}を全部（${M[k] || 0}）</button>`).join(' ')}</div>`;
+  h += `<div style="text-align:right;margin-top:8px"><button class="g" data-c="x">閉じる</button></div>`;
+  return h;
+}
+function openCraft() { CR.innerHTML = `<div class="bx">${craftHTML()}</div>`; CR.hidden = false; }
+CR.addEventListener('click', e => {
+  if (e.target === CR) { CR.hidden = true; return; }
+  const b = e.target.closest('[data-c]'); if (!b || b.disabled) return; const c = b.dataset.c, say = t => { try { window.toast(t); } catch (er) {} };
+  if (c === 'x') { CR.hidden = true; return; }
+  const i = curDen();
+  if (c === 'trap' && i != null) { const R = S.path[i]; if (trapsOf24(R).length >= slots24(S, i) || !can({ stone: 6, iron: 2 })) return; pay({ stone: 6, iron: 2 }); R.trap24 = trapsOf24(R).slice(); const k = pick24(S, i); R.trap24.push({ k, lv: 0 }); try { g30sync(S, i); const F = F26(), Rm = F.rooms.find(r => r.i === i); if (Rm) F.rebuild90(Rm); } catch (er) {} say(`🪤 ${TRAP24[k].n}を作って置いた`); }
+  if (c === 'trapup' && i != null) { const R = S.path[i]; const w = trapsOf24(R).map((t, k) => ({ t, k })).filter(o => o.t.lv < 2).sort((a, b) => a.t.lv - b.t.lv)[0]; if (!w || !can({ iron: 4, silver: 2 })) return; pay({ iron: 4, silver: 2 }); R.trap24 = trapsOf24(R).slice(); R.trap24[w.k] = { ...R.trap24[w.k], lv: w.t.lv + 1 }; try { g30sync(S, i); const F = F26(), Rm = F.rooms.find(r => r.i === i); if (Rm) F.rebuild90(Rm); } catch (er) {} say(`🪤 ${TRAP24[w.t.k].n}を強くした`); }
+  if (c === 'train') { const m = S.mons.find(x => x.id === +b.dataset.v); if (!m || !can({ iron: 3, silver: 1 })) return; pay({ iron: 3, silver: 1 }); const rep = { lvups: [], evos: [] }; gainXp9(S, m, Math.max(1, expNext5(m) - (m.exp || 0)), rep); say(`🗡 ${monName5(m)}を鍛えた（Lv${m.lv}）`); if (rep.evos.length) { rep.evos.forEach(ev => queue.push({ k: 'evo', ...ev })); CR.hidden = true; try { if (!stage && queue.length) { stage = queue.shift(); render(); } } catch (er) {} } }
+  if (c === 'sell') { const k = b.dataset.v, n = mats()[k] || 0; if (!n) return; mats()[k] = 0; S.dp += n * SELL[k]; say(`💎+${n * SELL[k]}（${MAT[k][1]}×${n}）`); }
+  try { window.save && window.save(); } catch (er) {}
+  if (!CR.hidden) openCraft();
+});
 // 店：いつ入れかわるかを出す（次の朝）
 try { shopModal = (prev => function () { let h = prev(); try { if (G) { const left = Math.ceil((DAY - G.t % DAY) / G.speed); h = h.replace('毎朝入れかわる', `<b>毎朝</b>入れかわる（次の朝まで あと<b>${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}</b>）`); } } catch (e) {} return h; })(shopModal); } catch (e) {}
 // ---------- ループ ----------
@@ -24488,6 +24584,7 @@ function loop(now) {
       else if (d > dayAt && OPEN && rtIdle() && !G.pendingRaid) { dayAt = d; rtNextDay(); }
     }
     if (OPEN) draw(now);
+    if (G && S) digUI();
     uiT += dt; if (uiT > .25) { uiT = 0; if (G) { if (OPEN) { refreshTop(); renderSide(); } hud(); } }
   } catch (e) { console.error('w90', e); }
   requestAnimationFrame(loop);
