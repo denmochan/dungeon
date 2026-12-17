@@ -23346,7 +23346,7 @@ overlay25 = (prev => function (now) { prev.apply(this, arguments);
    スイッチ：window.__w90（sekai3d のページだけ） */
 var W90_ON = typeof window !== "undefined" && !!window.__w90;
 if (W90_ON) (() => {
-const VER = 'w90 1';
+const VER = 'w90 2';
 const SAVE_KEY = 'w90-world';
 const WW = 2400, WH = 1500;           // 世界の大きさ（px）
 const DAY = 90;                        // 1日の長さ（実時間の秒、×1のとき）
@@ -24064,6 +24064,10 @@ function wLoad() {
 #w90hud b{color:#ffd36a}#w90hud .r{color:#ff9a7a;font-weight:700}
 #w90hud button{background:#e8b84a;color:#2a1d0c;border:0;border-radius:8px;padding:3px 10px;font:700 13px system-ui,"Hiragino Sans",sans-serif;margin:0;min-height:0;width:auto;height:auto}
 #w90hud[hidden]{display:none}
+#w90hud button.off{background:#3a2b1c;color:#f3e6cf;border:1px solid #6a5444}
+#w90hud .w90clk{display:inline-flex;align-items:center;gap:4px}
+#w90hud .w90bar{display:inline-block;width:46px;height:5px;background:#3a2c1f;border-radius:3px;overflow:hidden}#w90hud .w90bar i{display:block;height:100%;background:#ffd36a}
+@media (max-width:760px){#w90hud{gap:5px;font-size:12px;padding:2px 4px 2px 8px}#w90hud button{padding:2px 7px;font-size:12px}#w90hud .w90bar{width:30px}}
 html.w90 #fp26 .dst30{display:none!important}
 html.w90 #fp26 .dm30 [data-d="nextday"]{display:none!important}
 html.w90 .nav [data-a="nextday"]{display:none!important}
@@ -24076,7 +24080,7 @@ const HUD = document.createElement('div'); HUD.id = 'w90hud'; HUD.hidden = true;
 // 画面の中の押す所：data-w90（クリック）・data-w90c（チェックの変化）の中身をここ（この中の名前が見える所）で動かす
 ROOT.addEventListener('click', e => { const t = e.target.closest('[data-w90]'); if (!t || t.disabled) return; try { eval(t.dataset.w90); } catch (er) { console.error('w90', er); } });
 ROOT.addEventListener('change', e => { const t = e.target.closest('[data-w90c]'); if (!t) return; try { eval(t.dataset.w90c); } catch (er) { console.error('w90', er); } });
-HUD.addEventListener('click', e => { if (e.target.closest('[data-w90o]')) openWorld(); });
+HUD.addEventListener('click', e => { if (e.target.closest('[data-w90o]')) openWorld(); else if (e.target.closest('[data-w90s]')) { G.speed = G.speed === 1 ? 2 : G.speed === 2 ? 4 : 1; hudKey = ''; hud(); } else if (e.target.closest('[data-w90z]')) sleepToMorning(); });
 let OPEN = false;
 const cv = $('cv'); let cx = cv.getContext('2d');
 let DPR = 1, VW = 0, VH = 0;
@@ -24220,7 +24224,7 @@ function topHTML() {
   return `<span class="st">💎 <b>${Math.floor(S.dp)}</b> <span class="sub">${incomeOf(l) ? '奴隷+' + incomeOf(l).toFixed(1) + '/秒' : ''}</span></span>
   <span class="st">👾 ${S.mons.length}</span>
   <span class="st">🗺️ ${provOf(l).length}</span>
-  <span class="st">${n ? '🌙' : '☀️'} ${dayNo()}日目</span>
+  <span class="st">${n ? '🌙' : '☀️'} ${dayNo()}日目・次の朝まで ${Math.ceil((DAY - G.t % DAY) / G.speed)}秒</span>
   <span class="st" title="王国の警戒">🔔 ${Math.round(G.alert)}</span>
   ${toMe ? `<span class="st" style="border-color:var(--bad);color:var(--bad)">⚔ 勇者が向かっている</span>` : ''}
   <button class="on" data-w90="closeWorld()">🕳 穴に入る</button>
@@ -24444,18 +24448,28 @@ function checkNewRun() {
   toast(`${n.gen}度目の生まれ直し。世界の別の場所に小さな穴として生まれた`, 'good', at.id);
   wSave();
 }
+// 🛌 朝まで：世界の時間を一気に次の朝まで進める（勇者が穴に着いたらそこで止まる）
+function sleepToMorning() {
+  if (!G || !rtIdle() || G.pendingRaid) return;
+  const target = (Math.floor(G.t / DAY) + 1) * DAY + .05; let k = 0;
+  syncIn(); while (G.t < target && !G.pendingRaid && k < 20000) { step(.1); k++; } syncOut();
+  hudKey = ''; if (G.pendingRaid) try { window.toast('⚔ 寝ているあいだに勇者が来た！'); } catch (e) {}
+}
 function openWorld() { if (!G) return; OPEN = true; ROOT.hidden = false; HUD.hidden = true; resize(); updVis(); refreshTop(); centerOn(me().alive ? me().core : 0); }
 function closeWorld() { OPEN = false; ROOT.hidden = true; closeModal(); try { if (typeof CV !== 'undefined') CV.sig = ''; window.render && window.render(); } catch (e) {} }
 function resetWorld() { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} closeModal(); closeSide(); newGame(0, G ? G.diff : 1); G.started = 1; try { S.w90run = G.seed + ':' + G.deaths; } catch (e) {} updVis(); centerOn(me().core, .6); }
 // 3Dの上の時計
 let hudKey = '';
 function hud() {
-  let show = false; try { show = !OPEN && !!S && !title && !N && !!document.getElementById('fp26'); } catch (e) {}
+  let show = false; try { show = !OPEN && !!S && !title && !N && !modal && !!document.getElementById('fp26'); } catch (e) {}
   HUD.hidden = !show; if (!show) return;
   const l = me(), toMe = G.parties.filter(p => p.kind === 'hero' && p.tl === 0 && !p.busy), ph = (G.t % DAY) / DAY;
-  const h = `<span>${isNight() ? '🌙' : '☀️'} <b>${dayNo()}</b>日目</span><span>💎 <b>${typeof fmt8 === 'function' ? fmt8(S.dp) : S.dp}</b></span><span>🗺 <b>${provOf(l).length}</b></span><span>🔔 <b>${Math.round(G.alert)}</b></span>${toMe.length ? '<span class="r">⚔ 勇者が向かっている</span>' : ''}${G.paused ? '<span class="r">⏸</span>' : ''}<button data-w90o="1">🌍 世界</button>`;
+  const left = Math.ceil((DAY - G.t % DAY) / G.speed), mm = Math.floor(left / 60), ss = String(left % 60).padStart(2, '0');
+  const h = `<span>${isNight() ? '🌙' : '☀️'} <b>${dayNo()}</b>日目</span><span class="w90clk" title="次の朝（店の入れかえ）まで">⏳ 次の朝まで <b>${mm}:${ss}</b><i class="w90bar"><i style="width:${Math.round(ph * 100)}%"></i></i></span><span>💎 <b>${typeof fmt8 === 'function' ? fmt8(S.dp) : S.dp}</b></span><span>🗺 <b>${provOf(l).length}</b></span>${toMe.length ? '<span class="r">⚔ 勇者が向かっている</span>' : ''}<button data-w90s="1" class="${G.speed > 1 ? '' : 'off'}">⏩×${G.speed}</button><button data-w90z="1" class="off">🛌 朝まで</button><button data-w90o="1">🌍 世界</button>`;
   if (h !== hudKey) { HUD.innerHTML = h; hudKey = h; }
 }
+// 店：いつ入れかわるかを出す（次の朝）
+try { shopModal = (prev => function () { let h = prev(); try { if (G) { const left = Math.ceil((DAY - G.t % DAY) / G.speed); h = h.replace('毎朝入れかわる', `<b>毎朝</b>入れかわる（次の朝まで あと<b>${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}</b>）`); } } catch (e) {} return h; })(shopModal); } catch (e) {}
 // ---------- ループ ----------
 let last = performance.now(), saveT = 0, uiT = 0, dayAt = null;
 function running() { if (!G || G.paused || G.over || !G.lords[0].alive) return false; if (G.pendingRaid) return false; if (OPEN) return $('modal').hidden; return rtIdle(); }
