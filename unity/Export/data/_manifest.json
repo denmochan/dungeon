@@ -1,0 +1,1447 @@
+{
+ "source": "https://denmochan.github.io/dungeon/rt/ (rt/index.html を読み込んだ直後の値)",
+ "tables": [
+  {
+   "name": "ACH15",
+   "bytes": 1100,
+   "fns": 17
+  },
+  {
+   "name": "ACT7",
+   "bytes": 240,
+   "fns": 0
+  },
+  {
+   "name": "AF19",
+   "bytes": 187,
+   "fns": 0
+  },
+  {
+   "name": "AFST19",
+   "bytes": 129,
+   "fns": 0
+  },
+  {
+   "name": "ALLJOB10",
+   "bytes": 35,
+   "fns": 0
+  },
+  {
+   "name": "APT18",
+   "bytes": 507,
+   "fns": 0
+  },
+  {
+   "name": "APTS21",
+   "bytes": 55,
+   "fns": 0
+  },
+  {
+   "name": "ART12",
+   "bytes": 319,
+   "fns": 0
+  },
+  {
+   "name": "AUTO27",
+   "bytes": 25,
+   "fns": 0
+  },
+  {
+   "name": "BACK25",
+   "bytes": 1223,
+   "fns": 0
+  },
+  {
+   "name": "BACKPPU25",
+   "bytes": 3415,
+   "fns": 0
+  },
+  {
+   "name": "BAL37",
+   "bytes": 205,
+   "fns": 0
+  },
+  {
+   "name": "BASE_IDS5",
+   "bytes": 134,
+   "fns": 0
+  },
+  {
+   "name": "BAYER4",
+   "bytes": 39,
+   "fns": 0
+  },
+  {
+   "name": "BGM19",
+   "bytes": 375,
+   "fns": 0
+  },
+  {
+   "name": "BGSHIP25",
+   "bytes": 532,
+   "fns": 0
+  },
+  {
+   "name": "BLD9",
+   "bytes": 67,
+   "fns": 0
+  },
+  {
+   "name": "BODY30",
+   "bytes": 1241,
+   "fns": 0
+  },
+  {
+   "name": "BODY30V2",
+   "bytes": 2620,
+   "fns": 0
+  },
+  {
+   "name": "BODYFAM30",
+   "bytes": 87,
+   "fns": 0
+  },
+  {
+   "name": "BOOK8",
+   "bytes": 1121,
+   "fns": 11
+  },
+  {
+   "name": "BOOK8_IDS",
+   "bytes": 78,
+   "fns": 0
+  },
+  {
+   "name": "BOSS_NAMES5",
+   "bytes": 43,
+   "fns": 0
+  },
+  {
+   "name": "BQ19",
+   "bytes": 2,
+   "fns": 0
+  },
+  {
+   "name": "BR37",
+   "bytes": 28,
+   "fns": 0
+  },
+  {
+   "name": "BURROWS25",
+   "bytes": 39,
+   "fns": 0
+  },
+  {
+   "name": "CACHE25",
+   "bytes": 609,
+   "fns": 3
+  },
+  {
+   "name": "CAMP24",
+   "bytes": 240,
+   "fns": 0
+  },
+  {
+   "name": "CAND41",
+   "bytes": 1566,
+   "fns": 0
+  },
+  {
+   "name": "CAVE8",
+   "bytes": 107466,
+   "fns": 0
+  },
+  {
+   "name": "CHEER25",
+   "bytes": 53,
+   "fns": 0
+  },
+  {
+   "name": "CHEST19",
+   "bytes": 207,
+   "fns": 0
+  },
+  {
+   "name": "CHESTIMG19",
+   "bytes": 6668,
+   "fns": 0
+  },
+  {
+   "name": "CHN28",
+   "bytes": 29,
+   "fns": 0
+  },
+  {
+   "name": "COMBO19",
+   "bytes": 334,
+   "fns": 0
+  },
+  {
+   "name": "COMBOS",
+   "bytes": 1589,
+   "fns": 0
+  },
+  {
+   "name": "CORR_DIG13",
+   "bytes": 12,
+   "fns": 0
+  },
+  {
+   "name": "COST31",
+   "bytes": 824,
+   "fns": 0
+  },
+  {
+   "name": "COSTLORD31",
+   "bytes": 7,
+   "fns": 0
+  },
+  {
+   "name": "COSTLV31",
+   "bytes": 39,
+   "fns": 0
+  },
+  {
+   "name": "CV",
+   "bytes": 1437,
+   "fns": 0
+  },
+  {
+   "name": "D3",
+   "bytes": 1107536,
+   "fns": 2
+  },
+  {
+   "name": "DCH28",
+   "bytes": 2,
+   "fns": 0
+  },
+  {
+   "name": "DCROP25",
+   "bytes": 17,
+   "fns": 0
+  },
+  {
+   "name": "DECO18",
+   "bytes": 42696,
+   "fns": 0
+  },
+  {
+   "name": "DECO9",
+   "bytes": 2877,
+   "fns": 0
+  },
+  {
+   "name": "DECOSET9",
+   "bytes": 199,
+   "fns": 0
+  },
+  {
+   "name": "DEXRW19",
+   "bytes": 36,
+   "fns": 0
+  },
+  {
+   "name": "DFR25",
+   "bytes": 86,
+   "fns": 0
+  },
+  {
+   "name": "DHOV25",
+   "bytes": 88,
+   "fns": 0
+  },
+  {
+   "name": "DIFF15",
+   "bytes": 1108,
+   "fns": 0
+  },
+  {
+   "name": "DM30",
+   "bytes": 159,
+   "fns": 0
+  },
+  {
+   "name": "DM30X",
+   "bytes": 312,
+   "fns": 0
+  },
+  {
+   "name": "DMGN23",
+   "bytes": 152,
+   "fns": 0
+  },
+  {
+   "name": "DNG23",
+   "bytes": 104,
+   "fns": 0
+  },
+  {
+   "name": "DRT25",
+   "bytes": 133,
+   "fns": 0
+  },
+  {
+   "name": "DVR25",
+   "bytes": 10,
+   "fns": 0
+  },
+  {
+   "name": "EVOANC25",
+   "bytes": 276,
+   "fns": 0
+  },
+  {
+   "name": "EVOCOL25",
+   "bytes": 902,
+   "fns": 0
+  },
+  {
+   "name": "EVOLOOK",
+   "bytes": 2515,
+   "fns": 0
+  },
+  {
+   "name": "EVOSCL25",
+   "bytes": 11,
+   "fns": 0
+  },
+  {
+   "name": "EVOSKIP25",
+   "bytes": 78,
+   "fns": 0
+  },
+  {
+   "name": "EVO_LV5",
+   "bytes": 6,
+   "fns": 0
+  },
+  {
+   "name": "EXIT25",
+   "bytes": 8,
+   "fns": 0
+  },
+  {
+   "name": "EXPCOST18",
+   "bytes": 13,
+   "fns": 0
+  },
+  {
+   "name": "FAC12",
+   "bytes": 85,
+   "fns": 0
+  },
+  {
+   "name": "FAC9",
+   "bytes": 1477,
+   "fns": 0
+  },
+  {
+   "name": "FAC9_IDS",
+   "bytes": 44,
+   "fns": 0
+  },
+  {
+   "name": "FACE24",
+   "bytes": 9645,
+   "fns": 0
+  },
+  {
+   "name": "FACEIDX24",
+   "bytes": 134,
+   "fns": 0
+  },
+  {
+   "name": "FIRE10",
+   "bytes": 49,
+   "fns": 0
+  },
+  {
+   "name": "FLYB25",
+   "bytes": 88,
+   "fns": 0
+  },
+  {
+   "name": "FLYB54",
+   "bytes": 32,
+   "fns": 0
+  },
+  {
+   "name": "FOE7",
+   "bytes": 196,
+   "fns": 0
+  },
+  {
+   "name": "FOE_WHY",
+   "bytes": 256,
+   "fns": 0
+  },
+  {
+   "name": "FPCT19",
+   "bytes": 21,
+   "fns": 0
+  },
+  {
+   "name": "FPGRID26",
+   "bytes": 2,
+   "fns": 0
+  },
+  {
+   "name": "FPJOB27",
+   "bytes": 412,
+   "fns": 0
+  },
+  {
+   "name": "FPK26",
+   "bytes": 39,
+   "fns": 0
+  },
+  {
+   "name": "FPMESH26",
+   "bytes": 2,
+   "fns": 0
+  },
+  {
+   "name": "FRIEND7",
+   "bytes": 286,
+   "fns": 0
+  },
+  {
+   "name": "FURN7",
+   "bytes": 891,
+   "fns": 0
+  },
+  {
+   "name": "FURN7_IDS",
+   "bytes": 78,
+   "fns": 0
+  },
+  {
+   "name": "FX_TEXT",
+   "bytes": 770,
+   "fns": 16
+  },
+  {
+   "name": "FZ40",
+   "bytes": 35,
+   "fns": 0
+  },
+  {
+   "name": "HAB7",
+   "bytes": 313,
+   "fns": 0
+  },
+  {
+   "name": "HAI25",
+   "bytes": 131336,
+   "fns": 7
+  },
+  {
+   "name": "HEAT27",
+   "bytes": 18,
+   "fns": 0
+  },
+  {
+   "name": "HEROBODY30",
+   "bytes": 235,
+   "fns": 0
+  },
+  {
+   "name": "HERO_LINES5",
+   "bytes": 149,
+   "fns": 0
+  },
+  {
+   "name": "HERO_NAMES5",
+   "bytes": 137,
+   "fns": 0
+  },
+  {
+   "name": "HI25",
+   "bytes": 1176,
+   "fns": 0
+  },
+  {
+   "name": "HJOB_SK10",
+   "bytes": 148,
+   "fns": 0
+  },
+  {
+   "name": "HOP25",
+   "bytes": 226,
+   "fns": 0
+  },
+  {
+   "name": "HSK10",
+   "bytes": 633,
+   "fns": 8
+  },
+  {
+   "name": "HX30",
+   "bytes": 339,
+   "fns": 0
+  },
+  {
+   "name": "HYB12",
+   "bytes": 4167,
+   "fns": 0
+  },
+  {
+   "name": "HYB22",
+   "bytes": 4478,
+   "fns": 0
+  },
+  {
+   "name": "HYB_IDS5",
+   "bytes": 523,
+   "fns": 0
+  },
+  {
+   "name": "IBASE19",
+   "bytes": 43,
+   "fns": 0
+  },
+  {
+   "name": "INNATE10",
+   "bytes": 1171,
+   "fns": 0
+  },
+  {
+   "name": "INV25",
+   "bytes": 6189,
+   "fns": 7
+  },
+  {
+   "name": "INVFIT28",
+   "bytes": 185,
+   "fns": 0
+  },
+  {
+   "name": "INVFLY25",
+   "bytes": 182,
+   "fns": 0
+  },
+  {
+   "name": "INVNT25",
+   "bytes": 140,
+   "fns": 0
+  },
+  {
+   "name": "INVPOOL25",
+   "bytes": 68,
+   "fns": 0
+  },
+  {
+   "name": "INVRSK25",
+   "bytes": 72,
+   "fns": 0
+  },
+  {
+   "name": "INVSYL25",
+   "bytes": 121,
+   "fns": 0
+  },
+  {
+   "name": "INVVT25",
+   "bytes": 496,
+   "fns": 0
+  },
+  {
+   "name": "IRAR19",
+   "bytes": 79,
+   "fns": 0
+  },
+  {
+   "name": "ITEM19",
+   "bytes": 259,
+   "fns": 4
+  },
+  {
+   "name": "JOB27",
+   "bytes": 9116,
+   "fns": 0
+  },
+  {
+   "name": "JOB28",
+   "bytes": 9949,
+   "fns": 0
+  },
+  {
+   "name": "JOB29",
+   "bytes": 9940,
+   "fns": 0
+  },
+  {
+   "name": "JOB5",
+   "bytes": 382,
+   "fns": 0
+  },
+  {
+   "name": "JOB_TIP",
+   "bytes": 126,
+   "fns": 0
+  },
+  {
+   "name": "KC19",
+   "bytes": 13,
+   "fns": 0
+  },
+  {
+   "name": "KIT24",
+   "bytes": 67489,
+   "fns": 28
+  },
+  {
+   "name": "KITOF24",
+   "bytes": 932,
+   "fns": 0
+  },
+  {
+   "name": "KK25",
+   "bytes": 4670,
+   "fns": 0
+  },
+  {
+   "name": "KK30",
+   "bytes": 556328,
+   "fns": 0
+  },
+  {
+   "name": "KKON25",
+   "bytes": 157,
+   "fns": 0
+  },
+  {
+   "name": "KORD25",
+   "bytes": 37,
+   "fns": 0
+  },
+  {
+   "name": "L30",
+   "bytes": 30,
+   "fns": 0
+  },
+  {
+   "name": "LANES21",
+   "bytes": 76,
+   "fns": 0
+  },
+  {
+   "name": "LOGIN19",
+   "bytes": 82,
+   "fns": 0
+  },
+  {
+   "name": "LOOP24",
+   "bytes": 90,
+   "fns": 0
+  },
+  {
+   "name": "LOOPK24",
+   "bytes": 209,
+   "fns": 0
+  },
+  {
+   "name": "MAGIC10",
+   "bytes": 134,
+   "fns": 0
+  },
+  {
+   "name": "MAIN_FAC11",
+   "bytes": 16,
+   "fns": 0
+  },
+  {
+   "name": "MARK7",
+   "bytes": 708,
+   "fns": 0
+  },
+  {
+   "name": "MAS18",
+   "bytes": 11,
+   "fns": 0
+  },
+  {
+   "name": "MEM25",
+   "bytes": 925,
+   "fns": 0
+  },
+  {
+   "name": "MESH26",
+   "bytes": 2,
+   "fns": 0
+  },
+  {
+   "name": "MESHV26",
+   "bytes": 1533,
+   "fns": 0
+  },
+  {
+   "name": "MINERS11",
+   "bytes": 79,
+   "fns": 0
+  },
+  {
+   "name": "MINIIMG",
+   "bytes": 3759,
+   "fns": 0
+  },
+  {
+   "name": "MIS19",
+   "bytes": 431,
+   "fns": 7
+  },
+  {
+   "name": "MISE30",
+   "bytes": 18,
+   "fns": 0
+  },
+  {
+   "name": "MISEHS30",
+   "bytes": 128,
+   "fns": 0
+  },
+  {
+   "name": "MISEJOB30",
+   "bytes": 86,
+   "fns": 0
+  },
+  {
+   "name": "MISESK30",
+   "bytes": 155,
+   "fns": 0
+  },
+  {
+   "name": "MISGO23",
+   "bytes": 89,
+   "fns": 0
+  },
+  {
+   "name": "MON",
+   "bytes": 33183,
+   "fns": 0
+  },
+  {
+   "name": "MON_IDS",
+   "bytes": 656,
+   "fns": 0
+  },
+  {
+   "name": "MULK",
+   "bytes": 80,
+   "fns": 0
+  },
+  {
+   "name": "MX",
+   "bytes": 2,
+   "fns": 0
+  },
+  {
+   "name": "NAMES30",
+   "bytes": 2246,
+   "fns": 0
+  },
+  {
+   "name": "NATURE10",
+   "bytes": 22,
+   "fns": 0
+  },
+  {
+   "name": "NAV30",
+   "bytes": 7164,
+   "fns": 13
+  },
+  {
+   "name": "NEST7",
+   "bytes": 89,
+   "fns": 0
+  },
+  {
+   "name": "NICK5",
+   "bytes": 172,
+   "fns": 0
+  },
+  {
+   "name": "NORM48",
+   "bytes": 151,
+   "fns": 0
+  },
+  {
+   "name": "OCCV25",
+   "bytes": 404,
+   "fns": 0
+  },
+  {
+   "name": "OFF26",
+   "bytes": 49,
+   "fns": 0
+  },
+  {
+   "name": "ORD16",
+   "bytes": 478,
+   "fns": 5
+  },
+  {
+   "name": "ORE25",
+   "bytes": 129,
+   "fns": 0
+  },
+  {
+   "name": "OVL",
+   "bytes": 1350,
+   "fns": 0
+  },
+  {
+   "name": "P30",
+   "bytes": 354,
+   "fns": 0
+  },
+  {
+   "name": "PAL0",
+   "bytes": 211,
+   "fns": 0
+  },
+  {
+   "name": "PAL24",
+   "bytes": 2046,
+   "fns": 0
+  },
+  {
+   "name": "PAL_HERO",
+   "bytes": 105,
+   "fns": 0
+  },
+  {
+   "name": "PEND23",
+   "bytes": 30,
+   "fns": 0
+  },
+  {
+   "name": "PENDLOAD23",
+   "bytes": 2,
+   "fns": 0
+  },
+  {
+   "name": "PICKSEL11",
+   "bytes": 2,
+   "fns": 0
+  },
+  {
+   "name": "PKJOB24",
+   "bytes": 461,
+   "fns": 0
+  },
+  {
+   "name": "POL13",
+   "bytes": 315,
+   "fns": 0
+  },
+  {
+   "name": "PPU25",
+   "bytes": 6530,
+   "fns": 0
+  },
+  {
+   "name": "PRE27",
+   "bytes": 3027,
+   "fns": 0
+  },
+  {
+   "name": "PREF7",
+   "bytes": 566,
+   "fns": 0
+  },
+  {
+   "name": "PREFIX19",
+   "bytes": 129,
+   "fns": 0
+  },
+  {
+   "name": "PREP23",
+   "bytes": 160,
+   "fns": 0
+  },
+  {
+   "name": "PREP9",
+   "bytes": 1189,
+   "fns": 11
+  },
+  {
+   "name": "PREPNM37",
+   "bytes": 94,
+   "fns": 0
+  },
+  {
+   "name": "PRO25",
+   "bytes": 97,
+   "fns": 0
+  },
+  {
+   "name": "PROINV25",
+   "bytes": 73,
+   "fns": 0
+  },
+  {
+   "name": "PROP10",
+   "bytes": 270,
+   "fns": 0
+  },
+  {
+   "name": "PROP16",
+   "bytes": 918,
+   "fns": 0
+  },
+  {
+   "name": "PROP16D",
+   "bytes": 171,
+   "fns": 0
+  },
+  {
+   "name": "PROP9",
+   "bytes": 1217,
+   "fns": 0
+  },
+  {
+   "name": "PROPIMG",
+   "bytes": 11134,
+   "fns": 0
+  },
+  {
+   "name": "QUIRK",
+   "bytes": 379,
+   "fns": 0
+  },
+  {
+   "name": "QUIRK_IDS",
+   "bytes": 47,
+   "fns": 0
+  },
+  {
+   "name": "RAID_DAYS9",
+   "bytes": 28,
+   "fns": 0
+  },
+  {
+   "name": "RANK_NAME",
+   "bytes": 26,
+   "fns": 0
+  },
+  {
+   "name": "RARB19",
+   "bytes": 17,
+   "fns": 0
+  },
+  {
+   "name": "RARS19",
+   "bytes": 20,
+   "fns": 0
+  },
+  {
+   "name": "RARUP19",
+   "bytes": 9,
+   "fns": 0
+  },
+  {
+   "name": "RECIPE_LV",
+   "bytes": 20,
+   "fns": 0
+  },
+  {
+   "name": "REL7",
+   "bytes": 103,
+   "fns": 0
+  },
+  {
+   "name": "ROLE18",
+   "bytes": 63,
+   "fns": 0
+  },
+  {
+   "name": "ROLEI18",
+   "bytes": 306,
+   "fns": 0
+  },
+  {
+   "name": "ROLES",
+   "bytes": 482,
+   "fns": 0
+  },
+  {
+   "name": "ROLE_ACT",
+   "bytes": 60,
+   "fns": 0
+  },
+  {
+   "name": "ROOM5",
+   "bytes": 207,
+   "fns": 0
+  },
+  {
+   "name": "ROOMIMG",
+   "bytes": 16395,
+   "fns": 0
+  },
+  {
+   "name": "ROOMROLE7",
+   "bytes": 291,
+   "fns": 0
+  },
+  {
+   "name": "ROOMROLE7_IDS",
+   "bytes": 37,
+   "fns": 0
+  },
+  {
+   "name": "ROOMS24",
+   "bytes": 4936,
+   "fns": 0
+  },
+  {
+   "name": "ROOMSET25",
+   "bytes": 1930,
+   "fns": 0
+  },
+  {
+   "name": "ROOM_PARTS24",
+   "bytes": 16424,
+   "fns": 0
+  },
+  {
+   "name": "RST25",
+   "bytes": 1090,
+   "fns": 0
+  },
+  {
+   "name": "RTC41",
+   "bytes": 51,
+   "fns": 0
+  },
+  {
+   "name": "RTK27",
+   "bytes": 15,
+   "fns": 0
+  },
+  {
+   "name": "S",
+   "bytes": 2877,
+   "fns": 0
+  },
+  {
+   "name": "S7",
+   "bytes": 2877,
+   "fns": 0
+  },
+  {
+   "name": "SFX16",
+   "bytes": 1454,
+   "fns": 14
+  },
+  {
+   "name": "SHAPE25",
+   "bytes": 1061,
+   "fns": 0
+  },
+  {
+   "name": "SHINYBR19",
+   "bytes": 13,
+   "fns": 0
+  },
+  {
+   "name": "SHOP_PRICE",
+   "bytes": 25,
+   "fns": 0
+  },
+  {
+   "name": "SHOW8",
+   "bytes": 455,
+   "fns": 0
+  },
+  {
+   "name": "SIDE_FAC11",
+   "bytes": 29,
+   "fns": 0
+  },
+  {
+   "name": "SIM28",
+   "bytes": 19,
+   "fns": 0
+  },
+  {
+   "name": "SK10",
+   "bytes": 1488,
+   "fns": 18
+  },
+  {
+   "name": "SK10_IDS",
+   "bytes": 138,
+   "fns": 0
+  },
+  {
+   "name": "SK11",
+   "bytes": 14607,
+   "fns": 0
+  },
+  {
+   "name": "SK11_IDS",
+   "bytes": 1416,
+   "fns": 0
+  },
+  {
+   "name": "SKL11",
+   "bytes": 8008,
+   "fns": 0
+  },
+  {
+   "name": "SKP11",
+   "bytes": 2507,
+   "fns": 57
+  },
+  {
+   "name": "SKRN21",
+   "bytes": 17,
+   "fns": 0
+  },
+  {
+   "name": "SK_NEED10",
+   "bytes": 11,
+   "fns": 0
+  },
+  {
+   "name": "SLOTS24",
+   "bytes": 20,
+   "fns": 0
+  },
+  {
+   "name": "SP3D24",
+   "bytes": 296,
+   "fns": 0
+  },
+  {
+   "name": "SPAL24",
+   "bytes": 2,
+   "fns": 0
+  },
+  {
+   "name": "SPBOUND24",
+   "bytes": 521,
+   "fns": 0
+  },
+  {
+   "name": "SPCOL24",
+   "bytes": 1199,
+   "fns": 0
+  },
+  {
+   "name": "SPCOLX24",
+   "bytes": 2271,
+   "fns": 0
+  },
+  {
+   "name": "SPEED24",
+   "bytes": 51,
+   "fns": 0
+  },
+  {
+   "name": "SPR",
+   "bytes": 8830,
+   "fns": 0
+  },
+  {
+   "name": "SPRCACHE24",
+   "bytes": 2,
+   "fns": 0
+  },
+  {
+   "name": "SPR_CACHE",
+   "bytes": 2,
+   "fns": 0
+  },
+  {
+   "name": "SPSCL24",
+   "bytes": 419,
+   "fns": 0
+  },
+  {
+   "name": "SPSCL25",
+   "bytes": 419,
+   "fns": 0
+  },
+  {
+   "name": "SPVAR24",
+   "bytes": 1394,
+   "fns": 0
+  },
+  {
+   "name": "STILL25",
+   "bytes": 103,
+   "fns": 0
+  },
+  {
+   "name": "SV",
+   "bytes": 38,
+   "fns": 0
+  },
+  {
+   "name": "SW25",
+   "bytes": 12,
+   "fns": 0
+  },
+  {
+   "name": "SZ18",
+   "bytes": 35,
+   "fns": 0
+  },
+  {
+   "name": "T30",
+   "bytes": 44,
+   "fns": 0
+  },
+  {
+   "name": "TAG7",
+   "bytes": 45,
+   "fns": 0
+  },
+  {
+   "name": "TALK25",
+   "bytes": 215,
+   "fns": 0
+  },
+  {
+   "name": "TECH18",
+   "bytes": 233,
+   "fns": 0
+  },
+  {
+   "name": "TFX29",
+   "bytes": 244,
+   "fns": 0
+  },
+  {
+   "name": "THEME7",
+   "bytes": 424,
+   "fns": 0
+  },
+  {
+   "name": "THEME7_IDS",
+   "bytes": 48,
+   "fns": 0
+  },
+  {
+   "name": "THF25",
+   "bytes": 308,
+   "fns": 0
+  },
+  {
+   "name": "THR19",
+   "bytes": 13,
+   "fns": 0
+  },
+  {
+   "name": "THR36",
+   "bytes": 133,
+   "fns": 1
+  },
+  {
+   "name": "TITLE19",
+   "bytes": 71,
+   "fns": 0
+  },
+  {
+   "name": "TK28",
+   "bytes": 5116,
+   "fns": 0
+  },
+  {
+   "name": "TKEV28",
+   "bytes": 1771,
+   "fns": 0
+  },
+  {
+   "name": "TKFAM28",
+   "bytes": 589,
+   "fns": 0
+  },
+  {
+   "name": "TKHIST28",
+   "bytes": 2,
+   "fns": 0
+  },
+  {
+   "name": "TKICON28",
+   "bytes": 362,
+   "fns": 0
+  },
+  {
+   "name": "TKREL28",
+   "bytes": 634,
+   "fns": 0
+  },
+  {
+   "name": "TKSP28",
+   "bytes": 614,
+   "fns": 0
+  },
+  {
+   "name": "TLV24",
+   "bytes": 11,
+   "fns": 0
+  },
+  {
+   "name": "TLVN24",
+   "bytes": 12,
+   "fns": 0
+  },
+  {
+   "name": "TOWN9",
+   "bytes": 13118,
+   "fns": 0
+  },
+  {
+   "name": "TOWN_BLD",
+   "bytes": 70,
+   "fns": 0
+  },
+  {
+   "name": "TOWN_MAP",
+   "bytes": 257,
+   "fns": 0
+  },
+  {
+   "name": "TOWN_SPOT",
+   "bytes": 140,
+   "fns": 0
+  },
+  {
+   "name": "TPL13",
+   "bytes": 281,
+   "fns": 0
+  },
+  {
+   "name": "TRAIT7",
+   "bytes": 634,
+   "fns": 0
+  },
+  {
+   "name": "TRAIT7_IDS",
+   "bytes": 58,
+   "fns": 0
+  },
+  {
+   "name": "TRAP24",
+   "bytes": 600,
+   "fns": 0
+  },
+  {
+   "name": "TRAP24IMG",
+   "bytes": 4513,
+   "fns": 0
+  },
+  {
+   "name": "TRAP5",
+   "bytes": 185,
+   "fns": 0
+  },
+  {
+   "name": "TRAP5_IDS",
+   "bytes": 21,
+   "fns": 0
+  },
+  {
+   "name": "TUN25",
+   "bytes": 6,
+   "fns": 0
+  },
+  {
+   "name": "TUT",
+   "bytes": 1308,
+   "fns": 11
+  },
+  {
+   "name": "UP16",
+   "bytes": 60,
+   "fns": 0
+  },
+  {
+   "name": "UPCOST16",
+   "bytes": 13,
+   "fns": 0
+  },
+  {
+   "name": "UPTEXT16",
+   "bytes": 164,
+   "fns": 0
+  },
+  {
+   "name": "V3",
+   "bytes": 609,
+   "fns": 8
+  },
+  {
+   "name": "VSEL18",
+   "bytes": 2,
+   "fns": 0
+  },
+  {
+   "name": "W24",
+   "bytes": 7,
+   "fns": 0
+  },
+  {
+   "name": "WAD25",
+   "bytes": 179,
+   "fns": 0
+  },
+  {
+   "name": "WHY30",
+   "bytes": 251,
+   "fns": 0
+  },
+  {
+   "name": "WORK12",
+   "bytes": 53,
+   "fns": 0
+  },
+  {
+   "name": "WPN30",
+   "bytes": 1299,
+   "fns": 0
+  },
+  {
+   "name": "WXP30",
+   "bytes": 10,
+   "fns": 0
+  },
+  {
+   "name": "WZHTX30E",
+   "bytes": 196,
+   "fns": 0
+  },
+  {
+   "name": "WZSP30E",
+   "bytes": 621,
+   "fns": 0
+  },
+  {
+   "name": "WZTX30E",
+   "bytes": 249,
+   "fns": 0
+  },
+  {
+   "name": "Y30",
+   "bytes": 735,
+   "fns": 1
+  },
+  {
+   "name": "ZONE24",
+   "bytes": 480,
+   "fns": 0
+  }
+ ],
+ "skipped": [
+  "CV: has runtime objects",
+  "AC16: runtime",
+  "D3: has runtime objects",
+  "FPJOB27: has runtime objects",
+  "RC77M: runtime"
+ ]
+}
