@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0b0806">
-<title>主ひとり（試作1）</title>
+<title>主ひとり（試作1.1）</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 html,body{margin:0;height:100%;background:#0b0806;overflow:hidden;font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;color:#f3e7d3}
@@ -113,12 +113,12 @@ input[type=range]{width:100%}
 </div>
 <div id="menu"><div class="box"><div class="tabs" id="tabs"></div><div class="body" id="mBody"></div><div class="foot"><span id="mFoot"></span><button class="btn" id="mClose">とじる</button></div></div></div>
 <div id="over"><h1 id="oT"></h1><div id="oS"></div><div style="display:flex;gap:10px"><button class="btn" id="oA" style="font-size:18px;padding:10px 22px"></button><button class="btn" id="oB" style="font-size:18px;padding:10px 22px;display:none"></button></div></div>
-<div id="load"><div style="font-size:22px;font-weight:900">主ひとり <small style="font-size:13px;opacity:.7">試作1</small></div><div id="ldTx">読みこみ中…</div><button class="btn" id="bStart" style="display:none">はじめる</button><div style="font-size:12px;opacity:.6">スマホは横持ち／PCは WASD・マウスでドラッグ・クリックで叩く</div></div>
+<div id="load"><div style="font-size:22px;font-weight:900">主ひとり <small style="font-size:13px;opacity:.7">試作1.1</small></div><div id="ldTx">読みこみ中…</div><button class="btn" id="bStart" style="display:none">はじめる</button><div style="font-size:12px;opacity:.6">スマホは横持ち／PCは WASD・マウスでドラッグ・クリックで叩く</div></div>
 <div id="rot">スマホを横にしてください</div>
 <script src="three128.min.js"></script>
 <script>
 "use strict";
-const VER = "試作1";
+const VER = "試作1.1";
 const $ = s => document.querySelector(s);
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -135,9 +135,9 @@ const ROOMS = {
   ore: { n: "鉱石部屋", ic: "⛏", cost: [60, 150, 260], d: "光る鉱脈を叩いて鉱石を掘る" },
   train: { n: "訓練部屋", ic: "💪", cost: [120, 200, 300], d: "木人で攻撃、練習岩で採掘を鍛える" }
 };
-const SLOTS = [{ side: -1, zc: 20 }, { side: 1, zc: 20 }, { side: -1, zc: 37 }, { side: 1, zc: 37 }];
+const SLOTS = [{ side: -1, zc: 24 }, { side: 1, zc: 24 }, { side: -1, zc: 43 }, { side: 1, zc: 43 }];
 const EQ = {
-  pick: { n: "つるはし", st: "採掘", mul: [1, 1.6, 2.5, 3.8], names: ["石のつるはし", "鉄のつるはし", "銀のつるはし", "宝石のつるはし"], col: [0x8a8070, 0x9aa8b8, 0xe8f0ff, 0xd060ff] },
+  pick: { n: "つるはし", st: "採掘", mul: [1, 1.6, 2.5, 3.8], names: ["素手", "鉄のつるはし", "銀のつるはし", "宝石のつるはし"], col: [0x8a8070, 0x9aa8b8, 0xe8f0ff, 0xd060ff] },
   sword: { n: "武器", st: "攻撃", mul: [1, 1.5, 2.2, 3.2], names: ["骨のこん棒", "鉄の大剣", "銀の大剣", "宝石の魔剣"] },
   armor: { n: "鎧", st: "体力", add: [0, 80, 200, 420], names: ["ぼろ布", "鉄の鎧", "銀の鎧", "宝石の鎧"] }
 };
@@ -185,7 +185,9 @@ function resize() { const w = innerWidth, h = innerHeight; R3.setSize(w, h, fals
 addEventListener("resize", resize); resize();
 
 /* ===================== 地形（1mのマス） ===================== */
-const GX0 = -32, GZ0 = -14, GW = 64, GH = 72, WALL_H = 5.4;
+const GX0 = -36, GZ0 = -18, GW = 72, GH = 82, WALL_H = 7;
+const COREZ = -12.4;
+const cxz = z => z < 10 ? 0 : 4.5 * Math.sin((z - 10) * 0.13);   /* 通路のまん中（くねくね） */
 let walk = new Uint8Array(GW * GH);   /* 0=岩、1=主の間、2=通路、3=入口、10+n=部屋n */
 const gidx = (i, k) => (i < 0 || k < 0 || i >= GW || k >= GH) ? -1 : k * GW + i;
 const cellAt = (x, z) => gidx(Math.floor(x) - GX0, Math.floor(z) - GZ0);
@@ -195,19 +197,22 @@ function carve(fn, id) { for (let k = 0; k < GH; k++) for (let i = 0; i < GW; i+
 const ell = (cx, cz, rx, rz, na) => (x, z) => ((x - cx) / rx) ** 2 + ((z - cz) / rz) ** 2 + fbm(x * 0.33, 3.3, z * 0.33) * na <= 1;
 function layout() {
   walk = new Uint8Array(GW * GH);
-  carve(ell(0, -1, 8.6, 8.2, 0.16), 1);
-  carve((x, z) => z > 5 && z < 50 && Math.abs(x - Math.sin(z * 0.21) * 0.6) < 2.1 + fbm(1.7, z * 0.3, 0.2) * 0.5, 2);
-  carve(ell(0, 49.5, 3.6, 3.2, 0.1), 3);
-  S.slots.forEach((t, n) => { if (!t) return; const L = SLOTS[n];
-    carve((x, z) => Math.abs(z - L.zc) < 2.1 && x * L.side > 1 && x * L.side < 7.5, 10 + n);
-    carve(ell(L.side * 12, L.zc, 6.2, 5.8, 0.18), 10 + n); });
+  /* 主の間：rt版と同じ、長い広間（奥に玉座＝コア、まん中に赤いじゅうたん） */
+  carve((x, z) => Math.pow(Math.abs(x) / 6.2, 4) + Math.pow(Math.abs(z + 2.6) / 13.2, 4) + fbm(x * 0.3, 1.1, z * 0.3) * 0.12 <= 1, 1);
+  /* 通路：くねくね曲がりながら入口へ */
+  carve((x, z) => z > 8 && z < 60 && Math.abs(x - cxz(z)) < 1.9 + fbm(1.7, z * 0.25, 0.2) * 0.45, 2);
+  carve(ell(cxz(59), 59.5, 3.4, 3.0, 0.1), 3);
+  S.slots.forEach((t, n) => { if (!t) return; const L = SLOTS[n], c0 = cxz(L.zc), cx = c0 + L.side * 11.5;
+    carve((x, z) => Math.abs(z - L.zc) < 1.9 && (x - c0) * L.side > 0.5 && (x - c0) * L.side < 8, 10 + n);
+    if (t === "ore") carve((x, z) => Math.pow(Math.abs(x - cx) / 6.4, 2.6) + Math.pow(Math.abs(z - L.zc) / 5.6, 2.6) + fbm(x * 0.35, 4.2, z * 0.35) * 0.22 <= 1, 10 + n);
+    else carve((x, z) => Math.pow(Math.abs(x - cx) / 5.8, 4) + Math.pow(Math.abs(z - L.zc) / 5.2, 4) + fbm(x * 0.3, 5.5, z * 0.3) * 0.1 <= 1, 10 + n); });
 }
 /* 頂点のゆがみ：同じ場所はいつも同じだけ動く → となり合う面がすき間なくつながる */
 function disp(x, y, z, o) { const a = 0.3 + 0.24 * Math.sin(Math.PI * clamp(y / WALL_H, 0, 1));
   o[0] = x + fbm(x * 0.42, y * 0.42, z * 0.42) * a; o[2] = z + fbm(x * 0.42 + 19.3, y * 0.42 + 2.1, z * 0.42 + 7.7) * a;
   const yn = fbm(x * 0.5 + 3.1, y * 0.31, z * 0.5 + 11.4); o[1] = y <= 0.001 ? y + yn * 0.06 : y >= WALL_H - 0.001 ? y + yn * 0.6 : y + yn * 0.1; return o; }
-const TINT = { 1: [1.0, 0.86, 1.06], 2: [1, 1, 1], 3: [1.05, 1.02, 0.98] };
-function roomTint(id) { if (TINT[id]) return TINT[id]; const t = S.slots[id - 10]; return t === "ore" ? [0.86, 0.95, 1.12] : t === "train" ? [1.12, 0.96, 0.82] : [1, 1, 1]; }
+const TINT = { 1: [1, 1, 1], 2: [1, 1, 1], 3: [1.05, 1.02, 0.98] };
+function roomTint(id) { if (TINT[id]) return TINT[id]; const t = S.slots[id - 10]; return t === "ore" ? [0.9, 0.97, 1.1] : t === "train" ? [1.08, 0.98, 0.88] : [1, 1, 1]; }
 let terr = null, ceil = null, cap = null;
 function buildTerrain() {
   [terr, ceil, cap].forEach(m => { if (m) { scene.remove(m); m.geometry.dispose(); } });
@@ -221,11 +226,11 @@ function buildTerrain() {
   for (let k = 0; k < GH; k++) for (let i = 0; i < GW; i++) {
     const x0 = i + GX0, z0 = k + GZ0, x1 = x0 + 1, z1 = z0 + 1, id = walk[k * GW + i];
     if (id) { const tn = roomTint(id);
-      const fc = p => { const n = fbm(p[0] * 0.7, 0, p[2] * 0.7), m = vn(p[0] * 2.3, 1, p[2] * 2.3); const b = 0.25 + 0.07 * n + 0.03 * m; return [b * 1.12 * tn[0], b * 0.92 * tn[1], b * 0.72 * tn[2]]; };
+      const fc = p => { const n = fbm(p[0] * 0.5, 0, p[2] * 0.5), m = vn(p[0] * 2.3, 1, p[2] * 2.3); const b = 0.42 + 0.07 * n + 0.03 * m; return [b * 1.05 * tn[0], b * 0.8 * tn[1], b * 0.58 * tn[2]]; };
       quad(0, [[x0, 0, z0], [x1, 0, z0], [x1, 0, z1], [x0, 0, z1]], [0, 1, 0], fc);
-      quad(1, [[x0, WALL_H, z0], [x1, WALL_H, z0], [x1, WALL_H, z1], [x0, WALL_H, z1]], [0, -1, 0], p => { const b = 0.15 + 0.05 * fbm(p[0] * 0.5, 9, p[2] * 0.5); return [b * tn[0], b * 0.85 * tn[1], b * 0.72 * tn[2]]; });
-      const wc = p => { const st = Math.sin(p[1] * 2.6 + fbm(p[0] * 0.3, p[1] * 0.2, p[2] * 0.3) * 3), n = fbm(p[0] * 0.8, p[1] * 0.8, p[2] * 0.8); const b = 0.36 + 0.06 * st + 0.08 * n - 0.03 * (p[1] / WALL_H); return [b * 1.1 * tn[0], b * 0.9 * tn[1], b * 0.72 * tn[2]]; };
-      const rows = 5;
+      quad(1, [[x0, WALL_H, z0], [x1, WALL_H, z0], [x1, WALL_H, z1], [x0, WALL_H, z1]], [0, -1, 0], p => { const b = 0.14 + 0.05 * fbm(p[0] * 0.5, 9, p[2] * 0.5); return [b * tn[0], b * 0.97 * tn[1], b * 1.0 * tn[2]]; });
+      const wc = p => { const n = fbm(p[0] * 0.6, p[1] * 0.6, p[2] * 0.6), lo = clamp(1 - p[1] / 1.2, 0, 1); const b = 0.3 + 0.07 * n - 0.06 * (p[1] / WALL_H); return [(b + lo * 0.08) * 0.98 * tn[0], (b + lo * 0.05) * 0.97 * tn[1], (b + lo * 0.02) * 0.93 * tn[2]]; };
+      const rows = 6;
       const wall = (xa, za, xb, zb, nn) => { for (let r = 0; r < rows; r++) { const ya = WALL_H * r / rows, yb = WALL_H * (r + 1) / rows; quad(0, [[xa, ya, za], [xb, ya, zb], [xb, yb, zb], [xa, yb, za]], nn, wc); } };
       if (!W(i - 1, k)) wall(x0, z0, x0, z1, [1, 0, 0]);
       if (!W(i + 1, k)) wall(x1, z0, x1, z1, [-1, 0, 0]);
@@ -252,18 +257,35 @@ function torch(x, z, ang, light) {
 }
 /* 壁ぎわの位置（その場所から dir の方へ進んで最初の岩の手前） */
 function wallPoint(x, z, dx, dz) { let px = x, pz = z; for (let s = 0; s < 40; s++) { const nx = px + dx * 0.25, nz = pz + dz * 0.25; if (!isW(nx, nz)) return [px - dx * 0.35, pz - dz * 0.35]; px = nx; pz = nz; } return [px, pz]; }
-/* コア・玉座 */
-const core = new THREE.Group(); core.position.set(0, 0, -3.2);
-{ const ped = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.25, 0.8, 9), new THREE.MeshLambertMaterial({ color: 0x3a2e3a })); ped.position.y = 0.4; core.add(ped);
-  const cr = new THREE.Mesh(new THREE.OctahedronGeometry(0.85, 0), new THREE.MeshLambertMaterial({ color: 0xa070ff, emissive: 0x5020c0 })); cr.position.y = 2.3; cr.scale.y = 1.5; core.add(cr); core.userData.cr = cr;
-  const L = new THREE.PointLight(0xa070ff, 1.4, 16, 1.5); L.position.y = 2.4; core.add(L); }
+/* コア：rt版で主が座っていた玉座の所に置く */
+const core = new THREE.Group(); core.position.set(0, 0, COREZ);
+{ const st = new THREE.MeshLambertMaterial({ color: 0x5a5660 }), m = new THREE.MeshLambertMaterial({ color: 0x6a1a1e }), g = new THREE.MeshLambertMaterial({ color: 0xb08a3a });
+  const d1 = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.35, 3.6), st); d1.position.y = 0.17; core.add(d1);
+  const d2 = new THREE.Mesh(new THREE.BoxGeometry(4.0, 0.35, 2.8), st); d2.position.set(0, 0.5, -0.2); core.add(d2);
+  const seat = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.9, 1.5), m); seat.position.set(0, 1.1, -0.5); core.add(seat);
+  const back = new THREE.Mesh(new THREE.BoxGeometry(2.4, 3.8, 0.45), m); back.position.set(0, 2.5, -1.2); core.add(back);
+  const top = new THREE.Mesh(new THREE.BoxGeometry(2.7, 0.35, 0.6), g); top.position.set(0, 4.45, -1.2); core.add(top);
+  [-1.3, 1.3].forEach(x => { const a = new THREE.Mesh(new THREE.BoxGeometry(0.3, 1.2, 1.5), g); a.position.set(x, 1.4, -0.5); core.add(a); });
+  const cr = new THREE.Mesh(new THREE.OctahedronGeometry(0.8, 0), new THREE.MeshLambertMaterial({ color: 0xa070ff, emissive: 0x5020c0 })); cr.position.set(0, 2.6, -0.4); cr.scale.y = 1.5; core.add(cr); core.userData.cr = cr;
+  const L = new THREE.PointLight(0xa070ff, 1.5, 18, 1.5); L.position.set(0, 2.8, 0.6); core.add(L); }
 scene.add(core);
-{ const th = new THREE.Group(), m = new THREE.MeshLambertMaterial({ color: 0x5a1a1a }), g = new THREE.MeshLambertMaterial({ color: 0x9a7a3a });
-  const s = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.9, 1.4), m); s.position.y = 0.45; th.add(s);
-  const b = new THREE.Mesh(new THREE.BoxGeometry(2.0, 3.2, 0.4), m); b.position.set(0, 1.6, -0.6); th.add(b);
-  const t = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.3, 0.5), g); t.position.set(0, 3.3, -0.6); th.add(t);
-  th.position.set(0, 0, -7.2); scene.add(th); }
-const COLL = [{ x: 0, z: -3.2, r: 1.35 }, { x: 0, z: -7.2, r: 1.25 }];
+/* 赤いじゅうたん（玉座から出口まで） */
+{ const cvs = document.createElement("canvas"); cvs.width = 64; cvs.height = 512; const c = cvs.getContext("2d"); c.fillStyle = "#b0182a"; c.fillRect(0, 0, 64, 512); c.fillStyle = "#d8a838"; c.fillRect(0, 0, 6, 512); c.fillRect(58, 0, 6, 512); c.fillStyle = "rgba(0,0,0,.08)"; for (let y = 0; y < 512; y += 4) c.fillRect(8, y, 48, 1);
+  const cp = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 21), new THREE.MeshLambertMaterial({ map: new THREE.CanvasTexture(cvs) })); cp.rotation.x = -Math.PI / 2; cp.position.set(0, 0.11, -0.2); scene.add(cp); }
+const COLL = [{ x: 0, z: COREZ, r: 2.1 }, { x: -1.6, z: COREZ, r: 1.2 }, { x: 1.6, z: COREZ, r: 1.2 }];
+
+/* 飾り（rt版の洞窟にあるもの：つらら・岩・光るキノコ） */
+const deco = new THREE.Group(); scene.add(deco);
+function decorate() { while (deco.children.length) deco.remove(deco.children[0]);
+  const rock = new THREE.MeshLambertMaterial({ color: 0x5a5856 }), rock2 = new THREE.MeshLambertMaterial({ color: 0x48443f }), sta = new THREE.MeshLambertMaterial({ color: 0x3a3836 }), mush = new THREE.MeshLambertMaterial({ color: 0x8af0ff, emissive: 0x2a8090 }), stem = new THREE.MeshLambertMaterial({ color: 0xd8d0c0 });
+  let sd = 7; const R2 = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
+  for (let k = 0; k < GH; k++) for (let i = 0; i < GW; i++) { const id = walk[k * GW + i]; if (!id) continue; const x = i + GX0 + 0.5, z = k + GZ0 + 0.5;
+    if (id === 1 && Math.abs(x) < 2.4 && z > COREZ + 1) continue;   /* じゅうたんの上には置かない */
+    let wx = 0, wz = 0; [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([a, b]) => { if (!isW(x + a, z + b)) { wx += a; wz += b; } });
+    const r = R2();
+    if ((wx || wz) && r < 0.22) { const m = new THREE.Mesh(new THREE.DodecahedronGeometry(0.25 + R2() * 0.45, 0), R2() < 0.5 ? rock : rock2); m.position.set(x + wx * 0.25, 0.1, z + wz * 0.25); m.scale.y = 0.6 + R2() * 0.4; m.rotation.y = R2() * 6; deco.add(m); }
+    else if ((wx || wz) && r < 0.27 && id !== 1) { const g = new THREE.Group(); const n = 2 + (R2() * 3 | 0); for (let q = 0; q < n; q++) { const h = 0.15 + R2() * 0.25, s2 = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.035, h, 5), stem); s2.position.set((R2() - 0.5) * 0.35, h / 2, (R2() - 0.5) * 0.35); g.add(s2); const c = new THREE.Mesh(new THREE.SphereGeometry(0.07 + R2() * 0.06, 7, 4, 0, 6.3, 0, 1.6), mush); c.position.set(s2.position.x, h, s2.position.z); g.add(c); } g.position.set(x + wx * 0.3, 0, z + wz * 0.3); deco.add(g); }
+    if (R2() < 0.07) { const h = 0.6 + R2() * 1.6, m = new THREE.Mesh(new THREE.ConeGeometry(0.12 + R2() * 0.25, h, 6), sta); m.rotation.x = Math.PI; m.position.set(x, WALL_H - h / 2 + 0.2, z); m.userData.ceil = 1; deco.add(m); } } }
 
 /* ===================== 部屋の中身 ===================== */
 let veins = [], dummies = [], plugs = [];
@@ -278,15 +300,16 @@ function setVein(V, type) { if (V.mesh) roomObj.remove(V.mesh); V.type = type; V
 function buildRooms() {
   while (roomObj.children.length) roomObj.remove(roomObj.children[0]);
   lights.forEach(L => props.remove(L)); lights.length = 0; while (props.children.length) props.remove(props.children[0]); flames.length = 0;
-  veins = []; dummies = []; plugs = []; COLL.length = 2;
+  veins = []; dummies = []; plugs = []; COLL.length = 3;
   /* 灯り：主の間・通路・入口 */
-  [[-6, -1], [6, -1]].forEach(([x, z], n) => { const [px, pz] = wallPoint(x * 0.5, z, Math.sign(x), 0); torch(px, pz, Math.sign(x) > 0 ? -Math.PI / 2 : Math.PI / 2, n === 0); });
-  for (let z = 10; z < 48; z += 9) { const sd = (z / 9) % 2 < 1 ? -1 : 1, [px, pz] = wallPoint(0, z, sd, 0); torch(px, pz, sd > 0 ? -Math.PI / 2 : Math.PI / 2, z === 28); }
-  { const L = new THREE.PointLight(0xcfe2ff, 1.1, 18, 1.4); L.position.set(0, 3, 50); props.add(L); lights.push(L);
-    const sky = new THREE.Mesh(new THREE.PlaneGeometry(9, 7), new THREE.MeshBasicMaterial({ color: 0xbfd8f0, fog: false })); sky.position.set(0, 2.6, 52.4); sky.rotation.y = Math.PI; props.add(sky); }
-  S.slots.forEach((t, n) => { const L = SLOTS[n], cx = L.side * 12, cz = L.zc, id = 10 + n;
+  [-9, -1, 6].forEach((z, n) => [-1, 1].forEach(sd => { const [px, pz] = wallPoint(0, z, sd, 0); torch(px, pz, sd > 0 ? -Math.PI / 2 : Math.PI / 2, n !== 1 && sd < 0 || n === 1 && sd > 0); }));
+  for (let z = 14; z < 57; z += 8) { const sd = (z / 8) % 2 < 1 ? -1 : 1, [px, pz] = wallPoint(cxz(z), z, sd, 0); torch(px, pz, sd > 0 ? -Math.PI / 2 : Math.PI / 2, z === 30 || z === 46); }
+  decorate();
+  { const L = new THREE.PointLight(0xcfe2ff, 1.1, 18, 1.4); L.position.set(cxz(59), 3, 59); props.add(L); lights.push(L);
+    const sky = new THREE.Mesh(new THREE.PlaneGeometry(9, 7), new THREE.MeshBasicMaterial({ color: 0xbfd8f0, fog: false })); sky.position.set(cxz(59), 2.6, 62.4); sky.rotation.y = Math.PI; props.add(sky); }
+  S.slots.forEach((t, n) => { const L = SLOTS[n], cx = cxz(L.zc) + L.side * 11.5, cz = L.zc, id = 10 + n;
     if (!t) { /* まだ部屋のない所：通路の壁に光るひび */
-      const [px] = wallPoint(0, cz, L.side, 0);
+      const [px] = wallPoint(cxz(cz), cz, L.side, 0);
       const cvs = document.createElement("canvas"); cvs.width = 256; cvs.height = 256; const c = cvs.getContext("2d"); c.strokeStyle = "rgba(255,190,90,.95)"; c.lineWidth = 5; c.shadowColor = "#ffb040"; c.shadowBlur = 16;
       for (let s = 0; s < 9; s++) { c.beginPath(); let x = 128, y = 128; c.moveTo(x, y); for (let q = 0; q < 6; q++) { x += rnd(-30, 30); y += rnd(-30, 30); c.lineTo(x, y); } c.stroke(); }
       const tex = new THREE.CanvasTexture(cvs); const pl = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 3.2), new THREE.MeshBasicMaterial({ map: tex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
@@ -295,7 +318,7 @@ function buildRooms() {
     const [tx, tz] = wallPoint(cx, cz, 0, -1); torch(tx, tz, 0, true); { const RL = new THREE.PointLight(t === "ore" ? 0xb8d0ff : 0xffc890, 1.1, 16, 1.3); RL.position.set(cx, 4.2, cz); props.add(RL); lights.push(RL); }
     if (t === "ore") { /* 壁ぎわに鉱脈を7つ、ばらけるように */
       const cand = []; for (let k = 0; k < GH; k++) for (let i = 0; i < GW; i++) { if (walk[k * GW + i] !== id) continue; const x = i + GX0 + 0.5, z = k + GZ0 + 0.5; let wx = 0, wz = 0; [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([a, b]) => { if (!isW(x + a, z + b)) { wx += a; wz += b; } }); if ((wx || wz) && Math.abs(z - cz) > 1.2 * (Math.sign(x) === L.side && Math.abs(x) < 8 ? 1 : 0)) cand.push([x, z, wx, wz]); }
-      const pick = []; for (let s = 0; s < 7 && cand.length; s++) { let best = null, bd = -1; cand.forEach(c => { if (Math.abs(c[0]) < 7.8 && Math.abs(c[1] - cz) < 2.6) return; const d = pick.length ? Math.min(...pick.map(p => Math.hypot(p[0] - c[0], p[1] - c[1]))) : rnd(0, 1); if (d > bd) { bd = d; best = c; } }); if (!best) break; pick.push(best); }
+      const pick = []; for (let s = 0; s < 7 && cand.length; s++) { let best = null, bd = -1; cand.forEach(c => { if (Math.abs(c[0] - cx) > 5 && Math.abs(c[1] - cz) < 2.6) return; const d = pick.length ? Math.min(...pick.map(p => Math.hypot(p[0] - c[0], p[1] - c[1]))) : rnd(0, 1); if (d > bd) { bd = d; best = c; } }); if (!best) break; pick.push(best); }
       pick.forEach(([x, z, wx, wz]) => { const l = Math.hypot(wx, wz), dx = wx / l, dz = wz / l, [px, pz] = wallPoint(x, z, dx, dz);
         const V = { x: px, y: rnd(0.9, 1.7), z: pz, ang: Math.atan2(-dx, -dz), room: n, regrow: 0 }; setVein(V, veins.length === 0 ? "fe" : rollType()); veins.push(V); COLL.push({ x: px, z: pz, r: 0.6 }); });
     } else if (t === "train") {
@@ -374,7 +397,7 @@ let shakeA = 0;
 /* ===================== 状態 ===================== */
 let mode = "load";   /* load / fp / battle / over */
 let paused = false;
-const me = { x: 0, z: 2.5, yaw: 0, pitch: -0.05, hp: 200, down: 0, face: Math.PI, swing: 0, sk: { Q: 0, W: 0, E: 0 }, dash: 0, dx: 0, dz: 0, body: null, hurtT: 0 };
+const me = { x: 0, z: -6, yaw: Math.PI, pitch: -0.05, hp: 200, down: 0, face: 0, swing: 0, sk: { Q: 0, W: 0, E: 0 }, dash: 0, dx: 0, dz: 0, body: null, hurtT: 0 };
 let heroes = [], shots = [], toSpawn = [], spawnT = 0, inWave = false, waveEnd = 0;
 let combo = 0, comboT = 0, hitCd = 0, holdHit = false, holdAtk = false;
 let camBlend = 0;   /* 0=一人称、1=見下ろし */
@@ -392,9 +415,9 @@ function hud() {
 const TUT = [
   { t: "ここはダンジョンのいちばん奥、主の間。<br>紫の結晶が<b>コア</b>。コアを壊されたら負け。<br>今はお前ひとり。DP（💠）を使ってダンジョンを広げよう。", next: 1 },
   { t: "まずは<b>鉱石部屋</b>を作ろう。<br>右上の「☰ メニュー」→「建てる」から。", done: () => S.slots.includes("ore"), hl: "#bMenu" },
-  { t: "鉱石部屋ができた。主の間を出て、通路の<b>左の部屋</b>へ。<br>光る鉱脈に近づいて ⛏ で叩こう（押しっぱなしでもいい）。", done: () => S.mined >= 1 },
+  { t: "鉱石部屋ができた。主の間を出て、通路の<b>左の部屋</b>へ。<br>光る鉱脈に近づいて ⛏ で叩こう（はじめは素手。押しっぱなしでもいい）。", done: () => S.mined >= 1 },
   { t: "続けて叩くと<b>コンボ</b>で稼ぎが増える。<br>たまに<b>大鉱脈</b>が出る！ 鉄を<b>12個</b>集めよう。", done: () => S.ore.fe >= 12 || S.eq.pick > 0 },
-  { t: "鉱石はメニューの「鍛冶」で<b>装備</b>に、「売る」で<b>DP</b>になる。<br><b>鉄のつるはし</b>を作ってみよう。", done: () => S.eq.pick > 0 },
+  { t: "鉱石はメニューの「鍛冶」で<b>装備</b>に、「売る」で<b>DP</b>になる。<br><b>鉄のつるはし</b>を作ってみよう。作ると手に持つ。", done: () => S.eq.pick > 0 },
   { t: "勇者がやって来る。戦いになると<b>上からの見下ろし</b>に変わる。<br>左で動き、右の ⚔ で攻撃、🌀💨🔱 は技。倒れても少しで起き上がるけど、その間コアは無防備。", done: () => S.wave >= 1 && !inWave, start: () => { if (S.next < 0) S.next = S.t + 45; } },
   { t: "守りきった！ DPは「強化」で主を強くできる。訓練部屋を作って鍛えるのもいい。<br>いずれ魔物を仲間にして、掘る・守るを任せられるようにする（次の試作）。", next: 7 }
 ];
@@ -437,14 +460,14 @@ function drawMenu() {
   $("#mBody").innerHTML = h; $("#mFoot").innerHTML = `💠 ${Math.floor(S.dp)}　<span style="color:${ORECOL.fe}">◆${S.ore.fe}</span> <span style="color:${ORECOL.ag}">◆${S.ore.ag}</span> <span style="color:${ORECOL.gem}">◆${S.ore.gem}</span>`;
   $("#mBody").querySelectorAll("[data-b]").forEach(b => b.onclick = () => build(b.dataset.b));
   $("#mBody").querySelectorAll("[data-u]").forEach(b => b.onclick = () => { const k = b.dataset.u, c = upCost(k); if (S.dp < c) return; S.dp -= c; S.up[k]++; if (k === "hp") me.hp = meHpMax(); SND.lv(); hud(); drawMenu(); });
-  $("#mBody").querySelectorAll("[data-s]").forEach(b => b.onclick = () => { const k = b.dataset.s, nx = S.eq[k] + 1, r = {}; Object.entries(RECIPE[nx]).forEach(([q, v]) => r[q] = Math.round(v * RECIPE_K[k])); if (!can(r)) return; Object.entries(r).forEach(([q, v]) => S.ore[q] -= v); S.eq[k] = nx; if (k === "pick") toolHead.color.setHex(EQ.pick.col[nx]); if (k === "armor") me.hp = meHpMax(); SND.lv(); hud(); drawMenu(); });
+  $("#mBody").querySelectorAll("[data-s]").forEach(b => b.onclick = () => { const k = b.dataset.s, nx = S.eq[k] + 1, r = {}; Object.entries(RECIPE[nx]).forEach(([q, v]) => r[q] = Math.round(v * RECIPE_K[k])); if (!can(r)) return; Object.entries(r).forEach(([q, v]) => S.ore[q] -= v); S.eq[k] = nx; if (k === "pick") { toolHead.color.setHex(EQ.pick.col[nx]); tool.visible = mode !== "battle"; banner("⛏ " + EQ.pick.names[nx] + "を装備した！", 1.6, "#ffe2a8"); } if (k === "armor") me.hp = meHpMax(); SND.lv(); hud(); drawMenu(); });
   $("#mBody").querySelectorAll("[data-x]").forEach(b => b.onclick = () => { const k = b.dataset.x, n = b.dataset.q === "all" ? S.ore[k] : Math.min(10, S.ore[k]); if (!n) return; S.ore[k] -= n; S.dp += n * SELL[k]; SND.buy(); hud(); drawMenu(); S.sold = 1; });
   const sl = $("#sens"); if (sl) sl.oninput = () => { S.sens = +sl.value; $("#sv").textContent = S.sens.toFixed(1); };
   const rs = $("#rs"); if (rs) rs.onclick = () => { if (rs.dataset.k) { localStorage.removeItem(SAVE); location.reload(); } else { rs.dataset.k = 1; rs.textContent = "もう一度押すと消える"; } };
 }
 function build(k) { const free = S.slots.indexOf(null); const have = S.slots.filter(s => s === k).length, c = ROOMS[k].cost[Math.min(have, 2)]; if (free < 0 || S.dp < c) return;
   S.dp -= c; S.slots[free] = k; layout(); buildTerrain(); buildRooms(); SND.lv(); hud(); closeMenu();
-  const L = SLOTS[free]; banner(ROOMS[k].ic + " " + ROOMS[k].n + "ができた！", 1.8, "#ffe2a8"); shakeA = 0.4; burst(L.side * 2, 2, L.zc, 0x8a7060, 60, 5, 3); save(); }
+  const L = SLOTS[free]; banner(ROOMS[k].ic + " " + ROOMS[k].n + "ができた！", 1.8, "#ffe2a8"); shakeA = 0.4; burst(cxz(L.zc) + L.side * 2, 2, L.zc, 0x8a7060, 60, 5, 3); save(); }
 
 /* ===================== 入力 ===================== */
 const keys = {}; addEventListener("keydown", e => { keys[e.code] = true; au(); if (e.code === "Space" || e.code === "KeyE") { if (mode === "fp") holdHit = true; else holdAtk = true; e.preventDefault(); } if (mode === "battle") { if (e.code === "Digit1" || e.code === "KeyQ") skill("Q"); if (e.code === "Digit2") skill("W"); if (e.code === "Digit3" || e.code === "KeyR") skill("E"); } if (e.code === "Escape" || e.code === "KeyM") { $("#menu").style.display === "flex" ? closeMenu() : openMenu(); } });
@@ -503,7 +526,7 @@ function startWave() { S.wave++; inWave = true; const w = S.wave, n = Math.min(1
   for (let i = 0; i < n; i++) list.push(i === 0 ? "warrior" : (w >= 3 && i === 2) ? "priest" : (i % 2 === 1 && w >= 2) ? "mage" : "warrior");
   if (w % 5 === 0) list.unshift("knight"); toSpawn = list; spawnT = 0;
   setMode("battle"); SND.horn(); banner("⚔ 勇者が来た！（" + list.length + "人）", 2, "#ff8a6a"); hud(); tutShow(); }
-function spawnHero(kind) { const H = HERO[kind], st = heroStats(S.wave), b = body(H.m, 1.8); const h = { kind, H, x: rnd(-1.2, 1.2), z: 49, hp: st.hp * H.hp, max: st.hp * H.hp, atk: st.atk * H.atk, cd: rnd(0.3, 1), body: b, alive: true, dead: 0, face: Math.PI, hurtT: 0, lunge: 0, healT: 2 };
+function spawnHero(kind) { const H = HERO[kind], st = heroStats(S.wave), b = body(H.m, 1.8); const h = { kind, H, x: cxz(58) + rnd(-1.2, 1.2), z: 58, hp: st.hp * H.hp, max: st.hp * H.hp, atk: st.atk * H.atk, cd: rnd(0.3, 1), body: b, alive: true, dead: 0, face: Math.PI, hurtT: 0, lunge: 0, healT: 2 };
   b.position.set(h.x, 0, h.z); scene.add(b); h.bar = document.createElement("div"); h.bar.className = "hb"; h.bar.innerHTML = "<i></i>"; $("#bars3d").appendChild(h.bar); heroes.push(h); }
 /* 道さがし：目標のマスからの歩数（通路・部屋をたどる） */
 function flow(tx, tz) { const D = new Int16Array(GW * GH).fill(-1), q = []; const s = cellAt(tx, tz); if (s < 0) return D; D[s] = 0; q.push(s);
@@ -518,7 +541,7 @@ function moveCirc(o, dx, dz, r) { const nx = o.x + dx, nz = o.z + dz; const ok =
 function hurtMe(d) { if (me.down) return; me.hp -= d; me.hurtT = 0.15; SND.hurt(); pop("-" + Math.round(d), me.x, 2.6, me.z, "red"); if (me.hp <= 0) { me.hp = 0; me.down = FAINT; banner("主が倒れた…（" + FAINT + "秒で起きる）", 2.2, "#ff6a5a"); } hud(); }
 function hurtHero(h, d, kx = 0, kz = 0) { if (!h.alive) return; h.hp -= d; h.hurtT = 0.13; h.x += kx; h.z += kz; pop(Math.round(d) + "", h.x, 2.4, h.z, d > meAtk() * 1.5 ? "big" : ""); burst(h.x, 1.3, h.z, 0xff5a40, 8, 3, 2); thud(0.12, 1000);
   if (h.hp <= 0) { h.alive = false; h.dead = 1.2; const rw = Math.round(14 * Math.pow(1.2, S.wave - 1) * (h.H.boss ? 4 : 1)); S.dp += rw; pop("+" + rw + "💠", h.x, 3.0, h.z, "big"); SND.kill(); burst(h.x, 1.2, h.z, 0xffe0a0, 30, 4, 3); hud(); bumpEl("#vDp"); } }
-function damageCore(d) { S.core = Math.max(0, S.core - d / CORE_MAX); hud(); burst(0, 2.3, -3.2, 0xa070ff, 6, 3, 2); if (S.core <= 0) gameOver(); }
+function damageCore(d) { S.core = Math.max(0, S.core - d / CORE_MAX); hud(); burst(0, 2.6, COREZ, 0xa070ff, 6, 3, 2); if (S.core <= 0) gameOver(); }
 function skill(k) { if (mode !== "battle" || me.down || me.sk[k] > 0) return; const A = meAtk(); au();
   if (k === "Q") { me.sk.Q = 5; me.swing = 0.35; shakeA = 0.25; SND.brk(); burst(me.x, 1, me.z, 0xb070ff, 50, 6, 1); heroes.forEach(h => { if (!h.alive) return; const d = Math.hypot(h.x - me.x, h.z - me.z); if (d < 3.4) hurtHero(h, A * 1.8, (h.x - me.x) / d * 0.6, (h.z - me.z) / d * 0.6); }); }
   if (k === "W") { me.sk.W = 7; let dx = Math.sin(me.face), dz = Math.cos(me.face); const t = nearestHero(9); if (t) { const d = Math.hypot(t.x - me.x, t.z - me.z) || 1; dx = (t.x - me.x) / d; dz = (t.z - me.z) / d; me.face = Math.atan2(dx, dz); } me.dash = 0.26; me.dx = dx; me.dz = dz; me.hitSet = new Set(); SND.sw(); }
@@ -530,7 +553,7 @@ function stepBattle(dt) {
   /* 勇者が順に入口から入る */
   if (toSpawn.length) { spawnT -= dt; if (spawnT <= 0) { spawnHero(toSpawn.shift()); spawnT = 1.3; } }
   /* 主 */
-  if (me.down) { me.down -= dt; if (me.down <= 0) { me.down = 0; me.hp = meHpMax() * 0.6; me.x = 2.6; me.z = -5.4; banner("主が起き上がった！", 1.4, "#8dff9a"); hud(); } }
+  if (me.down) { me.down -= dt; if (me.down <= 0) { me.down = 0; me.hp = meHpMax() * 0.6; me.x = 0; me.z = COREZ + 3.2; banner("主が起き上がった！", 1.4, "#8dff9a"); hud(); } }
   else {
     let mx = stick.x, mz = stick.y; if (keys.KeyA || keys.ArrowLeft) mx -= 1; if (keys.KeyD || keys.ArrowRight) mx += 1; if (keys.KeyW || keys.ArrowUp) mz -= 1; if (keys.KeyS || keys.ArrowDown) mz += 1;
     const ml = Math.hypot(mx, mz); if (me.dash > 0) { me.dash -= dt; moveCirc(me, me.dx * 26 * dt, me.dz * 26 * dt, 0.5); heroes.forEach(h => { if (h.alive && !me.hitSet.has(h) && Math.hypot(h.x - me.x, h.z - me.z) < 1.6) { me.hitSet.add(h); hurtHero(h, meAtk() * 1.5, me.dx * 1.2, me.dz * 1.2); } }); }
@@ -547,7 +570,7 @@ function stepBattle(dt) {
     if (!h.alive) { h.dead -= dt; b.userData.inner.rotation.x = Math.min(Math.PI / 2, (1.2 - h.dead) * 4) * -1; b.position.y = -Math.max(0, 0.4 - h.dead) * 2; return; }
     h.cd -= dt; h.hurtT -= dt; h.lunge = Math.max(0, h.lunge - dt);
     const dm = Math.hypot(me.x - h.x, me.z - h.z), toMe = !me.down && (dm < 7.5 || (h.aggro || 0) > 0); h.aggro = Math.max(0, (h.aggro || 0) - dt); if (h.hurtT > 0) h.aggro = 4;
-    let tx, tz, tr; if (toMe) { tx = me.x; tz = me.z; tr = 0.6; } else { tx = 0; tz = -3.2; tr = 1.35; }
+    let tx, tz, tr; if (toMe) { tx = me.x; tz = me.z; tr = 0.6; } else { tx = 0; tz = COREZ; tr = 2.1; }
     /* 僧侶：傷ついた仲間を治す */
     if (h.H.heal) { h.healT -= dt; if (h.healT <= 0) { const w = heroes.filter(o => o.alive && o !== h && o.hp < o.max * 0.75 && Math.hypot(o.x - h.x, o.z - h.z) < 7).sort((a, c) => a.hp / a.max - c.hp / c.max)[0]; if (w) { const v = w.max * 0.14; w.hp = Math.min(w.max, w.hp + v); pop("+" + Math.round(v), w.x, 2.6, w.z, "grn"); burst(w.x, 1.5, w.z, 0x8dff9a, 14, 1.5, 2); h.healT = 3.2; } else h.healT = 0.5; } }
     const dist = Math.hypot(tx - h.x, tz - h.z) - tr, rng = h.H.rng, see = !h.H.shot || los(h.x, h.z, tx, tz);
@@ -562,7 +585,7 @@ function stepBattle(dt) {
   shots = shots.filter(s => { s.life -= dt; s.x += s.vx * dt; s.z += s.vz * dt; s.mesh.position.x = s.x; s.mesh.position.z = s.z; let end = s.life <= 0;
     if (!isW(s.x, s.z)) { end = true; burst(s.x - s.vx * 0.02, 1.4, s.z - s.vz * 0.02, 0xc8b8a0, 10, 2.5, 1.5); thud(0.06, 2000); }
     else if (s.own === "m") heroes.forEach(h => { if (h.alive && !s.hit.has(h) && Math.hypot(h.x - s.x, h.z - s.z) < 1.0) { s.hit.add(h); hurtHero(h, s.dmg, s.vx * 0.03, s.vz * 0.03); } });
-    else { if (!me.down && Math.hypot(me.x - s.x, me.z - s.z) < 0.8) { hurtMe(s.dmg); end = true; } else if (s.toCore && Math.hypot(s.x, s.z + 3.2) < 1.4) { damageCore(s.dmg); end = true; } }
+    else { if (!me.down && Math.hypot(me.x - s.x, me.z - s.z) < 0.8) { hurtMe(s.dmg); end = true; } else if (s.toCore && Math.hypot(s.x, s.z - COREZ) < 2.2) { damageCore(s.dmg); end = true; } }
     if (end) { scene.remove(s.mesh); } return !end; });
   /* 終わり */
   if (!toSpawn.length && heroes.length && heroes.every(h => !h.alive) && !waveEnd) { waveEnd = 2.2; const msg = S.wave >= WAVES && !S.endless ? "🏆 " + WAVES + "回守りきった！" : "勝った！"; banner(msg, 2, "#ffe2a8"); SND.lv(); }
@@ -575,7 +598,7 @@ function winScreen() { mode = "over"; $("#over").style.display = "flex"; $("#oT"
 function setMode(m) { mode = m; const bt = m === "battle";
   $("#bAtk").style.display = $("#bQ").style.display = $("#bW").style.display = $("#bE").style.display = bt ? "flex" : "none";
   $("#bHit").style.display = "none"; $("#cross").style.display = bt ? "none" : "block"; $("#hpbar").style.display = bt ? "block" : "none";
-  if (ceil) ceil.visible = !bt; if (cap) cap.visible = bt; scene.fog.near = bt ? 30 : 14; scene.fog.far = bt ? 80 : 46; tool.visible = !bt; HEMI.intensity = bt ? 0.85 : 0.42; if (me.body) me.body.visible = true;
+  if (ceil) ceil.visible = !bt; deco.children.forEach(m => { if (m.userData.ceil) m.visible = !bt; }); if (cap) cap.visible = bt; scene.fog.near = bt ? 30 : 14; scene.fog.far = bt ? 80 : 46; tool.visible = !bt && S.eq.pick > 0; HEMI.intensity = bt ? 0.85 : 0.42; if (me.body) me.body.visible = true;
   if (!bt) { me.yaw = me.face + Math.PI; me.pitch = -0.08; me.hp = Math.max(me.hp, 1); } else { me.face = me.yaw + Math.PI; } tutShow(); }
 
 /* ===================== 毎コマ ===================== */
@@ -610,9 +633,9 @@ function render(dt) {
   /* カメラ：一人称 ⇔ 見下ろし */
   camBlend += ((mode === "battle" ? 1 : 0) - camBlend) * Math.min(1, dt * 4);
   const bob = Math.sin((me.walk || 0)) * 0.05;
-  const fpP = [me.x, 2.3 + bob, me.z], tdP = [me.x, 10.5, me.z + 6.2], k = camBlend * camBlend * (3 - 2 * camBlend);
+  const fpP = [me.x, 2.5 + bob - (S.eq.pick ? 0 : swingT * 0.15), me.z], tdP = [me.x, 12.5, me.z + 6.8], k = camBlend * camBlend * (3 - 2 * camBlend);
   cam.position.set(fpP[0] + (tdP[0] - fpP[0]) * k, fpP[1] + (tdP[1] - fpP[1]) * k, fpP[2] + (tdP[2] - fpP[2]) * k);
-  const tdPitch = -Math.atan2(10.5 - 1, 6.2 + 0.4); let yaw = me.yaw; if (k > 0.001) { let dy = ((0 - yaw) % (Math.PI * 2) + Math.PI * 3) % (Math.PI * 2) - Math.PI; yaw = yaw + dy * k; }
+  const tdPitch = -Math.atan2(12.5 - 1, 6.8 + 0.4); let yaw = me.yaw; if (k > 0.001) { let dy = ((0 - yaw) % (Math.PI * 2) + Math.PI * 3) % (Math.PI * 2) - Math.PI; yaw = yaw + dy * k; }
   cam.rotation.set(me.pitch + (tdPitch - me.pitch) * k, yaw, 0);
   if (shakeA > 0) { cam.position.x += rnd(-1, 1) * shakeA * 0.25; cam.position.y += rnd(-1, 1) * shakeA * 0.25; shakeA = Math.max(0, shakeA - dt * 1.6); }
   /* 道具のふり */
@@ -645,7 +668,7 @@ function render(dt) {
   const L = [["maou", "../lab/lite/mon_maou.bin.gz"], ["mon_warrior", "../rt/hero134/mon_warrior.bin.gz"], ["mon_mage", "../rt/hero134/mon_mage.bin.gz"], ["mon_priest", "../rt/hero134/mon_priest.bin.gz"], ["mon_knight", "../rt/hero134/mon_knight.bin.gz"]];
   let n = 0; await Promise.all(L.map(([k, p]) => loadMesh(k, p).then(() => { n++; $("#ldTx").textContent = "読みこみ中… " + n + "/" + L.length; })));
   me.body = body("maou", 2.2); me.body.visible = false; scene.add(me.body);
-  toolHead.color.setHex(EQ.pick.col[S.eq.pick]); me.hp = meHpMax(); flowCore = flow(0, -0.5);
+  toolHead.color.setHex(EQ.pick.col[S.eq.pick]); me.hp = meHpMax(); flowCore = flow(0, COREZ + 2.6);
   $("#ldTx").textContent = S.tut > 0 || S.wave > 0 ? "続きから" : ""; $("#bStart").style.display = "";
   R3.render(scene, cam);
   $("#bStart").onclick = () => { au(); $("#load").style.display = "none"; setMode("fp"); hud(); tutShow(); tone(440, 0.1, "triangle", 0.05); };
