@@ -14463,7 +14463,7 @@ function fpOpen30(){
       L.forEach(([k, w, h, cnt, floor]) => { const r = k === "cart" ? w * 1.25 : Math.max(0.5, w * 0.5); for (let q = 0; q < cnt; q++) { let p = null; if (floor) { for (let t = 0; t < H0.cells.length && !p; t++) { const c = H0.cells[(q * 5 + 1 + salt + t) % H0.cells.length], cand = { x: (c[0] - mid) * Rm.CS + ((q % 2) - 0.5) * 1.4, z: -c[1] * Rm.CS + ((q % 3) - 1) * 1.0 }; if (free(cand.x, cand.z, r) && F.f(cand.x, cand.z) > 0.8) p = cand; } } else p = pick(r); if (!p) break;
         (floor ? out.floor : out.up).push({ k, x: p.x, z: p.z, w, h, solid: !floor && k !== "bones" }); out.taken.push({ x: p.x, z: p.z, r }); } }); };
     /* 鉱脈：採掘場の広間の壁に、掘る場所をはっきり置く（掘る子はここを掘る） */
-    out.veins = []; if (fac === "mine" && HL[0]) { const vs = []; (typeof SET_ON87 !== "undefined" && SET_ON87 ? HL.reduce((a2, h2) => a2.concat(h2.cells), []) : HL[0].cells).forEach(c => { const x = (c[0] - mid) * Rm.CS, z = -c[1] * Rm.CS; for (let a = 0; a < 8; a++) { const dx = Math.cos(a * Math.PI / 4), dz = Math.sin(a * Math.PI / 4); for (let d = 0.6; d < 3.4; d += 0.15) if (F.f(x + dx * d, z + dz * d) < 0.5) { if (d > 1.2) vs.push({ x: x + dx * (d - 0.15), z: z + dz * (d - 0.15), nx: -dx, nz: -dz }); break; } } });
+    out.veins = []; if (fac === "mine" && HL[0]) { const vs = []; (window.__ar91 ? ((q9 => q9.length ? q9 : HL[0].cells)(HL.reduce((a9, h9) => a9.concat(h9.cells), []).filter(c9 => Math.abs(c9[0] - mid) >= 4))) : typeof SET_ON87 !== "undefined" && SET_ON87 ? HL.reduce((a2, h2) => a2.concat(h2.cells), []) : HL[0].cells).forEach(c => { const x = (c[0] - mid) * Rm.CS, z = -c[1] * Rm.CS; for (let a = 0; a < 8; a++) { const dx = Math.cos(a * Math.PI / 4), dz = Math.sin(a * Math.PI / 4); for (let d = 0.6; d < 3.4; d += 0.15) if (F.f(x + dx * d, z + dz * d) < 0.5) { if (d > 1.2) vs.push({ x: x + dx * (d - 0.15), z: z + dz * (d - 0.15), nx: -dx, nz: -dz }); break; } } });
       const nV = Math.max(typeof SET_ON87 !== "undefined" && SET_ON87 ? 3 + HL.length : 3, S.mons.filter(m => m.home === Rm.i).length); for (let k = 0; k < vs.length && out.veins.length < nV; k++) { const v = vs[(k * 11 + 5) % vs.length]; if (out.veins.every(u => Math.hypot(u.x - v.x, u.z - v.z) > 2.6)) out.veins.push(v); } out.veins.forEach(v => { out.taken.push({ x: v.x, z: v.z, r: 1.0 }); out.taken.push({ x: v.x + v.nx * 0.95, z: v.z + v.nz * 0.95, r: 0.9 }); }); }
     { const LMT = { soil: ["lm_statue", "lm_roots"], damp: ["lm_spring", "lm_mushroom"], tomb: ["lm_bones", "lm_statue"], lava: ["lm_lava", "lm_redcrystal"], fungal: ["lm_mushroom", "lm_roots"], crystal: ["lm_crystal", "lm_spring"] }, same = rooms.filter(R2 => R2.f === Rm.f && !R2.classic && R2.i < Rm.i).length, L2 = LMT[Rm.th] || LMT.soil, lk = L2[same % L2.length], H2 = HL[1] || HL[0];
       if (H2) { const n0 = out.up.length; put([[lk, 3.6, 3.6, 1]], H2, 7 + Rm.i); if (out.up.length > n0) { out.lm = out.up[out.up.length - 1]; const cx = (H2.cx - mid) * Rm.CS, cz = -H2.cy * Rm.CS, dx = cx - out.lm.x, dz = cz - out.lm.z; out.lm.ry = Math.atan2(-dx, dz); } } }   /* 層の目印 */
@@ -14866,7 +14866,7 @@ function fpOpen30(){
       const z1 = Z0 - 8 * Rm.CS + 0.5, z2 = Z0 + zR + 0.05;   /* 入口から壇まで赤いじゅうたん（金のふち） */
       { const NS = 40; for (let q = 0; q < NS; q++) { const za = z1 - (z1 - z2) * (q + 0.5) / NS, hh = (z1 - z2) / NS / 2, yy = Rm.Y + FF.fh(0, za - Z0); box(0, yy + 0.01, za, 2.1, 0.03, hh + 0.02, RD); [-1, 1].forEach(sx => box(sx * 2.15, yy + 0.015, za, 0.12, 0.03, hh + 0.02, GD)); } }   /* じゅうたんは床の段に沿わせる */
       [-1, 1].forEach(sx => [zR - 0.5, zR - 3.7].forEach(dz => { const x = sx * 5.6, z = Z0 + dz, y0 = fy + 0.64;   /* 紫の火の台（下の壇の四すみ） */
-        box(x, y0, z, 0.45, 0.8, 0.45, ST); box(x, y0 + 1.6, z, 0.7, 0.12, 0.7, GD); blob(x, y0 + 2.1, z, 0.5, 0.75, 0.5, sx * 3 + dz, [190, 90, 255]); }));
+        box(x, y0, z, 0.45, 0.8, 0.45, ST); box(x, y0 + 1.6, z, 0.7, 0.12, 0.7, GD); blob(x, y0 + 2.1, z, 0.5, 0.75, 0.5, sx * 3 + dz, [190, 90, 255]); })); if (window.__ar91) { blob(0, ty + 1.25, tz + 0.15, 1.05, 1.9, 0.95, 11, [178, 96, 255]); blob(0, ty + 3.3, tz + 0.15, 0.55, 1.0, 0.5, 13, [214, 168, 255]); [-1, 1].forEach(sx => blob(sx * 0.85, ty + 1.3, tz + 0.35, 0.38, 0.8, 0.38, 17 + sx, [150, 70, 235])); }   /* ar91：主のかわりに玉座の上にコア（紫の結晶） */
       /* 層の色（洞窟の種類の色合い）をかけないよう、別の絵にする（金が緑に見えた） */ const P2 = P.splice(v0 * 3), C2 = C.splice(v0 * 3), I2 = I.splice(i0).map(k => k - v0);
       const tb = (A, T) => { const b2 = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b2); gl.bufferData(gl.ARRAY_BUFFER, new T(A), gl.STATIC_DRAW); return b2; };
       const ib2 = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib2); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(I2), gl.STATIC_DRAW); Rm.thr = { pb: tb(P2, Float32Array), cb: tb(C2, Uint8Array), ib: ib2, n: I2.length, det: 2, fy: 0, nb: null };
@@ -23347,7 +23347,7 @@ overlay25 = (prev => function (now) { prev.apply(this, arguments);
    スイッチ：window.__ar91（aruji のページだけ） */
 var AR91_ON = typeof window !== "undefined" && !!window.__ar91;
 if (AR91_ON) (() => {
-const VER = "ar91 1";
+const VER = "ar91 2";
 const DAY = 90, FIRST_RAID = 300, RAID_GAP = 220;
 const A = () => { const a = S.ar91s = S.ar91s || {}; a.t = a.t || 0; a.dayT = a.dayT || 0; if (a.next == null) a.next = FIRST_RAID; a.ore = a.ore || { fe: 0, ag: 0, gem: 0 }; a.pick = a.pick || 0; a.up = a.up || 0; a.raids = a.raids || 0; a.mined = a.mined || 0; a.tut = a.tut || 0; a.v = a.v || {}; return a; };
 const say = t => { try { window.toast(t); } catch (e) {} };
@@ -23377,7 +23377,7 @@ const TUT = [
   { t: () => "今は<b>主ひとり</b>。⛏<b>掘る</b>で部屋を作ろう", hl: () => dmb("dig"), done: () => (typeof digModal !== "undefined" && modal === digModal) || mines0() > (A().m0 || 0) },
   { t: () => "<b>⛏ 採掘部屋</b>を選んで <b>⛏ 掘る</b>", hl: () => document.querySelector('.mbox [data-a="dig13"]'), done: () => mines0() > (A().m0 || 0), md: 1 },
   { t: () => "▲<b>上の層へ</b>進んで、採掘場の<b>光る鉱脈</b>を ⛏ で叩こう", done: () => A().mined >= 1 },
-  { t: () => "続けて叩くと<b>コンボ</b>。たまに<b>大鉱脈</b>！ 鉄を<b>10個</b>集めよう", done: () => A().ore.fe >= 10 || A().pick > 0 },
+  { t: () => "掘り切った鉱脈は少しすると戻る。たまに<b>大鉱脈</b>！ 鉄を<b>8個</b>集めよう", done: () => A().ore.fe >= 8 || A().pick > 0 },
   { t: () => "上の <b>🔨 鍛冶</b> で<b>鉄のつるはし</b>を作ろう（作ると手に持つ）", hl: () => document.querySelector("#ar91hud [data-k=smith]"), done: () => A().pick > 0 },
   { t: () => "⏳が0になると<b>勇者</b>が来る。待てないときは <b>⚔ 呼ぶ</b>", hl: () => document.querySelector("#ar91hud [data-k=call]"), done: () => A().raids > 0 || !!pend, auto: 9000 },
 ];
@@ -23394,8 +23394,8 @@ function tutTick() {
 function hideChip() { if (hlEl) hlEl.classList.remove("hl38"); hlEl = null; if (chip) { chip.remove(); chip = null; } }
 
 /* ---------- 4) 主が掘る ---------- */
-const VEIN = { fe: { hp: 24, n: "鉄", c: "#a8bcd4" }, ag: { hp: 40, n: "銀", c: "#f2f8ff" }, gem: { hp: 62, n: "宝石", c: "#e070ff" } };
-const PICK = { n: ["素手", "鉄のつるはし", "銀のつるはし", "宝石のつるはし"], mul: [1, 1.6, 2.5, 3.8], cost: [null, { fe: 10 }, { fe: 15, ag: 6 }, { ag: 12, gem: 4 }], col: ["", "#9aa8b8", "#e8f0ff", "#d060ff"] };
+const VEIN = { fe: { hp: 30, n: "鉄", c: "#a8bcd4" }, ag: { hp: 45, n: "銀", c: "#f2f8ff" }, gem: { hp: 70, n: "宝石", c: "#e070ff" } };
+const PICK = { n: ["素手", "鉄のつるはし", "銀のつるはし", "宝石のつるはし"], mul: [1, 1.6, 2.5, 3.8], cost: [null, { fe: 8 }, { fe: 12, ag: 4 }, { ag: 8, gem: 3 }], col: ["", "#9aa8b8", "#e8f0ff", "#d060ff"] };
 const SELL = { fe: 4, ag: 18, gem: 70 };
 const upCost = () => Math.round(30 * Math.pow(1.4, A().up));
 const minePow = () => Math.round((5 + 2 * A().up) * PICK.mul[A().pick]);
@@ -23414,22 +23414,19 @@ let combo = 0, comboT = 0, hitCd = 0, hold = false;
 function hit() {
   if (hitCd > 0) return; const T = veinTarget(); if (!T) return; const a = A(), s = veinState(T.key);
   if (s.back) { flt(`回復まで ${Math.ceil(s.back - a.t)}秒`, 0, ""); hitCd = 0.4; return; }
-  hitCd = 0.17; comboT > 0 ? combo++ : combo = 1; comboT = 1.05;
-  const mul = 1 + Math.min(combo, 50) * 0.04, dmg = minePow() * mul * (s.gold ? 1.3 : 1); s.hp -= dmg;
-  sfxHit(); swing(); shake(s.gold ? 7 : 3); flt(Math.round(dmg), 0, combo >= 20 ? "big" : "");
-  if (Math.random() < (s.gold ? 1 : 0.32)) fly(s.gold && Math.random() < 0.3 ? "ag" : s.type, 0);
-  if (s.gold) fly(s.type === "gem" ? "gem" : Math.random() < 0.5 ? "ag" : "fe", 80);
-  if (!s.gold && Math.random() < 0.02 + Math.min(combo, 40) * 0.0006) { s.gold = 1; s.hp = VEIN[s.type].hp * 2.2; sfxGold(); flash(0.5); big("✨ 大鉱脈！！ ✨"); FEV.classList.add("on"); shake(12); }
+  hitCd = 0.22;
+  const dmg = minePow() * (s.gold ? 1.3 : 1); s.hp -= dmg;
+  sfxHit(); swing(); shake(s.gold ? 7 : 3); flt(Math.round(dmg), 0, "");
+  if (!s.gold && Math.random() < 0.03) { s.gold = 1; s.hp = VEIN[s.type].hp * 2.2; sfxGold(); flash(0.5); big("✨ 大鉱脈！！ ✨"); FEV.classList.add("on"); shake(12); }
   if (s.hp <= 0) breakVein(s);
-  comboUI();
 }
 function breakVein(s) {
   const a = A(), L = [], add = (t, n) => { for (let i = 0; i < n; i++) L.push(t); };
-  if (s.type === "fe") { add("fe", ri(3, 5)); if (Math.random() < 0.35) add("ag", 1); } else if (s.type === "ag") { add("ag", ri(2, 3)); add("fe", 2); } else { add("gem", ri(1, 2)); add("ag", 1); }
-  const g = s.gold; if (g) { const n = L.length; for (let k = 0; k < 4; k++) for (let i = 0; i < n; i++) L.push(L[i]); add("gem", 1); FEV.classList.remove("on"); flash(0.7); }
+  if (s.type === "fe") { add("fe", ri(1, 2)); if (Math.random() < 0.1) add("ag", 1); } else if (s.type === "ag") { add("ag", 1); add("fe", 1); } else { add("gem", 1); }
+  const g = s.gold; if (g) { const n = L.length; for (let k = 0; k < 2; k++) for (let i = 0; i < n; i++) L.push(L[i]); if (Math.random() < 0.3) add("gem", 1); FEV.classList.remove("on"); flash(0.7); }
   L.forEach((t, i) => fly(t, i * (g ? 35 : 60)));
   flt(g ? "大当たり！ ×" + L.length : "+" + L.length, -40, g ? "huge" : "big"); sfxBreak(); shake(g ? 16 : 8);
-  s.back = a.t + 35; s.gold = 0; a.mined++; sv();
+  s.back = a.t + 60; s.gold = 0; a.mined++; sv();
 }
 /* 音（rt版の音の関数を使う） */
 const sfxHit = () => { try { noise16(0, 0.07, 0.12, 1400); tone16(320 + Math.min(combo, 40) * 22, 0, 0.07, "triangle", 0.05); } catch (e) {} if (navigator.vibrate) try { navigator.vibrate(12); } catch (e) {} };
@@ -23532,10 +23529,12 @@ function loop(now) {
       if (S.day <= 1 && !S.raidsWon) { S.mons = []; S.dp = 200; } S.ar91 = 1; try { const F = F26(); if (F && F.rooms) F.rooms.forEach(Rm => { try { F.rebuild90(Rm); } catch (e) {} }); } catch (e) {} sv(); }
     if (typeof S !== "undefined" && S && S.ar91) {
     const a = A();
-    if (S.first38 && S.first38.sum && !S.first38.done) { S.first38.done = 1; }   /* rt版の案内（魔物に話しかける…）は使わない */
+    if (S.first38 && S.first38.sum && !S.first38.done) { S.first38.done = 1; }
+    try { const F = F26(); if (F && F.rooms) F.rooms.forEach(Rm => (Rm.acts || []).forEach(x => { if (x.lord && !x.hide) x.hide = 1; })); } catch (e) {}
+    if (N && N.lord && !N.ar91c) { N.ar91c = 1; N.lord.atk = 0; }   /* rt版の案内（魔物に話しかける…）は使わない */
     if (rtIdle() && !pend && SM.hidden) { a.t += dt; a.dayT += dt; if (a.dayT >= DAY) { a.dayT = 0; rtNextDay(); } if (a.t >= a.next) startRaid(); }
     if (pend) { if (pend.st === 1 && N) pend.st = 2; else if (pend.st === 2 && !N && view === "day") afterRaid(); else if (pend.st === 1 && !N && rtIdle()) { pend.idle += dt; if (pend.idle > 4) { pend.idle = 0; rtNextDay(1); } if (pend && S.day > pend.day) afterRaid(); } }
-    comboT -= dt; if (comboT <= 0 && combo) { combo = 0; comboUI(); } hitCd -= dt; if (hold && hitCd <= 0 && !HIT.hidden) { hit(); hitCd = Math.max(hitCd, 0.26); }
+    hitCd -= dt; if (hold && hitCd <= 0 && !HIT.hidden) { hit(); hitCd = Math.max(hitCd, 0.3); }
     uiT += dt; if (uiT > 0.12) { uiT = 0; hud(); const T = rtIdle() && SM.hidden ? veinTarget() : null; HIT.hidden = !T; if (T) { const s = veinState(T.key); HIT.className = s.back ? "no" : ""; const hh = s.back ? `<b>⛏</b>回復 ${Math.ceil(s.back - a.t)}秒` : `<b>⛏</b>${VEIN[s.type].n}を叩く`; if (HIT.innerHTML !== hh) HIT.innerHTML = hh; }
       const showP = a.pick > 0 && rtIdle() && SM.hidden && !!document.getElementById("fp26"); PK.hidden = !showP; if (showP && PK.dataset.p != a.pick) { PK.innerHTML = pickSvg(PICK.col[a.pick]); PK.dataset.p = a.pick; }
       tutTick(); }
