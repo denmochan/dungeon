@@ -13499,7 +13499,7 @@ function fpOpen26(){
           const mx = Math.max(22, Math.min(VW() - 22, x)); let my = Math.max(70, Math.min(VH() - 140, y)); for (let k = 0; k < 4 && !lfree(mx - 22, my - 12, 44, 32); k++) my += 30; const showN = lfree(mx - 22, my - 12, 44, 32); LBL.push([mx - 22, my - 12, 44, 32]);   /* 画面の外の子の印も、重なったらずらす */
           g.save(); g.globalAlpha = 0.8; g.translate(mx, my); g.rotate(a2); g.fillStyle = "#e8f5d8"; g.beginPath(); g.moveTo(0, -10); g.lineTo(7, 4); g.lineTo(-7, 4); g.closePath(); g.fill(); g.rotate(-a2); g.font = "10px system-ui,sans-serif"; if (showN) g.fillText(a.m.nick || "", 0, 16); g.restore(); } }); }
     // 小さな地図（右上）：部屋と通路、自分の位置と向き、魔物
-    { const mc = wrap.querySelector(".f26map"), g = mc.getContext("2d"), MW = mc.width, MH = mc.height, sc = 2.2, cx = MW / 2, cz = MH / 2, X = x => cx + (x - P.x) * sc, Z = z => cz + (z - P.z) * sc;
+    { const mc = wrap.querySelector(".f26map"), g = mc.getContext("2d"), MW = mc.width, MH = mc.height, M91 = window.__map91 && window.__map91(MW, MH), sc = M91 ? M91.sc : 2.2, cx = MW / 2, cz = MH / 2, X = x => cx + (x - (M91 ? M91.x : P.x)) * sc, Z = z => cz + (z - (M91 ? M91.z : P.z)) * sc;
       g.clearRect(0, 0, MW, MH); g.fillStyle = "rgba(10,7,5,.72)"; g.fillRect(0, 0, MW, MH);
       CORR.forEach(C => { g.fillStyle = "rgba(150,120,90,.55)"; g.fillRect(X(-1.8), Z(C.z0 + 6), 3.6 * sc, (C.z1 - C.z0 - 12) * sc); });
       rooms.forEach(Rm => { const on = Rm.i === curRoom; g.fillStyle = on ? "rgba(200,160,100,.45)" : "rgba(140,110,80,.32)"; g.strokeStyle = on ? "#f0c070" : "rgba(220,190,140,.5)"; g.lineWidth = on ? 3 : 1.5;
@@ -15230,7 +15230,7 @@ function fpOpen30(){
     const drawActs37 = () => { for (let i = Math.max(0, curRoom - 1); i <= Math.min(n - 1, curRoom + 1); i++) { const R = rooms[i];
       if (!window.__labNoSign && SEEP37 !== 1) { const d = Math.hypot(R.sx - P.x, R.Z + R.sz - P.z); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texOf(R.sign)); gl.uniform1i(PB.U("tx"), 0); gl.uniform1f(PB.U("FL"), 0); gl.uniform4f(PB.U("UR"), 0, 0, 1, 1); gl.uniform1f(PB.U("LB"), 0.55 + 0.6 * Math.exp(-d / 6));
         gl.uniform3f(PB.U("C"), R.sx, R.Y, R.Z + R.sz); gl.uniform3fv(PB.U("R"), Rr); gl.uniform4f(PB.U("Q"), -1.3, 0, 2.6, 1.95); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
-      (R.acts || []).forEach(a => { if (a.hide || a.al30 === 0) return; if (SEE37 && ((a.see37 ?? 1) < 0.99) !== (SEEP37 === 1)) return;   /* 1回目は薄くない子だけ、2回目は薄い子だけ */ let o = dspr25(a.sp, a.evo); if (ROOMS_ON36 && (!o || !o.ok) && window.__labMonDraw) o = dspr25(/dragon/.test(a.sp) ? "dragon" : "goblin", 0); if (!o || !o.ok) return;   /* ROOMS_ON36（lab 11/29）：2Dの絵がない子（古竜など）も3Dで描く（大きさの目安だけ近い子の2Dを借りる） */
+      (R.acts || []).forEach(a => { if (a.hide || a.al30 === 0) return; if (window.__ar91 && a.lord) return; if (SEE37 && ((a.see37 ?? 1) < 0.99) !== (SEEP37 === 1)) return;   /* 1回目は薄くない子だけ、2回目は薄い子だけ */ let o = dspr25(a.sp, a.evo); if (ROOMS_ON36 && (!o || !o.ok) && window.__labMonDraw) o = dspr25(/dragon/.test(a.sp) ? "dragon" : "goblin", 0); if (!o || !o.ok) return;   /* ROOMS_ON36（lab 11/29）：2Dの絵がない子（古竜など）も3Dで描く（大きさの目安だけ近い子の2Dを借りる） */
         /* 大きい種族はもっと大きく（ドラゴンが人の背丈くらいでがっかりした）。天井 6.6 の手前で止める */
         if (!a.mult) { const H0 = ((o.foot || 122) - (o.top || 0)) / (o.ppu || 36), q = Math.min(1, Math.max(0, (H0 - 2.2) / 2.4)), m0 = 1 + 0.55 * q * q * (3 - 2 * q); a.mult = Math.min(m0, 5.9 / H0); a.H = H0 * a.mult; }
         /* 置いた場所が壁や岩にかかっていたら、近くの入れる所へずらす（昼の配置は2Dの形なので3Dではめりこむことがあった） */
@@ -15353,7 +15353,7 @@ function fpOpen30(){
           const mx = Math.max(22, Math.min(VW() - 22, x)); let my = Math.max(70, Math.min(VH() - 140, y)); for (let k = 0; k < 4 && !lfree(mx - 22, my - 12, 44, 32); k++) my += 30; const showN = lfree(mx - 22, my - 12, 44, 32); LBL.push([mx - 22, my - 12, 44, 32]);   /* 画面の外の子の印も、重なったらずらす */
           g.save(); g.globalAlpha = 0.8; g.translate(mx, my); g.rotate(a2); g.fillStyle = "#e8f5d8"; g.beginPath(); g.moveTo(0, -10); g.lineTo(7, 4); g.lineTo(-7, 4); g.closePath(); g.fill(); g.rotate(-a2); g.font = "10px system-ui,sans-serif"; if (showN) g.fillText(a.m.nick || "", 0, 16); g.restore(); } }); }
     // 小さな地図（右上）：部屋と通路、自分の位置と向き、魔物
-    { const mc = wrap.querySelector(".f26map"), g = mc.getContext("2d"), MW = mc.width, MH = mc.height, sc = 2.2, cx = MW / 2, cz = MH / 2, X = x => cx + (x - P.x) * sc, Z = z => cz + (z - P.z) * sc;
+    { const mc = wrap.querySelector(".f26map"), g = mc.getContext("2d"), MW = mc.width, MH = mc.height, M91 = window.__map91 && window.__map91(MW, MH), sc = M91 ? M91.sc : 2.2, cx = MW / 2, cz = MH / 2, X = x => cx + (x - (M91 ? M91.x : P.x)) * sc, Z = z => cz + (z - (M91 ? M91.z : P.z)) * sc;
       g.clearRect(0, 0, MW, MH); g.fillStyle = "rgba(10,7,5,.72)"; g.fillRect(0, 0, MW, MH);
       CORR.forEach(C => { g.fillStyle = "rgba(150,120,90,.55)"; g.fillRect(X(-1.8), Z(C.z0 + 6), 3.6 * sc, (C.z1 - C.z0 - 12) * sc); });
       rooms.forEach(Rm => { const on = Rm.i === curRoom, G = Rm.G30, mid = (G.W - 1) / 2, cs = Rm.CS; if (Rm.classic) { g.fillStyle = on ? "rgba(210,170,110,.55)" : "rgba(150,120,90,.35)"; g.beginPath(); g.ellipse(X(0), Z(Rm.Z), 13 * sc, 15 * sc, 0, 0, 7); g.fill(); } else { /* 地図も洞窟の形で（層ごとに一度だけ描いておく） */ if (!Rm.mmc || Rm.mmk !== G.c) { const F = layerField(Rm), w = Math.ceil((G.W + 1) * cs * 2), hh = Math.ceil((G.H + 1) * cs * 2), cv3 = document.createElement("canvas"); cv3.width = w; cv3.height = hh; const g3 = cv3.getContext("2d"); for (let py = 0; py < hh; py++) for (let px = 0; px < w; px++) { const x = px / 2 - (mid + 1) * cs, z = cs - py / 2; const f = F.f(x, z); if (f < 0.5) continue; g3.fillStyle = F.h(x, z) > 5 ? "rgba(210,170,110,1)" : "rgba(170,140,100,1)"; g3.fillRect(px, py, 1, 1); } Rm.mmc = cv3; Rm.mmk = G.c; }
@@ -23347,7 +23347,7 @@ overlay25 = (prev => function (now) { prev.apply(this, arguments);
    スイッチ：window.__ar91（aruji のページだけ） */
 var AR91_ON = typeof window !== "undefined" && !!window.__ar91;
 if (AR91_ON) (() => {
-const VER = "ar91 17";
+const VER = "ar91 18";
 const DAY = 90, FIRST_RAID = 300, RAID_GAP = 220;
 const A = () => { const a = S.ar91s = S.ar91s || {}; a.t = a.t || 0; a.dayT = a.dayT || 0; if (a.next == null) a.next = FIRST_RAID; a.ore = a.ore || { fe: 0, ag: 0, gem: 0 }; a.pick = a.pick || 0; a.up = a.up || 0; a.raids = a.raids || 0; a.mined = a.mined || 0; a.tut = a.tut || 0; a.v = a.v || {}; return a; };
 const say = t => { try { window.toast(t); } catch (e) {} };
@@ -23640,7 +23640,21 @@ window.__hit91 = (d, A) => hurtMe(d);
 function roomCell(Rm, x, z) { const F = F26(); if (!F || !F.where) return true; const C = Rm.rc91 || (Rm.rc91 = new Map()), k = Math.round(x) + "," + Math.round(z); if (C.has(k)) return C.get(k); let n = 0, ok = 0; for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) { n++; const w = F.where(Math.round(x) + i * 0.87, Rm.Z + Math.round(z) + j * 0.87); if (w && w.i === Rm.i && Math.abs((w.y ?? Rm.Y) - Rm.Y) < 0.9) ok++; } const r = ok / n >= 0.7; C.set(k, r); return r; }
 /* 魔物が戦いに加わるのは、勇者が部屋に入ってから（近くの勇者のだれかが部屋の中にいるとき） */
 window.__join91 = (a, Hs, Rm) => { try { return Hs.some(h => Math.hypot(h.x - a.x, h.z - a.z) < 14 && roomCell(Rm, h.x, h.z)); } catch (e) { return true; } };
-function btEnd() { if (BT.Rm && BT.me) BT.Rm.acts = (BT.Rm.acts || []).filter(a => a !== BT.me); BT.on = false; BT.me = null; BTD.hidden = true; }
+/* 👁 よその戦いを見る：右上の小さい地図をタップすると、そこにいる勇者を6秒映す（主はその場に立ったまま）。チップをタップすると主に戻る */
+const PEEK = mk("button", "ar91pk", "👁 よそを見ている（タップで主へ）"); PEEK.hidden = true;
+const MAPHIT = document.createElement("div"); MAPHIT.className = "mh91"; BTD.appendChild(MAPHIT);   /* 地図の上に重ねる透明の板（rt版の画面は自分の指の扱いで地図へのタップを止めるので、こちらの層で受ける） */
+{ const st = document.createElement("style"); st.textContent = `#ar91pk{position:fixed;left:50%;bottom:max(70px,calc(env(safe-area-inset-bottom) + 60px));transform:translateX(-50%);z-index:7996;background:rgba(20,14,30,.88);color:#e8dcff;border:1px solid #8a6ad8;border-radius:16px;padding:7px 14px;font:700 13px system-ui,"Hiragino Sans",sans-serif}#ar91pk[hidden]{display:none}#ar91bt .mh91{position:absolute;pointer-events:auto;touch-action:none;border-radius:10px}#fp26 .f26map.pk91{pointer-events:auto!important;cursor:pointer;outline:2px solid rgba(180,150,255,.7);width:110px!important;height:125px!important}`; document.head.appendChild(st); }
+PEEK.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); BT.peek = null; PEEK.hidden = true; });
+/* 戦いのあいだの地図の縮尺：迷宮の部屋ぜんぶが入る大きさ */
+window.__map91 = (MW, MH) => { if (!BT.on) return null; const F = F26(); if (!F || !F.rooms) return null; let z0 = 1e9, z1 = -1e9; F.rooms.forEach(R => { z0 = Math.min(z0, R.Z + (R.ZE ?? -60)); z1 = Math.max(z1, R.Z + (R.ZS ?? 2)); }); const xw = 50, zh = z1 - z0 + 6; return { sc: Math.min(MW / xw, MH / zh), x: 0, z: (z0 + z1) / 2 }; };
+function mapTap(e) { if (!BT.on) return; e.preventDefault(); e.stopPropagation(); const F = F26(), mc = document.querySelector("#fp26 .f26map"); if (!mc) return; if (!F || !F.P) return; let r = false; try { r = typeof portrait77 === "function" && portrait77(); } catch (er) {} const v = r ? [e.clientY, innerWidth - e.clientX] : [e.clientX, e.clientY];
+  const px = (v[0] - MAPHIT.offsetLeft) * mc.width / MAPHIT.offsetWidth, py = (v[1] - MAPHIT.offsetTop) * mc.height / MAPHIT.offsetHeight, M = window.__map91(mc.width, mc.height) || { sc: 2.2, x: F.P.x, z: F.P.z }, wx = M.x + (px - mc.width / 2) / M.sc, wz = M.z + (py - mc.height / 2) / M.sc;
+  let best = null, bd = 25; F.rooms.forEach((R, i) => (R.acts || []).forEach(a => { if (!a.hero || a.hide || a.ar91me) return; const d = Math.hypot(a.x - wx, R.Z + a.z - wz); if (d < bd) { bd = d; best = { a, R, i }; } }));
+  if (!best) { let ri = -1; try { const w = F.where(wx, wz); if (w) ri = w.i; } catch (er) {} if (ri < 0) { flt("そこには何もない", -40, ""); return; } best = { R: F.rooms[ri], i: ri, x: wx, z: wz - F.rooms[ri].Z }; }
+  BT.peek = { ...best, until: performance.now() + 6000 }; PEEK.hidden = false; }
+MAPHIT.addEventListener("pointerdown", mapTap);
+function mapHook() { const mc = document.querySelector("#fp26 .f26map"); if (!mc) return; if (BT.on) { let ox = 0, oy = 0, el = mc; while (el) { ox += el.offsetLeft; oy += el.offsetTop; el = el.offsetParent; } const fp = document.getElementById("fp26"); if (fp && getComputedStyle(fp).position === "fixed" && mc.offsetParent === fp) { ox = mc.offsetLeft + fp.offsetLeft; oy = mc.offsetTop + fp.offsetTop; } Object.assign(MAPHIT.style, { left: ox + "px", top: oy + "px", width: mc.offsetWidth + "px", height: mc.offsetHeight + "px" }); } if (BT.on && !mc.pk91) { mc.pk91 = 1; mc.wh91 = [mc.width, mc.height]; mc.width = 220; mc.height = 250; mc.classList.add("pk91"); } if (!BT.on && mc.pk91) { mc.pk91 = 0; if (mc.wh91) { mc.width = mc.wh91[0]; mc.height = mc.wh91[1]; } mc.classList.remove("pk91"); } }
+function btEnd() { BT.peek = null; PEEK.hidden = true; if (BT.Rm && BT.me) BT.Rm.acts = (BT.Rm.acts || []).filter(a => a !== BT.me); BT.on = false; BT.me = null; BTD.hidden = true; mapHook(); }
 function btFrame(dt) { if (!BT.on) return; const me = BT.me, Rm = BT.Rm, O = window.__ovh30; if (!me || !Rm) return;
   BT.q = Math.max(0, BT.q - dt); BT.atkCd -= dt; BT.hurtT -= dt;
   if (BT.down) { BT.down -= dt; BTD.querySelector(".dn").style.display = "block"; BTD.querySelector(".dn").textContent = `主が倒れた… ${Math.ceil(BT.down)}`; if (BT.down <= 0) { BT.down = 0; BT.hp = BT.max * 0.6; BTD.querySelector(".dn").style.display = "none"; flt("起き上がった！", -60, "big"); } }
@@ -23662,7 +23676,9 @@ function btFrame(dt) { if (!BT.on) return; const me = BT.me, Rm = BT.Rm, O = win
     /* 勇者から主への傷は rt版の戦いの計算（__hit91）で入る。ここでは数えない */
   }
   poseFrame();
-  if (O) { O.free = 1; O.t = [me.x, Rm.Y, Rm.Z + me.z]; O.li = Rm.i; O.ut = performance.now(); }   /* ut：rt版の自動カメラ（勇者を追う）を止める */
+  mapHook(); const pk = BT.peek; if (pk && (performance.now() > pk.until || (pk.a && (pk.a.hide || !pk.a.h || pk.a.h.hp <= 0)))) { BT.peek = null; PEEK.hidden = true; }
+  if (O && BT.peek) { const q = BT.peek, x = q.a ? q.a.x : q.x, z = q.a ? q.a.z : q.z; O.free = 1; O.t = [x, q.R.Y, q.R.Z + z]; O.li = q.i; O.ut = performance.now(); }
+  else if (O) { O.free = 1; O.t = [me.x, Rm.Y, Rm.Z + me.z]; O.li = Rm.i; O.ut = performance.now(); }   /* ut：rt版の自動カメラ（勇者を追う）を止める */
   BTD.querySelector(".hp span").textContent = `${Math.max(0, Math.round(BT.hp))}/${BT.max}`; BTD.querySelector(".hp .b i").style.width = (BT.hp / BT.max * 100) + "%"; BTD.querySelector(".sk .cd").style.setProperty("--p", (BT.q / 6 * 100) + "%"); }
 
 /* 🤖 自動化：採掘部屋に住む魔物は、45秒ごとに鉱石を1つ掘ってくる（主が叩くより遅い。数がふえるほど楽になる） */
