@@ -23347,7 +23347,7 @@ overlay25 = (prev => function (now) { prev.apply(this, arguments);
    スイッチ：window.__ar91（aruji のページだけ） */
 var AR91_ON = typeof window !== "undefined" && !!window.__ar91;
 if (AR91_ON) (() => {
-const VER = "ar91 20";
+const VER = "ar91 21";
 const DAY = 90, FIRST_RAID = 300, RAID_GAP = 220;
 const A = () => { const a = S.ar91s = S.ar91s || {}; a.t = a.t || 0; a.dayT = a.dayT || 0; if (a.next == null) a.next = FIRST_RAID; a.ore = a.ore || { fe: 0, ag: 0, gem: 0 }; a.pick = a.pick || 0; a.up = a.up || 0; a.raids = a.raids || 0; a.mined = a.mined || 0; a.tut = a.tut || 0; a.v = a.v || {}; return a; };
 const say = t => { try { window.toast(t); } catch (e) {} };
@@ -23543,13 +23543,17 @@ const short = c => Object.entries(c).filter(([k, n]) => A().ore[k] < n).map(([k,
 function smithHTML() { const a = A(), nx = a.pick + 1, c = PICK.cost[nx];
   let h = `<h3>🔨 鍛冶</h3><div>持っている物：${costTx(a.ore)}　💎${S.dp}</div><div><small>鉱石は採掘場の光る鉱脈を叩くと出る。いまの採掘の力 <b>${minePow()}</b></small></div>`;
   h += `<div class="rw"><div class="t">⛏ <b>${PICK.n[a.pick]}${c ? ` → ${PICK.n[nx]}` : ""}</b><br><small>${c ? `採掘×${PICK.mul[a.pick]}→×${PICK.mul[nx]}・${costTx(c)}` : "いちばん良いつるはし"}</small></div>${c ? (can(c) ? `<button data-s="pick">作る</button>` : `<button disabled>${short(c)}</button>`) : ""}</div>`;
-  h += `<div class="rw"><div class="t">💪 <b>主の採掘 Lv${a.up}</b>（+2）<br><small>💎で主を強くする。上げるほど高くなる</small></div><button data-s="up" ${S.dp >= upCost() ? "" : "disabled"}>💎${upCost()}${S.dp >= upCost() ? "" : "（足りない）"}</button></div>`;
+  h += `<div class="rw"><div class="t">💪 <b>主の力 Lv${a.up}</b><br><small>💎で主を強くする（採掘+2・攻撃+15%・体力+40）。上げるほど高くなる</small></div><button data-s="up" ${S.dp >= upCost() ? "" : "disabled"}>💎${upCost()}${S.dp >= upCost() ? "" : "（足りない）"}</button></div>`;
   h += `<div class="rw"><div class="t">💰 <b>売る</b><br><small>${Object.entries(SELL).map(([k, v]) => `${ON[k]}＝💎${v}`).join("・")}</small></div></div><div class="rw" style="gap:6px;flex-wrap:wrap">${Object.keys(SELL).map(k => `<button class="g" data-s="sell" data-v="${k}" ${a.ore[k] ? "" : "disabled"}>${ON[k]}を全部（${a.ore[k]}）</button>`).join("")}</div>`;
-  h += `<div class="rw"><div class="t"><small>武器・鎧（主が戦うとき）は、主が戦いに出られるようになってから入れる</small></div></div><div style="text-align:right;margin-top:8px"><button class="g" data-s="x">閉じる</button></div>`; return h; }
+  const g = gear(), gw = WPN[g.w + 1], ga = ARM[g.a + 1];
+  h += `<div class="rw"><div class="t">🗡 <b>${WPN[g.w].n}${gw ? ` → ${gw.n}` : ""}</b><br><small>${gw ? `主の攻撃×${WPN[g.w].m}→×${gw.m}・${costTx(gw.c)}` : "いちばん良い武器"}</small></div>${gw ? (can(gw.c) ? `<button data-s="wpn">作る</button>` : `<button disabled>${short(gw.c)}</button>`) : ""}</div>`;
+  h += `<div class="rw"><div class="t">🛡 <b>${ARM[g.a].n}${ga ? ` → ${ga.n}` : ""}</b><br><small>${ga ? `受ける傷×${ARM[g.a].d}→×${ga.d}・体力+${ga.h}・${costTx(ga.c)}` : "いちばん良い防具"}</small></div>${ga ? (can(ga.c) ? `<button data-s="arm">作る</button>` : `<button disabled>${short(ga.c)}</button>`) : ""}</div>`;
+  h += `<div style="text-align:right;margin-top:8px"><button class="g" data-s="x">閉じる</button></div>`; return h; }
 function openSmith() { SM.innerHTML = `<div class="bx">${smithHTML()}</div>`; SM.hidden = false; }
 SM.addEventListener("click", e => { if (e.target === SM) { SM.hidden = true; return; } const b = e.target.closest("[data-s]"); if (!b || b.disabled) return; const a = A(), k = b.dataset.s;
   if (k === "x") { SM.hidden = true; return; }
   if (k === "pick") { const nx = a.pick + 1, c = PICK.cost[nx]; if (!c || !can(c)) return; Object.entries(c).forEach(([q, n]) => a.ore[q] -= n); a.pick = nx; sfxLv(); big("⛏ " + PICK.n[nx] + "を装備した！"); }
+  if (k === "wpn" || k === "arm") { const g = gear(), L = k === "wpn" ? WPN : ARM, cur = k === "wpn" ? "w" : "a", nx = L[g[cur] + 1]; if (!nx || !can(nx.c)) return; Object.entries(nx.c).forEach(([q, n]) => a.ore[q] -= n); g[cur]++; sfxLv(); big((k === "wpn" ? "🗡 " : "🛡 ") + nx.n + "を装備した！"); }
   if (k === "up") { const c = upCost(); if (S.dp < c) return; S.dp -= c; a.up++; sfxLv(); }
   if (k === "sell") { const q = b.dataset.v, n = a.ore[q]; if (!n) return; a.ore[q] = 0; S.dp += n * SELL[q]; say(`💎+${n * SELL[q]}（${ON[q]}×${n}）`); }
   sv(); hudKey = ""; openSmith(); });
@@ -23579,8 +23583,8 @@ document.addEventListener("click", e => { const b = e.target.closest && e.target
 /* ⚔ 主が戦う（第1段）：勇者が来たら、主の体（魔王）が戦場に出る。カメラは主を斜め上から追う。左で動いて、⚔ で近くの勇者を殴る・🌀 でまわりを薙ぐ
    まだの所：勇者は主を狙ってこない（そばにいると傷は受ける）・層をまたいで動けない・倒れたら12秒で起きる（その間コアは無防備） */
 const BT = { on: false, me: null, Rm: null, hp: 0, max: 0, down: 0, atkCd: 0, q: 0, sx: 0, sy: 0, hold: false, hurtT: 0 };
-const meAtk = () => { try { return Math.max(8, Math.round(((N && N.lord && N.lord.atk0) || 40) * 0.3 * (1 + 0.15 * (A().up || 0)))); } catch (e) { return 40; } };
-const meMax = () => 300 + 40 * A().up;
+const meAtk = () => { try { const g = A().gear || { w: 0 }; return Math.max(8, Math.round(((N && N.lord && N.lord.atk0) || 40) * 0.3 * (1 + 0.15 * (A().up || 0)) * WPN[g.w || 0].m)); } catch (e) { return 40; } };
+const meMax = () => 300 + 40 * A().up + ARM[(A().gear || {}).a || 0].h;
 { const st = document.createElement("style"); st.textContent = `#ar91bt{position:fixed;inset:0;z-index:7995;pointer-events:none}#ar91bt[hidden]{display:none}
 #ar91bt .pad{position:absolute;left:0;top:15%;width:42%;bottom:0;pointer-events:auto;touch-action:none}
 #ar91bt .stk{position:absolute;width:120px;height:120px;margin:-60px;border-radius:50%;border:2px solid rgba(255,230,190,.4);background:rgba(0,0,0,.2);display:none}#ar91bt .stk i{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;border-radius:50%;background:rgba(255,230,190,.5)}
@@ -23618,7 +23622,7 @@ function swing(o, k) { const me = BT.me; if (!me) return; const t = performance.
 function scr91(x, y, z) { const F = F26(); return F && F.toScr91 ? F.toScr91(x, y, z) : null; }
 function slashFx(dx, dz, big) { const me = BT.me, Rm = BT.Rm, w = BTD; if (!me || !Rm || !w) return; const L = Math.hypot(dx, dz) || 1, ux = dx / L, uz = dz / L, fo = big ? 0 : 0.6, c = scr91(me.x + ux * fo, Rm.Y + (big ? 0.6 : 1.0), Rm.Z + me.z + uz * fo), c2 = scr91(me.x + ux * 2, Rm.Y + 1.0, Rm.Z + me.z + uz * 2); if (!c) return;
   const ang = c2 ? Math.atan2(c2[1] - c[1], c2[0] - c[0]) * 180 / Math.PI : 0, e = document.createElement("div"); e.className = "sl91" + (big ? " big" : ""); e.style.left = c[0] + "px"; e.style.top = c[1] + "px";
-  e.innerHTML = big ? `<svg viewBox="-50 -50 100 100"><circle r="38" fill="none" stroke="rgba(190,140,255,.85)" stroke-width="9" stroke-dasharray="180 60" stroke-linecap="round"/><circle r="38" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="180 60" stroke-linecap="round"/></svg>` : `<svg viewBox="-50 -50 100 100" style="rotate:${ang}deg"><path d="M-14,-44 Q52,-34 36,34 Q34,-14 -14,-44Z" fill="rgba(170,110,255,.75)"/><path d="M-12,-40 Q46,-28 34,28 Q36,-16 -12,-40Z" fill="#fff"/></svg>`;
+  e.innerHTML = big ? `<svg viewBox="-50 -50 100 100"><circle r="38" fill="none" stroke="rgba(190,140,255,.85)" stroke-width="9" stroke-dasharray="180 60" stroke-linecap="round"/><circle r="38" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="180 60" stroke-linecap="round"/></svg>` : `<svg viewBox="-50 -50 100 100" style="rotate:${ang}deg"><path d="M-14,-44 Q52,-34 36,34 Q34,-14 -14,-44Z" fill="${WPN[gear().w].col[1]}"/><path d="M-12,-40 Q46,-28 34,28 Q36,-16 -12,-40Z" fill="${WPN[gear().w].col[0]}"/></svg>`;
   w.appendChild(e); if (!window.__fx91keep) setTimeout(() => e.remove(), 420); }
 function sparkFx(o) { const Rm = BT.Rm, w = BTD; if (!Rm || !w) return; const c = scr91(o.x, Rm.Y + 0.9, Rm.Z + o.z); if (!c) return; const e = document.createElement("div"); e.className = "sp91"; e.style.left = c[0] + "px"; e.style.top = c[1] + "px"; let h = "<b></b>"; for (let k = 0; k < 7; k++) { const a = Math.random() * 6.28, r = 26 + Math.random() * 22; h += `<i style="--x:${Math.cos(a) * r}px;--y:${Math.sin(a) * r}px"></i>`; } e.innerHTML = h; w.appendChild(e); setTimeout(() => e.remove(), 360); }
 function knock(o, k) { const me = BT.me, t = performance.now(), dx = o.x - me.x, dz = o.z - me.z, L = Math.hypot(dx, dz) || 1; o.kb = { t0: t, dx: dx / L, dz: dz / L, k: k || 0.5 }; o.fl = t + 220; }
@@ -23637,7 +23641,7 @@ window.__ag91 = null;   /* 12/30：勇者のねらいは rt版のAIにまかせ�
 /* 主を rt版のAIに「戦う相手（魔物側）」として見せる。体力は BT.hp とつながっている。主は自分で動かすので、AIは主を動かさない（build の rt30 側で ar91me を飛ばす） */
 const ME91 = { name: "主", get hp() { return BT.hp; }, set hp(v) { BT.hp = v; }, get max() { return BT.max; }, get atk() { return meAtk(); }, get down() { return !!BT.down || !BT.on; }, st: "in" };
 window.__me91 = () => (BT.on && !BT.down && BT.hp > 0 ? ME91 : null);
-function hurtMe(d) { if (!BT.on || BT.down) return; d = Math.max(1, Math.round(d)); BT.hp -= d; BT.hurtT = 0.2; pose("hurt"); flt("-" + d, 40, ""); shake(3); if (BT.hp <= 0) { BT.hp = 0; BT.down = 12; if (BT.me) BT.me.walking = false; try { tone16(160, 0, 0.3, "sawtooth", 0.06, 80); } catch (e) {} } }
+function hurtMe(d) { if (!BT.on || BT.down) return; if (BT.inv > performance.now() || BT.dash) { const p = BT.me && scrOf(BT.me.x, BT.me.z, 2.2); if (p && !(BT.evT > performance.now())) { BT.evT = performance.now() + 400; const e = document.createElement("div"); e.className = "ev91"; e.textContent = "かわした！"; e.style.left = p[0] + "px"; e.style.top = p[1] + "px"; BTD.appendChild(e); setTimeout(() => e.remove(), 800); } return; } d = Math.max(1, Math.round(d * ARM[gear().a].d)); BT.hp -= d; BT.hurtT = 0.2; pose("hurt"); flt("-" + d, 40, ""); shake(3); if (BT.hp <= 0) { BT.hp = 0; BT.down = 12; if (BT.me) BT.me.walking = false; try { tone16(160, 0, 0.3, "sawtooth", 0.06, 80); } catch (e) {} } }
 window.__hit91 = (d, A) => hurtMe(d);
 /* 部屋か通路か：まわり半径2.6mを7×7で調べ、7割以上が歩ける所なら「部屋」。1m きざみで覚える */
 function roomCell(Rm, x, z) { const F = F26(); if (!F || !F.where) return true; const C = Rm.rc91 || (Rm.rc91 = new Map()), k = Math.round(x) + "," + Math.round(z); if (C.has(k)) return C.get(k); let n = 0, ok = 0; for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) { n++; const w = F.where(Math.round(x) + i * 0.87, Rm.Z + Math.round(z) + j * 0.87); if (w && w.i === Rm.i && Math.abs((w.y ?? Rm.Y) - Rm.Y) < 0.9) ok++; } const r = ok / n >= 0.7; C.set(k, r); return r; }
@@ -23657,7 +23661,7 @@ function mapTap(e) { if (!BT.on) return; e.preventDefault(); e.stopPropagation()
   BT.peek = { ...best, until: performance.now() + 6000 }; PEEK.hidden = false; }
 MAPHIT.addEventListener("pointerdown", mapTap);
 function mapHook() { const mc = document.querySelector("#fp26 .f26map"); if (!mc) return; if (BT.on) { let ox = 0, oy = 0, el = mc; while (el) { ox += el.offsetLeft; oy += el.offsetTop; el = el.offsetParent; } const fp = document.getElementById("fp26"); if (fp && getComputedStyle(fp).position === "fixed" && mc.offsetParent === fp) { ox = mc.offsetLeft + fp.offsetLeft; oy = mc.offsetTop + fp.offsetTop; } Object.assign(MAPHIT.style, { left: ox + "px", top: oy + "px", width: mc.offsetWidth + "px", height: mc.offsetHeight + "px" }); } if (BT.on && !mc.pk91) { mc.pk91 = 1; mc.wh91 = [mc.width, mc.height]; mc.width = 220; mc.height = 250; mc.classList.add("pk91"); } if (!BT.on && mc.pk91) { mc.pk91 = 0; if (mc.wh91) { mc.width = mc.wh91[0]; mc.height = mc.wh91[1]; } mc.classList.remove("pk91"); } }
-function btEnd() { BT.peek = null; PEEK.hidden = true; if (BT.Rm && BT.me) BT.Rm.acts = (BT.Rm.acts || []).filter(a => a !== BT.me); BT.on = false; BT.me = null; BTD.hidden = true; mapHook(); }
+function btEnd() { BT.peek = null; PEEK.hidden = true; if (BT.Rm && BT.me) BT.Rm.acts = (BT.Rm.acts || []).filter(a => a !== BT.me); BT.on = false; BT.me = null; BTD.hidden = true; mapHook(); skFrame(0); }
 function btFrame(dt) { if (!BT.on) return; const me = BT.me, Rm = BT.Rm, O = window.__ovh30; if (!me || !Rm) return;
   BT.q = Math.max(0, BT.q - dt); BT.atkCd -= dt; BT.hurtT -= dt;
   if (BT.down) { BT.down -= dt; BTD.querySelector(".dn").style.display = "block"; BTD.querySelector(".dn").textContent = `主が倒れた… ${Math.ceil(BT.down)}`; if (BT.down <= 0) { BT.down = 0; BT.hp = BT.max * 0.6; BTD.querySelector(".dn").style.display = "none"; flt("起き上がった！", -60, "big"); } }
@@ -23678,7 +23682,7 @@ function btFrame(dt) { if (!BT.on) return; const me = BT.me, Rm = BT.Rm, O = win
     try { const cz = Rm.core91 ? Rm.core91.cz : -1e9, past = (Rm.acts || []).some(o => o.hero && !o.hide && o.h && o.h.st === "in" && Math.abs(o.z - cz) < 8); if (N && N.lord) { if (!past && BT.core0 != null && N.lord.hp < BT.core0) N.lord.hp = BT.core0; BT.core0 = N.lord.hp; } } catch (e) {}
     /* 勇者から主への傷は rt版の戦いの計算（__hit91）で入る。ここでは数えない */
   }
-  poseFrame();
+  skFrame(dt); poseFrame();
   mapHook(); const pk = BT.peek; if (pk && (performance.now() > pk.until || (pk.a && (pk.a.hide || !pk.a.h || pk.a.h.hp <= 0)))) { BT.peek = null; PEEK.hidden = true; }
   if (O && BT.peek) { const q = BT.peek, x = q.a ? q.a.x : q.x, z = q.a ? q.a.z : q.z; O.free = 1; O.t = [x, q.R.Y, q.R.Z + z]; O.li = q.i; O.ut = performance.now(); }
   else if (O) { O.free = 1; O.t = [me.x, Rm.Y, Rm.Z + me.z]; O.li = Rm.i; O.ut = performance.now(); }   /* ut：rt版の自動カメラ（勇者を追う）を止める */
@@ -23706,6 +23710,48 @@ function spinCore(t) { const F = F26(); if (!F || !F.rooms || !F.gl) return; con
     const a = t * 0.7, ca = Math.cos(a), sa = Math.sin(a), bob = Math.sin(t * 1.6) * 0.18, gl2 = 0.88 + 0.16 * Math.sin(t * 2.4);
     for (let i = 0; i < n; i++) { const x = K.P[i * 3] - K.cx, y = K.P[i * 3 + 1], z = K.P[i * 3 + 2] - K.cz; K.buf[i * 3] = K.cx + x * ca - z * sa; K.buf[i * 3 + 1] = y + bob; K.buf[i * 3 + 2] = K.cz + x * sa + z * ca; for (let k = 0; k < 3; k++) K.cb[i * 3 + k] = Math.min(255, K.C[i * 3 + k] * gl2); }
     try { gl.bindBuffer(gl.ARRAY_BUFFER, T.pb); gl.bufferSubData(gl.ARRAY_BUFFER, (K.s - K.v0) * 12, K.buf); gl.bindBuffer(gl.ARRAY_BUFFER, T.cb); gl.bufferSubData(gl.ARRAY_BUFFER, (K.s - K.v0) * 3, K.cb); } catch (e) {} }); }
+
+/* ===================== ⚔ 主の戦い 2（12/30 夜：本人「武器・防具・スキル・モーション、戦闘はこだわりたい」） =====================
+   武器（爪）＝攻撃の倍率と斬り跡の色。防具＝受ける傷の倍率と体力。鍛冶屋で鉱石から作る。
+   スキル：🌀薙ぎ（まわり）・💨突進（前へ駆けぬけて通り道の勇者を斬る。駆けているあいだは傷を受けない＝よけにも使える）・🔱闇の槍（遠くへ投げる。つらぬく）
+   勇者の予兆：主を狙って振りかぶった勇者の頭に「！」。見てから突進でよけられる */
+const WPN = [{ n: "素手の爪", m: 1, c: null, col: ["#fff", "rgba(170,110,255,.75)"] }, { n: "鉄の爪", m: 1.35, c: { fe: 10 }, col: ["#eef4ff", "rgba(150,170,200,.85)"] }, { n: "銀の爪", m: 1.75, c: { fe: 8, ag: 6 }, col: ["#ffffff", "rgba(120,220,255,.85)"] }, { n: "宝石の爪", m: 2.3, c: { ag: 8, gem: 4 }, col: ["#fff0ff", "rgba(255,90,220,.9)"] }];
+const ARM = [{ n: "ローブ", d: 1, h: 0, c: null }, { n: "鉄の肩当て", d: 0.82, h: 40, c: { fe: 12 } }, { n: "銀の胸当て", d: 0.68, h: 90, c: { fe: 6, ag: 10 } }, { n: "宝石の冠", d: 0.55, h: 160, c: { ag: 6, gem: 6 } }];
+const gear = () => { const a = A(); if (!a.gear) a.gear = { w: 0, a: 0 }; return a.gear; };
+const SKCD = { dash: 5, spear: 8 };
+Object.assign(BT, { dashCd: 0, spearCd: 0, dash: null, inv: 0, spears: [] });
+{ const st = document.createElement("style"); st.textContent = `#ar91bt .ds{right:calc(max(14px,env(safe-area-inset-right)) + 222px);bottom:104px;width:62px;height:62px;background:radial-gradient(circle at 40% 35%,#2a7a8a,#0c2a30)}#ar91bt .sp{right:calc(max(14px,env(safe-area-inset-right)) + 152px);bottom:204px;width:62px;height:62px;background:radial-gradient(circle at 40% 35%,#5a2a8a,#1c0c30)}#ar91bt .ds b,#ar91bt .sp b{font-size:24px}#ar91bt .ab .cd{position:absolute;inset:0;background:conic-gradient(rgba(0,0,0,.72) var(--p,0%),transparent 0);pointer-events:none}#ar91bt .ab .n{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;color:#fff;text-shadow:0 2px 0 #000;pointer-events:none}
+.wn91{position:fixed;z-index:7994;pointer-events:none;transform:translate(-50%,-100%);font:900 26px system-ui,sans-serif;color:#ff5040;text-shadow:0 0 6px #ff0,0 2px 0 #000;animation:wn91 .25s ease-out}@keyframes wn91{from{transform:translate(-50%,-100%) scale(1.8)}}
+.gh91{position:fixed;z-index:7993;pointer-events:none;width:34px;height:60px;margin:-50px 0 0 -17px;border-radius:40%;background:radial-gradient(ellipse at 50% 40%,rgba(160,120,255,.6),rgba(80,40,200,0) 70%);animation:gh91 .35s linear forwards}@keyframes gh91{to{opacity:0;transform:scale(.6)}}
+.spr91{position:fixed;z-index:7996;pointer-events:none;width:0;height:0}.spr91 i{position:absolute;left:-34px;top:-5px;width:68px;height:10px;border-radius:5px;background:linear-gradient(90deg,rgba(120,60,255,0),#a070ff 40%,#fff 85%,#fff);box-shadow:0 0 12px #a060ff,0 0 4px #fff}
+.ev91{position:fixed;z-index:7997;pointer-events:none;transform:translate(-50%,-50%);font:900 18px system-ui,"Hiragino Sans",sans-serif;color:#9ff;text-shadow:0 2px 0 #000;animation:pp91 .8s ease-out forwards}`; document.head.appendChild(st); }
+BTD.insertAdjacentHTML("beforeend", '<button class="ab ds"><b>💨</b>突進<div class="cd"></div><div class="n"></div></button><button class="ab sp"><b>🔱</b>闇の槍<div class="cd"></div><div class="n"></div></button>');
+BTD.querySelector(".ds").addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); dash(); });
+BTD.querySelector(".sp").addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); spear(); });
+addEventListener("keydown", e => { if (!BT.on) return; if (e.code === "KeyL" || e.code === "ShiftLeft") dash(); if (e.code === "KeyU" || e.code === "KeyI") spear(); });
+/* 向き：スティック（キー）を倒していればその向き、なければ主の向いている方 */
+function aimDir() { const O = window.__ovh30, yaw = (O && O.yaw) || Math.PI; let mx = BT.sx, my = BT.sy; if (KEY.KeyA || KEY.ArrowLeft) mx -= 1; if (KEY.KeyD || KEY.ArrowRight) mx += 1; if (KEY.KeyW || KEY.ArrowUp) my -= 1; if (KEY.KeyS || KEY.ArrowDown) my += 1; const ml = Math.hypot(mx, my); if (ml > 0.15) { const fx = Math.sin(yaw), fz = -Math.cos(yaw), rx = -fz, rz = fx; const dx = -my / ml * fx + mx / ml * rx, dz = -my / ml * fz + mx / ml * rz; return [dx, dz]; } const r = BT.me ? BT.me.r || 0 : 0; return [Math.sin(r), Math.cos(r)]; }
+function scrOf(x, z, y) { const R = BT.Rm; return R ? scr91(x, R.Y + (y ?? 1), R.Z + z) : null; }
+function dash() { const me = BT.me; if (!BT.on || BT.down || !me || BT.dashCd > 0 || BT.dash) return; const [dx, dz] = aimDir(); BT.dashCd = SKCD.dash; BT.dash = { dx, dz, t: 0, T: 0.24, D: 5.5, hit: new Set(), gt: 0 }; BT.inv = performance.now() + 340; me.r = Math.atan2(dx, dz); me.pz91 = { k: "atk", t0: performance.now() - 150 }; try { noise16(0, 0.18, 0.1, 500); } catch (e) {} }
+function dashFrame(dt) { const D = BT.dash, me = BT.me, Rm = BT.Rm; if (!D || !me) return; const step = Math.min(dt, D.T - D.t), s = D.D / D.T * step; D.t += step; const nx = me.x + D.dx * s, nz = me.z + D.dz * s; if (walkable(Rm, nx, nz)) { me.x = nx; me.z = nz; } else { D.t = D.T; }
+  me.walking = false; D.gt -= dt; if (D.gt <= 0) { D.gt = 0.035; const p = scrOf(me.x, me.z, 0.9); if (p) { const g = document.createElement("div"); g.className = "gh91"; g.style.left = p[0] + "px"; g.style.top = p[1] + "px"; BTD.appendChild(g); setTimeout(() => g.remove(), 360); } }
+  (Rm.acts || []).forEach(o => { if (!o.hero || o.hide || !o.h || D.hit.has(o) || !(o.h.st === "in" || o.h.st === "hold30")) return; if (Math.hypot(o.x - me.x, o.z - me.z) < 1.7) { D.hit.add(o); hitHero(o, meAtk() * 1.3); knock(o, 1.1); } });
+  if (D.t >= D.T) { BT.dash = null; if (D.hit.size) shake(5); } }
+function spear() { const me = BT.me, Rm = BT.Rm; if (!BT.on || BT.down || !me || BT.spearCd > 0) return; let [dx, dz] = aimDir(); let best = null, bs = -1e9;
+  (Rm.acts || []).forEach(o => { if (!o.hero || o.hide || !o.h || !(o.h.st === "in" || o.h.st === "hold30")) return; const vx = o.x - me.x, vz = o.z - me.z, d = Math.hypot(vx, vz); if (d > 15 || d < 0.1) return; const c = (vx * dx + vz * dz) / d; if (c < 0.35) return; const sc = c * 2 - d / 15; if (sc > bs) { bs = sc; best = [vx / d, vz / d]; } });   /* 前の70°くらいにいる勇者に向けて自動でねらう */
+  if (best) [dx, dz] = best; BT.spearCd = SKCD.spear; me.r = Math.atan2(dx, dz); me.pz91 = { k: "sweep", t0: performance.now() }; setTimeout(() => { if (!BT.on || BT.down) return; BT.spears.push({ x: me.x + dx * 0.8, z: me.z + dz * 0.8, dx, dz, d: 0, hit: new Set(), el: null }); try { tone16(520, 0, 0.12, "sawtooth", 0.05, 260); } catch (e) {} }, 200); }
+function spearFrame(dt) { const Rm = BT.Rm; BT.spears = BT.spears.filter(S2 => { let left = 22 * dt, alive = true; const F = F26();
+  while (left > 0 && alive) { const st = Math.min(0.5, left); left -= st; S2.x += S2.dx * st; S2.z += S2.dz * st; S2.d += st;   /* 0.5m ずつ進めて当たりを見る（重い機種で1コマに2m飛んで、すり抜けていた） */
+    (Rm.acts || []).forEach(o => { if (!o.hero || o.hide || !o.h || S2.hit.has(o) || !(o.h.st === "in" || o.h.st === "hold30")) return; if (Math.hypot(o.x - S2.x, o.z - S2.z) < 1.1) { S2.hit.add(o); hitHero(o, meAtk() * 2.2); knock(o, 1.0); } });
+    let w = null; try { w = F && F.where ? F.where(S2.x, Rm.Z + S2.z) : 1; } catch (e) {} alive = S2.d < 15 && !!w && (w === 1 || w.i === Rm.i); } if (!S2.el) { S2.el = document.createElement("div"); S2.el.className = "spr91"; S2.el.innerHTML = "<i></i>"; BTD.appendChild(S2.el); }
+  const p = scrOf(S2.x, S2.z, 1.1), q = scrOf(S2.x + S2.dx, S2.z + S2.dz, 1.1); if (p && alive) { S2.el.style.left = p[0] + "px"; S2.el.style.top = p[1] + "px"; if (q) S2.el.style.transform = `rotate(${Math.atan2(q[1] - p[1], q[0] - p[0])}rad)`; } if (!alive) { if (p) sparkFx({ x: S2.x, z: S2.z }); S2.el.remove(); } return alive; }); }
+/* 勇者の予兆：主を狙って振りかぶっている勇者の頭に「！」 */
+const WN = new Map();
+function warnFrame() { const Rm = BT.Rm, me = BT.me, seen = new Set(); if (Rm && me && !BT.down) (Rm.acts || []).forEach(o => { const u = o.rt; if (!o.hero || o.hide || !u || u.ph !== "wind" || u.tg !== me) return; seen.add(o); const p = scrOf(o.x, o.z, (o.h3d || 1.8) + 0.5); if (!p) return; let e = WN.get(o); if (!e) { e = document.createElement("div"); e.className = "wn91"; e.textContent = "！"; BTD.appendChild(e); WN.set(o, e); } e.style.left = p[0] + "px"; e.style.top = p[1] + "px"; });
+  WN.forEach((e, o) => { if (!seen.has(o)) { e.remove(); WN.delete(o); } }); }
+function skillUI() { [["ds", BT.dashCd, SKCD.dash], ["sp", BT.spearCd, SKCD.spear]].forEach(([k, cd, mx]) => { const b = BTD.querySelector("." + k); if (!b) return; b.querySelector(".cd").style.setProperty("--p", (Math.max(0, cd) / mx * 100) + "%"); b.querySelector(".n").textContent = cd > 0 ? Math.ceil(cd) : ""; });
+  const s = BTD.querySelector(".sk"); if (s) { let n = s.querySelector(".n"); if (!n) { n = document.createElement("div"); n.className = "n"; s.appendChild(n); } n.textContent = BT.q > 0 ? Math.ceil(BT.q) : ""; } }
+function skFrame(dt) { if (!BT.on) { WN.forEach(e => e.remove()); WN.clear(); BT.spears.forEach(s2 => s2.el && s2.el.remove()); BT.spears = []; BT.dash = null; return; } BT.dashCd = Math.max(0, BT.dashCd - dt); BT.spearCd = Math.max(0, BT.spearCd - dt); dashFrame(dt); spearFrame(dt); warnFrame(); skillUI(); }
 
 /* ---------- ループ ---------- */
 let last = performance.now(), uiT = 0;
