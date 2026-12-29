@@ -15618,7 +15618,7 @@ function fpOpen30(){
     if (M && M.d30 != null && M.d30 <= SIGHT88.near && !(M.sleep > 0) && Hs.some(h => Math.hypot(h.x - a.x, h.z - a.z) < SIGHT88.near * (Rm.CS || 4.4))) { a.why88 = "near"; return true; }   /* すぐそば */
     if ((Rm.acts || []).some(o => o !== a && o.m && !o.hero && o.rt30 && now - o.rt30 < 1200 && Math.hypot(o.x - a.x, o.z - a.z) < SIGHT88.hear)) { a.why88 = "hear"; return true; }   /* 味方が戦っている音 */
     return false; };
-  const rtJoin30 = (a, Hs, now, Rm) => { if (SIGHT_ON88 && Rm && !Rm.classic) return rtJoin88(Rm, a, Hs, now); if (!RTJ30.join || a.lord) return true; if (a.rt30 && now - a.rt30 < 1500) return true; const M = a.M30;
+  const rtJoin30 = (a, Hs, now, Rm) => { if (window.__join91 && !a.lord && !a.ar91me && Rm && !Rm.classic && !window.__join91(a, Hs, Rm)) return false; if (SIGHT_ON88 && Rm && !Rm.classic) return rtJoin88(Rm, a, Hs, now); if (!RTJ30.join || a.lord) return true; if (a.rt30 && now - a.rt30 < 1500) return true; const M = a.M30;
     if (typeof BRAWL_ON37 !== "undefined" && BRAWL_ON37) { if (M && M.d30 != null && M.d30 < 99 && M.c37 != null && N.t - M.c37 <= 1) return true; if ((JN_ON66 || !window.__nh53off) && M && M.d30 != null && M.d30 <= 1 && !(M.sleep > 0)) return true;   /* NH_ON53（12/1）：計算でとなり（d30≦1）の子は加わる。勇者は「となりに魔物」で足を止めるので、加わらないと夜明けまでにらみ合った */ return Hs.some(h => Math.hypot(h.x - a.x, h.z - a.z) < BR37.join); }   /* BRAWL_ON37：向かうと決まった子（1手の計算で駆けつけている子）はすぐ加わる。ほかは勇者が近くに来たときだけ（night30 の BR37） */
     if (M && M.d30 != null && M.d30 <= RTJ30.cell) return true; return Hs.some(h => Math.hypot(h.x - a.x, h.z - a.z) < RTJ30.join); };
   /* 層の中（入口・出口のトンネルと階段をのぞく）にいるか。主の間（classic）はどこでも */
@@ -23347,7 +23347,7 @@ overlay25 = (prev => function (now) { prev.apply(this, arguments);
    スイッチ：window.__ar91（aruji のページだけ） */
 var AR91_ON = typeof window !== "undefined" && !!window.__ar91;
 if (AR91_ON) (() => {
-const VER = "ar91 16";
+const VER = "ar91 17";
 const DAY = 90, FIRST_RAID = 300, RAID_GAP = 220;
 const A = () => { const a = S.ar91s = S.ar91s || {}; a.t = a.t || 0; a.dayT = a.dayT || 0; if (a.next == null) a.next = FIRST_RAID; a.ore = a.ore || { fe: 0, ag: 0, gem: 0 }; a.pick = a.pick || 0; a.up = a.up || 0; a.raids = a.raids || 0; a.mined = a.mined || 0; a.tut = a.tut || 0; a.v = a.v || {}; return a; };
 const say = t => { try { window.toast(t); } catch (e) {} };
@@ -23636,6 +23636,10 @@ const ME91 = { name: "主", get hp() { return BT.hp; }, set hp(v) { BT.hp = v; }
 window.__me91 = () => (BT.on && !BT.down && BT.hp > 0 ? ME91 : null);
 function hurtMe(d) { if (!BT.on || BT.down) return; d = Math.max(1, Math.round(d)); BT.hp -= d; BT.hurtT = 0.2; pose("hurt"); flt("-" + d, 40, ""); shake(3); if (BT.hp <= 0) { BT.hp = 0; BT.down = 12; if (BT.me) BT.me.walking = false; try { tone16(160, 0, 0.3, "sawtooth", 0.06, 80); } catch (e) {} } }
 window.__hit91 = (d, A) => hurtMe(d);
+/* 部屋か通路か：まわり半径2.6mを7×7で調べ、7割以上が歩ける所なら「部屋」。1m きざみで覚える */
+function roomCell(Rm, x, z) { const F = F26(); if (!F || !F.where) return true; const C = Rm.rc91 || (Rm.rc91 = new Map()), k = Math.round(x) + "," + Math.round(z); if (C.has(k)) return C.get(k); let n = 0, ok = 0; for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) { n++; const w = F.where(Math.round(x) + i * 0.87, Rm.Z + Math.round(z) + j * 0.87); if (w && w.i === Rm.i && Math.abs((w.y ?? Rm.Y) - Rm.Y) < 0.9) ok++; } const r = ok / n >= 0.7; C.set(k, r); return r; }
+/* 魔物が戦いに加わるのは、勇者が部屋に入ってから（近くの勇者のだれかが部屋の中にいるとき） */
+window.__join91 = (a, Hs, Rm) => { try { return Hs.some(h => Math.hypot(h.x - a.x, h.z - a.z) < 14 && roomCell(Rm, h.x, h.z)); } catch (e) { return true; } };
 function btEnd() { if (BT.Rm && BT.me) BT.Rm.acts = (BT.Rm.acts || []).filter(a => a !== BT.me); BT.on = false; BT.me = null; BTD.hidden = true; }
 function btFrame(dt) { if (!BT.on) return; const me = BT.me, Rm = BT.Rm, O = window.__ovh30; if (!me || !Rm) return;
   BT.q = Math.max(0, BT.q - dt); BT.atkCd -= dt; BT.hurtT -= dt;
@@ -23698,7 +23702,7 @@ function loop(now) {
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
-window.AR91 = { BT, btStart, sweep, get S() { return S; }, A, veinTarget, hit, startRaid, get pend() { return pend; }, openSmith, openDig, VER };
+window.AR91 = { BT, btStart, sweep, roomCell, get S() { return S; }, A, veinTarget, hit, startRaid, get pend() { return pend; }, openSmith, openDig, VER };
 })();
 
 </script>
