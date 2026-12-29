@@ -23347,7 +23347,7 @@ overlay25 = (prev => function (now) { prev.apply(this, arguments);
    スイッチ：window.__ar91（aruji のページだけ） */
 var AR91_ON = typeof window !== "undefined" && !!window.__ar91;
 if (AR91_ON) (() => {
-const VER = "ar91 14";
+const VER = "ar91 15";
 const DAY = 90, FIRST_RAID = 300, RAID_GAP = 220;
 const A = () => { const a = S.ar91s = S.ar91s || {}; a.t = a.t || 0; a.dayT = a.dayT || 0; if (a.next == null) a.next = FIRST_RAID; a.ore = a.ore || { fe: 0, ag: 0, gem: 0 }; a.pick = a.pick || 0; a.up = a.up || 0; a.raids = a.raids || 0; a.mined = a.mined || 0; a.tut = a.tut || 0; a.v = a.v || {}; return a; };
 const say = t => { try { window.toast(t); } catch (e) {} };
@@ -23603,7 +23603,13 @@ let lastRoom = 0, lastPos = null;
 function walkable(Rm, x, z) { try { const F = F26(); if (F && F.where) { const w = F.where(x, Rm.Z + z); return !!(w && w.i === Rm.i && Math.abs((w.y ?? Rm.Y) - Rm.Y) < 0.9); } } catch (e) {} try { const G = Rm.G30, mid = (G.W - 1) / 2, mx = Math.round(x / Rm.CS + mid), my = Math.round(-z / Rm.CS); return g30at(G, mx, my) !== 0; } catch (e) { return true; } }
 function heroesNear(r) { const Rm = BT.Rm, me = BT.me; if (!Rm || !me) return []; return (Rm.acts || []).filter(o => o.hero && o.h && (o.h.st === "in" || o.h.st === "hold30") && !o.hide && Math.hypot(o.x - me.x, o.z - me.z) < r).sort((a, b) => Math.hypot(a.x - me.x, a.z - me.z) - Math.hypot(b.x - me.x, b.z - me.z)); }
 /* 振りの見た目：主は振りかぶりの絵（slash）＋踏みこみ（lg）、殴られた勇者はのけぞる（kb）と白く光る（fl）。rt版の描き方をそのまま使う */
-function swing(o, k) { const me = BT.me; if (!me) return; const t = performance.now(); me.mode = "slash"; me.sl91 = t + 520; if (o) { const dx = o.x - me.x, dz = o.z - me.z, L = Math.hypot(dx, dz) || 1; me.r = Math.atan2(dx, dz); me.lg = { t0: t, dx: dx / L, dz: dz / L, k: k || 0.7 }; slashFx(dx, dz, k < 0.35); } else { me.lg = { t0: t, dx: Math.sin(me.r), dz: Math.cos(me.r), k: k || 0.4 }; slashFx(Math.sin(me.r), Math.cos(me.r), k < 0.35); } }
+/* 体の動き：rt版の3Dの体は a.bst（状態）と a.bk（0〜1）で姿勢を決める（勇者や魔物の殴り合いと同じしくみ）。
+   主は素手なので「身をかがめて両手をふり上げる → とびかかって前へつかみかかる → 戻す」になる。倒れたら down、殴られたら stagger */
+const POSE91 = { atk: [["windup", 0.15], ["strike", 0.14], ["recover", 0.2]], sweep: [["windup", 0.22], ["strike", 0.2], ["recover", 0.26]], hurt: [["stagger", 0.32]] };
+function pose(k) { const me = BT.me; if (!me) return; if (k === "hurt" && me.pz91 && me.pz91.k !== "hurt") return; me.pz91 = { k, t0: performance.now() }; if (k === "sweep") me.bside = -(me.bside || 1); }
+function poseFrame() { const me = BT.me; if (!me) return; if (BT.down) { me.bst = "down"; me.bk = 1; me.pz91 = null; return; } const P = me.pz91; if (!P) { if (me.bst) { me.bst = null; me.bk = 0; } return; }
+  let t = (performance.now() - P.t0) / 1000; for (const [st, d] of POSE91[P.k]) { if (t < d) { me.bst = st; me.bk = t / d; return; } t -= d; } me.pz91 = null; me.bst = null; me.bk = 0; }
+function swing(o, k) { const me = BT.me; if (!me) return; const t = performance.now(); pose(k < 0.35 ? "sweep" : "atk"); if (o) { const dx = o.x - me.x, dz = o.z - me.z, L = Math.hypot(dx, dz) || 1; me.r = Math.atan2(dx, dz); me.lg = { t0: t, dx: dx / L, dz: dz / L, k: 0.25 }; slashFx(dx, dz, k < 0.35); } else { me.lg = { t0: t, dx: Math.sin(me.r), dz: Math.cos(me.r), k: 0.15 }; slashFx(Math.sin(me.r), Math.cos(me.r), k < 0.35); } }
 /* 斬り跡：主の前に白い三日月を一瞬だす（体の絵に振りの絵がないので）。主の戦いの画面（#ar91bt）に置く */
 { const st = document.createElement("style"); st.textContent = `.sl91{position:absolute;pointer-events:none;z-index:40;width:0;height:0}.sl91 svg{position:absolute;left:-85px;top:-85px;width:170px;height:170px;filter:drop-shadow(0 0 6px rgba(200,150,255,.9));overflow:visible;animation:sl91 .24s ease-out forwards}.sl91.big svg{left:-110px;top:-110px;width:220px;height:220px;animation-duration:.36s}@keyframes sl91{0%{opacity:0;transform:rotate(-70deg) scale(.6)}20%{opacity:1}60%{opacity:1}100%{opacity:0;transform:rotate(40deg) scale(1.08)}}.sp91{position:absolute;pointer-events:none;z-index:41;width:0;height:0}.sp91 i{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:#fff6c8;box-shadow:0 0 8px #ffc860;animation:sp91 .3s ease-out forwards}@keyframes sp91{to{opacity:0;transform:translate(var(--x),var(--y)) scale(.4)}}.sp91 b{position:absolute;left:-22px;top:-22px;width:44px;height:44px;border-radius:50%;background:radial-gradient(#fff,#ffd27a 40%,transparent 70%);animation:sp91b .18s ease-out forwards}@keyframes sp91b{from{transform:scale(.3)}to{opacity:0;transform:scale(1.4)}}`; document.head.appendChild(st); }
 function scr91(x, y, z) { const F = F26(); return F && F.toScr91 ? F.toScr91(x, y, z) : null; }
@@ -23628,7 +23634,7 @@ window.__ag91 = (A, ri) => { try { if (!BT.on || BT.down || !BT.me || !BT.Rm || 
 function btEnd() { if (BT.Rm && BT.me) BT.Rm.acts = (BT.Rm.acts || []).filter(a => a !== BT.me); BT.on = false; BT.me = null; BTD.hidden = true; }
 function btFrame(dt) { if (!BT.on) return; const me = BT.me, Rm = BT.Rm, O = window.__ovh30; if (!me || !Rm) return;
   BT.q = Math.max(0, BT.q - dt); BT.atkCd -= dt; BT.hurtT -= dt;
-  if (BT.down) { BT.down -= dt; BTD.querySelector(".dn").style.display = "block"; BTD.querySelector(".dn").textContent = `主が倒れた… ${Math.ceil(BT.down)}`; if (BT.down <= 0) { BT.down = 0; BT.hp = BT.max * 0.6; me.hide = 0; BTD.querySelector(".dn").style.display = "none"; flt("起き上がった！", -60, "big"); } }
+  if (BT.down) { BT.down -= dt; BTD.querySelector(".dn").style.display = "block"; BTD.querySelector(".dn").textContent = `主が倒れた… ${Math.ceil(BT.down)}`; if (BT.down <= 0) { BT.down = 0; BT.hp = BT.max * 0.6; BTD.querySelector(".dn").style.display = "none"; flt("起き上がった！", -60, "big"); } }
   else {
     let mx = BT.sx, my = BT.sy; if (KEY.KeyA || KEY.ArrowLeft) mx -= 1; if (KEY.KeyD || KEY.ArrowRight) mx += 1; if (KEY.KeyW || KEY.ArrowUp) my -= 1; if (KEY.KeyS || KEY.ArrowDown) my += 1;
     const ml = Math.hypot(mx, my), yaw = (O && O.yaw) || Math.PI;
@@ -23636,7 +23642,7 @@ function btFrame(dt) { if (!BT.on) return; const me = BT.me, Rm = BT.Rm, O = win
       const x0 = me.x, z0 = me.z; if (walkable(Rm, me.x + dx * 3, me.z)) me.x += dx; if (walkable(Rm, me.x, me.z + dz * 3)) me.z += dz; const mv = Math.hypot(me.x - x0, me.z - z0); me.dist = (me.dist || 0) + mv; if (!(me.sl91 > performance.now())) me.r = Math.atan2(dx, dz); me.walking = mv > 0.001; }
     else me.walking = false;
     /* 歩きの絵は歩いた距離（dist）でコマが進む（前は dist を足しておらず、すべるだけだった） */
-    if (me.sl91 > performance.now()) { me.mode = "slash"; me.walking = false; } else me.mode = "idle";
+    me.mode = "idle"; if (me.pz91) me.walking = false;
     me.hx = me.tx = me.x; me.hz = me.tz = me.z;
     if (BT.hold && BT.atkCd <= 0) { const L = heroesNear(2.8); if (L.length) { BT.atkCd = 0.6; const o = L[0]; swing(o, 0.8); setTimeout(() => { if (BT.on && !BT.down && o.h && o.h.hp > 0) hitHero(o, meAtk() * (0.9 + Math.random() * 0.2)); }, 150); } else { BT.atkCd = 0.55; swing(null, 0.4); } }
     /* 主は壁になる：勇者は主をすり抜けられない（押し返す） */
@@ -23644,8 +23650,9 @@ function btFrame(dt) { if (!BT.on) return; const me = BT.me, Rm = BT.Rm, O = win
     /* 勇者がそばにいると傷を受ける（勇者はまだ主を狙ってこない） */
     /* コアは、勇者が主を抜けるまでは削られない（入口で主が止めている間にコアが減るのはおかしい） */
     try { const past = (Rm.acts || []).some(o => o.hero && !o.hide && o.h && o.h.st === "in" && o.z < me.z - 2); if (N && N.lord) { if (!past && BT.core0 != null && N.lord.hp < BT.core0) N.lord.hp = BT.core0; BT.core0 = N.lord.hp; } } catch (e) {}
-    heroesNear(2.6).forEach(o => { o.ar91t = (o.ar91t == null ? 0.5 : o.ar91t) - dt; if (o.ar91t <= 0) { o.ar91t = 1.1; const d = Math.max(3, Math.round(((o.h && o.h.atk) || 10) * 0.6)); BT.hp -= d; BT.hurtT = 0.2; flt("-" + d, 40, ""); if (BT.hp <= 0) { BT.hp = 0; BT.down = 12; me.hide = 1; me.walking = false; try { tone16(160, 0, 0.3, "sawtooth", 0.06, 80); } catch (e) {} } } });
+    heroesNear(2.6).forEach(o => { o.ar91t = (o.ar91t == null ? 0.5 : o.ar91t) - dt; if (o.ar91t <= 0) { o.ar91t = 1.1; const d = Math.max(3, Math.round(((o.h && o.h.atk) || 10) * 0.6)); BT.hp -= d; BT.hurtT = 0.2; pose("hurt"); flt("-" + d, 40, ""); if (BT.hp <= 0) { BT.hp = 0; BT.down = 12; me.walking = false; try { tone16(160, 0, 0.3, "sawtooth", 0.06, 80); } catch (e) {} } } });
   }
+  poseFrame();
   if (O) { O.free = 1; O.t = [me.x, Rm.Y, Rm.Z + me.z]; O.li = Rm.i; O.ut = performance.now(); }   /* ut：rt版の自動カメラ（勇者を追う）を止める */
   BTD.querySelector(".hp span").textContent = `${Math.max(0, Math.round(BT.hp))}/${BT.max}`; BTD.querySelector(".hp .b i").style.width = (BT.hp / BT.max * 100) + "%"; BTD.querySelector(".sk .cd").style.setProperty("--p", (BT.q / 6 * 100) + "%"); }
 
