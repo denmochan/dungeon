@@ -14858,15 +14858,15 @@ function fpOpen30(){
       const ST = [74, 68, 84], ST2 = [96, 88, 104], GD = [206, 164, 70], RD = [150, 30, 42], RD2 = [110, 20, 32];
       { const gb = fy - 0.3, A = THR36.lo, B = THR36.hi; box(0, gb, Z0 + zR + A.zc, A.hx, (fy + 0.64 - gb) / 2, A.hz, ST); box(0, fy + 0.64, Z0 + zR + B.zc, B.hx, 0.3, B.hz, ST2); }   /* 二段の石の壇（玉座のマスの床から） */
       box(0, fy - 0.25, Z0 + zR + 0.3, 2.0, 0.28, 0.3, ST);   /* 坂の上から壇へのぼる段 */
-      const tz = Z0 + zR - 2.6, ty = fy + 1.24; box(0, ty, tz, 1.7, 0.55, 1.2, ST2); box(0, ty + 1.1, tz + 0.15, 1.45, 0.14, 1.0, RD);   /* 座 */
-      box(0, ty, tz - 1.1, 2.0, 3.0, 0.4, ST); box(0, ty + 1.2, tz - 0.68, 1.3, 2.1, 0.05, RD2);   /* 高い背もたれ・赤い布 */
-      [-1, 1].forEach(sx => { box(sx * 1.85, ty, tz + 0.1, 0.32, 1.1, 1.25, ST); box(sx * 1.85, ty + 2.2, tz + 0.1, 0.36, 0.08, 1.3, GD);   /* ひじかけ */
+      const tz = Z0 + zR - 2.6, ty = fy + 1.24; if (!window.__ar91) { box(0, ty, tz, 1.7, 0.55, 1.2, ST2); box(0, ty + 1.1, tz + 0.15, 1.45, 0.14, 1.0, RD); }   /* 座 */
+      if (!window.__ar91) { box(0, ty, tz - 1.1, 2.0, 3.0, 0.4, ST); box(0, ty + 1.2, tz - 0.68, 1.3, 2.1, 0.05, RD2); }   /* 高い背もたれ・赤い布 */
+      if (!window.__ar91) [-1, 1].forEach(sx => { box(sx * 1.85, ty, tz + 0.1, 0.32, 1.1, 1.25, ST); box(sx * 1.85, ty + 2.2, tz + 0.1, 0.36, 0.08, 1.3, GD);   /* ひじかけ */
         box(sx * 2.0, ty + 6.0, tz - 1.1, 0.25, 0.9, 0.25, GD, 0.785); box(sx * 1.0, ty + 6.0, tz - 1.1, 0.18, 0.55, 0.18, GD, 0.785); });   /* 背の上の金の角 */
-      box(0, ty + 6.0, tz - 1.1, 0.3, 1.3, 0.3, GD, 0.785); box(0, ty + 6.0, tz - 1.1, 2.05, 0.1, 0.45, GD);
+      if (!window.__ar91) { box(0, ty + 6.0, tz - 1.1, 0.3, 1.3, 0.3, GD, 0.785); box(0, ty + 6.0, tz - 1.1, 2.05, 0.1, 0.45, GD); }
       const z1 = Z0 - 8 * Rm.CS + 0.5, z2 = Z0 + zR + 0.05;   /* 入口から壇まで赤いじゅうたん（金のふち） */
       { const NS = 40; for (let q = 0; q < NS; q++) { const za = z1 - (z1 - z2) * (q + 0.5) / NS, hh = (z1 - z2) / NS / 2, yy = Rm.Y + FF.fh(0, za - Z0); box(0, yy + 0.01, za, 2.1, 0.03, hh + 0.02, RD); [-1, 1].forEach(sx => box(sx * 2.15, yy + 0.015, za, 0.12, 0.03, hh + 0.02, GD)); } }   /* じゅうたんは床の段に沿わせる */
       [-1, 1].forEach(sx => [zR - 0.5, zR - 3.7].forEach(dz => { const x = sx * 5.6, z = Z0 + dz, y0 = fy + 0.64;   /* 紫の火の台（下の壇の四すみ） */
-        box(x, y0, z, 0.45, 0.8, 0.45, ST); box(x, y0 + 1.6, z, 0.7, 0.12, 0.7, GD); blob(x, y0 + 2.1, z, 0.5, 0.75, 0.5, sx * 3 + dz, [190, 90, 255]); })); if (window.__ar91) { const tri9 = (a, b, c, col) => { const b0 = P.length / 3; [a, b, c].forEach(q => { P.push(q[0], q[1] - Rm.Y, q[2] - Rm.Z); C.push(...col.map(v => Math.max(0, Math.min(255, Math.round(v))))); }); I.push(b0, b0 + 1, b0 + 2, b0, b0 + 2, b0 + 1); }; const gem9 = (x, y, z, r, h, hb, n, rot, c1, c2) => { const top = [x, y + h, z], bot = [x, y - hb, z], ring = []; for (let k = 0; k < n; k++) { const a = rot + k * 2 * Math.PI / n; ring.push([x + Math.cos(a) * r, y, z + Math.sin(a) * r]); } for (let k = 0; k < n; k++) { const p = ring[k], q = ring[(k + 1) % n], am = rot + (k + 0.5) * 2 * Math.PI / n, sh = 0.62 + 0.5 * Math.max(0, Math.sin(am)) + 0.15 * (k % 2); tri9(top, p, q, c1.map(v => v * sh)); tri9(bot, q, p, c2.map(v => v * sh)); } }; const cz9 = tz + 0.2, cy9 = ty + 3.6; box(0, ty + 1.38, cz9, 1.0, 0.18, 0.8, GD); box(0, ty + 1.74, cz9, 0.7, 0.3, 0.55, [60, 40, 90]); gem9(0, cy9, cz9, 1.05, 2.3, 1.5, 8, 0.2, [236, 196, 255], [150, 80, 245]); gem9(0, cy9 + 0.1, cz9, 0.62, 1.9, 1.2, 8, 0.6, [255, 240, 255], [200, 150, 255]); for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3 + 0.3, rr = 1.85; gem9(Math.cos(a) * rr, cy9 - 0.2 + (k % 2) * 0.7, cz9 + Math.sin(a) * rr * 0.7, 0.2, 0.55, 0.4, 5, a, [220, 170, 255], [130, 70, 230]); } for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8; box(Math.cos(a) * 1.55, cy9 - 0.45, cz9 + Math.sin(a) * 1.55, 0.32, 0.05, 0.07, GD, -a + Math.PI / 2); } }   /* ar91：主のかわりに玉座の上にコア（光る紫の結晶・金の輪・まわりの小さな結晶） */
+        box(x, y0, z, 0.45, 0.8, 0.45, ST); box(x, y0 + 1.6, z, 0.7, 0.12, 0.7, GD); blob(x, y0 + 2.1, z, 0.5, 0.75, 0.5, sx * 3 + dz, [190, 90, 255]); })); if (window.__ar91) { const tri9 = (a, b, c, col) => { const b0 = P.length / 3; [a, b, c].forEach(q => { P.push(q[0], q[1] - Rm.Y, q[2] - Rm.Z); C.push(...col.map(v => Math.max(0, Math.min(255, Math.round(v))))); }); I.push(b0, b0 + 1, b0 + 2, b0, b0 + 2, b0 + 1); }; const gem9 = (x, y, z, r, h, hb, n, rot, c1, c2) => { const top = [x, y + h, z], bot = [x, y - hb, z], ring = []; for (let k = 0; k < n; k++) { const a = rot + k * 2 * Math.PI / n; ring.push([x + Math.cos(a) * r, y, z + Math.sin(a) * r]); } for (let k = 0; k < n; k++) { const p = ring[k], q = ring[(k + 1) % n], am = rot + (k + 0.5) * 2 * Math.PI / n, sh = 0.62 + 0.5 * Math.max(0, Math.sin(am)) + 0.15 * (k % 2); tri9(top, p, q, c1.map(v => v * sh)); tri9(bot, q, p, c2.map(v => v * sh)); } }; const cz9 = tz - 0.2, cy9 = ty + 3.2; box(0, ty - 0.1, cz9, 1.25, 0.35, 1.25, ST2); box(0, ty + 0.6, cz9, 0.8, 0.45, 0.8, ST); box(0, ty + 1.5, cz9, 1.0, 0.1, 1.0, GD); [-1, 1].forEach(sx => [-1, 1].forEach(sz => box(sx * 0.95, ty + 0.25, cz9 + sz * 0.95, 0.16, 0.65, 0.16, GD))); const s9 = P.length / 3; gem9(0, cy9, cz9, 1.05, 2.3, 1.5, 8, 0.2, [236, 196, 255], [150, 80, 245]); gem9(0, cy9 + 0.1, cz9, 0.62, 1.9, 1.2, 8, 0.6, [255, 240, 255], [200, 150, 255]); for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3 + 0.3, rr = 1.85; gem9(Math.cos(a) * rr, cy9 - 0.2 + (k % 2) * 0.7, cz9 + Math.sin(a) * rr, 0.2, 0.55, 0.4, 5, a, [220, 170, 255], [130, 70, 230]); } for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8; box(Math.cos(a) * 1.55, cy9 - 0.45, cz9 + Math.sin(a) * 1.55, 0.32, 0.05, 0.07, GD, -a + Math.PI / 2); } Rm.core91 = { s: s9, e: P.length / 3, v0, P: P.slice(s9 * 3), C: C.slice(s9 * 3), cx: 0, cy: cy9 - Rm.Y, cz: cz9 - Rm.Z }; }   /* ar91：主のかわりに玉座の上にコア（光る紫の結晶・金の輪・まわりの小さな結晶） */
       /* 層の色（洞窟の種類の色合い）をかけないよう、別の絵にする（金が緑に見えた） */ const P2 = P.splice(v0 * 3), C2 = C.splice(v0 * 3), I2 = I.splice(i0).map(k => k - v0);
       const tb = (A, T) => { const b2 = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b2); gl.bufferData(gl.ARRAY_BUFFER, new T(A), gl.STATIC_DRAW); return b2; };
       const ib2 = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib2); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(I2), gl.STATIC_DRAW); Rm.thr = { pb: tb(P2, Float32Array), cb: tb(C2, Uint8Array), ib: ib2, n: I2.length, det: 2, fy: 0, nb: null };
@@ -23347,7 +23347,7 @@ overlay25 = (prev => function (now) { prev.apply(this, arguments);
    スイッチ：window.__ar91（aruji のページだけ） */
 var AR91_ON = typeof window !== "undefined" && !!window.__ar91;
 if (AR91_ON) (() => {
-const VER = "ar91 3";
+const VER = "ar91 4";
 const DAY = 90, FIRST_RAID = 300, RAID_GAP = 220;
 const A = () => { const a = S.ar91s = S.ar91s || {}; a.t = a.t || 0; a.dayT = a.dayT || 0; if (a.next == null) a.next = FIRST_RAID; a.ore = a.ore || { fe: 0, ag: 0, gem: 0 }; a.pick = a.pick || 0; a.up = a.up || 0; a.raids = a.raids || 0; a.mined = a.mined || 0; a.tut = a.tut || 0; a.v = a.v || {}; return a; };
 const say = t => { try { window.toast(t); } catch (e) {} };
@@ -23543,6 +23543,13 @@ DG.addEventListener("click", e => { const b = e.target.closest("[data-t]"); if (
   DG.hidden = true; try { if (typeof roomOpen !== "undefined") { roomOpen = null; } render && render(); } catch (er) {} sv(); });
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest('#fp26 .dm30 [data-d="dig"]'); if (!b || typeof S === "undefined" || !S || !S.ar91) return; e.stopImmediatePropagation(); e.preventDefault(); openDig(); }, true);
 
+/* 💎 コアを回す：玉座の絵（Rm.thr）の中の、コアの頂点だけを毎コマ書きかえる（ゆっくり回る・上下にゆれる・明るさが脈打つ） */
+function spinCore(t) { const F = F26(); if (!F || !F.rooms || !F.gl) return; const gl = F.gl;
+  F.rooms.forEach(Rm => { const K = Rm.core91, T = Rm.thr; if (!K || !T || !T.pb) return; const n = K.e - K.s; if (!K.buf || K.buf.length !== n * 3) { K.buf = new Float32Array(n * 3); K.cb = new Uint8Array(n * 3); }
+    const a = t * 0.7, ca = Math.cos(a), sa = Math.sin(a), bob = Math.sin(t * 1.6) * 0.18, gl2 = 0.88 + 0.16 * Math.sin(t * 2.4);
+    for (let i = 0; i < n; i++) { const x = K.P[i * 3] - K.cx, y = K.P[i * 3 + 1], z = K.P[i * 3 + 2] - K.cz; K.buf[i * 3] = K.cx + x * ca - z * sa; K.buf[i * 3 + 1] = y + bob; K.buf[i * 3 + 2] = K.cz + x * sa + z * ca; for (let k = 0; k < 3; k++) K.cb[i * 3 + k] = Math.min(255, K.C[i * 3 + k] * gl2); }
+    try { gl.bindBuffer(gl.ARRAY_BUFFER, T.pb); gl.bufferSubData(gl.ARRAY_BUFFER, (K.s - K.v0) * 12, K.buf); gl.bindBuffer(gl.ARRAY_BUFFER, T.cb); gl.bufferSubData(gl.ARRAY_BUFFER, (K.s - K.v0) * 3, K.cb); } catch (e) {} }); }
+
 /* ---------- ループ ---------- */
 let last = performance.now(), uiT = 0;
 function loop(now) {
@@ -23560,6 +23567,7 @@ function loop(now) {
     uiT += dt; if (uiT > 0.12) { uiT = 0; hud(); const T = rtIdle() && SM.hidden && DG.hidden ? veinTarget() : null; HIT.hidden = !T; if (T) { const s = veinState(T.key); HIT.className = s.back ? "no" : ""; const hh = s.back ? `<b>⛏</b>回復 ${Math.ceil(s.back - a.t)}秒` : `<b>⛏</b>${VEIN[s.type].n}を叩く`; if (HIT.innerHTML !== hh) HIT.innerHTML = hh; }
       const showP = a.pick > 0 && rtIdle() && SM.hidden && !!document.getElementById("fp26"); PK.hidden = !showP; if (showP && PK.dataset.p != a.pick) { PK.innerHTML = pickSvg(PICK.col[a.pick]); PK.dataset.p = a.pick; }
       tutTick(); }
+    try { spinCore(now / 1000); } catch (e) {}
   } else { HUD.hidden = true; HIT.hidden = true; PK.hidden = true; } } catch (e) { console.error("ar91", e); }
   requestAnimationFrame(loop);
 }
