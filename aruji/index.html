@@ -23347,7 +23347,7 @@ overlay25 = (prev => function (now) { prev.apply(this, arguments);
    スイッチ：window.__ar91（aruji のページだけ） */
 var AR91_ON = typeof window !== "undefined" && !!window.__ar91;
 if (AR91_ON) (() => {
-const VER = "ar91 10";
+const VER = "ar91 12";
 const DAY = 90, FIRST_RAID = 300, RAID_GAP = 220;
 const A = () => { const a = S.ar91s = S.ar91s || {}; a.t = a.t || 0; a.dayT = a.dayT || 0; if (a.next == null) a.next = FIRST_RAID; a.ore = a.ore || { fe: 0, ag: 0, gem: 0 }; a.pick = a.pick || 0; a.up = a.up || 0; a.raids = a.raids || 0; a.mined = a.mined || 0; a.tut = a.tut || 0; a.v = a.v || {}; return a; };
 const say = t => { try { window.toast(t); } catch (e) {} };
@@ -23573,6 +23573,64 @@ DG.addEventListener("click", e => { const b = e.target.closest("[data-t]"); if (
   DG.hidden = true; try { if (typeof roomOpen !== "undefined") { roomOpen = null; } render && render(); } catch (er) {} sv(); });
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest('#fp26 .dm30 [data-d="dig"]'); if (!b || typeof S === "undefined" || !S || !S.ar91) return; e.stopImmediatePropagation(); e.preventDefault(); openDig(); }, true);
 
+/* ⚔ 主が戦う（第1段）：勇者が来たら、主の体（魔王）が戦場に出る。カメラは主を斜め上から追う。左で動いて、⚔ で近くの勇者を殴る・🌀 でまわりを薙ぐ
+   まだの所：勇者は主を狙ってこない（そばにいると傷は受ける）・層をまたいで動けない・倒れたら12秒で起きる（その間コアは無防備） */
+const BT = { on: false, me: null, Rm: null, hp: 0, max: 0, down: 0, atkCd: 0, q: 0, sx: 0, sy: 0, hold: false, hurtT: 0 };
+const meAtk = () => { try { return Math.max(8, Math.round(((N && N.lord && N.lord.atk0) || 40) * 0.3 * (1 + 0.15 * (A().up || 0)))); } catch (e) { return 40; } };
+const meMax = () => 300 + 40 * A().up;
+{ const st = document.createElement("style"); st.textContent = `#ar91bt{position:fixed;inset:0;z-index:7995;pointer-events:none}#ar91bt[hidden]{display:none}
+#ar91bt .pad{position:absolute;left:0;top:15%;width:42%;bottom:0;pointer-events:auto;touch-action:none}
+#ar91bt .stk{position:absolute;width:120px;height:120px;margin:-60px;border-radius:50%;border:2px solid rgba(255,230,190,.4);background:rgba(0,0,0,.2);display:none}#ar91bt .stk i{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;border-radius:50%;background:rgba(255,230,190,.5)}
+#ar91bt .ab{position:absolute;pointer-events:auto;border-radius:50%;border:3px solid #ffd36a;color:#fff;font:900 13px/1.1 system-ui,"Hiragino Sans",sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none;margin:0;padding:0;overflow:hidden}
+#ar91bt .ab b{font-size:30px;line-height:1}#ar91bt .atk{right:calc(max(14px,env(safe-area-inset-right)) + 20px);bottom:110px;width:100px;height:100px;background:radial-gradient(circle at 40% 35%,#a33a2a,#3a0e08)}
+#ar91bt .sk{right:calc(max(14px,env(safe-area-inset-right)) + 138px);bottom:120px;width:70px;height:70px;background:radial-gradient(circle at 40% 35%,#6a3aa8,#24103a)}#ar91bt .sk .cd{position:absolute;inset:0;background:conic-gradient(rgba(0,0,0,.72) var(--p,0%),transparent 0)}
+#ar91bt .hp{position:absolute;left:50%;top:max(54px,calc(env(safe-area-inset-top) + 46px));transform:translateX(-50%);width:min(320px,40vw);background:rgba(14,10,8,.8);border:1px solid #6a5444;border-radius:9px;padding:3px 8px;color:#f3e6cf;font:700 12px system-ui,"Hiragino Sans",sans-serif;text-align:center}
+#ar91bt .hp .b{height:8px;background:#3a2c1f;border-radius:4px;overflow:hidden;margin-top:2px}#ar91bt .hp .b i{display:block;height:100%;background:linear-gradient(90deg,#3ad16a,#9aff8a)}
+#ar91bt .dn{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font:900 26px system-ui,"Hiragino Sans",sans-serif;color:#ff8a7a;text-shadow:0 2px 0 #000;display:none}`; document.head.appendChild(st); }
+const BTD = mk("div", "ar91bt", '<div class="pad"><div class="stk"><i></i></div></div><div class="hp">👑 主 <span>300/300</span><div class="b"><i></i></div></div><button class="ab sk"><b>🌀</b>薙ぎ<div class="cd"></div></button><button class="ab atk"><b>⚔</b>攻撃</button><div class="dn"></div>'); BTD.hidden = true;
+{ const pad = BTD.querySelector(".pad"), stk = BTD.querySelector(".stk"); let id = null, ox = 0, oy = 0;
+  pad.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); id = e.pointerId; ox = e.clientX; oy = e.clientY; stk.style.display = "block"; stk.style.left = ox + "px"; stk.style.top = (oy - pad.getBoundingClientRect().top) + "px"; try { pad.setPointerCapture(id); } catch (er) {} });
+  pad.addEventListener("pointermove", e => { if (e.pointerId !== id) return; let dx = e.clientX - ox, dy = e.clientY - oy; const l = Math.hypot(dx, dy); if (l > 50) { dx *= 50 / l; dy *= 50 / l; } BT.sx = dx / 50; BT.sy = dy / 50; stk.firstElementChild.style.transform = `translate(${dx}px,${dy}px)`; });
+  const up = e => { if (e.pointerId !== id) return; id = null; BT.sx = BT.sy = 0; stk.style.display = "none"; }; pad.addEventListener("pointerup", up); pad.addEventListener("pointercancel", up);
+  const atk = BTD.querySelector(".atk"); atk.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); BT.hold = true; try { atk.setPointerCapture(e.pointerId); } catch (er) {} }); ["pointerup", "pointercancel"].forEach(k => atk.addEventListener(k, () => BT.hold = false));
+  BTD.querySelector(".sk").addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); sweep(); }); }
+addEventListener("keydown", e => { if (!BT.on) return; if (e.code === "KeyJ" || e.code === "Space") BT.hold = true; if (e.code === "KeyK") sweep(); });
+addEventListener("keyup", e => { if (e.code === "KeyJ" || e.code === "Space") BT.hold = false; });
+const KEY = {}; addEventListener("keydown", e => KEY[e.code] = true); addEventListener("keyup", e => KEY[e.code] = false);
+let lastRoom = 0, lastPos = null;
+function walkable(Rm, x, z) { try { const G = Rm.G30, mid = (G.W - 1) / 2, mx = Math.round(x / Rm.CS + mid), my = Math.round(-z / Rm.CS); return g30at(G, mx, my) !== 0; } catch (e) { return true; } }
+function heroesNear(r) { const Rm = BT.Rm, me = BT.me; if (!Rm || !me) return []; return (Rm.acts || []).filter(o => o.hero && o.h && (o.h.st === "in" || o.h.st === "hold30") && !o.hide && Math.hypot(o.x - me.x, o.z - me.z) < r).sort((a, b) => Math.hypot(a.x - me.x, a.z - me.z) - Math.hypot(b.x - me.x, b.z - me.z)); }
+function hitHero(o, d) { try { hurtHero5(S, N, o.h, Math.round(d), null); } catch (e) {} flt(Math.round(d), -30, d > meAtk() * 1.3 ? "big" : ""); try { noise16(0, 0.08, 0.14, 900); } catch (e) {} shake(4); }
+function sweep() { if (!BT.on || BT.down || BT.q > 0) return; BT.q = 6; const L = heroesNear(3.4); L.forEach(o => hitHero(o, meAtk() * 1.7)); flash(0.25); try { [330, 440].forEach((f, i) => tone16(f, i * 0.05, 0.15, "sawtooth", 0.05)); } catch (e) {} if (!L.length) flt("空ぶり", -10, ""); }
+function btStart() { const F = F26(); if (!F || !F.rooms) return; let Rm = F.rooms[lastRoom] || F.rooms[F.rooms.length - 1]; if (!Rm || Rm.classic) Rm = F.rooms.find(r => r.lord36) || F.rooms[0];
+  /* 主はコアの部屋の入口側に立つ（勇者が入ってくる所。コアの前で待つと勇者が来る前に襲撃が終わった） */
+  const RL = F.rooms.find(r => r.core91) || F.rooms[F.rooms.length - 1]; if (RL) Rm = RL;
+  const p = { x: 0, z: (Rm.ZS != null ? Rm.ZS : 0) - 12 };
+  const me = { ar91me: 1, lord: 0, hero: 0, m: { nick: "主", id: -997 }, sp: "lord", evo: 0, x: p.x, z: p.z, r: 0, hx: p.x, hz: p.z, tx: p.x, tz: p.z, wait: 99, ph: 0, walking: false, dist: 0, mode: "idle", y: 0, stay: true, fixd: 1 };
+  (Rm.acts = Rm.acts || []).push(me); Object.assign(BT, { on: true, me, Rm, max: meMax(), hp: meMax(), down: 0, atkCd: 0, q: 0 }); try { if (N && N.lord && N.lord.atk0 == null) N.lord.atk0 = N.lord.atk; } catch (e) {}
+  window.__ovh30 = Object.assign(window.__ovh30 || {}, { free: 1, yaw: (window.__ovh30 && window.__ovh30.yaw) || Math.PI, up: 7.5, back: 9, z: 1 }); BTD.hidden = false; }
+function btEnd() { if (BT.Rm && BT.me) BT.Rm.acts = (BT.Rm.acts || []).filter(a => a !== BT.me); BT.on = false; BT.me = null; BTD.hidden = true; }
+function btFrame(dt) { if (!BT.on) return; const me = BT.me, Rm = BT.Rm, O = window.__ovh30; if (!me || !Rm) return;
+  BT.q = Math.max(0, BT.q - dt); BT.atkCd -= dt; BT.hurtT -= dt;
+  if (BT.down) { BT.down -= dt; BTD.querySelector(".dn").style.display = "block"; BTD.querySelector(".dn").textContent = `主が倒れた… ${Math.ceil(BT.down)}`; if (BT.down <= 0) { BT.down = 0; BT.hp = BT.max * 0.6; me.hide = 0; BTD.querySelector(".dn").style.display = "none"; flt("起き上がった！", -60, "big"); } }
+  else {
+    let mx = BT.sx, my = BT.sy; if (KEY.KeyA || KEY.ArrowLeft) mx -= 1; if (KEY.KeyD || KEY.ArrowRight) mx += 1; if (KEY.KeyW || KEY.ArrowUp) my -= 1; if (KEY.KeyS || KEY.ArrowDown) my += 1;
+    const ml = Math.hypot(mx, my), yaw = (O && O.yaw) || Math.PI;
+    if (ml > 0.15) { const s = Math.min(1, ml) * 5.5 * dt, fx = -Math.sin(yaw), fz = -Math.cos(yaw), rx = -fz, rz = fx; const dx = (-my / ml * fx + mx / ml * rx) * s, dz = (-my / ml * fz + mx / ml * rz) * s;
+      if (walkable(Rm, me.x + dx * 3, me.z)) me.x += dx; if (walkable(Rm, me.x, me.z + dz * 3)) me.z += dz; me.r = Math.atan2(dx, dz); me.walking = true; me.mode = "walk"; }
+    else { me.walking = false; me.mode = "idle"; }
+    me.hx = me.tx = me.x; me.hz = me.tz = me.z;
+    if (BT.hold && BT.atkCd <= 0) { const L = heroesNear(2.8); if (L.length) { BT.atkCd = 0.6; const o = L[0]; me.r = Math.atan2(o.x - me.x, o.z - me.z); hitHero(o, meAtk() * (0.9 + Math.random() * 0.2)); } else { BT.atkCd = 0.25; } }
+    /* 主は壁になる：勇者は主をすり抜けられない（押し返す） */
+    (Rm.acts || []).forEach(o => { if (!o.hero || o.hide) return; const dx = o.x - me.x, dz = o.z - me.z, d = Math.hypot(dx, dz); if (d < 1.3 && d > 0.001) { o.x = me.x + dx / d * 1.3; o.z = me.z + dz / d * 1.3; } });
+    /* 勇者がそばにいると傷を受ける（勇者はまだ主を狙ってこない） */
+    /* コアは、勇者が主を抜けるまでは削られない（入口で主が止めている間にコアが減るのはおかしい） */
+    try { const past = (Rm.acts || []).some(o => o.hero && !o.hide && o.h && o.h.st === "in" && o.z < me.z - 2); if (N && N.lord) { if (!past && BT.core0 != null && N.lord.hp < BT.core0) N.lord.hp = BT.core0; BT.core0 = N.lord.hp; } } catch (e) {}
+    heroesNear(2.6).forEach(o => { o.ar91t = (o.ar91t == null ? 0.5 : o.ar91t) - dt; if (o.ar91t <= 0) { o.ar91t = 1.1; const d = Math.max(3, Math.round(((o.h && o.h.atk) || 10) * 0.6)); BT.hp -= d; BT.hurtT = 0.2; flt("-" + d, 40, ""); if (BT.hp <= 0) { BT.hp = 0; BT.down = 12; me.hide = 1; me.walking = false; try { tone16(160, 0, 0.3, "sawtooth", 0.06, 80); } catch (e) {} } } });
+  }
+  if (O) { O.free = 1; O.t = [me.x, Rm.Y, Rm.Z + me.z]; O.li = Rm.i; O.ut = performance.now(); }   /* ut：rt版の自動カメラ（勇者を追う）を止める */
+  BTD.querySelector(".hp span").textContent = `${Math.max(0, Math.round(BT.hp))}/${BT.max}`; BTD.querySelector(".hp .b i").style.width = (BT.hp / BT.max * 100) + "%"; BTD.querySelector(".sk .cd").style.setProperty("--p", (BT.q / 6 * 100) + "%"); }
+
 /* 🤖 自動化：採掘部屋に住む魔物は、45秒ごとに鉱石を1つ掘ってくる（主が叩くより遅い。数がふえるほど楽になる） */
 function autoMine(dt) { const a = A(); let miners = []; try { miners = S.mons.filter(m => m.home != null && S.path[m.home] && S.path[m.home].kind === "den" && hasFac12(S.path[m.home], "mine") && !(typeof restLeft9 === "function" && restLeft9(S, m))); } catch (e) {}
   if (!miners.length) { a.autoT = 0; return; } a.autoT = (a.autoT || 0) + dt * miners.length; while (a.autoT >= 45) { a.autoT -= 45; const m = miners[Math.floor(Math.random() * miners.length)], t = Math.random() < 0.15 ? "ag" : "fe"; fly(t, 0); a.autoN = (a.autoN || 0) + 1; if (a.autoN <= 3 || a.autoN % 10 === 0) say(`⛏ ${m.nick || "魔物"}が${ON[t]}を掘ってきた`); } }
@@ -23602,13 +23660,15 @@ function loop(now) {
       
       tutTick(); }
     try { spinCore(now / 1000); } catch (e) {}
+    try { const F = F26(); if (!N && F && F.P && F.cur90) { lastRoom = F.cur90(); const Rm = F.rooms[lastRoom]; if (Rm) lastPos = { i: lastRoom, x: F.P.x, z: F.P.z - Rm.Z }; }
+      if (N && !BT.on && document.getElementById("fp26") && window.__fp30night) btStart(); if (!N && BT.on) btEnd(); btFrame(dt); } catch (e) { console.error("ar91 bt", e); }
     /* つるはしは見せない（12/29 本人「ツルハシ見た目なくそう」）。夜の戦いは明るく（本人「夜になった時画面見づらくなるのしんどい」） */
     document.documentElement.classList.toggle("ar91n", !!N || !!(window.__qn30 && performance.now() < window.__qn30.end));   /* 静かな夜（時間がたって来る夜）も明るく */
   } else { HUD.hidden = true; HIT.hidden = true; pk3Frame(false); } } catch (e) { console.error("ar91", e); }
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
-window.AR91 = { get S() { return S; }, A, veinTarget, hit, startRaid, get pend() { return pend; }, openSmith, openDig, VER };
+window.AR91 = { BT, btStart, sweep, get S() { return S; }, A, veinTarget, hit, startRaid, get pend() { return pend; }, openSmith, openDig, VER };
 })();
 
 </script>
