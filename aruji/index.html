@@ -14650,9 +14650,9 @@ function fpOpen30(){
     /* 壁のたいまつ：金具つきのたいまつ（炎は今までどおり光の絵） */ TORCH.forEach(t => { if (t[6] !== Rm.i || t[7] == null) return; rx = t[0]; rz = t[2] - Rm.Z; ry = Math.atan2(t[7], -t[8]); mdl("torch_mounted", 0.62, 0, t[1] - Rm.Y - 0.74, -0.2); });
     /* 鉱脈：壁から突き出た鉱石（光る）と、足もとのくず石・かご */
     (pr.veins || []).forEach((v, k) => { VN.push([v.x, v.z, T3.P.length]); rx = v.x; rz = v.z; ry = Math.atan2(v.nz, v.nx) - Math.PI / 2;   /* +z が壁から外向き */
-      ball(0, 1.0, -0.35, 1.0, [66, 56, 48], 1.15, 0.5); ball(-0.55, 0.55, -0.25, 0.6, [58, 50, 44], 1.0, 0.6); ball(0.6, 0.6, -0.3, 0.55, [72, 62, 52], 1.1, 0.6); glow(true);   /* 壁から盛り上がった岩（鉱脈の母岩） */
+      if (window.__ar91) { ball(0, 1.15, -0.5, 1.15, [54, 47, 44], 1.25, 0.55); ball(-0.75, 0.6, -0.35, 0.72, [47, 41, 38], 1.0, 0.6); ball(0.8, 0.72, -0.4, 0.66, [60, 53, 48], 1.2, 0.6); for (let j = 0; j < 10; j++) { const ox = (j % 5 - 2) * 0.32 + nz(k, j, 1, 1) * 0.12, oy = 0.6 + Math.floor(j / 5) * 0.75 + nz(j, k, 2, 2) * 0.18; ball(ox, oy, 0.02, 0.07 + 0.04 * (j % 3), j % 2 ? [214, 172, 84] : [196, 204, 218], 0.8, 0.35); } glow(true); crystal(-0.38, 0.38, 1.15, 0.17, [120, 215, 255]); crystal(0.02, 0.55, 1.6, 0.21, [165, 238, 255]); crystal(0.42, 0.32, 0.95, 0.15, [105, 195, 250]); crystal(0.74, 0.58, 0.62, 0.11, [196, 150, 255]); crystal(-0.74, 0.55, 0.72, 0.12, [150, 228, 255]); crystal(0.2, 0.85, 0.45, 0.09, [210, 245, 255]); spike(-0.35, 1.35, 0.06, 0.09, 0.5, [150, 230, 255]); spike(0.38, 1.05, 0.08, 0.08, 0.42, [255, 205, 95]); spike(0.05, 1.8, 0.0, 0.07, 0.35, [190, 150, 255]); } else { ball(0, 1.0, -0.35, 1.0, [66, 56, 48], 1.15, 0.5); ball(-0.55, 0.55, -0.25, 0.6, [58, 50, 44], 1.0, 0.6); ball(0.6, 0.6, -0.3, 0.55, [72, 62, 52], 1.1, 0.6); glow(true);   /* 壁から盛り上がった岩（鉱脈の母岩） */
       for (let j = 0; j < 7; j++) { const ox = (j % 4 - 1.5) * 0.35 + nz(k, j, 1, 1) * 0.15, oy = 0.55 + Math.floor(j / 4) * 0.6 + nz(j, k, 2, 2) * 0.2; ball(ox, oy, 0.12, 0.12 + 0.06 * (j % 3), j % 3 ? [255, 196, 70] : [120, 230, 255], 1, 0.7); }
-      glow(false); for (let j = 0; j < 8; j++) pebble(nz(k, j, 3, 3) * 0.9, 0.45 + Math.abs(nz(j, k, 4, 4)) * 0.6, 0.08 + 0.05 * (j % 3), j % 3 ? [86, 76, 66] : [150, 120, 60]);
+      } glow(false); for (let j = 0; j < 8; j++) pebble(nz(k, j, 3, 3) * 0.9, 0.45 + Math.abs(nz(j, k, 4, 4)) * 0.6, 0.08 + 0.05 * (j % 3), j % 3 ? [86, 76, 66] : [150, 120, 60]);
       cyl(0.75, 0, 0.6, 0.22, 0.28, 0.32, [130, 100, 60], 8, false); ball(0.75, 0.3, 0.6, 0.14, [230, 180, 70], 0.5); });
     /* 12/12 型の台座（🛡前衛の陣＝赤い縁の石の輪／🏹後衛の高台＝青い灯の段／🏠宿舎の所＝石の輪）と、建てた宿舎の絵（種族の系統ごと） */
     (pr.ped || []).forEach((q, k) => { rx = q.x; rz = q.z; rk = 1; ry = (k * 1.7) % 6.28; const c = q.col || [150, 110, 80];
@@ -23347,7 +23347,7 @@ overlay25 = (prev => function (now) { prev.apply(this, arguments);
    スイッチ：window.__ar91（aruji のページだけ） */
 var AR91_ON = typeof window !== "undefined" && !!window.__ar91;
 if (AR91_ON) (() => {
-const VER = "ar91 9";
+const VER = "ar91 10";
 const DAY = 90, FIRST_RAID = 300, RAID_GAP = 220;
 const A = () => { const a = S.ar91s = S.ar91s || {}; a.t = a.t || 0; a.dayT = a.dayT || 0; if (a.next == null) a.next = FIRST_RAID; a.ore = a.ore || { fe: 0, ag: 0, gem: 0 }; a.pick = a.pick || 0; a.up = a.up || 0; a.raids = a.raids || 0; a.mined = a.mined || 0; a.tut = a.tut || 0; a.v = a.v || {}; return a; };
 const say = t => { try { window.toast(t); } catch (e) {} };
@@ -23598,7 +23598,7 @@ function loop(now) {
     if (rtIdle() && !pend && SM.hidden && DG.hidden) { autoMine(dt); a.t += dt; a.dayT += dt; if (a.dayT >= DAY) { a.dayT = 0; rtNextDay(); } if (a.t >= a.next) startRaid(); }
     if (pend) { if (pend.st === 1 && N) pend.st = 2; else if (pend.st === 2 && !N && view === "day") afterRaid(); else if (pend.st === 1 && !N && rtIdle()) { pend.idle += dt; if (pend.idle > 4) { pend.idle = 0; rtNextDay(1); } if (pend && S.day > pend.day) afterRaid(); } }
     hitCd -= dt; if (hold && hitCd <= 0 && !HIT.hidden) { hit(); hitCd = Math.max(hitCd, 0.3); }
-    uiT += dt; if (uiT > 0.12) { uiT = 0; hud(); const T = rtIdle() && SM.hidden && DG.hidden ? veinTarget() : null; HIT.hidden = !T; if (T) { const s = veinState(T.key); HIT.className = s.back ? "no" : ""; const hh = s.back ? `<b>⛏</b>回復 ${Math.ceil(s.back - a.t)}秒` : `<b>⛏</b>${VEIN[s.type].n}を叩く`; if (HIT.innerHTML !== hh) HIT.innerHTML = hh; }
+    uiT += dt; if (uiT > 0.12) { uiT = 0; hud(); const T = rtIdle() && SM.hidden && DG.hidden ? veinTarget() : null; HIT.hidden = !T; if (T) { const s = veinState(T.key); HIT.className = s.back ? "no" : ""; const hh = s.back ? `<b>⛏</b>回復 ${Math.ceil(s.back - a.t)}秒` : `<b>⛏</b>鉱脈を叩く`; if (HIT.innerHTML !== hh) HIT.innerHTML = hh; }
       
       tutTick(); }
     try { spinCore(now / 1000); } catch (e) {}
