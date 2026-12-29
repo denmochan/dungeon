@@ -14950,7 +14950,7 @@ function fpOpen30(){
   rooms.forEach(R => { R.sign = signCv(R); R.sx = 1.7; R.sz = R.ZS - 1.6; });
   // 主（プレイヤー）
   const r0 = (typeof roomSel === "number" && rooms[roomSel]) ? roomSel : 0, P = (window.__fpLast26 && window.__fpLast26.n === -n && roomSel === window.__fpLast26.sel) ? window.__fpLast26.P : { x: 0, y: rooms[r0].Y, z: rooms[r0].Z - 0.5, yaw: 0, pit: -0.18, eye: 3.3, seg: "r0" }; window.__fpLast26 = { n: -n, sel: roomSel, P }; const P_new30 = !P.set;   /* 前に歩いていた所から。選んだ部屋があればそこから */   /* 部屋の中ほどから。入口の穴の中から始まって、壁しか見えなかった */
-  if (!P.set) { P.set = 1; const A = []; if (A.length) {   /* 奥（次の部屋の方）を向いて始める */ const cx = A.reduce((s, a) => s + a.x, 0) / A.length, cz = A.reduce((s, a) => s + a.z, 0) / A.length - 3; P.yaw = Math.atan2(cx - P.x, -(cz)); } } window.__fp26 = { rebuild90: Rm => rebuild(Rm), cur90: () => curRoom, P, gl, TORCH, setCur: i => { curRoom = i; }, where: (x, z) => where(x, z), rooms, loadAll: () => rooms.forEach(loadRoom), go: i => { for (let k = Math.max(0, i - 1); k <= Math.min(rooms.length - 1, i + 1); k++) loadRoom(rooms[k]); curRoom = i; } }; if (P_new30 && window.__place30 && !rooms[r0].classic) { try { window.__place30({ P }, r0, rooms[r0]); } catch (e) {} }   /* 12/16 はじめて歩く画面を開いたときも、最初の広間の入り口から */
+  if (!P.set) { P.set = 1; const A = []; if (A.length) {   /* 奥（次の部屋の方）を向いて始める */ const cx = A.reduce((s, a) => s + a.x, 0) / A.length, cz = A.reduce((s, a) => s + a.z, 0) / A.length - 3; P.yaw = Math.atan2(cx - P.x, -(cz)); } } window.__fp26 = { rebuild90: Rm => rebuild(Rm), cur90: () => curRoom, P, gl, TORCH, setCur: i => { curRoom = i; }, toScr91: (x, y, z) => { try { return toScr(x, y, z); } catch (e) { return null; } }, where: (x, z) => where(x, z), rooms, loadAll: () => rooms.forEach(loadRoom), go: i => { for (let k = Math.max(0, i - 1); k <= Math.min(rooms.length - 1, i + 1); k++) loadRoom(rooms[k]); curRoom = i; } }; if (P_new30 && window.__place30 && !rooms[r0].classic) { try { window.__place30({ P }, r0, rooms[r0]); } catch (e) {} }   /* 12/16 はじめて歩く画面を開いたときも、最初の広間の入り口から */
   /* (x, zl) のまわり半径 rad に、高さ h の体が入るか */
   const gAt = (G, x, zl) => { const ix = Math.floor((x - G.x0) / G.c), iz = Math.floor((zl - G.z0) / G.c); return ix < 0 || iz < 0 || ix >= G.W || iz >= G.H ? -1 : iz * G.W + ix; };
   const gFree = (G, x, zl, rad, h) => { for (let k = 0; k < 9; k++) { const an = k * 0.785, rr = k === 8 ? 0 : rad, j = gAt(G, x + Math.cos(an) * rr, zl + Math.sin(an) * rr); if (j < 0 || G.fl[j] === 255 || G.cl[j] / 20 < h) return false; } return true; };
@@ -23347,7 +23347,7 @@ overlay25 = (prev => function (now) { prev.apply(this, arguments);
    スイッチ：window.__ar91（aruji のページだけ） */
 var AR91_ON = typeof window !== "undefined" && !!window.__ar91;
 if (AR91_ON) (() => {
-const VER = "ar91 13";
+const VER = "ar91 14";
 const DAY = 90, FIRST_RAID = 300, RAID_GAP = 220;
 const A = () => { const a = S.ar91s = S.ar91s || {}; a.t = a.t || 0; a.dayT = a.dayT || 0; if (a.next == null) a.next = FIRST_RAID; a.ore = a.ore || { fe: 0, ag: 0, gem: 0 }; a.pick = a.pick || 0; a.up = a.up || 0; a.raids = a.raids || 0; a.mined = a.mined || 0; a.tut = a.tut || 0; a.v = a.v || {}; return a; };
 const say = t => { try { window.toast(t); } catch (e) {} };
@@ -23600,14 +23600,26 @@ addEventListener("keydown", e => { if (!BT.on) return; if (e.code === "KeyJ" || 
 addEventListener("keyup", e => { if (e.code === "KeyJ" || e.code === "Space") BT.hold = false; });
 const KEY = {}; addEventListener("keydown", e => KEY[e.code] = true); addEventListener("keyup", e => KEY[e.code] = false);
 let lastRoom = 0, lastPos = null;
-function walkable(Rm, x, z) { try { const G = Rm.G30, mid = (G.W - 1) / 2, mx = Math.round(x / Rm.CS + mid), my = Math.round(-z / Rm.CS); return g30at(G, mx, my) !== 0; } catch (e) { return true; } }
+function walkable(Rm, x, z) { try { const F = F26(); if (F && F.where) { const w = F.where(x, Rm.Z + z); return !!(w && w.i === Rm.i && Math.abs((w.y ?? Rm.Y) - Rm.Y) < 0.9); } } catch (e) {} try { const G = Rm.G30, mid = (G.W - 1) / 2, mx = Math.round(x / Rm.CS + mid), my = Math.round(-z / Rm.CS); return g30at(G, mx, my) !== 0; } catch (e) { return true; } }
 function heroesNear(r) { const Rm = BT.Rm, me = BT.me; if (!Rm || !me) return []; return (Rm.acts || []).filter(o => o.hero && o.h && (o.h.st === "in" || o.h.st === "hold30") && !o.hide && Math.hypot(o.x - me.x, o.z - me.z) < r).sort((a, b) => Math.hypot(a.x - me.x, a.z - me.z) - Math.hypot(b.x - me.x, b.z - me.z)); }
-function hitHero(o, d) { try { hurtHero5(S, N, o.h, Math.round(d), null); } catch (e) {} flt(Math.round(d), -30, d > meAtk() * 1.3 ? "big" : ""); try { noise16(0, 0.08, 0.14, 900); } catch (e) {} shake(4); }
-function sweep() { if (!BT.on || BT.down || BT.q > 0) return; BT.q = 6; const L = heroesNear(3.4); L.forEach(o => hitHero(o, meAtk() * 1.7)); flash(0.25); try { [330, 440].forEach((f, i) => tone16(f, i * 0.05, 0.15, "sawtooth", 0.05)); } catch (e) {} if (!L.length) flt("空ぶり", -10, ""); }
+/* 振りの見た目：主は振りかぶりの絵（slash）＋踏みこみ（lg）、殴られた勇者はのけぞる（kb）と白く光る（fl）。rt版の描き方をそのまま使う */
+function swing(o, k) { const me = BT.me; if (!me) return; const t = performance.now(); me.mode = "slash"; me.sl91 = t + 520; if (o) { const dx = o.x - me.x, dz = o.z - me.z, L = Math.hypot(dx, dz) || 1; me.r = Math.atan2(dx, dz); me.lg = { t0: t, dx: dx / L, dz: dz / L, k: k || 0.7 }; slashFx(dx, dz, k < 0.35); } else { me.lg = { t0: t, dx: Math.sin(me.r), dz: Math.cos(me.r), k: k || 0.4 }; slashFx(Math.sin(me.r), Math.cos(me.r), k < 0.35); } }
+/* 斬り跡：主の前に白い三日月を一瞬だす（体の絵に振りの絵がないので）。主の戦いの画面（#ar91bt）に置く */
+{ const st = document.createElement("style"); st.textContent = `.sl91{position:absolute;pointer-events:none;z-index:40;width:0;height:0}.sl91 svg{position:absolute;left:-85px;top:-85px;width:170px;height:170px;filter:drop-shadow(0 0 6px rgba(200,150,255,.9));overflow:visible;animation:sl91 .24s ease-out forwards}.sl91.big svg{left:-110px;top:-110px;width:220px;height:220px;animation-duration:.36s}@keyframes sl91{0%{opacity:0;transform:rotate(-70deg) scale(.6)}20%{opacity:1}60%{opacity:1}100%{opacity:0;transform:rotate(40deg) scale(1.08)}}.sp91{position:absolute;pointer-events:none;z-index:41;width:0;height:0}.sp91 i{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:#fff6c8;box-shadow:0 0 8px #ffc860;animation:sp91 .3s ease-out forwards}@keyframes sp91{to{opacity:0;transform:translate(var(--x),var(--y)) scale(.4)}}.sp91 b{position:absolute;left:-22px;top:-22px;width:44px;height:44px;border-radius:50%;background:radial-gradient(#fff,#ffd27a 40%,transparent 70%);animation:sp91b .18s ease-out forwards}@keyframes sp91b{from{transform:scale(.3)}to{opacity:0;transform:scale(1.4)}}`; document.head.appendChild(st); }
+function scr91(x, y, z) { const F = F26(); return F && F.toScr91 ? F.toScr91(x, y, z) : null; }
+function slashFx(dx, dz, big) { const me = BT.me, Rm = BT.Rm, w = BTD; if (!me || !Rm || !w) return; const L = Math.hypot(dx, dz) || 1, ux = dx / L, uz = dz / L, fo = big ? 0 : 0.6, c = scr91(me.x + ux * fo, Rm.Y + (big ? 0.6 : 1.0), Rm.Z + me.z + uz * fo), c2 = scr91(me.x + ux * 2, Rm.Y + 1.0, Rm.Z + me.z + uz * 2); if (!c) return;
+  const ang = c2 ? Math.atan2(c2[1] - c[1], c2[0] - c[0]) * 180 / Math.PI : 0, e = document.createElement("div"); e.className = "sl91" + (big ? " big" : ""); e.style.left = c[0] + "px"; e.style.top = c[1] + "px";
+  e.innerHTML = big ? `<svg viewBox="-50 -50 100 100"><circle r="38" fill="none" stroke="rgba(190,140,255,.85)" stroke-width="9" stroke-dasharray="180 60" stroke-linecap="round"/><circle r="38" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="180 60" stroke-linecap="round"/></svg>` : `<svg viewBox="-50 -50 100 100" style="rotate:${ang}deg"><path d="M-14,-44 Q52,-34 36,34 Q34,-14 -14,-44Z" fill="rgba(170,110,255,.75)"/><path d="M-12,-40 Q46,-28 34,28 Q36,-16 -12,-40Z" fill="#fff"/></svg>`;
+  w.appendChild(e); if (!window.__fx91keep) setTimeout(() => e.remove(), 420); }
+function sparkFx(o) { const Rm = BT.Rm, w = BTD; if (!Rm || !w) return; const c = scr91(o.x, Rm.Y + 0.9, Rm.Z + o.z); if (!c) return; const e = document.createElement("div"); e.className = "sp91"; e.style.left = c[0] + "px"; e.style.top = c[1] + "px"; let h = "<b></b>"; for (let k = 0; k < 7; k++) { const a = Math.random() * 6.28, r = 26 + Math.random() * 22; h += `<i style="--x:${Math.cos(a) * r}px;--y:${Math.sin(a) * r}px"></i>`; } e.innerHTML = h; w.appendChild(e); setTimeout(() => e.remove(), 360); }
+function knock(o, k) { const me = BT.me, t = performance.now(), dx = o.x - me.x, dz = o.z - me.z, L = Math.hypot(dx, dz) || 1; o.kb = { t0: t, dx: dx / L, dz: dz / L, k: k || 0.5 }; o.fl = t + 220; }
+function hitHero(o, d) { knock(o, d > meAtk() * 1.3 ? 0.9 : 0.5); sparkFx(o); try { hurtHero5(S, N, o.h, Math.round(d), null); } catch (e) {} flt(Math.round(d), -30, d > meAtk() * 1.3 ? "big" : ""); try { noise16(0, 0.08, 0.14, 900); } catch (e) {} shake(4); }
+function sweep() { if (!BT.on || BT.down || BT.q > 0) return; BT.q = 6; swing(null, 0.3); BT.me.sp91 = performance.now(); const L = heroesNear(3.4); L.forEach(o => hitHero(o, meAtk() * 1.7)); flash(0.25); try { [330, 440].forEach((f, i) => tone16(f, i * 0.05, 0.15, "sawtooth", 0.05)); } catch (e) {} if (!L.length) flt("空ぶり", -10, ""); }
 function btStart() { const F = F26(); if (!F || !F.rooms) return; let Rm = F.rooms[lastRoom] || F.rooms[F.rooms.length - 1]; if (!Rm || Rm.classic) Rm = F.rooms.find(r => r.lord36) || F.rooms[0];
   /* 主はコアの部屋の入口側に立つ（勇者が入ってくる所。コアの前で待つと勇者が来る前に襲撃が終わった） */
   const RL = F.rooms.find(r => r.core91) || F.rooms[F.rooms.length - 1]; if (RL) Rm = RL;
-  const p = { x: 0, z: (Rm.ZS != null ? Rm.ZS : 0) - 12 };
+  /* 主はコアの前（主の間）に呼び出す（入口の通路だった。本人12/30） */
+  const p = { x: 0, z: Rm.core91 ? Rm.core91.cz + 16 : (Rm.ZS != null ? Rm.ZS : 0) - 12 };   /* コアの段の手前、主の間のまん中 */
   const me = { ar91me: 1, lord: 0, hero: 0, m: { nick: "主", id: -997 }, sp: "lord", evo: 0, x: p.x, z: p.z, r: 0, hx: p.x, hz: p.z, tx: p.x, tz: p.z, wait: 99, ph: 0, walking: false, dist: 0, mode: "idle", y: 0, stay: true, fixd: 1 };
   (Rm.acts = Rm.acts || []).push(me); Object.assign(BT, { on: true, me, Rm, max: meMax(), hp: meMax(), down: 0, atkCd: 0, q: 0 }); try { if (N && N.lord && N.lord.atk0 == null) N.lord.atk0 = N.lord.atk; } catch (e) {}
   window.__ovh30 = Object.assign(window.__ovh30 || {}, { free: 1, yaw: (window.__ovh30 && window.__ovh30.yaw) || Math.PI, up: 7.5, back: 9, z: 1 }); BTD.hidden = false; }
@@ -23621,10 +23633,12 @@ function btFrame(dt) { if (!BT.on) return; const me = BT.me, Rm = BT.Rm, O = win
     let mx = BT.sx, my = BT.sy; if (KEY.KeyA || KEY.ArrowLeft) mx -= 1; if (KEY.KeyD || KEY.ArrowRight) mx += 1; if (KEY.KeyW || KEY.ArrowUp) my -= 1; if (KEY.KeyS || KEY.ArrowDown) my += 1;
     const ml = Math.hypot(mx, my), yaw = (O && O.yaw) || Math.PI;
     if (ml > 0.15) { const s = Math.min(1, ml) * 5.5 * dt, fx = Math.sin(yaw), fz = -Math.cos(yaw), rx = -fz, rz = fx; const dx = (-my / ml * fx + mx / ml * rx) * s, dz = (-my / ml * fz + mx / ml * rz) * s;
-      if (walkable(Rm, me.x + dx * 3, me.z)) me.x += dx; if (walkable(Rm, me.x, me.z + dz * 3)) me.z += dz; me.r = Math.atan2(dx, dz); me.walking = true; me.mode = "walk"; }
-    else { me.walking = false; me.mode = "idle"; }
+      const x0 = me.x, z0 = me.z; if (walkable(Rm, me.x + dx * 3, me.z)) me.x += dx; if (walkable(Rm, me.x, me.z + dz * 3)) me.z += dz; const mv = Math.hypot(me.x - x0, me.z - z0); me.dist = (me.dist || 0) + mv; if (!(me.sl91 > performance.now())) me.r = Math.atan2(dx, dz); me.walking = mv > 0.001; }
+    else me.walking = false;
+    /* 歩きの絵は歩いた距離（dist）でコマが進む（前は dist を足しておらず、すべるだけだった） */
+    if (me.sl91 > performance.now()) { me.mode = "slash"; me.walking = false; } else me.mode = "idle";
     me.hx = me.tx = me.x; me.hz = me.tz = me.z;
-    if (BT.hold && BT.atkCd <= 0) { const L = heroesNear(2.8); if (L.length) { BT.atkCd = 0.6; const o = L[0]; me.r = Math.atan2(o.x - me.x, o.z - me.z); hitHero(o, meAtk() * (0.9 + Math.random() * 0.2)); } else { BT.atkCd = 0.25; } }
+    if (BT.hold && BT.atkCd <= 0) { const L = heroesNear(2.8); if (L.length) { BT.atkCd = 0.6; const o = L[0]; swing(o, 0.8); setTimeout(() => { if (BT.on && !BT.down && o.h && o.h.hp > 0) hitHero(o, meAtk() * (0.9 + Math.random() * 0.2)); }, 150); } else { BT.atkCd = 0.55; swing(null, 0.4); } }
     /* 主は壁になる：勇者は主をすり抜けられない（押し返す） */
     (Rm.acts || []).forEach(o => { if (!o.hero || o.hide) return; const dx = o.x - me.x, dz = o.z - me.z, d = Math.hypot(dx, dz); if (d < 1.3 && d > 0.001) { o.x = me.x + dx / d * 1.3; o.z = me.z + dz / d * 1.3; } });
     /* 勇者がそばにいると傷を受ける（勇者はまだ主を狙ってこない） */
