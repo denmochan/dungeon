@@ -23347,7 +23347,7 @@ overlay25 = (prev => function (now) { prev.apply(this, arguments);
    スイッチ：window.__ar91（aruji のページだけ） */
 var AR91_ON = typeof window !== "undefined" && !!window.__ar91;
 if (AR91_ON) (() => {
-const VER = "ar91 12";
+const VER = "ar91 13";
 const DAY = 90, FIRST_RAID = 300, RAID_GAP = 220;
 const A = () => { const a = S.ar91s = S.ar91s || {}; a.t = a.t || 0; a.dayT = a.dayT || 0; if (a.next == null) a.next = FIRST_RAID; a.ore = a.ore || { fe: 0, ag: 0, gem: 0 }; a.pick = a.pick || 0; a.up = a.up || 0; a.raids = a.raids || 0; a.mined = a.mined || 0; a.tut = a.tut || 0; a.v = a.v || {}; return a; };
 const say = t => { try { window.toast(t); } catch (e) {} };
@@ -23589,8 +23589,10 @@ const meMax = () => 300 + 40 * A().up;
 #ar91bt .dn{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font:900 26px system-ui,"Hiragino Sans",sans-serif;color:#ff8a7a;text-shadow:0 2px 0 #000;display:none}`; document.head.appendChild(st); }
 const BTD = mk("div", "ar91bt", '<div class="pad"><div class="stk"><i></i></div></div><div class="hp">👑 主 <span>300/300</span><div class="b"><i></i></div></div><button class="ab sk"><b>🌀</b>薙ぎ<div class="cd"></div></button><button class="ab atk"><b>⚔</b>攻撃</button><div class="dn"></div>'); BTD.hidden = true;
 { const pad = BTD.querySelector(".pad"), stk = BTD.querySelector(".stk"); let id = null, ox = 0, oy = 0;
-  pad.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); id = e.pointerId; ox = e.clientX; oy = e.clientY; stk.style.display = "block"; stk.style.left = ox + "px"; stk.style.top = (oy - pad.getBoundingClientRect().top) + "px"; try { pad.setPointerCapture(id); } catch (er) {} });
-  pad.addEventListener("pointermove", e => { if (e.pointerId !== id) return; let dx = e.clientX - ox, dy = e.clientY - oy; const l = Math.hypot(dx, dy); if (l > 50) { dx *= 50 / l; dy *= 50 / l; } BT.sx = dx / 50; BT.sy = dy / 50; stk.firstElementChild.style.transform = `translate(${dx}px,${dy}px)`; });
+  /* 縦持ちのスマホでは画面ごと90度まわっている（rt版と同じ）。指の座標も画面の向きに直す（直さないとスティックと違う方へ歩いた） */
+  const lc = e => { let r = false; try { r = typeof portrait77 === "function" && portrait77(); } catch (er) {} return r ? [e.clientY, innerWidth - e.clientX] : [e.clientX, e.clientY]; };
+  pad.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); id = e.pointerId; [ox, oy] = lc(e); stk.style.display = "block"; stk.style.left = (ox - pad.offsetLeft) + "px"; stk.style.top = (oy - pad.offsetTop) + "px"; try { pad.setPointerCapture(id); } catch (er) {} });
+  pad.addEventListener("pointermove", e => { if (e.pointerId !== id) return; const [cx, cy] = lc(e); let dx = cx - ox, dy = cy - oy; const l = Math.hypot(dx, dy); if (l > 50) { dx *= 50 / l; dy *= 50 / l; } BT.sx = dx / 50; BT.sy = dy / 50; stk.firstElementChild.style.transform = `translate(${dx}px,${dy}px)`; });
   const up = e => { if (e.pointerId !== id) return; id = null; BT.sx = BT.sy = 0; stk.style.display = "none"; }; pad.addEventListener("pointerup", up); pad.addEventListener("pointercancel", up);
   const atk = BTD.querySelector(".atk"); atk.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); BT.hold = true; try { atk.setPointerCapture(e.pointerId); } catch (er) {} }); ["pointerup", "pointercancel"].forEach(k => atk.addEventListener(k, () => BT.hold = false));
   BTD.querySelector(".sk").addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); sweep(); }); }
@@ -23616,7 +23618,7 @@ function btFrame(dt) { if (!BT.on) return; const me = BT.me, Rm = BT.Rm, O = win
   else {
     let mx = BT.sx, my = BT.sy; if (KEY.KeyA || KEY.ArrowLeft) mx -= 1; if (KEY.KeyD || KEY.ArrowRight) mx += 1; if (KEY.KeyW || KEY.ArrowUp) my -= 1; if (KEY.KeyS || KEY.ArrowDown) my += 1;
     const ml = Math.hypot(mx, my), yaw = (O && O.yaw) || Math.PI;
-    if (ml > 0.15) { const s = Math.min(1, ml) * 5.5 * dt, fx = -Math.sin(yaw), fz = -Math.cos(yaw), rx = -fz, rz = fx; const dx = (-my / ml * fx + mx / ml * rx) * s, dz = (-my / ml * fz + mx / ml * rz) * s;
+    if (ml > 0.15) { const s = Math.min(1, ml) * 5.5 * dt, fx = Math.sin(yaw), fz = -Math.cos(yaw), rx = -fz, rz = fx; const dx = (-my / ml * fx + mx / ml * rx) * s, dz = (-my / ml * fz + mx / ml * rz) * s;
       if (walkable(Rm, me.x + dx * 3, me.z)) me.x += dx; if (walkable(Rm, me.x, me.z + dz * 3)) me.z += dz; me.r = Math.atan2(dx, dz); me.walking = true; me.mode = "walk"; }
     else { me.walking = false; me.mode = "idle"; }
     me.hx = me.tx = me.x; me.hz = me.tz = me.z;
