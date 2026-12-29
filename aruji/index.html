@@ -15201,7 +15201,7 @@ function fpOpen30(){
       { const lnA = PM.A("an"); if (B.nb) { gl.enableVertexAttribArray(lnA); gl.bindBuffer(gl.ARRAY_BUFFER, B.nb); gl.vertexAttribPointer(lnA, 3, gl.FLOAT, false, 0, 0); gl.uniform1f(PM.U("UN"), 1); } else { if (lnA >= 0) { gl.disableVertexAttribArray(lnA); gl.vertexAttrib3f(lnA, 0, 1, 0); } gl.uniform1f(PM.U("UN"), 0); }
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, B.ib); gl.drawElements(gl.TRIANGLES, B.n, gl.UNSIGNED_INT, 0); if (B.nb) gl.disableVertexAttribArray(lnA); } };
     const ID = { M: [1, 0, 0, 0, 1, 0, 0, 0, 1], O: [0, 0, 0] };
-    for (let i = Math.max(0, curRoom - 1); i <= Math.min(n - 1, curRoom + 1); i++) { const R = rooms[i]; if (R.mb) { if (R.classic) draw(R.mb, [0, R.Y, R.Z], 0.01, true, R.CM, i); else { draw(R.mb, [0, R.Y, R.Z], 1, false, R.CM); if (R.thr) draw(R.thr, [0, R.Y, R.Z], 1, false, R.thrCM || (R.thrCM = cssMat26("")));   /* 玉座（ROOMS_ON36）：層の色合いをかけない */ if (R.pm === undefined) R.pm = propMesh(R); if (R.pm) { if (R.pm.a && !(R.pm.a.toon && (window.__R2 || 0) > 0.5)) draw(R.pm.a, [0, R.Y, R.Z], 1, false, R.CM); if (R.pm.g) draw(R.pm.g, [0, R.Y, R.Z], 1, false, R.CM); } } } if (CORR[i] && CORR[i].n) draw(CORR[i], [0, 0, 0], 1, false, R.CM); if (i > 0 && CORR[i - 1] && CORR[i - 1].n) draw(CORR[i - 1], [0, 0, 0], 1, false, rooms[i - 1].CM); }
+    for (let i = Math.max(0, curRoom - 1); i <= Math.min(n - 1, curRoom + 1); i++) { const R = rooms[i]; if (R.mb) { if (R.classic) draw(R.mb, [0, R.Y, R.Z], 0.01, true, R.CM, i); else { draw(R.mb, [0, R.Y, R.Z], 1, false, R.CM); if (R.thr) { if (window.__ar91 && R.core91) gl.uniform1f(PM.U("CUT"), 1e9); draw(R.thr, [0, R.Y, R.Z], 1, false, R.thrCM || (R.thrCM = cssMat26(""))); if (window.__ar91 && R.core91) { const O9 = window.__ovh30; gl.uniform1f(PM.U("CUT"), O9 ? (TGT[1] - 0.8) + (O9.cut || 2.6) : 1e9); } }   /* 玉座（ROOMS_ON36）：層の色合いをかけない */ if (R.pm === undefined) R.pm = propMesh(R); if (R.pm) { if (R.pm.a && !(R.pm.a.toon && (window.__R2 || 0) > 0.5)) draw(R.pm.a, [0, R.Y, R.Z], 1, false, R.CM); if (R.pm.g) draw(R.pm.g, [0, R.Y, R.Z], 1, false, R.CM); } } } if (CORR[i] && CORR[i].n) draw(CORR[i], [0, 0, 0], 1, false, R.CM); if (i > 0 && CORR[i - 1] && CORR[i - 1].n) draw(CORR[i - 1], [0, 0, 0], 1, false, rooms[i - 1].CM); }
     gl.disableVertexAttribArray(lc);
     // 魔物と看板
     gl.useProgram(PB.p); gl.uniform1f(PB.U("OL"), 0); gl.uniformMatrix4fv(PB.U("VP"), false, new Float32Array(VP)); const lq = PB.A("aq"); gl.bindBuffer(gl.ARRAY_BUFFER, qb); gl.enableVertexAttribArray(lq); gl.vertexAttribPointer(lq, 2, gl.FLOAT, false, 0, 0);
@@ -23347,7 +23347,7 @@ overlay25 = (prev => function (now) { prev.apply(this, arguments);
    スイッチ：window.__ar91（aruji のページだけ） */
 var AR91_ON = typeof window !== "undefined" && !!window.__ar91;
 if (AR91_ON) (() => {
-const VER = "ar91 18";
+const VER = "ar91 19";
 const DAY = 90, FIRST_RAID = 300, RAID_GAP = 220;
 const A = () => { const a = S.ar91s = S.ar91s || {}; a.t = a.t || 0; a.dayT = a.dayT || 0; if (a.next == null) a.next = FIRST_RAID; a.ore = a.ore || { fe: 0, ag: 0, gem: 0 }; a.pick = a.pick || 0; a.up = a.up || 0; a.raids = a.raids || 0; a.mined = a.mined || 0; a.tut = a.tut || 0; a.v = a.v || {}; return a; };
 const say = t => { try { window.toast(t); } catch (e) {} };
@@ -23387,11 +23387,14 @@ function tutTick() {
   const a = A(); if (a.tut >= TUT.length || !document.getElementById("fp26") || document.querySelector(".fs38")) { hideChip(); return; }
   if (a.m0 == null) a.m0 = mines0();
   const st = TUT[a.tut]; if (st.done() || (st.auto && shownAt && performance.now() - shownAt > st.auto)) { a.tut++; shownAt = 0; hideChip(); sv(); return; }
-  if (N || modal || !SM.hidden || !DG.hidden) { hideChip(); if (!DG.hidden && a.tut === 0) { const c = DG.querySelector("[data-t=earn]"); if (c && !c.classList.contains("hl38")) c.classList.add("hl38"); } return; }
-  const h = st.t(); if (!chip) { chip = document.createElement("div"); chip.className = "fg38" + (st.md ? " md38" : ""); document.body.appendChild(chip); shownAt = performance.now(); chipKey = ""; }
-  if (h !== chipKey) { chip.innerHTML = `<span class="k">👑</span><span>${h}</span><button class="sk" title="とばす">×</button>`; chipKey = h; chip.querySelector(".sk").onclick = () => { a.tut++; hideChip(); sv(); }; }
+  if (N || modal || !SM.hidden || !DG.hidden || [...document.querySelectorAll(".modal,.mbox")].some(e => e.offsetParent)) { hideChip(); if (!DG.hidden && a.tut === 0) { const c = DG.querySelector("[data-t=earn]"); if (c && !c.classList.contains("hl38")) c.classList.add("hl38"); } return; }
+  /* 12/30 本人「残ったままで邪魔すぎる」：左上の小さな札にする。出て8秒たつと「👑 やること」だけに縮む。タップで開く・閉じる。中身が変わったらまた開く */
+  const h = st.t(); if (!chip) { chip = document.createElement("div"); chip.className = "ar91c"; document.body.appendChild(chip); shownAt = performance.now(); chipKey = ""; chip.onclick = e => { if (e.target.closest(".sk")) return; chip.classList.toggle("min"); chip.op91 = performance.now(); }; }
+  if (h !== chipKey) { chip.innerHTML = `<span class="k">👑</span><span class="tx">${h}</span><span class="mn">やること</span><button class="sk" title="とばす">×</button>`; chipKey = h; chip.classList.remove("min"); chip.op91 = performance.now(); chip.querySelector(".sk").onclick = () => { a.tut++; hideChip(); sv(); }; }
+  if (!chip.classList.contains("min") && performance.now() - (chip.op91 || 0) > 8000) chip.classList.add("min");
   const el = st.hl && st.hl(); if (el !== hlEl) { if (hlEl) hlEl.classList.remove("hl38"); hlEl = el; if (el) el.classList.add("hl38"); }
 }
+{ const st = document.createElement("style"); st.textContent = `.ar91c{position:fixed;left:calc(max(10px,env(safe-area-inset-left)) + 4px);top:max(52px,calc(env(safe-area-inset-top) + 46px));z-index:7990;max-width:min(330px,44vw);display:flex;align-items:flex-start;gap:6px;background:rgba(255,248,232,.94);color:#3a2a1a;border:1px solid #c9a46a;border-radius:12px;padding:6px 8px 6px 9px;font:600 12px/1.45 system-ui,"Hiragino Sans",sans-serif;box-shadow:0 3px 10px rgba(0,0,0,.35);cursor:pointer}.ar91c b{color:#b5451b}.ar91c .k{font-size:15px;line-height:1.2}.ar91c .mn{display:none}.ar91c .sk{border:0;background:none;color:#8a6a4a;font-size:15px;line-height:1;padding:0 0 0 2px;cursor:pointer}.ar91c.min{padding:4px 10px 4px 8px;border-radius:14px;align-items:center}.ar91c.min .tx,.ar91c.min .sk{display:none}.ar91c.min .mn{display:inline;font-weight:800}`; document.head.appendChild(st); }
 function hideChip() { if (hlEl) hlEl.classList.remove("hl38"); hlEl = null; if (chip) { chip.remove(); chip = null; } }
 
 /* ---------- 4) 主が掘る ---------- */
