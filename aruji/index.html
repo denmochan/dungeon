@@ -1290,7 +1290,7 @@ body:has(.modal) .inv25btn,body:has(.ntfull19) .inv25btn{display:none}
 </head>
 <body>
 <div id="app"></div>
-<script>window.__ar91=1;window.__yado82=1;window.__yado82nosplit=1;window.__nologin=1;</script>
+<script>window.__ar91=1;window.__yado82=1;window.__yado82nosplit=1;window.__nologin=1;window.__noqn30=1;</script>
 <script>
 /* yado00：宿舎・雑兵の試作（yado82）のスイッチと、セーブの分け方。スクリプトの一番はじめに置く（ui9.js がその場で load() するため）
    ・テスト版（/rtx/）では最初から入る。公式版・ほかは ?yado=1 のときだけ。?yado=0 で切
@@ -23347,7 +23347,7 @@ overlay25 = (prev => function (now) { prev.apply(this, arguments);
    スイッチ：window.__ar91（aruji のページだけ） */
 var AR91_ON = typeof window !== "undefined" && !!window.__ar91;
 if (AR91_ON) (() => {
-const VER = "ar91 8";
+const VER = "ar91 9";
 const DAY = 90, FIRST_RAID = 300, RAID_GAP = 220;
 const A = () => { const a = S.ar91s = S.ar91s || {}; a.t = a.t || 0; a.dayT = a.dayT || 0; if (a.next == null) a.next = FIRST_RAID; a.ore = a.ore || { fe: 0, ag: 0, gem: 0 }; a.pick = a.pick || 0; a.up = a.up || 0; a.raids = a.raids || 0; a.mined = a.mined || 0; a.tut = a.tut || 0; a.v = a.v || {}; return a; };
 const say = t => { try { window.toast(t); } catch (e) {} };
@@ -23603,7 +23603,7 @@ function loop(now) {
       tutTick(); }
     try { spinCore(now / 1000); } catch (e) {}
     /* つるはしは見せない（12/29 本人「ツルハシ見た目なくそう」）。夜の戦いは明るく（本人「夜になった時画面見づらくなるのしんどい」） */
-    document.documentElement.classList.toggle("ar91n", !!N);
+    document.documentElement.classList.toggle("ar91n", !!N || !!(window.__qn30 && performance.now() < window.__qn30.end));   /* 静かな夜（時間がたって来る夜）も明るく */
   } else { HUD.hidden = true; HIT.hidden = true; pk3Frame(false); } } catch (e) { console.error("ar91", e); }
   requestAnimationFrame(loop);
 }
