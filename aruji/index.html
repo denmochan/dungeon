@@ -23347,7 +23347,7 @@ overlay25 = (prev => function (now) { prev.apply(this, arguments);
    スイッチ：window.__ar91（aruji のページだけ） */
 var AR91_ON = typeof window !== "undefined" && !!window.__ar91;
 if (AR91_ON) (() => {
-const VER = "ar91 23";
+const VER = "ar91 24";
 const DAY = 90, FIRST_RAID = 300, RAID_GAP = 220;
 const A = () => { const a = S.ar91s = S.ar91s || {}; a.t = a.t || 0; a.dayT = a.dayT || 0; if (a.next == null) a.next = FIRST_RAID; a.ore = a.ore || { fe: 0, ag: 0, gem: 0 }; a.pick = a.pick || 0; a.up = a.up || 0; a.raids = a.raids || 0; a.mined = a.mined || 0; a.tut = a.tut || 0; a.v = a.v || {}; return a; };
 const say = t => { try { window.toast(t); } catch (e) {} };
@@ -23413,20 +23413,22 @@ function veinTarget() {
   vs.forEach((v, k) => { const wx = v.x, wz = (Rm.Z || 0) + v.z, dx = wx - P.x, dz = wz - P.z, d = Math.hypot(dx, dz); if (d > 3.2) return; const dot = (dx * fx + dz * fz) / (d || 1); if (dot < 0.35 && d > 1.7) return; const sc = d - dot * 1.4; if (sc < bs) { bs = sc; best = { Rm, k, key: Rm.i + ":" + k, v, d, dot }; } });
   return best;
 }
+const NEED = { fe: 0, ag: 1, gem: 2 };   /* 割るのに要るつるはし：鉄＝素手・銀＝鉄のつるはし・宝石＝銀のつるはし */
 function veinState(key) { const a = A(); let s = a.v[key]; if (!s) { const r = Math.random(); s = a.v[key] = { type: r < 0.07 ? "gem" : r < 0.28 ? "ag" : "fe", hp: 0, back: 0, gold: 0 }; s.hp = VEIN[s.type].hp; } if (s.back && a.t >= s.back) { const r = Math.random(); s.type = r < 0.07 ? "gem" : r < 0.28 ? "ag" : "fe"; s.hp = VEIN[s.type].hp; s.back = 0; s.gold = 0; } return s; }
 let combo = 0, comboT = 0, hitCd = 0, hold = false;
 function hit() {
   if (hitCd > 0) return; const T = veinTarget(); if (!T) return; const a = A(), s = veinState(T.key);
   if (s.back) { flt(`回復まで ${Math.ceil(s.back - a.t)}秒`, 0, ""); hitCd = 0.4; return; }
+  if (a.pick < NEED[s.type]) { flt(`${VEIN[s.type].n}の鉱脈は${PICK.n[NEED[s.type]]}が要る`, 0, ""); try { tone16(180, 0, 0.12, "square", 0.05); } catch (e) {} hitCd = 0.6; return; }   /* 12/30 本人「つるはしを強くしても意味がない」：良いつるはしでしか割れない鉱脈を作った */
   hitCd = 0.22;
   const dmg = minePow() * (s.gold ? 1.3 : 1); s.hp -= dmg;
   sfxHit(); swing(); shake(s.gold ? 7 : 3); flt(Math.round(dmg), 0, "");
-  if (!s.gold && Math.random() < 0.03) { s.gold = 1; s.hp = VEIN[s.type].hp * 2.2; sfxGold(); flash(0.5); big("✨ 大鉱脈！！ ✨"); FEV.classList.add("on"); shake(12); }
+  if (!s.gold && Math.random() < 0.03 + 0.02 * a.pick) { s.gold = 1; s.hp = VEIN[s.type].hp * 2.2; sfxGold(); flash(0.5); big("✨ 大鉱脈！！ ✨"); FEV.classList.add("on"); shake(12); }
   if (s.hp <= 0) breakVein(s);
 }
 function breakVein(s) {
   const a = A(), L = [], add = (t, n) => { for (let i = 0; i < n; i++) L.push(t); };
-  if (s.type === "fe") { add("fe", ri(1, 2)); if (Math.random() < 0.1) add("ag", 1); } else if (s.type === "ag") { add("ag", 1); add("fe", 1); } else { add("gem", 1); }
+  const pk = a.pick || 0; if (s.type === "fe") { add("fe", ri(1, 2) + pk); if (Math.random() < 0.1) add("ag", 1); } else if (s.type === "ag") { add("ag", 1 + Math.max(0, pk - 1)); add("fe", 1); } else { add("gem", 1 + Math.max(0, pk - 2)); }   /* 良いつるはしほど1回で多く出る（素手：鉄1〜2／宝石のつるはし：鉄4〜5・銀3・宝石2） */
   const g = s.gold; if (g) { const n = L.length; for (let k = 0; k < 2; k++) for (let i = 0; i < n; i++) L.push(L[i]); if (Math.random() < 0.3) add("gem", 1); FEV.classList.remove("on"); flash(0.7); }
   L.forEach((t, i) => fly(t, i * (g ? 35 : 60)));
   flt(g ? "大当たり！ ×" + L.length : "+" + L.length, -40, g ? "huge" : "big"); sfxBreak(); shake(g ? 16 : 8);
@@ -23452,7 +23454,7 @@ html.ar91 [data-a="nextday"],html.ar91 [data-d="nextday"]{display:none!important
 #ar91hud .o{display:inline-flex;gap:6px}#ar91hud .o span{font-weight:700;display:inline-block}
 #ar91hud .bar{display:inline-block;width:46px;height:5px;background:#3a2c1f;border-radius:3px;overflow:hidden;vertical-align:middle}#ar91hud .bar i{display:block;height:100%;background:#ff9a7a}
 @media (max-width:760px){#ar91hud{gap:5px;font-size:12px;padding:2px 4px 2px 8px}#ar91hud button{padding:2px 6px;font-size:12px}#ar91hud .bar{width:30px}}
-#ar91hit{position:fixed;right:calc(max(12px,env(safe-area-inset-right)) + 190px);bottom:calc(max(14px,env(safe-area-inset-bottom)) + 30px);z-index:7990;width:96px;height:96px;border-radius:50%;border:3px solid #ffd36a;background:radial-gradient(circle at 40% 35%,#8a5a2a,#3a200e);color:#fff;font:800 13px/1.1 system-ui,"Hiragino Sans",sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;margin:0;padding:0;touch-action:none}
+#ar91hit small{display:block;font-size:9px;line-height:1.1;opacity:.85}#ar91hit{position:fixed;right:calc(max(12px,env(safe-area-inset-right)) + 190px);bottom:calc(max(14px,env(safe-area-inset-bottom)) + 30px);z-index:7990;width:96px;height:96px;border-radius:50%;border:3px solid #ffd36a;background:radial-gradient(circle at 40% 35%,#8a5a2a,#3a200e);color:#fff;font:800 13px/1.1 system-ui,"Hiragino Sans",sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;margin:0;padding:0;touch-action:none}
 #ar91hit[hidden]{display:none}#ar91hit b{font-size:34px;line-height:1}#ar91hit:active{transform:scale(.93)}#ar91hit.no{border-color:#8a7560;opacity:.75}
 .ar91pop{position:fixed;z-index:8100;pointer-events:none;font:900 22px system-ui,"Hiragino Sans",sans-serif;color:#fff;text-shadow:0 2px 0 #000,0 0 6px #000;transform:translate(-50%,-50%);animation:ar91p .9s ease-out forwards;white-space:nowrap}
 .ar91pop.big{font-size:34px;color:#ffd257}.ar91pop.huge{font-size:50px;color:#ffe46a;animation-duration:1.4s}
@@ -23543,7 +23545,7 @@ const can = c => Object.entries(c).every(([k, n]) => A().ore[k] >= n);
 const short = c => Object.entries(c).filter(([k, n]) => A().ore[k] < n).map(([k, n]) => `${ON[k]}があと${n - A().ore[k]}`).join("・");
 function smithHTML() { const a = A(), nx = a.pick + 1, c = PICK.cost[nx];
   let h = `<h3>🔨 鍛冶</h3><div>持っている物：${costTx(a.ore)}　💎${S.dp}</div><div><small>鉱石は採掘場の光る鉱脈を叩くと出る。いまの採掘の力 <b>${minePow()}</b></small></div>`;
-  h += `<div class="rw"><div class="t">⛏ <b>${PICK.n[a.pick]}${c ? ` → ${PICK.n[nx]}` : ""}</b><br><small>${c ? `採掘×${PICK.mul[a.pick]}→×${PICK.mul[nx]}・${costTx(c)}` : "いちばん良いつるはし"}</small></div>${c ? (can(c) ? `<button data-s="pick">作る</button>` : `<button disabled>${short(c)}</button>`) : ""}</div>`;
+  h += `<div class="rw"><div class="t">⛏ <b>${PICK.n[a.pick]}${c ? ` → ${PICK.n[nx]}` : ""}</b><br><small>${c ? `割る力×${PICK.mul[a.pick]}→×${PICK.mul[nx]}・1回で出る数+1${nx === 1 ? "・<b>銀の鉱脈が割れる</b>" : nx === 2 ? "・<b>宝石の鉱脈が割れる</b>" : "・大当たりが出やすい"}・${costTx(c)}` : "いちばん良いつるはし"}</small></div>${c ? (can(c) ? `<button data-s="pick">作る</button>` : `<button disabled>${short(c)}</button>`) : ""}</div>`;
   h += `<div class="rw"><div class="t">💪 <b>主の力 Lv${a.up}</b><br><small>💎で主を強くする（採掘+2・攻撃+15%・体力+40）。上げるほど高くなる</small></div><button data-s="up" ${S.dp >= upCost() ? "" : "disabled"}>💎${upCost()}${S.dp >= upCost() ? "" : "（足りない）"}</button></div>`;
   h += `<div class="rw"><div class="t">💰 <b>売る</b><br><small>${Object.entries(SELL).map(([k, v]) => `${ON[k]}＝💎${v}`).join("・")}</small></div></div><div class="rw" style="gap:6px;flex-wrap:wrap">${Object.keys(SELL).map(k => `<button class="g" data-s="sell" data-v="${k}" ${a.ore[k] ? "" : "disabled"}>${ON[k]}を全部（${a.ore[k]}）</button>`).join("")}</div>`;
   const g = gear(), gw = WPN[g.w + 1], ga = ARM[g.a + 1];
@@ -23584,7 +23586,7 @@ document.addEventListener("click", e => { const b = e.target.closest && e.target
 /* ⚔ 主が戦う（第1段）：勇者が来たら、主の体（魔王）が戦場に出る。カメラは主を斜め上から追う。左で動いて、⚔ で近くの勇者を殴る・🌀 でまわりを薙ぐ
    まだの所：勇者は主を狙ってこない（そばにいると傷は受ける）・層をまたいで動けない・倒れたら12秒で起きる（その間コアは無防備） */
 const BT = { on: false, me: null, Rm: null, hp: 0, max: 0, down: 0, atkCd: 0, q: 0, sx: 0, sy: 0, hold: false, hurtT: 0 };
-const meAtk = () => { try { const g = A().gear || { w: 0 }; return Math.max(8, Math.round(((N && N.lord && N.lord.atk0) || 40) * 0.3 * (1 + 0.15 * (A().up || 0)) * WPN[g.w || 0].m)); } catch (e) { return 40; } };
+const meAtk = () => { try { const g = A().gear || { w: 0 }; return Math.round(12 * (1 + 0.15 * (A().up || 0)) * WPN[g.w || 0].m); } catch (e) { return 12; } };   /* 12/30：主の攻撃はコアの数字（rt版の主の攻撃）から切りはなす。前は「コアを固くする」で主の攻撃まで上がり、昼と襲撃中で数字もずれていた */
 const meMax = () => 300 + 40 * A().up + ARM[(A().gear || {}).a || 0].h;
 { const st = document.createElement("style"); st.textContent = `#ar91bt{position:fixed;inset:0;z-index:7995;pointer-events:none}#ar91bt[hidden]{display:none}
 #ar91bt .pad{position:absolute;left:0;top:15%;width:42%;bottom:0;pointer-events:auto;touch-action:none}
@@ -23778,7 +23780,7 @@ function loop(now) {
     if (rtIdle() && !pend && SM.hidden && DG.hidden) { autoMine(dt); a.t += dt; if (a.t >= a.next) startRaid(); }   /* 12/30：1日＝襲撃1回（日にちだけ90秒ごとに進んで、店・ごはん・回復の「毎朝」が襲撃と関係なく回っていた） */
     if (pend) { if (pend.st === 1 && N) pend.st = 2; else if (pend.st === 2 && !N && view === "day") afterRaid(); else if (pend.st === 1 && !N && rtIdle()) { pend.idle += dt; if (pend.idle > 4) { pend.idle = 0; rtNextDay(1); } if (pend && S.day > pend.day) afterRaid(); } }
     hitCd -= dt; if (hold && hitCd <= 0 && !HIT.hidden) { hit(); hitCd = Math.max(hitCd, 0.3); }
-    uiT += dt; if (uiT > 0.12) { uiT = 0; hud(); const T = rtIdle() && SM.hidden && DG.hidden ? veinTarget() : null; HIT.hidden = !T; if (T) { const s = veinState(T.key); HIT.className = s.back ? "no" : ""; const hh = s.back ? `<b>⛏</b>回復 ${Math.ceil(s.back - a.t)}秒` : `<b>⛏</b>鉱脈を叩く`; if (HIT.innerHTML !== hh) HIT.innerHTML = hh; }
+    uiT += dt; if (uiT > 0.12) { uiT = 0; hud(); const T = rtIdle() && SM.hidden && DG.hidden ? veinTarget() : null; HIT.hidden = !T; if (T) { const s = veinState(T.key); HIT.className = s.back ? "no" : ""; const lock = a.pick < NEED[s.type]; HIT.className = s.back || lock ? "no" : ""; const hh = s.back ? `<b>⛏</b>回復 ${Math.ceil(s.back - a.t)}秒` : lock ? `<b>🔒</b>${VEIN[s.type].n}の鉱脈<small>${PICK.n[NEED[s.type]]}が要る</small>` : `<b>⛏</b>${VEIN[s.type].n}の鉱脈を叩く`; if (HIT.innerHTML !== hh) HIT.innerHTML = hh; }
       
       tutTick(); }
     try { spinCore(now / 1000); } catch (e) {}
@@ -23790,7 +23792,7 @@ function loop(now) {
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
-window.AR91 = { BT, btStart, sweep, roomCell, get S() { return S; }, A, veinTarget, hit, startRaid, get pend() { return pend; }, openSmith, openDig, VER };
+window.AR91 = { BT, btStart, sweep, roomCell, veinState, hit, get S() { return S; }, A, veinTarget, hit, startRaid, get pend() { return pend; }, openSmith, openDig, VER };
 })();
 
 </script>
