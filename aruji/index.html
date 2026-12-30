@@ -18571,7 +18571,7 @@ function prepSheet37() {
     : `<div class="p37d"><b>⏳ 危ない度を計算中…</b></div>`;
   let adv = ""; try { if (v && !v.stale27 && v.lv >= 2) adv = advice23(v); } catch (e) {}   /* 「💡 ためしてみると：🔮結界→🟠」（危ないときだけ。裏で計算して、出たら描き直す） */
   const P = prepOf23(S);
-  const pr = Object.keys(PREP23).map(k => { const d = PREP23[k], c = prepCost23(S, k), on = !!P[k], nm = PREPNM37[k] || [d[1], ""];
+  const pr = Object.keys(PREP23).filter(k => !window.__prepUse91 || window.__prepUse91(k)).map(k => { const d = PREP23[k], c = prepCost23(S, k), on = !!P[k], nm = PREPNM37[k] || [d[1], ""];
     return `<button class="${on ? "on" : ""}" data-a="prep23" data-v="${k}" ${!on && S.dp < c ? "disabled" : ""}><b>${d[0]}${nm[0]}</b><small>${nm[1]}</small><i>${on ? "✓ 準備した" : "💎" + fmt8(c)}</i></button>`; }).join("");
   const tc = train5Cost(S);
   return `<div class="p37"><h2>⚔ 勇者${n}人が来た${fc.boss ? '<span class="bad">＋名のある勇者</span>' : ""}<span class="p37dp">💎${fmt8(S.dp)}</span></h2>${dl}${adv ? `<div class="p37a">${adv}</div>` : ""}
@@ -23673,6 +23673,8 @@ function mapHook() { const mc = document.querySelector("#fp26 .f26map"); if (!mc
 /* 👑 主の画面のいちばん上：プレイヤーの主（戦う体）。下はコア（rt版の「主」の数字はコアのもの） */
 window.__lordCard91 = () => { try { const g = gear(), a = A(); return `<div class="card"><div class="big" style="font-size:64px;line-height:100px;width:100px;text-align:center">👑</div><div><b>主（あなた）</b>　主の力 Lv${a.up}<br>体力 ${meMax()}・攻撃 ${meAtk()}<br>🗡 ${WPN[g.w].n}（攻撃×${WPN[g.w].m}）<br>🛡 ${ARM[g.a].n}（受ける傷×${ARM[g.a].d}）<div class="hint">勇者が来たら主の間で戦う。⚔攻撃・🌀薙ぎ・💨突進（よけられる）・🔱闇の槍。倒れても12秒で起き上がる（そのあいだコアは守りなし）。武器・防具・主の力は🔨鍛冶屋で</div><button id="ar91smb" style="margin-top:4px">🔨 鍛冶屋をひらく</button></div></div>`; } catch (e) { return ""; } };
 document.addEventListener("click", e => { if (e.target && e.target.id === "ar91smb") { e.stopPropagation(); try { modal = null; render(); } catch (er) {} openSmith(); } }, true);
+/* 襲撃前の準備：効く相手がいない物は出さない（魔物0体で🍖ごちそう・弓の子がいないのに🏹矢・罠がないのに🪤罠を買えて、買っても何も起きなかった） */
+window.__prepUse91 = k => { try { const live = S.mons.filter(m => m.home != null); if (k === "feast") return live.length > 0; if (k === "arrow") return live.some(m => m.role === "bow" || ((m.s11 || {}).shot > 0)) || S.path.some((r, i) => r.kind === "den" && hasFac12(r, "snipe") && live.some(m => m.home === i)); if (k === "trap") return S.path.some((r, i) => r.kind === "den" && hasFac12(r, "trapw") && live.some(m => m.home === i)) || live.some(m => Object.keys(m.s11 || {}).some(q => /trap/i.test(q))); } catch (e) {} return true; };
 function btEnd() { BT.peek = null; PEEK.hidden = true; if (BT.Rm && BT.me) BT.Rm.acts = (BT.Rm.acts || []).filter(a => a !== BT.me); BT.on = false; BT.me = null; BTD.hidden = true; mapHook(); skFrame(0); }
 function btFrame(dt) { if (!BT.on) return; const me = BT.me, Rm = BT.Rm, O = window.__ovh30; if (!me || !Rm) return;
   BT.q = Math.max(0, BT.q - dt); BT.atkCd -= dt; BT.hurtT -= dt;
