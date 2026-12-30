@@ -878,7 +878,7 @@ body:has(.stage) .modal{display:none!important}
 .tick21{font-size:12px!important;padding:2px 5px!important;opacity:.8;z-index:4!important}
 /* 結果などの演出画面：画面より長いときは上下が切れずにスクロールできる（つづけるが画面外に出ていた） */
 .stage{overflow-y:auto;justify-content:flex-start;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 24px)}.stage>:first-child{margin-top:auto}.stage>:last-child{margin-bottom:auto}
-.shopc18 .sn{padding-right:36px}/* レア度の札が「🍖2/日」に重なっていた */
+.shopc18 .sn{padding-right:36px}/* レア度の札が「🍖2/回」に重なっていた */
 .need23{display:block;text-align:right;font-size:12px;color:#ffcf70;margin-top:3px}
 .kept23{position:absolute;left:10px;top:-9px;font-size:12px;color:#ffd76a;background:#3a2a10;border:1px solid #b08a30;border-radius:6px;padding:0 5px;z-index:2}.shopc18{position:relative}
 .sb{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap}.pin23{font-size:12px;padding:4px 8px}.pin23.on{border-color:#d0a030;color:#ffd76a;background:#3a2a10}
@@ -1046,7 +1046,7 @@ body:has(.stage) .modal{display:none!important}
 
 /* 26：結果画面は下の画面が透けないように不透明に。下のボタンより手前に出す */
 .stage.result{background:radial-gradient(ellipse at 50% 30%,#3a0e0a,#070303)!important;z-index:150}
-/* 26：3D戦闘中は「今夜 +💎」の札を、上のボタン列の下へ（主の間ボタンに重ねない） */
+/* 26：3D戦闘中は「今回 +💎」の札を、上のボタン列の下へ（主の間ボタンに重ねない） */
 #dw.b3on .nt19{top:40px!important;right:8px!important;left:auto!important;bottom:auto!important;z-index:5}
 /* 26：層ごとの色（昼の3Dの部屋の絵に色をかける） */
 .d3card[data-th="damp"] .d3bg{filter:hue-rotate(115deg) saturate(.75) brightness(.95)}
@@ -2471,7 +2471,7 @@ const capOfSlot = (S, i) => ({ den: DEN_CAP, vault: VAULT_CAP, lord: LORD_CAP, t
 const residents5 = (S, i) => S.mons.filter(m => m.home === i);
 const lordMax5 = S => Math.round((300 + 80 * (S.lord.lv - 1)) * (1 + (typeof kkFx25 === "function" ? kkFx25(S, "lhp") : 0)));
 const lordAtk5 = S => Math.round((25 + 8 * (S.lord.lv - 1)) * (1 + (typeof kkFx25 === "function" ? kkFx25(S, "latk") : 0)));
-const train5Cost = S => 200 + 150 * (S.lord.lv - 1);   // 主を鍛える：200→350→500…（前は350→700→1050で高すぎた）
+const train5Cost = S => 200 + 150 * (S.lord.lv - 1);   // コアを固くする：200→350→500…（前は350→700→1050で高すぎた）
 
 // ---------- 昼の行動 ----------
 const digCost5 = S => 150 + 80 * (S.path.length - 4);
@@ -2573,7 +2573,7 @@ const heroLv5 = S => 1 + Math.floor((S.night - 1) / 2);
 const heroMul5 = lv => 1 + HG5 * (lv - 1);
 const late5 = S => Math.pow(1.08, Math.max(0, S.night - GOAL5));
 const isBoss5 = S => S.night % 5 === 0;
-function forecast5(S) {   // 今夜来る勇者の顔ぶれ（昼のうちに見える）
+function forecast5(S) {   // 今回来る勇者の顔ぶれ（昼のうちに見える）
   if (S.fc && S.fc.night === S.night) return S.fc;
   const rnd = Math.random, n = partySize5(S), jobs = [];
   for (let i = 0; i < n; i++) jobs.push(pick(["warrior", "warrior", "thief", "priest", "mage"], rnd));
@@ -2717,7 +2717,7 @@ function stepNight5(S, N) {
     N.done = true; N.heroes.filter(h => h.st === "in" || h.st === "wait").forEach(h => h.st = "escaped");
   }
 }
-// 毎朝の魔力: 基本＋部屋の数ぶん（広いほど集まる）
+// 襲撃のあとの魔力: 基本＋部屋の数ぶん（広いほど集まる）
 const dailyDp5 = S => DAILY5 + 15 * (S.path.length - 4);
 // 夜の結果 → 朝
 function endNight5(S, N) {
@@ -2806,7 +2806,7 @@ const ROOMROLE7 = {
   none:  { name: "ふつう",   icon: "🏠", text: "特になし" },
   bed:   { name: "寝床",     icon: "💤", text: "この層で倒れた子は休まずに戻れる" },
   train: { name: "訓練場",   icon: "⚔️", text: "経験値×1.5でレベルが上がりやすい・疲れて機嫌-1" },
-  food:  { name: "食料庫",   icon: "🍖", text: "毎朝 DP+この層の魔物×6" },
+  food:  { name: "食料庫",   icon: "🍖", text: "襲撃のあと DP+この層の魔物×6" },
   watch: { name: "見張り場", icon: "👁️", text: "夜の攻撃+15%" },
 };
 const ROOMROLE7_IDS = Object.keys(ROOMROLE7);
@@ -2818,7 +2818,7 @@ const FURN7 = {
   ice:     { name: "氷の塊", icon: "🧊", tags: ["冷"],       price: 50, text: "ひんやりする" },
   moss:    { name: "光る苔", icon: "🌿", tags: ["光", "湿"], price: 70, text: "ぼんやり光ってしめっぽい" },
   bones:   { name: "骨の山", icon: "🦴", tags: [], fav: ["skeleton", "wolf", "rat"], price: 60, text: "骨好き（骸骨・狼・ネズミ）が喜ぶ" },
-  hoard:   { name: "宝の山", icon: "💰", tags: [], fav: ["mimic", "goblin"], price: 90, text: "毎朝 DP+5・宝好きが喜ぶ", dp: 5 },
+  hoard:   { name: "宝の山", icon: "💰", tags: [], fav: ["mimic", "goblin"], price: 90, text: "襲撃のあと DP+5・宝好きが喜ぶ", dp: 5 },
   straw:   { name: "わら床", icon: "🛌", tags: [], role: "bed", price: 60, text: "寝床なら 住人の機嫌+1" },
   dummy:   { name: "木人形", icon: "🪵", tags: [], role: "train", price: 60, text: "訓練場なら 経験値さらに+25%" },
   pot:     { name: "大鍋",   icon: "🍲", tags: [], role: "food", price: 60, text: "食料庫なら DPが倍" },
@@ -2842,14 +2842,14 @@ const MARK7 = {
 const MARK_MAX = 2, MARK_NIGHTS = 3, CLEAN_COST = 20;
 // 部屋の特徴：掘ったときにランダムで1つ。見た目と効果がある
 const TRAIT7 = {
-  lake:    { name: "地底湖",     icon: "🌊", tags: [], text: "毎朝 住人ひとりにつきDP+5" },
+  lake:    { name: "地底湖",     icon: "🌊", tags: [], text: "襲撃のあと 住人ひとりにつきDP+5" },
   spring:  { name: "温泉",       icon: "♨️", tags: [], text: "どの役割でも倒れた子が休まずに戻れる" },
   ore:     { name: "鉱脈",       icon: "⛏️", tags: [], text: "掘る・漁ると見つかりやすい（×2）" },
   altar:   { name: "古い祭壇",   icon: "🕯️", tags: [], text: "ここの魔物を配合すると子が+1強い" },
   cavern:  { name: "高い天井",   icon: "🏔️", tags: [], text: "この層の守り+1体" },
   pillars: { name: "崩れた柱",   icon: "🏛️", tags: [], text: "夜の体力+15%" },
   vent:    { name: "風穴",       icon: "🌬️", tags: [], text: "ここの魔物は経験値+25%" },
-  crystal: { name: "水晶だまり", icon: "💎", tags: [], text: "毎朝 DP+15" },
+  crystal: { name: "水晶だまり", icon: "💎", tags: [], text: "襲撃のあと DP+15" },
   narrow:  { name: "狭い横穴",   icon: "🕳️", tags: [], text: "この層の守り-1体・ここの魔物は攻撃+15%" },
 };
 const TRAIT7_IDS = Object.keys(TRAIT7);
@@ -3058,7 +3058,7 @@ const restLeft7 = (S, m) => !m.rest || fullHeal7(S, m.home) ? 0 : m.rest;
 function startNight7(S, rnd = Math.random) {
   S.mons.forEach(m => { m.wound = 0; });
   S.mons.forEach(m => { if (m.rest && fullHeal7(S, m.home)) m.rest = 0; });   // 寝床・温泉でひと晩ぐっすり
-  const off = S.mons.filter(m => m.rest && m.home != null); off.forEach(m => { m._h = m.home; m.home = null; });   // 休みの子は今夜いない
+  const off = S.mons.filter(m => m.rest && m.home != null); off.forEach(m => { m._h = m.home; m.home = null; });   // 休みの子は今回いない
   const N = startNight5(S, rnd);
   off.forEach(m => { m.home = m._h; delete m._h; });
   N.mons.forEach(bm => {
@@ -3151,7 +3151,7 @@ const AWAY_CAP8 = 20;      // 留守中にすすむ夜の上限
 // 魔王の書：魂で買う永続強化（転生しても残る）
 const BOOK8 = {
   dp:    { name: "蓄えの術", icon: "💰", base: 3, text: lv => `最初のDP +${lv * 100}` },
-  daily: { name: "魔脈",     icon: "🌙", base: 4, text: lv => `毎朝のDP +${lv * 15}%` },
+  daily: { name: "魔脈",     icon: "🌙", base: 4, text: lv => `襲撃のあとのDP +${lv * 15}%` },
   atk:   { name: "牙の書",   icon: "⚔️", base: 5, text: lv => `魔物の攻撃 +${lv * 8}%` },
   hp:    { name: "鱗の書",   icon: "🛡️", base: 5, text: lv => `魔物の体力 +${lv * 8}%` },
   xp:    { name: "教えの書", icon: "📈", base: 4, text: lv => `経験値 +${lv * 15}%` },
@@ -3419,7 +3419,7 @@ function runDay9(S, rnd = Math.random) {
   else { if (S.scoutDay === S.day) { const N = startScout9(S, rnd); while (!N.done) stepNight5(S, N); rep.scout = endScout9(S, N); rep.lvups.push(...rep.scout.lvups); } rep.room = morning7(S, rnd); }
   return finishDay9(S, rep);
 }
-function awayRun9(S, ms) {
+function awayRun9(S, ms) { if (window.__ar91) ms = 0;   /* 閉じているあいだは時間を止める（勇者も来ない） */
   const n = Math.min(AWAY_CAP9, Math.floor(ms / AWAY_MS9));
   const r = { days: 0, from: S.day, dp: 0, raids: [], lvups: [], evos: [], hatched: [], lordDown: false, ms };
   for (let k = 0; k < n && !S.ended && !S.contractDone; k++) {
@@ -4378,7 +4378,7 @@ function shopWhy13List(S, o) {
 Object.assign(FAC9, {
   snipe: { name: "狙撃台", icon: "🏹", job: "撃つ", text: "働く子は、弓がなくても通路を歩く勇者を撃てる（威力80%）", unlock: 0 },
   trapw: { name: "仕掛け台", icon: "🪤", job: "仕掛ける", text: "働く子が、部屋の手前の通路に罠を仕掛ける（働く子のLvで強くなる）", unlock: 0 },
-  cook:  { name: "餌場", icon: "🍖", job: "えさ作り", text: "働く子1体につき、部屋のみんなの夜の体力+10%", unlock: 1 },
+  cook:  { name: "餌場", icon: "🍖", job: "えさ作り", text: "働く子1体につき、部屋のみんなの襲撃での体力+10%", unlock: 1 },
   door:  { name: "鉄の扉", icon: "🚪", job: "", text: "勇者は扉を壊すまで部屋に入れない。そのあいだ通路で撃たれ続ける", unlock: 1 },
   altar: { name: "祭壇", icon: "🕯", job: "", text: "ここに住む子を配合すると、生まれる子が+1強くなる", unlock: 2 },
   grave: { name: "墓所", icon: "🪦", job: "", text: "ここに住む子は倒れても1回起き上がる（死霊はもう1回）", unlock: 3 },
@@ -4492,7 +4492,7 @@ function raidResult15(S, N) {
 // ---------- 記録と実績（やり込み） ----------
 const ACH15 = [
   ["k10", "十人斬り", "勇者を10人倒す", s => s.kills >= 10, 3], ["k100", "百人斬り", "勇者を100人倒す", s => s.kills >= 100, 8], ["k500", "勇者の墓場", "勇者を500人倒す", s => s.kills >= 500, 20],
-  ["c1", "契約達成", "30日の契約を守りきる", s => s.contracts >= 1, 5], ["c3", "老舗の迷宮", "契約を3回達成", s => s.contracts >= 3, 12], ["c10", "千年王国", "契約を10回達成", s => s.contracts >= 10, 40],
+  ["c1", "契約達成", "30回の襲撃の契約を守りきる", s => s.contracts >= 1, 5], ["c3", "老舗の迷宮", "契約を3回達成", s => s.contracts >= 3, 12], ["c10", "千年王国", "契約を10回達成", s => s.contracts >= 10, 40],
   ["b1", "はじめての配合", "配合を1回", s => s.breeds >= 1, 2], ["b20", "配合マニア", "配合を20回", s => s.breeds >= 20, 10],
   ["d10", "図鑑10", "魔物を10種見つける", (s, S) => dexAll15(S) >= 10, 4], ["d25", "図鑑25", "魔物を25種見つける", (s, S) => dexAll15(S) >= 25, 12], ["dall", "迷宮の博物誌", "魔物を全種見つける", (s, S) => dexAll15(S) >= MON_IDS.length, 50],
   ["p1", "全員撃破", "ひとりも逃がさずに襲撃をしのぐ", s => s.perfect >= 1, 3], ["p10", "鉄壁", "全員撃破を10回", s => s.perfect >= 10, 15],
@@ -4508,7 +4508,7 @@ function checkAch15(S) { const st = stats15(S), M = metaOf8(S), got = []; ACH15.
 { const _nc2 = nextContract9; nextContract9 = function (S) { stats15(S).contracts++; const r = _nc2(S); checkAch15(S); return r; }; }
 
 // ================= proto16：DPのやりくり =================
-// 1) 食費：魔物は毎朝DPを食べる（Lvと格で増える）。払えないと腹ぺこで、次の日の仕事が6割に
+// 1) 食費：魔物は襲撃のあとDPを食べる（Lvと格で増える）。払えないと腹ぺこで、次の日の仕事が6割に
 // 2) 餌場：えさ作りの子がいる部屋1つにつき、ダンジョン全体の食費が下がる（★で効きが増える）
 // 3) 施設の強化 ★1→★3：DPの使い道。採掘・訓練・見張り・狙撃・仕掛け・餌場・寝床・扉
 // 4) 同じ部屋で掘る子が多いと、鉱脈の取り合いになる（2体目80%・3体目60%・4体目45%）
@@ -4550,7 +4550,7 @@ function food16(S) { const raw = S.mons.reduce((a, m) => a + FOOD16(m) * (m.home
   if (g.xp) g.xp = Math.max(1, Math.round(g.xp * (job === "train" ? 1 + 0.4 * (flv16(r, "train") - 1) : 1) * hun));
   return g;
 }; }
-// 毎朝：食費を払う
+// 襲撃のあと：食費を払う
 { const _dj = dayJobs9; dayJobs9 = function (S, rep) {
   _dj(S, rep);
   const f = food16(S);
@@ -4709,7 +4709,7 @@ let WARD18 = 0.12, LATK18 = 0.12;
 // 枠の数は施設と広さで決まる。枠に入らない子は⚔戦う。自分で入れた子（📌）が先、残りはおまかせ
 FAC9.teach = { name: "教師", icon: "🎓", job: "教える", text: "同じ部屋で鍛える子の経験が増える（本人は育たない）", unlock: 0 };
 const ROLE18 = ["fight", "mine", "train", "teach", "watch", "snipe", "trapw", "cook"];
-const ROLEI18 = { fight: ["⚔️", "戦う", "夜、一番前で戦う（最初の一撃+20%）"], mine: ["💎", "掘る", "昼にDPを掘る"], train: ["📚", "鍛える", "昼に経験をためる"], teach: ["🎓", "教える", "鍛える子の経験が増える。Lv差が大きいほど効く"], watch: ["👁", "見張る", "勇者の情報が見える"], snipe: ["🏹", "狙う", "通路の勇者を撃つ"], trapw: ["🪤", "仕掛ける", "罠の威力が上がる"], cook: ["🍖", "えさ作り", "食費が安くなる"], bed: ["💤", "休む", "寝床で回復中"] };
+const ROLEI18 = { fight: ["⚔️", "戦う", "襲撃のとき一番前で戦う（最初の一撃+20%）"], mine: ["💎", "掘る", "昼にDPを掘る"], train: ["📚", "鍛える", "昼に経験をためる"], teach: ["🎓", "教える", "鍛える子の経験が増える。Lv差が大きいほど効く"], watch: ["👁", "見張る", "勇者の情報が見える"], snipe: ["🏹", "狙う", "通路の勇者を撃つ"], trapw: ["🪤", "仕掛ける", "罠の威力が上がる"], cook: ["🍖", "えさ作り", "食費が安くなる"], bed: ["💤", "休む", "寝床で回復中"] };
 function slotsOf18(S, i) {
   const r = S.path[i], L = {}; if (!r || r.kind !== "den") return L; const z = szOf18(r) - 1;
   if (hasFac12(r, "mine")) L.mine = 2 + (flv16(r, "mine") - 1) + z;
@@ -4867,7 +4867,7 @@ function aptLine18(m) {
   const ks = Object.keys(m.mas || {}).filter(k => masOf18(m, k) > 0).sort((a, b) => (m.mas[b] || 0) - (m.mas[a] || 0));
   return `<div class="aptl">${apts18(m).map((k, n) => `<span class="apt18 a-${k}">${n ? "2つめの得意" : "得意"} ${ROLEI18[k][0]}${ROLEI18[k][1]}${isApt18(m, k) && (m.evos || 0) ? " ×" + (1 + 0.5 * aptK18(m)).toFixed(1) : ""}</span>`).join("")}${ks.map(k => `<span class="mas18">${ROLEI18[k][0]}${MAS22(masOf18(m, k))}${tech18(m, k) ? " " + TECH18[k][0] : ""}</span>`).join("")}</div>`;
 }
-// 画面用：今夜の主の攻撃と結界の目安（ダンジョンに住む魔物から）
+// 画面用：今回の主の攻撃と結界の目安（ダンジョンに住む魔物から）
 function lordNight18(S) {
   const ms = S.mons.filter(m => m.home != null && S.path[m.home] && S.path[m.home].kind === "den");
   const ma = ms.reduce((a, m) => a + monAtk5(m), 0), mh = ms.reduce((a, m) => a + monHp5(m), 0);
@@ -5021,7 +5021,7 @@ estLv17 = (prev => function (S, fc) {
     const mul = heroMul5(fc.lv), H = fc.jobs.reduce((a, j) => a + (JOB5[j].atk * 2 + JOB5[j].hp * 0.3) * mul, 0), want = Pmax * ROOMK19(n) * ROOMD19(d.fame || 1) * Math.max(1, Math.ceil(fc.jobs.length / 3));
     return want > H ? Math.max(lv, fc.lv + Math.round(Math.log2(want / H) * 1.6)) : lv; } catch (e) { return lv; }
 })(estLv17);
-// ================= 毎朝の宝箱：開けるまで中身は分からない。色でレア度 =================
+// ================= 襲撃のあとの宝箱：開けるまで中身は分からない。色でレア度 =================
 const CHEST19 = [
   { k: "bronze", name: "銅の宝箱", w: 55, col: "#c8834a" },
   { k: "silver", name: "銀の宝箱", w: 28, col: "#cfe0f0" },
@@ -5058,7 +5058,7 @@ function openChest19(S, c) {
   else if (c.kind === "lvall") { const m = S.mons.slice().sort((x, y) => y.lv - x.lv)[0]; if (m) { const lv0 = m.lv; for (let k = 0; k < 3; k++) gainXp9(S, m, expNext5(m) - m.exp, rep); out.text = `👑 覚醒`; out.sub = `${m.nick} Lv${lv0} → Lv${m.lv}！`; out.sp = m.sp; } else { S.dp += 500; out.text = "💎 500 DP"; } }
   out.evos = rep.evos; return out;
 }
-// ================= 今日のミッション：毎朝3つ。達成するとすぐごほうび、全部で次の宝箱が豪華に =================
+// ================= 今日のミッション：襲撃のあと3つ。達成するとすぐごほうび、全部で次の宝箱が豪華に =================
 const MIS19 = {
   kill:  { icon: "⚔️", t: n => `勇者を${n}人倒す`, raid: true },
   dp:    { icon: "💎", t: n => `DPを${n}かせぐ` },
@@ -5689,7 +5689,7 @@ function caveTalk(now){
   if (S.hungry) L.push("腹へった…", "ごはん、まだ？", "力が出ない…");
   else if (restLeft7(S, c.m)) L.push("いてて…", "まだ休みたい…");
   else {
-    if (dr === 0) L.push("今夜、来るぞ…", "守りは足りてるか？"); else if (dr === 1) L.push("明日か…", "そろそろ来るな"); else L.push("今日は平和だな");
+    if (dr === 0) L.push("今回、来るぞ…", "守りは足りてるか？"); else if (dr === 1) L.push("明日か…", "そろそろ来るな"); else L.push("今日は平和だな");
     if (jobOf12(S, c.m) === "mine") L.push("いい石が出た！", "まだ掘れるぞ");
     if (jobOf12(S, c.m) === "train") L.push("もっと強く！", "次は負けない");
     if (jobOf12(S, c.m) === "bed") L.push("むにゃ…");
@@ -5987,14 +5987,14 @@ function nextStage(){ stage = queue.length ? { ...queue.shift(), step: 0 } : nul
 function flash(){ document.body.insertAdjacentHTML("beforeend", `<div class="flash"></div>`); setTimeout(() => { const f = document.querySelector(".flash"); if (f) f.remove(); }, 750); }
 function bookModal(){
   const M = metaOf8(S);
-  return `<h2>📕 魔王の書</h2><div class="box">👻 魂 <b class="gold">${M.souls}</b>　転生${M.runs}回・最高${Math.max(M.bestNight, S.best)}夜</div><div class="hint">転生しても残る強化。魂は主が倒れたとき・契約を達成したときに、守りきった夜の数でもらえる（契約の途中で自分から転生すると1/4）</div>`
+  return `<h2>📕 魔王の書</h2><div class="box">👻 魂 <b class="gold">${M.souls}</b>　転生${M.runs}回・最高${Math.max(M.bestNight, S.best)}夜</div><div class="hint">転生しても残る強化。魂はコアが壊されたとき・契約を達成したときに、守りきった夜の数でもらえる（契約の途中で自分から転生すると1/4）</div>`
     + BOOK8_IDS.map(k => { const B = BOOK8[k], lv = bookLv8(S, k), c = bookCost8(S, k);
       return `<div class="row" style="cursor:default"><span style="font-size:24px">${B.icon}</span><div class="tx"><b>${B.name}</b> Lv${lv}<small>${typeof bookMax26 === "function" && lv >= bookMax26(k) ? `${B.text(lv)}（最大）` : `${lv ? B.text(lv) + " → " : ""}<span class="good">${B.text(lv + 1)}</span>`}${(() => { if (!S.mons.length || (k !== "atk" && k !== "hp")) return ""; const f = k === "atk" ? monAtk5 : monHp5, v = S.mons.reduce((a, m) => a + f(m), 0), v2 = Math.round(v * (1 + 0.08 * (lv + 1)) / (1 + 0.08 * lv)); return `<br>いまの魔物${S.mons.length}体の${k === "atk" ? "攻撃" : "体力"}の合計 ${v} → <b class="good">${v2}</b>`; })()}</small></div><div class="fb">${typeof bookMax26 === "function" && lv >= bookMax26(k) ? "" : `<button class="main" data-a="book" data-v="${k}" ${M.souls < c ? "disabled" : ""}>👻${c}</button>`}</div></div>`; }).join("")
     + `<button data-a="lord">← 主へ</button>`;
 }
 function rebirthModal(){
   const got = soulsFor8(S), M = metaOf8(S);
-  return `<h2>👑 主が倒れた…</h2><div class="box">${S.best}夜を守りきった（これまでの最高 ${Math.max(M.bestNight, S.best)}夜）</div><div class="hint" style="text-align:left">💡 次はこうしよう：🔴の前の日に「🛡迎え撃つ準備」（ごちそう・結界）を買う／👑主を鍛える／入口の守りを厚くする。下の刻印で、魔物そのものも強くなる</div>
+  return `<h2>💎 コアが壊された…</h2><div class="box">${S.best}回の襲撃をしのいだ（これまでの最高 ${Math.max(M.bestNight, S.best)}回）</div><div class="hint" style="text-align:left">💡 次はこうしよう：勇者が来たときの準備（ごちそう・結界）を買う／コアを固くする・鍛冶屋で主を強くする／入口の守りを厚くする。下の刻印で、魔物そのものも強くなる</div>
     <div class="box gold" style="text-align:center;font-size:18px">👻 魂 +${got}</div>
     <div class="hint">魔物も部屋もゼロにもどる。でも魂と📕魔王の書の強化と図鑑は残る。次はもっと奥まで行ける</div>
     <button class="main" data-a="rebirth" style="width:100%">転生する</button>`;
@@ -6112,7 +6112,7 @@ function repBox(){
   if (r.raid && r.raid.rivalDown) h += `<div class="gold">🗡 因縁の${r.raid.rivalDown.map(x => esc(x.name)).join("・")}をついに倒した！（+${r.raid.rivalDown.reduce((a, x) => a + x.g, 0)}）</div>`;
   if (r.raid && !r.raid.lordDown && r.raid.escaped) h += `<div class="hint">逃げた勇者は名前を覚えて、また挑んでくる</div>`;
   if (r.scout) h += `<div>👣 昼の偵察：${r.scout.escaped ? `<span class="bad">${r.scout.escaped}人に逃げられた（次の襲撃は対策してくる）</span>` : `<span class="good">全員たおした（次の勇者は様子を知らない）</span>`}</div>`;
-  if (r.raid) h += `<div>${r.raid.lordDown ? '<span class="bad">主が倒れた…</span>' : `⚔ 襲撃をしのいだ！ 倒した <b>${r.raid.kills}</b>・逃げた ${r.raid.escaped}　<span class="gold">+${fmt8(S.gain23 && S.gain23.n === S.raidNo ? S.gain23.v : r.raid.dp)}</span>`}</div>`;   /* 💎は結果の画面と同じ「実際に増えた分」（S.gain23）。前は夜の稼ぎに割合をかけ直した数で、結果「+1388」→朝「+1395」とずれた（Q） */
+  if (r.raid) h += `<div>${r.raid.lordDown ? '<span class="bad">コアが壊された…</span>' : `⚔ 襲撃をしのいだ！ 倒した <b>${r.raid.kills}</b>・逃げた ${r.raid.escaped}　<span class="gold">+${fmt8(S.gain23 && S.gain23.n === S.raidNo ? S.gain23.v : r.raid.dp)}</span>`}</div>`;   /* 💎は結果の画面と同じ「実際に増えた分」（S.gain23）。前は夜の稼ぎに割合をかけ直した数で、結果「+1388」→朝「+1395」とずれた（Q） */
   h += `<div>💎 掘った <span class="gold">+${fmt8(r.dp)}</span>${r.mined.length ? `（${r.mined.length}体）` : ""}${r.trained.length ? `　⚔️ 鍛えた ${r.trained.length}体` : ""}</div>`;
   if (r.mas18 && r.mas18.length) h += `<div class="mas18l">${r.mas18.map(([m, k, n]) => `<span class="mas18">${esc(m.nick)} ${ROLEI18[k][0]}${ROLEI18[k][1]}${MAS22(n)}${n === 2 ? `　技「${TECH18[k][0]}」を覚えた！` : ""}</span>`).join("")}</div>`;
   if (r.lvups.length) h += `<div class="good" style="font-size:12px">⬆ ${[...new Set(r.lvups)].map(m => `${esc(m.nick)} Lv${m.lv}`).join("　")}</div>`;
@@ -6189,7 +6189,7 @@ function shopFit(sp, o){
   return `<div class="fits">${S.floors.map((F, f) => `<span class="fit">B${f + 1}${MOOD_FACE(moodTheme7(sp, F.theme))}</span>`).join("")}</div><div class="hint fitto">${b == null ? '<span class="bad">空きなし→控え</span>' : lord ? (tooBig31(S, { sp }) ? '<b class="lord9">→ 👑主の間に住む（大物：層の天井に入らない）</b>' : '<b class="lord9">→ 👑主の間に住む（層に空きがない）</b><br><small>部屋を掘る・広げると層へ移る</small>') : `→ ${esc(roomTitle(S, b))} B${floorOf(S, b) + 1} ${MOOD_FACE(moodAt(S, sp, b))}`}</div><div class="hint">${prefText(sp)}</div>`;
 }
 function shopModal(){
-  return `<h2>🛒 魔物を呼ぶ</h2><div class="hint">毎朝入れかわる。同じ種族でもスキルが違う。買った子はおまかせで空いている部屋に住む</div>
+  return `<h2>🛒 魔物を呼ぶ</h2><div class="hint">襲撃のあと入れかわる。同じ種族でもスキルが違う。買った子はおまかせで空いている部屋に住む</div>
     <div class="grid3">${S.shop.map((o, i) => { const D = MON[o.sp]; return `<div class="shopc" ${o.sold ? 'style="opacity:.35"' : ""}>${img(o.sp)}<b>${D.forms[0][0]}</b><div>★${D.star}${roleTag(o.sp)}</div>${shopWhy13(o)}<div class="sks">${Object.keys(o.sk || {}).map(k => skChip10(k, 1)).join("")}</div><div class="hint">🍖食費 ${FOOD16({ sp: o.sp, lv: 1 })}/日〜</div>${shopFit(o.sp, o)}<button data-a="dexsp" data-v="${o.sp}" style="min-height:28px;font-size:11px">くわしく</button>${o.sold ? "<b>済</b>" : `<button class="main" data-a="buy" data-v="${i}" ${S.dp < price5(o.sp, o) ? "disabled" : ""}>DP ${price5(o.sp, o)}</button>`}</div>`; }).join("")}</div>
     <div class="pk"><button data-a="reroll" ${S.dp < reroll5Cost(S) ? "disabled" : ""}>入れかえ ${reroll5Cost(S)}</button><button data-a="mixsel">🥚 配合の早見表</button></div>
     <button data-a="close">閉じる</button>`;
@@ -6224,21 +6224,21 @@ function healBtns9(){
 }
 function lordModal(){
   const M = metaOf8(S);
-  return `<h2>👑 主（あなた）</h2><div class="card"><div class="big">${img("lord", lordTier(), "sp", "width:112px;height:112px")}</div><div>Lv${S.lord.lv}<br>体力 ${S.lord.hp}/${lordMax5(S)}<br>攻撃 ${lordAtk5(S)}${lordNight18(S).atk > lordAtk5(S) ? `<span class="good">（夜は${lordNight18(S).atk}）</span>` : ""}<br>🔰結界 ${lordNight18(S).ward}<div class="hint">倒れたら転生（魂は残る。<b>💎と魔物とダンジョンは消える</b>）。毎朝およそ2割回復。結界は襲撃ごとに張りなおし、先にダメージを吸う。魔物が強いほど結界も夜の攻撃も強くなる</div></div></div>
-    <div class="pk">${healBtns9()}<button data-a="train" ${S.dp < train5Cost(S) ? "disabled" : ""}>鍛える ${train5Cost(S)}</button></div>
-    <div class="box">📜 契約：${CONTRACT_LEN9}日のあいだダンジョンを守りきる。${CONTRACT_LEN9}日目の夜に最後の大襲撃が来る</div>
+  return `${window.__lordCard91 ? window.__lordCard91() : ""}<h3 style="margin:10px 0 4px">💎 コア（勇者に壊されたら負け）</h3><div class="card"><div class="big" style="font-size:64px;line-height:100px;width:100px;text-align:center">💎</div><div>コア Lv${S.lord.lv}<br>体力 ${S.lord.hp}/${lordMax5(S)}<br>🔰結界 ${lordNight18(S).ward}<div class="hint">コアが壊されたら転生（魂は残る。<b>💎と魔物とダンジョンは消える</b>）。襲撃のあと2割ほど直る。結界は襲撃ごとに張りなおし、先にダメージを吸う。魔物が強いほど結界も強くなる</div></div></div>
+    <div class="pk">${healBtns9()}<button data-a="train" ${S.dp < train5Cost(S) ? "disabled" : ""}>コアを固くする 💎${train5Cost(S)}</button></div>
+    <div class="box">📜 契約：${CONTRACT_LEN9}回の襲撃をしのぐ（いま ${Math.max(0, S.day - 1)}回目まで）。${CONTRACT_LEN9}回目に最後の大襲撃が来る</div>
     <div class="hint">👻魂 ${M.souls}（タイトルの🔮主に刻むで使う）</div>
     <div class="box">しのいだ襲撃 <b class="gold">${S.raidsWon || 0}</b>回・転生${M.runs}回</div>
     <details class="dz27"><summary>⚠ やり直し（転生・全部消す）</summary><button data-a="giveup" style="background:transparent;color:var(--dim)">今すぐ転生する（魂 +${soulsFor8(S)}）</button><button data-a="wipe" style="background:transparent;color:var(--red,#e66)">🗑 全部消して最初から</button></details>
     <button data-a="close">閉じる</button>`;
 }
 function contractModal(){
-  return `<h2>📜 契約達成！</h2><div class="box gold" style="text-align:center;font-size:16px">${CONTRACT_LEN9}日 守りきった！</div>${S.newDiff18 != null ? `<div class="box good" style="text-align:center">🔓 難易度「${DIFF15[S.newDiff18].icon}${DIFF15[S.newDiff18].name}」が開いた！（次の周回から選べる）</div>` : ""}<div class="hint">次の契約へ進んでも、ここで転生しても、開いた難易度と契約の報酬はもらえる</div><div class="hint">このダンジョンのまま次の契約へ進める。次の勇者はもっと強い。</div><div class="box">👻 契約の報酬 +${soulsRate15(S, 10 + 10 * S.contract.lv)}<br>💎 手元のDP <b>${S.dp}</b> はそのまま次の契約へ持っていける</div>
+  return `<h2>📜 契約達成！</h2><div class="box gold" style="text-align:center;font-size:16px">${CONTRACT_LEN9}回の襲撃をしのいだ！</div>${S.newDiff18 != null ? `<div class="box good" style="text-align:center">🔓 難易度「${DIFF15[S.newDiff18].icon}${DIFF15[S.newDiff18].name}」が開いた！（次の周回から選べる）</div>` : ""}<div class="hint">次の契約へ進んでも、ここで転生しても、開いた難易度と契約の報酬はもらえる</div><div class="hint">このダンジョンのまま次の契約へ進める。次の勇者はもっと強い。</div><div class="box">👻 契約の報酬 +${soulsRate15(S, 10 + 10 * S.contract.lv)}<br>💎 手元のDP <b>${S.dp}</b> はそのまま次の契約へ持っていける</div>
     <button class="main" data-a="contnext" style="width:100%">次の契約へ（${S.contract.lv + 1}回目）</button><button data-a="giveup">ここで転生する</button>`;
 }
 function awayModal(r){
   const t = Math.round(r.ms / 60000), tt = t >= 60 ? Math.floor(t / 60) + "時間" + (t % 60 ? (t % 60) + "分" : "") : t + "分";
-  let h = `<h2>🌙 留守のあいだに</h2><div class="hint">${tt}のあいだに${r.days}日すぎた（5分で1日・最大${AWAY_CAP9}日）</div><div class="box">DP <span class="gold">+${fmt8(r.dp)}</span>${r.raids.length ? `<br>⚔ 襲撃 ${r.raids.length}回：${r.raids.map(x => `${x.day}日目 ${x.down ? "主が倒れた" : `倒した${x.kills}`}`).join("・")}` : ""}</div>`;
+  let h = `<h2>🌙 留守のあいだに</h2><div class="hint">${tt}のあいだに${r.days}日すぎた（5分で1日・最大${AWAY_CAP9}日）</div><div class="box">DP <span class="gold">+${fmt8(r.dp)}</span>${r.raids.length ? `<br>⚔ 襲撃 ${r.raids.length}回：${r.raids.map(x => `${x.day}日目 ${x.down ? "コアが壊された" : `倒した${x.kills}`}`).join("・")}` : ""}</div>`;
   if (r.lvups.length) { const c = {}; r.lvups.forEach(m => c[m.id] = m); h += `<div class="good">⬆ ${Object.values(c).map(m => `${esc(m.nick)} Lv${m.lv}`).join("　")}</div>`; }
   if (r.lordDown) return h + `<button class="main" data-a="awaydown" style="width:100%">次へ</button>`;
   return h + `<button class="main" data-a="close" style="width:100%">おかえり</button>`;
@@ -6246,7 +6246,7 @@ function awayModal(r){
 
 function rebirthModal(){
   const got = soulsFor8(S), M = metaOf8(S);
-  return `<h2>👑 主が倒れた…</h2><div class="box">${Math.max(1, S.day - 1)}日目まで生きのびた。しのいだ襲撃 <b class="gold">${S.raidsWon || 0}</b>回（これまでの最高 ${Math.max(M.bestNight, S.raidsWon || 0)}回）</div>
+  return `<h2>💎 コアが壊された…</h2><div class="box">しのいだ襲撃 <b class="gold">${S.raidsWon || 0}</b>回（これまでの最高 ${Math.max(M.bestNight, S.raidsWon || 0)}回）</div>
     <div class="box gold" style="text-align:center;font-size:18px">👻 魂 +${got}</div>
     <div class="hint">魔物も部屋もゼロにもどる。でも魂と📕魔王の書の強化と図鑑は残る</div>
     <button class="main" data-a="rebirth" style="width:100%">転生する</button>`;
@@ -6311,7 +6311,7 @@ function render(){
   const app = $("app"), keepDw = $("dw") ? $("dw").scrollTop : null, keepP = $("pn") ? $("pn").scrollTop : 0;
   const pn0 = $("pn"), pnBottom = !pn0 || pn0.scrollTop + pn0.clientHeight >= pn0.scrollHeight - 40, keepTabs = document.querySelector(".ctabs") ? document.querySelector(".ctabs").scrollLeft : 0;
   const bench = S.mons.filter(m => m.home == null).length, dr = daysToRaid9(S);
-  const top = `<div class="top"><span>📅<b>${Math.min(S.day, CONTRACT_LEN9)}</b>/${CONTRACT_LEN9}</span>${dr != null ? `<span class="${dr === 0 ? "bad" : ""}">⚔${dr === 0 ? "今日" : "あと" + dr}</span>` : ""}<span class="dpv">💎 <b>${fmt8(S.dp)}</b>${(v => `<small class="inc${v < 0 ? " neg" : ""}">${v < 0 ? "" : "+"}${v}/日${(z => z ? ` 💤${z}` : "")(S.mons.filter(m => m.home != null && restLeft9(S, m)).length)}</small>`)(income15(S))}${S.hungry ? '<small class="neg">腹ぺこ</small>' : ""}</span><span>👑<b>${N && N.lord ? N.lord.hp : S.lord.hp}</b></span><span class="sp"></span>${!N ? `<button data-a="title">🏠</button><button data-a="tut">❓</button>` : ""}<button data-a="dex">📖</button></div>`;
+  const top = `<div class="top"><span>⚔<b>${Math.min(S.day, CONTRACT_LEN9)}</b>/${CONTRACT_LEN9}回目</span><span class="dpv">💎 <b>${fmt8(S.dp)}</b>${(v => `<small class="inc${v < 0 ? " neg" : ""}">${v < 0 ? "" : "+"}${v}/日${(z => z ? ` 💤${z}` : "")(S.mons.filter(m => m.home != null && restLeft9(S, m)).length)}</small>`)(income15(S))}${S.hungry ? '<small class="neg">腹ぺこ</small>' : ""}</span><span>💎コア<b>${N && N.lord ? N.lord.hp : S.lord.hp}</b></span><span class="sp"></span>${!N ? `<button data-a="title">🏠</button><button data-a="tut">❓</button>` : ""}<button data-a="dex">📖</button></div>`;
   const panel = view === "night" && N ? nightPanel() : dayPanel();
   const raidTonight = isRaid9(S);
   const nav = view === "night" ? "" : `<div class="nav"><button data-a="mons">👾<br>魔物${bench ? '<span class="dot"></span>' : ""}</button><button data-a="shop">🛒<br>店</button><button data-a="mixopen">🥚<br>配合${mixList11(S).some(o => o.st === "ok") ? '<span class="dot"></span>' : ""}</button><button data-a="lord">👑<br>主</button><button class="main ${raidTonight ? "raid" : ""}" data-a="nextday" ${S.ended || S.contractDone ? "disabled" : ""}>${raidTonight ? "⚔️ 迎え撃つ" : S.scoutDay === S.day ? "👣 偵察が来る" : `☀️ 次の日へ${!(typeof tutOn === "function" && tutOn()) ? '<span class="gift19">🎁</span>' : ""}`}</button></div>`;
@@ -6488,14 +6488,14 @@ const TUT = [
   { sel: '#dw .chall[data-room="0"]', wait: 1, t: "光っている<b>入口の部屋</b>をタップしてみて。", done: () => roomSel === 0 },
   { sel: "#pn .roles18", t: "ここが部屋の中。住む子は<b>役目の枠</b>に分かれるよ：⚔戦う・💎掘る・📚鍛える・🎓教える…。枠は<b>施設</b>をつけると増える。ふだんは🪄おまかせで、＋をタップすれば自分で入れられる。" },
   { sel: '#pn [data-a="rsclose"]', wait: 1, t: "<b>✕</b>で閉じよう。", done: () => roomSel == null },
-  { sel: "#pn .daybox", t: "勇者は<b>何日かおき</b>に来る。魔物は毎朝DPを<b>食べる</b>から、掘る子と戦う子のバランスが大事。ダンジョンが強いほど、腕利きの勇者が来るよ。", when: () => !modal },
+  { sel: "#pn .daybox", t: "勇者は<b>何日かおき</b>に来る。魔物は襲撃のあとDPを<b>食べる</b>から、掘る子と戦う子のバランスが大事。ダンジョンが強いほど、腕利きの勇者が来るよ。", when: () => !modal },
   { sel: '.nav [data-a="nextday"]', wait: 1, allowNext: 1, t: "<b>次の日へ</b>を押すと、1日の仕事が終わって朝になる。押してみて！", done: () => S.day >= 2, when: () => !modal },
   { sel: "#pn .lastres", t: "朝になると<b>仕事の結果</b>が出る。アプリを閉じているあいだは<b>時間が止まる</b>から、自分のペースで進めてね。", when: () => !modal && !stage },
-  { sel: '.nav [data-a="shop"]', t: "🛒<b>店</b>で魔物を呼べる。魔物は毎朝DPを<b>食べる</b>から、まずは掘るのが得意な子から。", when: () => !modal && !stage },
+  { sel: '.nav [data-a="shop"]', t: "🛒<b>店</b>で魔物を呼べる。魔物は襲撃のあとDPを<b>食べる</b>から、まずは掘るのが得意な子から。", when: () => !modal && !stage },
   { sel: '.cbar [data-a="dig"]', t: "<b>⛏掘る</b>で大部屋を増やす。「稼ぐ部屋」などの<b>型</b>を選べば施設つきで掘れるよ。", when: () => !modal },
   { sel: "#dw .cave", t: "部屋のあいだの<b>通路</b>が長いほど勇者は疲れる。でも助けに<b>駆けつける子</b>も遅くなる。逃げた勇者は<b>地図</b>を持ち帰るから、なるべく逃がさないで。", when: () => !modal },
   { sel: '.cbar [data-v="-1"]', t: "<b>⛰地上</b>では勇者が村で準備している。👁見張り台に魔物がいると、だれが来るか見えるし、<b>待ち伏せ</b>もできるよ。", when: () => !modal },
-  { sel: '.nav [data-a="lord"]', t: "<b>30日</b>守りきれば契約達成、次の難易度が開く。主が倒れても<b>魂</b>が残って、🔮主に刻むで次の周回を強くできる。", when: () => !modal && !stage },
+  { sel: '.nav [data-a="lord"]', t: "<b>30日</b>守りきれば契約達成、次の難易度が開く。コアが壊されても<b>魂</b>が残って、🔮主に刻むで次の周回を強くできる。", when: () => !modal && !stage },
   { sel: '.top [data-a="tut"]', t: "これでおしまい！ わからなくなったら上の<b>❓</b>でもう一回見られるよ。がんばってね、主さま！", when: () => !stage },
 ];
 let tutEl = null, tutShown = -1, tutScrolled = -1;
@@ -6739,7 +6739,7 @@ function altarScreen(){
     <div class="aldesc"><div class="h2">${B.icon} ${B.name} <span class="gold">Lv${lv}</span></div>
       <div>${lv ? B.text(lv) + " → " : ""}<span class="good">${B.text(lv + 1)}</span></div>
       <button class="main" data-a="book" data-v="${k0}" ${M.souls >= c ? "" : "disabled"} style="width:100%;margin-top:8px">🔮 魂${c}で刻む</button>
-      <div class="hint">刻印は転生しても残る。魂は主が倒れたとき（または転生したとき）、しのいだ襲撃の数だけもらえる</div></div></div>`;
+      <div class="hint">刻印は転生しても残る。魂はコアが壊されたとき（または転生したとき）、しのいだ襲撃の数だけもらえる</div></div></div>`;
 }
 
 // 生まれる子の予告：Lvは強いほうの親と同じ、進化はそのLvで決まる（bal28 の breed5 と同じ決め方）。
@@ -6895,7 +6895,7 @@ function raidStage15(){
 // ---------- 戦いのあと ----------
 function resultStage15(r){
   const perfect = r.win && !r.esc && !r.stolen && !r.lost;
-  return `<div class="raidban ${r.win ? "win" : "lose"}"><div class="rb-h">${!r.win ? "💀 主が倒れた…" : perfect ? "🏆 完全勝利！" : r.esc && r.esc * 2 >= r.total ? "😓 逃げられた…" : "⚔ 撃退！"}</div><div class="rb-t">${r.kills}/${r.total}人を倒した${r.esc ? `・${r.esc}人に逃げられた` : ""}</div></div>
+  return `<div class="raidban ${r.win ? "win" : "lose"}"><div class="rb-h">${!r.win ? "💀 コアが壊された…" : perfect ? "🏆 完全勝利！" : r.esc && r.esc * 2 >= r.total ? "😓 逃げられた…" : "⚔ 撃退！"}</div><div class="rb-t">${r.kills}/${r.total}人を倒した${r.esc ? `・${r.esc}人に逃げられた` : ""}</div></div>
     ${r.mvp && r.mvp.kills > 0 ? `<div class="mvp"><div class="mvp-t">MVP</div>${simg23(r.mvp, r.mvp.evos, "sp", "width:96px;height:96px")}<b>${esc(r.mvp.nick)}</b><small>${r.mvp.kills}人を倒した</small></div>` : ""}
     <div class="rs-grid"><div><small>手に入れた</small><b class="gold">💎+${r.dp}</b></div><div><small>倒れた魔物</small><b>${r.lost}</b></div><div><small>盗まれた</small><b class="${r.stolen ? "bad" : ""}">${r.stolen ? "-" + r.stolen : "0"}</b></div><div><small>地図</small><b class="${r.map ? "bad" : ""}">${r.map ? "+" + r.map + "部屋" : "守った"}</b></div></div>
     ${r.order ? `<div class="order ${r.order.ok ? "ok" : "ng"}">📜 指令「${r.order.name}」 ${r.order.ok ? `達成！ <b class="gold">💎+${r.order.reward}</b>` : "失敗"}</div>` : ""}
@@ -6915,7 +6915,7 @@ roomSheet = function (i){
   const r = S.path[i]; if (!r) return "";
   const f = floorOf(S, i), res = residents5(S, i), cap = capOfSlot7(S, i);
   let h = `<div class="rshead"><b>${esc(roomTitle(S, i))}</b><span class="hint">B${f + 1}</span><span class="sp"></span><button class="rsx" data-a="rsclose">✕</button></div>`;
-  if (r.kind === "lord") return h + `<div class="hint">主の間。主が倒れたら負け。手前の大部屋で止めよう</div>`;
+  if (r.kind === "lord") return h + `<div class="hint">主の間。コアが壊されたら負け。手前の大部屋で止めよう</div>`;
   h += roomDungeonLine10(i);
   if (addPick != null) {
     const a = S.mons.find(o => o.id === addPick);
@@ -6990,13 +6990,13 @@ function slotPickView18() {
     last18 = roomSel; } catch (e) {} }; }
 // 店：1体ずつ横長のカード。スキル・役割・得意の説明を全部のせる
 shopModal = function () {
-  return `<h2>🛒 魔物を呼ぶ</h2><div class="hint">毎朝入れかわる（📌を付けた子は買うまで残る・2体まで）。同じ種族でもスキルが違う。買った子はおまかせで空いている部屋に住む</div>
+  return `<h2>🛒 魔物を呼ぶ</h2><div class="hint">襲撃のあと入れかわる（📌を付けた子は買うまで残る・2体まで）。同じ種族でもスキルが違う。買った子はおまかせで空いている部屋に住む</div>
     <div class="pk">${S.freeRoll19 !== S.day ? `<button class="main" data-a="reroll">🎲 入れかえ <b>無料！</b></button>` : `<button data-a="reroll" ${S.dp < reroll5Cost(S) ? "disabled" : ""}>🎲 入れかえ ${reroll5Cost(S)}</button>`}<button data-a="mixsel">🥚 配合の早見表</button></div>
     <div class="shop18">${S.shop.map((o, i) => { const D = MON[o.sp], R = ROLES[D.role], k = aptOf18(o.sp), sks = Object.keys(o.sk || {});
       const rr = shopRar19(o);
       return `<div class="shopc18 ${o.sold ? "sold" : ""} rar-${rr} " style="animation-delay:${i * 0.08}s"><span class="rarl19">${rr}</span>
         <div class="sl"><div class="sim ${o.shiny19 ? "shiny19" : ""}">${img(o.sp)}</div>${o.shiny19 ? '<span class="shtag19 sm">✨色違い</span>' : ""}<div class="gold">★${D.star}</div><button data-a="dexsp" data-v="${o.sp}" class="mini">くわしく</button></div>
-        <div class="sr"><div class="sn"><b>${D.forms[0][0]}</b><span class="hint">体力${Math.round(D.hp * rarMul23({ rar19: o.rar, shiny19: o.shiny19 }) * bookMul23("hp"))}・攻撃${Math.round(D.atk * rarMul23({ rar19: o.rar, shiny19: o.shiny19 }) * bookMul23("atk"))}くらい・🍖${FOOD16({ sp: o.sp, lv: 1 })}/日</span></div>
+        <div class="sr"><div class="sn"><b>${D.forms[0][0]}</b><span class="hint">体力${Math.round(D.hp * rarMul23({ rar19: o.rar, shiny19: o.shiny19 }) * bookMul23("hp"))}・攻撃${Math.round(D.atk * rarMul23({ rar19: o.rar, shiny19: o.shiny19 }) * bookMul23("atk"))}くらい・🍖${FOOD16({ sp: o.sp, lv: 1 })}/回</span></div>
           <div class="sline"><b>${R.icon}${R.name}</b></div>
           <div class="sline"><span class="apt18 a-${k}">得意 ${ROLEI18[k][0]}${ROLEI18[k][1]}</span></div>
           ${sks.length ? `<details class="sk23"><summary>${sks.map(s => skChip10(s, 1)).join("")}</summary>${sks.map(s => `<div class="skrow">${skChip10(s, 1)}<span class="hint">${skText11(s, 1)}</span></div>`).join("")}</details>` : `<div class="hint">スキルなし</div>`}
@@ -7133,11 +7133,11 @@ function juice19(p, e, L) {
   try { if (N && N.heroes && N.heroes.length && N.heroes.every(h => h.st === "dead")) banner19(`<b>全滅！</b><small>ひとりも帰さなかった</small>`, "wipe", 2000); } catch (e) {}
   return _er.apply(this, arguments);
 }; }
-// 今夜の稼ぎ（勇者を倒すたびに増える）
+// 今回の稼ぎ（勇者を倒すたびに増える）
 function night19() {
   if (!N) return; const host = document.getElementById("dw"); if (!host) return; let e = host.querySelector(".nt19");
   if (!e) { e = document.createElement("div"); e.className = "nt19"; host.appendChild(e); }
-  e.classList.toggle("lo21", (CV.maps || []).length >= 3); const v = Math.round((N.dp || 0) * gainK23(S.dp)); e.innerHTML = `今夜 <b>+${fmt8(v)}</b>💎`; e.classList.remove("bump19"); void e.offsetWidth; e.classList.add("bump19");
+  e.classList.toggle("lo21", (CV.maps || []).length >= 3); const v = Math.round((N.dp || 0) * gainK23(S.dp)); e.innerHTML = `今回 <b>+${fmt8(v)}</b>💎`; e.classList.remove("bump19"); void e.offsetWidth; e.classList.add("bump19");
 }
 { const _r = render; render = function () { _r.apply(this, arguments); try { if (N && view === "night" && (N.dp || 0) > 0) { const e = document.querySelector("#dw .nt19"); if (!e) night19(); } } catch (e) {} }; }
 // ---------- 宝箱の演出 ----------
@@ -7484,7 +7484,7 @@ autoAllModal19 = function () {
   h += `<div class="lab2">📚育てる部屋で鍛えるのは<span class="hint">　この Lv までは得意に関係なくまず訓練。超えたら得意の部屋へ<b>卒業</b></span></div><div class="afp19">いちばん高いLvの ${THR19.map(v => `<button class="mini ${C.thr === v ? "on" : ""}" data-a="af19thr" data-v="${v}">${v}%</button>`).join("")} まで<small>（今ならLv${thrLv19(S)}以下）</small></div>`;
   h += `<div class="lab2">埋める順番<span class="hint">　タップで先頭へ。上の項目ほど先に子を取る</span></div><div class="afst19">${afSteps19(S).map((k, n) => `<button class="mini ${n === 0 ? "on" : ""}" data-a="af19s" data-v="${k}"><b>${n + 1}</b> ${AFST19[k]}</button>`).join("")}</div>`;
   h += `<div class="lab2">強い子を先に回す順<span class="hint">　タップで先頭へ</span></div><div class="afp19">${C.order.map((k, n) => `<button class="mini ${n === 0 ? "on" : ""}" data-a="af19o" data-v="${k}">${n + 1}. ${POL13[k].icon}${k === "grow" ? "育てる部屋の用心棒" : k === "earn" ? "稼ぐ部屋の戦う枠" : "守る部屋"}</button>`).join("")}</div>`;
-  h += `<div class="row pick18 ${C.daily ? "on" : ""}" data-a="af19d"><span class="pn18">${C.daily ? "✓" : ""}</span><div class="tx"><b>🌅 毎朝この方針で並べ直す</b><small>育った子は自動で卒業していく（📌固定の子は動かさない）</small></div></div>`;
+  h += `<div class="row pick18 ${C.daily ? "on" : ""}" data-a="af19d"><span class="pn18">${C.daily ? "✓" : ""}</span><div class="tx"><b>🌅 襲撃のあとこの方針で並べ直す</b><small>育った子は自動で卒業していく（📌固定の子は動かさない）</small></div></div>`;
   const np = S.mons.filter(m => m.job).length; h += np ? `<button data-a="af19unpin">📌 全員の固定を外す（${np}体）</button>` : "";
   return h + `<div class="mixbtn18"><button data-a="close">やめる</button><button class="main" data-a="af19go">🪄 この方針で並べる</button></div>`;
 };
@@ -7492,7 +7492,7 @@ autoAllModal19 = function () {
 sw19Bar = (prev => function (i) { const h = prev(i), m = SW19 != null && S.mons.find(o => o.id === SW19); if (!m || m.home !== i) return h;
   return h.replace('<button class="mini" data-a="swcard">', `${m.job ? "" : `<button class="mini" data-a="swpin">📌固定</button>`}<button class="mini" data-a="swcard">`).replace('<div class="swb19">', '<div class="swb19 fix19">'); })(sw19Bar);
 
-// 毎朝の並べ直し：卒業した子を知らせる
+// 襲撃のあとの並べ直し：卒業した子を知らせる
 { const _nd = nextDay; nextDay = function () { try { if (S && !S.ended && !S.contractDone && afc19(S).daily) {
   const was = new Map(S.mons.map(m => [m.id, { h: m.home, tr: m.home != null && S.path[m.home] && S.path[m.home].pol === "grow" && roleOf18(S, m) === "train" }]));
   autoAll19(S); const grad = S.mons.filter(m => { const w = was.get(m.id); return w && w.tr && m.home != null && S.path[m.home].pol !== "grow"; });
@@ -7544,7 +7544,7 @@ document.addEventListener("click", ev => {
 const VER20 = "主ひとり ar91";
 // ================= proto20：ダンジョンを見る画面と、配置する画面を分ける =================
 // ・ダンジョン画面：洞窟を大きく。部屋をタップ → 部屋ボード（全画面）
-// ・🧭育成：育てる→稼ぐ／守るの流れで見る。卒業Lv・毎朝おまかせ
+// ・🧭育成：育てる→稼ぐ／守るの流れで見る。卒業Lv・襲撃のあとおまかせ
 // ・閉じるはいつも下の「◀ ダンジョン」（左上の✕は使わない）
 let page20 = null, rtab20 = "mons";
 const dens20 = () => S.path.map((r, i) => r && r.kind === "den" ? i : -1).filter(i => i >= 0);
@@ -7619,7 +7619,7 @@ function growPage20() {
   // なれてからの設定は、たたんでおく
   h += `<details class="adv20"><summary>⚙ 設定</summary>
     <div class="lane20"><div class="lh"><b>🎓 卒業のきまり</b><span class="hint">このLvまでは、まず訓練</span></div><div class="chips20">${[3, 5, 7, 10].map(v => `<button class="chip20 ${C.gradLv === v ? "on" : ""}" data-a="gl20" data-v="${v}">Lv${v}</button>`).join("")}<button class="chip20 ${!C.gradLv ? "on" : ""}" data-a="gl20" data-v="0">おまかせ</button></div><div class="hint">いま：Lv${thr}までは訓練、Lv${thr + 1}から得意の部屋へ</div></div>
-    <div class="chips20"><button class="chip20 ${C.daily ? "on" : ""}" data-a="af19d">🌅 毎朝おまかせ ${C.daily ? "ON" : "OFF"}</button><button class="chip20" data-a="af19open">⚙ おまかせの方針</button></div></details>`;
+    <div class="chips20"><button class="chip20 ${C.daily ? "on" : ""}" data-a="af19d">🌅 襲撃のあとおまかせ ${C.daily ? "ON" : "OFF"}</button><button class="chip20" data-a="af19open">⚙ おまかせの方針</button></div></details>`;
   return h + `</div>${sheet20()}<div class="bar20"><button data-a="pgback">◀ ダンジョン</button><button class="main" data-a="af19go">🪄 おまかせで並べる${busy ? "<small>押すと試す</small>" /* 裏の先回りが終わる前。「試算中…」のままだと、後半は何分も消えず押せないように見えた（Q） */ : moves ? `<small>${moves}体が動く</small>` : `<small>いまがいちばん${(z => z ? `<br>💤${z}体は休み中` : "")(S.mons.filter(m => m.rest > 0).length)}</small>`}</button></div>`;   /* 「いまがいちばん」でも押せる（押すと、なぜ動かさないか＝休み中・📌固定の数が出る）。前は灰色で、空いた部屋があるのに理由が分からなかった（Q・エージェントT） */
 }
 // 部屋の設備タブでは、役目の枠を出さない
@@ -7833,11 +7833,11 @@ TUT.push(
   { sel: ".pg20 .lane20", when: () => roomSel != null && page20 !== "g", t: "部屋の中。子は<b>役目</b>ごとに並ぶよ（⚔戦う・💎掘る・📚鍛える…）。子をタップすると、下で役目や部屋を変えられる。もう1体タップすれば入れかえ。" },
   { sel: '.bar20 [data-a="pgback"]', wait: 1, t: "<b>◀ ダンジョン</b>で戻ろう。", done: () => roomSel == null && page20 == null },
   { sel: '.nav [data-a="g20"]', t: "<b>🧭 育成</b>では全員の流れが見える。Lvの低い子は<b>育てる部屋</b>で鍛えて、育ったら<b>卒業</b>して稼ぐ部屋へ。🪄一発で並べられるよ。", when: () => !modal && !stage },
-  { sel: "#pn .daybox", t: "勇者は<b>何日かおき</b>に来る。魔物は毎朝DPを<b>食べる</b>から、掘る子と戦う子のバランスが大事。", when: () => !modal },
+  { sel: "#pn .daybox", t: "勇者は<b>何日かおき</b>に来る。魔物は襲撃のあとDPを<b>食べる</b>から、掘る子と戦う子のバランスが大事。", when: () => !modal },
   { sel: '.nav [data-a="nextday"]', wait: 1, allowNext: 1, t: "<b>次の日へ</b>で1日が進む。押してみて！", done: () => S.day >= 2, when: () => !modal },
   { sel: '.nav [data-a="shop"]', t: "🛒<b>店</b>で魔物を呼べる。まずは掘るのが得意な子から。<b>SSR</b>は強くてスキルも多いよ。", when: () => !modal && !stage },
   { sel: '.cbar [data-a="dig"]', t: "<b>⛏掘る</b>で部屋を増やせる。部屋が増えると「育てる部屋」「稼ぐ部屋」を分けられる。", when: () => !modal && !stage },
-  { sel: '.nav [data-a="lord"]', t: "<b>30日</b>守りきれば契約達成。主が倒れても<b>魂</b>が残って、次の周回を強くできる。", when: () => !modal && !stage },
+  { sel: '.nav [data-a="lord"]', t: "<b>30日</b>守りきれば契約達成。コアが壊されても<b>魂</b>が残って、次の周回を強くできる。", when: () => !modal && !stage },
   { sel: '.top [data-a="tut"]', t: "これでおしまい！ わからなくなったら上の<b>❓</b>でもう一回見られるよ。", when: () => !stage },
 );
 if (S && typeof S.tut === "number" && S.tut > TUT.length) S.tut = TUT.length;
@@ -8040,7 +8040,7 @@ newMon5 = (prev => function () { const m = prev.apply(this, arguments); try { if
 } catch (e) {} }; }
 
 // ---------- ベッドで治った子が、部屋の定員をこえて残らないように ----------
-// （ベッドの子は定員に数えないので、治ると定員オーバーになることがある → 毎朝おまかせなら並べ直し、そうでなければ控えへ）
+// （ベッドの子は定員に数えないので、治ると定員オーバーになることがある → 襲撃のあとおまかせなら並べ直し、そうでなければ控えへ）
 function fixOver21(S) {
   let moved = [];
   S.path.forEach((r, i) => { if (!r || r.kind !== "den") return;
@@ -8226,11 +8226,11 @@ function danger23() {
   v.why = v.lv === 0 ? "" : v.lord ? "主の間まで来られそう" : v.esc >= 0.6 ? `平均${v.esc.toFixed(1)}人に逃げられそう` : v.md >= 3 ? `魔物が${Math.round(v.md)}体ほどやられそう` : `${R ? roomTitle(S, S.path.indexOf(R)) : "奥"}まで来られそう`;
   dng23 = { key, v }; return v;
 }
-const DNG23 = [["🟢", "余裕", "入口で止まりそう"], ["🟡", "注意", "魔物がやられるか、逃げられそう"], ["🟠", "危ない", "主まで届きそう"], ["🔴", "負けそう", "主が倒れることが多い"]];
+const DNG23 = [["🟢", "余裕", "入口で止まりそう"], ["🟡", "注意", "魔物がやられるか、逃げられそう"], ["🟠", "危ない", "主まで届きそう"], ["🔴", "負けそう", "コアが壊されることが多い"]];
 { const _rb = raidBox; raidBox = function () {
   let h = _rb(); try { const dr = daysToRaid9(S); if (!h || dr == null || dr > 0 || N) return h;   // 前の日は顔ぶれが決まらず外れやすいので、襲撃の当日だけ出す
     const v = danger23(); if (!v) return h; if (dr === 0) S.dlv23 = { day: S.day, lv: v.lv }; const D = DNG23[v.lv], hurt = S.mons.filter(m => m.home != null && restLeft9(S, m)).length;
-    const add = `<div class="dng23 l${v.lv}"><b>${D[0]} 危ない度：${D[1]}</b><span>いまの並びで${v.n || 5}回ためすと：${v.why || D[2]}${v.downs ? `（${v.n || 5}回中${v.downs}回 主が倒れる）` : v.lord ? `（${v.n || 5}回中${v.lord}回 主が傷つく）` : ""}</span>${hurt ? `<span class="bad">💤 けがの子${hurt}体は、体力半分で戦う</span>` : ""}${v.lv >= 2 ? advice23(v) : ""}${v.lv >= 2 ? `<span class="bad">主が倒れると、この周回は終わり。DP（いま${fmt8(S.dp)}）は転生すると魂になる（💎400で1）。いま使って守るか、残して魂にするか</span>` : ""}<span class="hint">並べかえ・罠・寝床・準備で変わる</span></div>` + (typeof prepBox23 === "function" ? prepBox23() : "");
+    const add = `<div class="dng23 l${v.lv}"><b>${D[0]} 危ない度：${D[1]}</b><span>いまの並びで${v.n || 5}回ためすと：${v.why || D[2]}${v.downs ? `（${v.n || 5}回中${v.downs}回 コアが壊れる）` : v.lord ? `（${v.n || 5}回中${v.lord}回 コアが傷つく）` : ""}</span>${hurt ? `<span class="bad">💤 けがの子${hurt}体は、体力半分で戦う</span>` : ""}${v.lv >= 2 ? advice23(v) : ""}${v.lv >= 2 ? `<span class="bad">コアが壊されると、この周回は終わり。DP（いま${fmt8(S.dp)}）は転生すると魂になる（💎400で1）。いま使って守るか、残して魂にするか</span>` : ""}<span class="hint">並べかえ・罠・寝床・準備で変わる</span></div>` + (typeof prepBox23 === "function" ? prepBox23() : "");
     const at = h.lastIndexOf("</div>"); return h.slice(0, at) + add + h.slice(at);
   } catch (e) { console.error(e); return h; } }; }
 // ---------- 5) 楽勝が続くと、うわさが広まって勇者が強くなる（悪名の熱） ----------
@@ -8350,7 +8350,7 @@ function dpFix23(root) { if (!root) return; const w = document.createTreeWalker(
 { const _t = toast; toast = function (m, ...a) { return _t.call(this, typeof m === "string" ? dpTx23(m) : m, ...a); }; }
 // ---------- 18) 迎え撃つ準備：襲撃の前日と当日に、DPを使って一晩だけ守りを固める（たまったDPの使いみち） ----------
 // 危ない度にもすぐ反映される（買うと🟠→🟡のように下がる）。襲撃が終わると消える
-const PREP23 = { feast: ["🍖", "前夜のごちそう", "全員の体力+20%", 1.5], arrow: ["🏹", "矢の補充", "狙う子の攻撃+40%", 1], trap: ["🪤", "罠の追加", "罠の威力+60%", 1], ward: ["🔮", "主の結界", "主の結界が大きく増える（日ごとに強く）", 1.2] };
+const PREP23 = { feast: ["🍖", "前夜のごちそう", "全員の体力+20%", 1.5], arrow: ["🏹", "矢の補充", "狙う子の攻撃+40%", 1], trap: ["🪤", "罠の追加", "罠の威力+60%", 1], ward: ["🔮", "コアの結界", "コアの結界が大きく増える（日ごとに強く）", 1.2] };
 // 値段は日数と、いま持っているDPで上がる（ため込むほど高くつく＝ためずに使う理由）
 let prepCost23 = (S, k) => { const P = S.prep23 || {}; if (P[k]) return P[k]; return Math.round(Math.max(60, 20 + 6 * S.day, S.dp * 0.15) * (1 + 0.6 * (((S.contract && S.contract.lv) || 1) - 1)) * PREP23[k][3] / 10) * 10; };
 const prepOf23 = S => S.prep23 || (S.prep23 = {});
@@ -8364,11 +8364,11 @@ trapPow10 = (prev => function (S, N, i) { const v = prev(S, N, i); return N && N
 { const _er = endRaid9; endRaid9 = function (S, N) { const r = _er.apply(this, arguments); if (!N.scout) S.prep23 = {}; return r; }; }
 function prepBox23() {
   const P = prepOf23(S);
-  return `<div class="prep23"><div class="lab2">🛡 迎え撃つ準備<span class="hint">　今夜だけ。DPの使いみち</span></div><div class="pg23">${Object.keys(PREP23).map(k => { const D = PREP23[k], c = prepCost23(S, k), on = !!P[k];
+  return `<div class="prep23"><div class="lab2">🛡 迎え撃つ準備<span class="hint">　今回だけ。DPの使いみち</span></div><div class="pg23">${Object.keys(PREP23).map(k => { const D = PREP23[k], c = prepCost23(S, k), on = !!P[k];
     return `<button class="${on ? "on" : ""}" data-a="prep23" data-v="${k}" ${!on && S.dp < c ? "disabled" : ""}><b>${D[0]}${D[1]}</b><small>${D[2]}</small><i>${on ? "✓ 準備した（もどす）" : "💎" + fmt8(c)}</i></button>`; }).join("")}</div></div>`;
 }
 document.addEventListener("click", ev => { const b = ev.target.closest('[data-a="prep23"]'); if (!b || !S) return; ev.stopPropagation(); const k = b.dataset.v, P = prepOf23(S), c = prepCost23(S, k);
-  if (P[k]) { S.dp += P[k]; delete P[k]; toast(`${PREP23[k][1]}をやめた（💎${fmt8(c)}もどった）`); } else if (S.dp >= c) { S.dp -= c; P[k] = c; sfx16("coin"); toast(`${PREP23[k][0]}${PREP23[k][1]}：${PREP23[k][2]}（今夜だけ）`); } else return;
+  if (P[k]) { S.dp += P[k]; delete P[k]; toast(`${PREP23[k][1]}をやめた（💎${fmt8(c)}もどった）`); } else if (S.dp >= c) { S.dp -= c; P[k] = c; sfx16("coin"); toast(`${PREP23[k][0]}${PREP23[k][1]}：${PREP23[k][2]}（今回だけ）`); } else return;
   dng23.key = ""; save(); render(); }, true);
 
 // ---------- 19) 細かい直し（3回目の試遊から） ----------
@@ -8378,7 +8378,7 @@ document.addEventListener("click", ev => { const b = ev.target.closest('[data-a=
 // 「⏩ 襲撃の日まで」は進化で止めない（進化は着いた朝にまとめて出る）
 { const _rd = runDay9; let skip = false; skipToRaid = (prev => function () { skip = true; try { return prev.apply(this, arguments); } finally { skip = false; } })(skipToRaid);
   runDay9 = function () { const r = _rd.apply(this, arguments); if (skip && r && r.evos && r.evos.length) { queue.push(...r.evos.map(e => ({ k: "evo", ...e }))); r.evos = []; } return r; }; }
-// 毎朝おまかせがオンなら、ごちそうは自分で選ばずに、おまかせで食べさせる
+// 襲撃のあとおまかせがオンなら、ごちそうは自分で選ばずに、おまかせで食べさせる
 { const _oc = openChest19; openChest19 = function (S, c) { const o = _oc(S, c); try { if (o && o.feed && o.awaken) { const { ms, rep, lv0 } = feedApply19(S, [], 1, true); o.fed = true; o.text = "👑 覚醒"; o.sub = ms.map(m => `${m.nick} Lv${lv0.get(m.id)}→<b>${m.lv}</b>！`).join("・"); o.sp = ms[0] ? ms[0].sp : null; (rep.evos || []).forEach(e => queue.push({ k: "evo", ...e })); }
     else if (o && o.feed && !o.awaken) { const ex0 = new Map(S.mons.map(m => [m.id, (m.exp || 0) / Math.max(1, expNext5(m))])); const { ms, rep, lv0 } = feedApply19(S, [], o.feed, false); o.fed = true; o.text = "🍖 ごちそう"; o.sub = ms.map(m => m.lv > lv0.get(m.id) ? `${m.nick} Lv${lv0.get(m.id)}→<b>${m.lv}</b>` : `${m.nick} 経験+${Math.max(1, Math.round(((m.exp || 0) / Math.max(1, expNext5(m)) - ex0.get(m.id)) * 100))}%`).join("・"); o.sp = ms[0] ? ms[0].sp : null; (rep.evos || []).forEach(e => queue.push({ k: "evo", ...e })); } } catch (e) {} return o; }; }
 // 名前：案内役の「キキ」と勇者の名前を、魔物にはつけない
@@ -8437,12 +8437,12 @@ function simg23(m, f, cls = "sp", style = "") { const sp = m && m.sp; return img
 { const _st = stepNight5; stepNight5 = function (S, N) { const r = _st.apply(this, arguments);
   try { if (N && !N.scout && !S.sim23 && N.lord && N.lord.down && S.lastStand23 !== ((S.contract && S.contract.lv) || 1)) { S.lastStand23 = (S.contract && S.contract.lv) || 1; N.lord.down = false; N.lord.hp = 1; N.lastStand23 = 1;
     N.heroes.forEach(h => { if (h.st === "in" || h.st === "wait") h.st = "escaped"; }); N.done = true;
-    if (N.events) N.events.push({ t: N.t, who: "", text: "主はぎりぎり生きのびた…！ 勇者は勝ったと思って引き上げていく", kind: "bad" }); } } catch (e) {}
+    if (N.events) N.events.push({ t: N.t, who: "", text: "コアはぎりぎり持ちこたえた…！ 勇者は勝ったと思って引き上げていく", kind: "bad" }); } } catch (e) {}
   return r; }; }
 { const _er = endRaid9; endRaid9 = function (S, N) { const out = _er.apply(this, arguments);
   try { if (N.lastStand23) { const lost = Math.round(S.dp * 0.3); S.dp -= lost; out.lastStand23 = lost; } } catch (e) {} return out; }; }
 { const _rr = raidResult15; raidResult15 = function (S, N) { const r = _rr.apply(this, arguments); try { if (N.lastStand23) r.lastStand23 = 1; } catch (e) {} return r; }; }
-resultStage15 = (prev => function (r) { let h = prev(r); try { if (r.lastStand23) h = h.replace(/<div class="rb-h">[^<]*<\/div>/, '<div class="rb-h">😱 主が瀕死…！</div>') + `<div class="box bad" style="max-width:360px;margin:6px auto;text-align:left">主はぎりぎり生きのびた。勇者は💎を3割持ち去った。<b>次に主が倒れたら終わり</b>（この契約では、もう助からない）。🛡迎え撃つ準備・👑主を鍛える・奥の守りを</div>`; } catch (e) {} return h; })(resultStage15);
+resultStage15 = (prev => function (r) { let h = prev(r); try { if (r.lastStand23) h = h.replace(/<div class="rb-h">[^<]*<\/div>/, '<div class="rb-h">😱 コアが壊れかけた…！</div>') + `<div class="box bad" style="max-width:360px;margin:6px auto;text-align:left">コアはぎりぎり持ちこたえた。勇者は💎を3割持ち去った。<b>次にコアが壊されたら終わり</b>（この契約では、もう助からない）。🛡迎え撃つ準備・💎コアを固くする・奥の守りを</div>`; } catch (e) {} return h; })(resultStage15);
 // ---------- 26) 契約の最後の夜は特別に：前の日から予告、夜は画面を赤く ----------
 { const _rb = raidBox; raidBox = function () { let h = _rb(); try { const last = S.day >= CONTRACT_LEN9 - 1 && daysToRaid9(S) != null && S.day + daysToRaid9(S) >= CONTRACT_LEN9; if (h && last) h = `<div class="final23">🔥 <b>契約の最後の夜</b>：いちばんの大軍と、名のある勇者が来る。これを越えれば契約達成</div>` + h; } catch (e) {} return h; }; }
 { const _r = render; render = function () { _r.apply(this, arguments); try { document.body.classList.toggle("finalN23", !!(N && !N.scout && S.day >= CONTRACT_LEN9)); } catch (e) {} }; }
@@ -8474,7 +8474,7 @@ function tip23(r) {
   if (all.filter(j => j === "priest").length >= 2 && r.esc) return "💖 僧侶が回復していた → ☠毒や🔥まとめて焼く子で、回復より速く削る";
   if ((D.fight || 0) / t > 0.8 && r.esc) return "⚔ ほぼ殴り合いだけ → 手前の通路に🪤罠・🏹狙う子を置くと、部屋に着く前に削れる";
   if (r.lostN23 >= Math.max(3, (r.monN23 || 0) * 0.5)) return "💤 魔物がたくさん倒れた → 💤寝床で回復、体力の高い子を前に。🍖前夜のごちそうも効く";
-  if (r.deep23 >= (r.li23 || 99) - 1) return "👑 奥まで来られた → 奥の部屋にも戦う子を。🔮主の結界も効く";
+  if (r.deep23 >= (r.li23 || 99) - 1) return "👑 奥まで来られた → 奥の部屋にも戦う子を。🔮コアの結界も効く";
   return "🛡 次の襲撃の前日に「迎え撃つ準備」を";
 }
 resultStage15 = (prev => function (r) { let h = prev(r); try { const tp = tip23(r); if (tp) { const at = h.indexOf('<div class="dmg23">'); const box = `<div class="tip23">💡 次の一手：${tp}${(r.lostNames23 || []).length ? `<br><small>💤 倒れた子：${r.lostNames23.slice(0, 8).map(esc).join('・')}${r.lostNames23.length > 8 ? ' ほか' : ''}（1日休めば戻る）</small>` : ''}</div>`; h = at >= 0 ? h.slice(0, at) + box + h.slice(at) : h + box; } } catch (e) {} return h; })(resultStage15);
@@ -8488,7 +8488,7 @@ resultStage15 = (prev => function (r) { let h = prev(r); try { const tp = tip23(
 { const _b = banner19; banner19 = function (h, ...a) { return _b.call(this, typeof h === "string" ? dpTx23(h) : h, ...a); }; }
 
 // ---------- 30) 8回目の試遊から ----------
-// 襲撃で入る💎の割合（ため込むほど減る）。夜の帯「今夜+💎」もこの割合で見せる（結果とずれないように）
+// 襲撃で入る💎の割合（ため込むほど減る）。夜の帯「今回+💎」もこの割合で見せる（結果とずれないように）
 /* 12/3 監査9：「盗まれた」は実際に減った分で見せる。手に入れた💎には割合 k がかかるので、盗まれた分も k をかけないと二重に引いたように見えた */
 function st23(raw) { try { const G = S.gain23; if (raw > 0 && G && G.n === S.raidNo && G.k) return Math.max(1, Math.round(raw * G.k)); } catch (e) {} return raw || 0; }
 function gainK23(d0) { return 0.55 / (1 + Math.max(0, d0 || 0) / 2500); }
@@ -8499,11 +8499,11 @@ resultStage15 = (prev => function (r) { let h = prev(r); try {
 } catch (e) {} return h; })(resultStage15);
 // 指令「盗ませるな」：逃げた勇者がいたら失敗（持ち逃げされるので）
 try { const o = ORD16.nosteal; if (o) { const ok = o.ok; o.ok = (r, N) => ok(r, N) && !N.heroes.some(h => h.st === "escaped"); } } catch (e) {}
-// 危ない度が注意以上で、主のLvが日数に追いついていなければ「主を鍛える」を出す（21日目まで主Lv1のまま、をなくす）
-{ const _rb = raidBox; raidBox = function () { let h = _rb(); try { const v = dng23.v; if (h && v && v.lv >= 1 && S.day >= 8 && S.lord && S.lord.lv < 1 + Math.floor(S.day / 5)) h = h.replace('<span class="hint">並べかえ・罠', `<button class="mini" data-a="lord" style="align-self:flex-start">👑 主を鍛える（いまLv${S.lord.lv}）→ 主が倒れにくくなる</button><span class="hint">並べかえ・罠`); } catch (e) {} return h; }; }
+// 危ない度が注意以上で、主のLvが日数に追いついていなければ「コアを固くする」を出す（21日目まで主Lv1のまま、をなくす）
+{ const _rb = raidBox; raidBox = function () { let h = _rb(); try { const v = dng23.v; if (h && v && v.lv >= 1 && S.day >= 8 && S.lord && S.lord.lv < 1 + Math.floor(S.day / 5)) h = h.replace('<span class="hint">並べかえ・罠', `<button class="mini" data-a="lord" style="align-self:flex-start">👑 コアを固くする（いまLv${S.lord.lv}）→ コアが壊されにくくなる</button><span class="hint">並べかえ・罠`); } catch (e) {} return h; }; }
 
-// 主が倒れた夜は「地図 守った」と出さない
-resultStage15 = (prev => function (r) { let h = prev(r); try { if (S.ended || (S.lord && S.lord.hp <= 0)) h = h.replace(/(<small>地図<\/small><b class=")[^"]*(">)守った/, "$1bad$2主が倒れた"); } catch (e) {} return h; })(resultStage15);
+// コアが壊された夜は「地図 守った」と出さない
+resultStage15 = (prev => function (r) { let h = prev(r); try { if (S.ended || (S.lord && S.lord.hp <= 0)) h = h.replace(/(<small>地図<\/small><b class=")[^"]*(">)守った/, "$1bad$2コアが壊された"); } catch (e) {} return h; })(resultStage15);
 // けがの子を寝床のある部屋へ運ぶ（やることの「寝床のない部屋で寝ている」から1タップで）
 document.addEventListener("click", ev => { const b = ev.target.closest('[data-a="bedmove23"]'); if (!b || !S) return; ev.stopPropagation(); let n = 0;
   try { S.mons.forEach(m => { if (!m.rest || (m.home != null && hasFac12(S.path[m.home], "bed"))) return; const i = S.path.findIndex((r, k) => hasFac12(r, "bed") && residents5(S, k).length < capOfSlot7(S, k)); if (i < 0) return; if (m.home != null && m.home !== i && m.back27 == null) m.back27 = m.home; /* 治ったら元の部屋へ */ m.home = i; n++; }); } catch (e) { console.error(e); }
@@ -8550,11 +8550,11 @@ mixConfirm = (prev => function (){ let h = prev(); try {
     ${weak ? `<br>⚠ 親の${esc(best.nick)}より弱くなる。進化と倒した数は引きつがない` : `<br><small>進化と倒した数は引きつがない</small>`}</div>`;
   const at = h.indexOf('<div class="hint">'); return at >= 0 ? h.slice(0, at) + row + h.slice(at) : h + row;
 } catch (e) { return h; } })(mixConfirm);
-// 26：主が倒れた夜は、そのあとの「進化した！」を見せない（すぐ全部消えるのに喜ばせない）
+// 26：コアが壊された夜は、そのあとの「進化した！」を見せない（すぐ全部消えるのに喜ばせない）
 nextStage = (prev => function (){ try { const lost = (S && S.lord && S.lord.hp <= 0) || (typeof lastRep !== "undefined" && lastRep && (lastRep.lordDown || (lastRep.raid && lastRep.raid.win === false))) || queue.some(q => /rebirth|over|lose/.test(q.k || "")); if (lost) queue = queue.filter(q => q.k !== "evo"); } catch (e) {} return prev.apply(this, arguments); })(nextStage);
 
 // 26：最後の夜（いちばんの大軍）は、4日前から予告する（前の日だけでは手が打てないため）
-{ const _rb2 = raidBox; raidBox = function () { let h = _rb2(); try { const left = CONTRACT_LEN9 - S.day; if (!N && left >= 1 && left <= 4) h = `<div class="box bad" style="font-size:12px">⚠ あと${left}日で<b>最後の夜</b>：いちばんの大軍が来る。部屋を増やす・強い子を育てる・主を鍛えるなら今のうち</div>` + (h || ""); } catch (e) {} return h; }; }
+{ const _rb2 = raidBox; raidBox = function () { let h = _rb2(); try { const left = CONTRACT_LEN9 - S.day; if (!N && left >= 1 && left <= 4) h = `<div class="box bad" style="font-size:12px">⚠ あと${left}日で<b>最後の夜</b>：いちばんの大軍が来る。部屋を増やす・強い子を育てる・コアを固くするなら今のうち</div>` + (h || ""); } catch (e) {} return h; }; }
 
 // ================= 罠（種類×置き場所）：罠番の魔物に一任。魔物が提案し、こちらは💎を出して「作らせる」だけ =================
 // 罠は部屋の手前の通路に置く（通路が長いほどマスが多い。最大3）。部屋オブジェクトに R.trap24 = [{k, lv}] で持つ
@@ -8743,10 +8743,10 @@ function peekMon24(m, i){
   else if (g.xp) { const nx = expNext5(m); out = `📚 経験 +${g.xp}/日`; bar = Math.min(1, (m.xp || 0) / Math.max(1, nx)); }
   else if (g.eye) out = `👁 見張り +${g.eye}`;
   else if (job === "trapw") out = "🪤 罠の手入れ（罠+30%）";
-  else if (job === "snipe") out = "🏹 夜、通路を撃つ";
-  else if (job === "cook") out = "🍖 部屋のみんなの夜の体力+10%";
+  else if (job === "snipe") out = "🏹 襲撃のとき通路を撃つ";
+  else if (job === "cook") out = "🍖 部屋のみんなの襲撃での体力+10%";
   else if (job === "nest") out = "🥚 配合できる";
-  else out = "⚔ 夜、一番前で戦う";
+  else out = "⚔ 襲撃のとき一番前で戦う";
   return { job, role, out, bar, rest };
 }
 // 施設の絵の位置（％）と、そのまわりの立ち位置
@@ -8787,7 +8787,7 @@ function peekModal24(i){
   let dpSum = 0; res.forEach(m => { const g = jobGain9(S, m, i) || {}; if (!restLeft9(S, m) && g.dp) dpSum += g.dp; });
   let h = `<div class="pk24head"><b>🔍 ${esc(roomTitle(S, i))}</b><span class="hint">B${f + 1} ${TH.name}</span><span class="sp"></span><button class="rsx" data-a="peek24x">✕</button></div>`;
   h += peekScene24(i);
-  h += `<div class="pk24sum">${dpSum ? `<span>💎 この部屋 +${dpSum}/日</span>` : ""}<span>👾 ${COST_ON31 ? costLab31(S, i) + "・1体のコスト" + lim31(S, i).one + "まで" : res.length + "/" + capOfSlot7(S, i)}</span>${corr10(S, i) ? `<span>🚶 通路 ${"▮".repeat(corr10(S, i))}</span>` : ""}</div>`;
+  h += `<div class="pk24sum">${dpSum ? `<span>💎 この部屋 +${dpSum}/回</span>` : ""}<span>👾 ${COST_ON31 ? costLab31(S, i) + "・1体のコスト" + lim31(S, i).one + "まで" : res.length + "/" + capOfSlot7(S, i)}</span>${corr10(S, i) ? `<span>🚶 通路 ${"▮".repeat(corr10(S, i))}</span>` : ""}</div>`;
   if (res.length) h += `<div class="lab2">いま何してる？</div><div class="pk24list">` + res.map(m => { const p = peekMon24(m, i);
     return `<div class="pk24row" data-a="mon" data-id="${m.id}">${simg23(m, m.evos, "sp", "width:34px;height:34px")}<div class="tx"><b>${esc(m.nick)}</b> Lv${m.lv} <span class="pk24role">${p.role}</span><small>${p.out}</small>${p.bar != null ? `<span class="pk24bar"><i style="width:${Math.round(p.bar * 100)}%"></i></span>` : ""}</div></div>`; }).join("") + `</div>`;
   const TR = trapsOf24(R);
@@ -12224,7 +12224,7 @@ function invOpenMap25(){ if (typeof S === "undefined" || !S) return; const I = i
     ${[M.home].concat(M.nodes).map(n => `<g class="inv25n" data-n="${n.id}" transform="translate(${n.x} ${n.y})">${icon(n)}<text y="${n.type === "village" ? 5.2 : 7}" font-size="${n.type === "village" ? 2.4 : 3}" text-anchor="middle" fill="#3b2614" font-weight="700" paint-order="stroke" stroke="#e9d8b4" stroke-width=".9" stroke-linejoin="round">${n.name}</text><circle r="5" fill="transparent"/></g>`).join("")}
     <text x="3" y="5" font-size="3.2" text-anchor="start" fill="#6b5232" font-style="italic">王国の地図</text></svg>`;
   const inc = invIncome25(S), own = Object.keys(I.own).length;
-  el.innerHTML = `<div class="inv25top"><b>🗺 侵略（試作）</b><span>拠点 ${own}/40・💎+${inc}/日</span><span class="inv25al">警戒度<b><i style="width:${Math.min(100, I.alert)}%"></i></b></span><button class="inv25cl">閉じる</button></div><div class="inv25mw">${svg}</div><div class="inv25sheet" hidden></div>`;
+  el.innerHTML = `<div class="inv25top"><b>🗺 侵略（試作）</b><span>拠点 ${own}/40・💎+${inc}/回</span><span class="inv25al">警戒度<b><i style="width:${Math.min(100, I.alert)}%"></i></b></span><button class="inv25cl">閉じる</button></div><div class="inv25mw">${svg}</div><div class="inv25sheet" hidden></div>`;
   document.body.appendChild(el);
   el.querySelector(".inv25cl").onclick = () => { el.remove(); invMapEl25 = null; if (typeof render === "function") render(); };
   el.querySelectorAll(".inv25n").forEach(g => g.onclick = () => { const n = M.nodes.find(q => q.id === g.dataset.n); const sh = el.querySelector(".inv25sheet"); if (!n) { sh.hidden = true; return; }
@@ -12452,7 +12452,7 @@ function dgoal25(R, i, a, now, ok, inView, hitOb){ const A = R.acts, r = a.rr ||
   const W = [["patrol", (near ? 0.3 : d === 2 ? 0.35 : 0.1) + (guard ? 0.3 : 0)], ["gather", near && !tired ? 0.75 : 0], ["haul", DPILE25 && pileN && !tired ? 0.6 : 0], ["watch", workers.length && !tired ? 0.2 : 0], ["talk", others.length ? 0.3 : 0], ["follow", others.some(b => b.m && (b.m.lv || 1) > lv) ? 0.08 : 0], ["rest", tired && !(R.beds || []).length ? 0.9 : 0.06], ["nap", (R.beds || []).length ? (tired ? 0.9 : 0.3) : 0], ["brood", (R.nests || []).length && !near ? 0.35 : 0], ["wander", 0.12]];
   let x = Math.random() * W.reduce((s, w) => s + w[1], 0), g = "wander"; for (const w of W) { if ((x -= w[1]) <= 0) { g = w[0]; break; } }
   const plan = (P, icon) => { const Q = P.filter(s => s.nap || (inView(s.x, s.z, r) && !hitOb(s.x, s.z, r))); if (!Q.length) return false; a.task = "plan"; a.plan = Q; a.waitEnd = null; a.tx = Q[0].x; a.tz = Q[0].z; a.tEnd = now + Math.max(9, Math.hypot(Q[0].x - a.x, Q[0].z - a.z) / 1.0 + 3); return true; };
-  if (g === "patrol") { const sd = Math.random() < 0.5 ? -1 : 1; if (plan([{ x: (Math.random() < 0.5 ? -1 : 1) * (3.4 + Math.random() * 1.5), z: -4.8 + Math.random() * 0.8, wait: 1.6, look: [0, -9], say: Math.random() < 0.5 ? (d != null && d <= 3 ? (d === 0 ? "今夜来るぞ" : `勇者まであと${d}日`) : "異常なし") : null },
+  if (g === "patrol") { const sd = Math.random() < 0.5 ? -1 : 1; if (plan([{ x: (Math.random() < 0.5 ? -1 : 1) * (3.4 + Math.random() * 1.5), z: -4.8 + Math.random() * 0.8, wait: 1.6, look: [0, -9], say: Math.random() < 0.5 ? (d != null && d <= 3 ? (d === 0 ? "今回来るぞ" : `勇者まであと${d}日`) : "異常なし") : null },
       { x: sd * (8 + Math.random() * 5), z: -3 + Math.random() * 6, wait: 1.4, say: Math.random() < 0.3 ? "こっちもよし" : null }, { x: a.hx, z: a.hz, wait: 0.5 }], "👀")) return; }
   if (g === "watch") { const w = workers[Math.floor(Math.random() * workers.length)], sd = w.x > 0 ? 1 : -1, tx = w.x + sd * (2.2 + r), tz = w.z + 0.9;
     if (plan([{ x: tx, z: tz, wait: 4.5, look: [w.x, w.z], say: CHEER25[Math.floor(Math.random() * CHEER25.length)] }, { x: a.hx, z: a.hz, wait: 0.3 }], "👀")) return; }
@@ -12467,7 +12467,7 @@ function dgoal25(R, i, a, now, ok, inView, hitOb){ const A = R.acts, r = a.rr ||
     if (B.length && plan([{ x: B[0][0], z: B[0][1], wait: 9 + Math.random() * 9, nap: true, say: Math.random() < 0.3 ? (tired ? "腹へった…" : "ちょっと寝る") : null }, { x: a.hx, z: a.hz, wait: 0.3 }], "")) return; }
   if (g === "brood") { const B = (R.nests || []).filter(([x, z]) => !A.some(b => Math.hypot(b.x - x, b.z - z) < 1.0 || (b.plan && b.plan.some(q => q.nap && Math.hypot(q.x - x, q.z - z) < 0.5))));
     if (B.length) { const n = B[Math.floor(Math.random() * B.length)]; if (plan([{ x: n[0], z: n[1] + 0.15, wait: 8 + Math.random() * 8, nap: true, brood: true, say: Math.random() < 0.3 ? "あったかい…" : null }, { x: a.hx, z: a.hz, wait: 0.3 }], "")) return; } }
-  if (g === "gather") { const L = ["来るなら来い", d === 0 ? "今夜だな…" : "明日だな…", "腕が鳴るぜ", "ここは通さねえ"];
+  if (g === "gather") { const L = ["来るなら来い", d === 0 ? "今回だな…" : "明日だな…", "腕が鳴るぜ", "ここは通さねえ"];
     if (plan([{ x: (Math.random() < 0.5 ? -1 : 1) * (2.6 + Math.random() * 3.4), z: -3.6 + Math.random() * 1.8, wait: 6 + Math.random() * 4, look: [0, -9], say: Math.random() < 0.5 ? L[Math.floor(Math.random() * L.length)] : null }, { x: a.hx, z: a.hz, wait: 0.3 }], "")) return; }
   for (let n = 0; n < 8; n++) { const ang = Math.random() * 6.28, d = Math.random() * 2.2, tx = a.hx + Math.cos(ang) * d, tz = a.hz + Math.sin(ang) * d * 0.6; if (ok(a, tx, tz)) { a.tx = tx; a.tz = tz; break; } } }
 // 運んだ鉱石の山（岩の左右）
@@ -13019,7 +13019,7 @@ altarScreen = function () {
     <div class="aldesc"><div class="h2">${B.icon} ${B.name} <span class="gold">Lv${lv}${B.max ? "/" + B.max : ""}</span></div>
       ${mx ? `<div class="good">${k0 === "room0" ? B.text(lv) : B.text(lv)}（最大）</div>` : `<div>${k0 === "room0" ? (now ? now + "<br>" : "") + "次：" : now}<span class="good">${B.text(lv + 1)}</span></div>`}
       ${mx ? "" : `<button class="main" data-a="book" data-v="${k0}" ${M.souls >= c ? "" : "disabled"} style="width:100%;margin-top:8px">🔮 魂${c}で刻む</button>`}
-      <div class="hint">${altarGrp26 === "d" ? (k0 === "room0" ? (freshRun26(S) ? "いまの周回はまだ1日目なので、刻むとすぐ部屋が増える" : "次の周回から効く（1日目のうちに刻めば、その周回にも効く）") : "刻んだらすぐ効く。転生しても残る") : "刻印は転生しても残る。魂は主が倒れたとき（または転生したとき）、しのいだ襲撃の数だけもらえる"}</div></div></div>`;
+      <div class="hint">${altarGrp26 === "d" ? (k0 === "room0" ? (freshRun26(S) ? "いまの周回はまだ1日目なので、刻むとすぐ部屋が増える" : "次の周回から効く（1日目のうちに刻めば、その周回にも効く）") : "刻んだらすぐ効く。転生しても残る") : "刻印は転生しても残る。魂はコアが壊されたとき（または転生したとき）、しのいだ襲撃の数だけもらえる"}</div></div></div>`;
 };
 document.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest('[data-a="altgrp26"]'); if (!b) return; ev.stopImmediatePropagation(); altarGrp26 = b.dataset.v === "d" ? "d" : "l"; altarSel = null; render(); }, true);
 // 転生・契約の確認を外側タップで閉じても、行き止まりにしない：「次の日へ」で確認を出し直す
@@ -13928,7 +13928,7 @@ function wpGain30(m, n, why) { const w = wp30(m); if (!w || !(n > 0)) return; co
 skSum11 = (prev => function (m) { const o = prev.apply(this, arguments) || {}; try { const w = wp30(m); if (w) { const f = WPN30[w.k].fx[wpTier30(m) - 1]; Object.keys(f).forEach(k => { o[k] = (o[k] || 0) + f[k]; }); } } catch (e) {} return o; })(skSum11);
 // 夜：たたいた回数・倒した数で経験
 stepNight5 = (prev => function (S0, N0) { const r = prev.apply(this, arguments); try { const H = N0 && N0.hit25 || []; N0.wpi30 = N0.wpi30 || 0; while (N0.wpi30 < H.length) { const e = H[N0.wpi30++]; if (!e.a || e.a[0] !== "m") continue; const m = S0.mons.find(q => "m" + q.id === e.a); if (m) wpGain30(m, e.kill ? 6 : 1, "night"); } } catch (e) {} return r; })(stepNight5);
-// 昼：訓練台のある層に住む子は毎朝すこし上がる（教え上手がいるともっと）
+// 昼：訓練台のある層に住む子は襲撃のあとすこし上がる（教え上手がいるともっと）
 nextDay = (prev => function () { try { if (S && !N) S.mons.forEach(m => { const R = S.path[m.home]; if (!R) return; const tr = typeof hasFac12 === "function" && hasFac12(R, "train"); if (!tr) return; const tut = S.mons.some(o => o !== m && o.home === m.home && o.sk && o.sk.tutor); wpGain30(m, tut ? 6 : 4, "train"); }); } catch (e) {} return prev.apply(this, arguments); })(nextDay);
 // 配合：子は親のどちらかの武器（種族で使えるもの）を受け継ぎ、親の経験の半分から始まる
 breed5 = (prev => function (S0, idA, idB) { const a = S0.mons.find(m => m.id === idA), b = S0.mons.find(m => m.id === idB), wa = a && wp30(a), wb = b && wp30(b); const r = prev.apply(this, arguments);
@@ -13961,7 +13961,7 @@ resultStage15 = (prev => function (r) { let h = prev(r); try { if (r.dawnOnly ||
 const guards30 = () => ((S && S.guard30) || []).filter(id => S.mons.some(m => m.id === id)).slice(0, COST_ON31 ? 99 : 2);
 startNight8 = (prev => function (S0, rnd) { const N0 = prev.apply(this, arguments); try { const LI = S0.path.findIndex(r => r.kind === "lord"), G = (S0.guard30 || []).slice(0, COST_ON31 ? 99 : 2); if (LI >= 0 && G.length && N0 && N0.mons) N0.mons.forEach(bm => { if (bm.ref && G.includes(bm.ref.id)) { bm.home = bm.pos = LI; bm.guard30 = 1; } }); } catch (e) {} return N0; })(startNight8);
 lordModal = (prev => function () { let h = prev.apply(this, arguments); try { const G = guards30(), cand = S.mons.filter(m => m.home != null).sort((a, b) => b.lv - a.lv).slice(0, 12);
-  const box = `<div class="box" style="margin:8px 0"><b>🛡 近衛（主の間で一緒に戦う）</b> <small class="hint">${COST_ON31 ? costLab31(S, lordIdx(S)) + "・1体まで" + lim31(S, lordIdx(S)).one : "2体まで"}。昼はいつもの部屋で働き、夜は主のそばへ。元の部屋はそのぶん手薄になる</small><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${cand.map(m => `<button data-a="gd30" data-v="${m.id}" class="${G.includes(m.id) ? "main" : ""}" style="display:flex;align-items:center;gap:4px;padding:4px 8px">${img(m.sp, m.evos || 0, "sp", "width:26px;height:26px")}<span>${esc(m.nick)}<small> Lv${m.lv}${COST_ON31 ? "・コスト" + cost31(m) : ""}</small></span>${G.includes(m.id) ? "✔" : ""}</button>`).join("")}</div></div>`;
+  const box = `<div class="box" style="margin:8px 0"><b>🛡 近衛（主の間で一緒に戦う）</b> <small class="hint">${COST_ON31 ? costLab31(S, lordIdx(S)) + "・1体まで" + lim31(S, lordIdx(S)).one : "2体まで"}。ふだんはいつもの部屋で働き、襲撃のときは主の間へ。元の部屋はそのぶん手薄になる</small><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${cand.map(m => `<button data-a="gd30" data-v="${m.id}" class="${G.includes(m.id) ? "main" : ""}" style="display:flex;align-items:center;gap:4px;padding:4px 8px">${img(m.sp, m.evos || 0, "sp", "width:26px;height:26px")}<span>${esc(m.nick)}<small> Lv${m.lv}${COST_ON31 ? "・コスト" + cost31(m) : ""}</small></span>${G.includes(m.id) ? "✔" : ""}</button>`).join("")}</div></div>`;
   const ci = h.indexOf("📜"), at = ci > 0 ? h.lastIndexOf("<div", ci) : h.lastIndexOf("<button"); return at > 0 ? h.slice(0, at) + box + h.slice(at) : h + box; } catch (e) { return h; } })(lordModal);
 document.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest('[data-a="gd30"]'); if (!b || !S) return; ev.stopImmediatePropagation(); ev.preventDefault(); const id = +b.dataset.v; let G = guards30(); if (G.includes(id)) G = G.filter(x => x !== id); else { const m = S.mons.find(o => o.id === id), w = COST_ON31 ? (m ? why31(S, lordIdx(S), m) : "") : (G.length >= 2 ? "2体まで" : ""); if (w) { try { toast(COST_ON31 ? `近衛にできない：${w}` : "近衛は2体まで"); } catch (e) {} return; } G.push(id); } S.guard30 = G; try { save(); } catch (e) {} render(); }, true);
 
@@ -14233,7 +14233,7 @@ var FY_ON79 = true; try { const q = /[?&]fy79(?:=(\d))?/.exec(location.search); 
 var OF_ON80 = true; try { const q = /[?&]of80(?:=(\d))?/.exec(location.search); if (q) OF_ON80 = q[1] !== "0"; } catch (e) {}
 function off80(n2) { if (!n2) return [0, 0]; if (!OF_ON80) return [n2 % 2 ? 0.9 : -0.9, n2 > 1 ? 0.9 : 0]; const r = 0.95 * Math.sqrt(n2), t = n2 * 2.39996; return [Math.cos(t) * r, Math.sin(t) * r]; }
 var KB_ON78 = true; try { const q = /[?&]kb78(?:=(\d))?/.exec(location.search); if (q) KB_ON78 = q[1] !== "0"; } catch (e) {}
-var RTFX_ON74 = true, PZ_ON74 = true; try { const q = /[?&]pz74(?:=(\d))?/.exec(location.search); if (q) PZ_ON74 = q[1] !== "0"; } catch (e) {} try { const q = /[?&]rtfx74(?:=(\d))?/.exec(location.search); if (q) RTFX_ON74 = q[1] !== "0"; } catch (e) {} var KB_ON72 = true, NB_ON72 = true, HP_ON72 = true, WL_ON73 = true, SR_ON74 = false, FT_ON74 = false; try { const q = /[?&]sr74(?:=(\d))?/.exec(location.search); if (q) SR_ON74 = q[1] !== "0"; const q2 = /[?&]ft74(?:=(\d))?/.exec(location.search); if (q2) FT_ON74 = q2[1] !== "0"; } catch (e) {} try { const q = /[?&]wl73(?:=(\d))?/.exec(location.search); if (q) WL_ON73 = q[1] !== "0"; } catch (e) {} try { const q = /[?&]hp72(?:=(\d))?/.exec(location.search); if (q) HP_ON72 = q[1] !== "0"; } catch (e) {} try { const q = /[?&]nb72(?:=(\d))?/.exec(location.search); if (q) NB_ON72 = q[1] !== "0"; } catch (e) {} try { const q = /[?&]kb72(?:=(\d))?/.exec(location.search); if (q) KB_ON72 = q[1] !== "0"; } catch (e) {} var AL_ON69 = true; try { const q = /[?&]al69(?:=(\d))?/.exec(location.search); if (q) AL_ON69 = q[1] !== "0"; } catch (e) {} var NX_ON67 = true; try { const q = /[?&]nx67(?:=(\d))?/.exec(location.search); if (q) NX_ON67 = q[1] !== "0"; } catch (e) {} var JN_ON66 = true;   /* JN_ON66（12/2）：計算で勇者のとなり（d30≦1）の魔物は体の戦いに加わる。体どうしは1マス（4.4m）離れていて「近くに来たら加わる」の距離に届かず、勇者は「となりに魔物」、魔物は「持ち場に着いた」で夜明けまで止まっていた。?jn66=0 で前のまま */ try { const q = /[?&]jn66(?:=(\d))?/.exec(location.search); if (q) JN_ON66 = q[1] !== "0"; } catch (e) {} var SK_ON62 = false;   /* SK_ON62（12/2）：魔物の体が進めないまま止まる（計算では勇者のとなりなのに戦いに加わらない）のを、1.5秒で次の道しるべ・3秒で持ち場のそばの立てる所へ。?sk62=0 で前のまま */ try { const q = /[?&]sk62(?:=(\d))?/.exec(location.search); if (q) SK_ON62 = q[1] !== "0"; } catch (e) {}   /* RS_ON60（12/2）：夜の始めに魔物の体の「前の夜の相手・行き先」を消す（続けて遊ぶと前の夜の記録が残り、今夜の勇者と戦いが始まらなかった：にらみ合い）。?rs60=0 で前のまま */
+var RTFX_ON74 = true, PZ_ON74 = true; try { const q = /[?&]pz74(?:=(\d))?/.exec(location.search); if (q) PZ_ON74 = q[1] !== "0"; } catch (e) {} try { const q = /[?&]rtfx74(?:=(\d))?/.exec(location.search); if (q) RTFX_ON74 = q[1] !== "0"; } catch (e) {} var KB_ON72 = true, NB_ON72 = true, HP_ON72 = true, WL_ON73 = true, SR_ON74 = false, FT_ON74 = false; try { const q = /[?&]sr74(?:=(\d))?/.exec(location.search); if (q) SR_ON74 = q[1] !== "0"; const q2 = /[?&]ft74(?:=(\d))?/.exec(location.search); if (q2) FT_ON74 = q2[1] !== "0"; } catch (e) {} try { const q = /[?&]wl73(?:=(\d))?/.exec(location.search); if (q) WL_ON73 = q[1] !== "0"; } catch (e) {} try { const q = /[?&]hp72(?:=(\d))?/.exec(location.search); if (q) HP_ON72 = q[1] !== "0"; } catch (e) {} try { const q = /[?&]nb72(?:=(\d))?/.exec(location.search); if (q) NB_ON72 = q[1] !== "0"; } catch (e) {} try { const q = /[?&]kb72(?:=(\d))?/.exec(location.search); if (q) KB_ON72 = q[1] !== "0"; } catch (e) {} var AL_ON69 = true; try { const q = /[?&]al69(?:=(\d))?/.exec(location.search); if (q) AL_ON69 = q[1] !== "0"; } catch (e) {} var NX_ON67 = true; try { const q = /[?&]nx67(?:=(\d))?/.exec(location.search); if (q) NX_ON67 = q[1] !== "0"; } catch (e) {} var JN_ON66 = true;   /* JN_ON66（12/2）：計算で勇者のとなり（d30≦1）の魔物は体の戦いに加わる。体どうしは1マス（4.4m）離れていて「近くに来たら加わる」の距離に届かず、勇者は「となりに魔物」、魔物は「持ち場に着いた」で夜明けまで止まっていた。?jn66=0 で前のまま */ try { const q = /[?&]jn66(?:=(\d))?/.exec(location.search); if (q) JN_ON66 = q[1] !== "0"; } catch (e) {} var SK_ON62 = false;   /* SK_ON62（12/2）：魔物の体が進めないまま止まる（計算では勇者のとなりなのに戦いに加わらない）のを、1.5秒で次の道しるべ・3秒で持ち場のそばの立てる所へ。?sk62=0 で前のまま */ try { const q = /[?&]sk62(?:=(\d))?/.exec(location.search); if (q) SK_ON62 = q[1] !== "0"; } catch (e) {}   /* RS_ON60（12/2）：夜の始めに魔物の体の「前の夜の相手・行き先」を消す（続けて遊ぶと前の夜の記録が残り、今回の勇者と戦いが始まらなかった：にらみ合い）。?rs60=0 で前のまま */
 try { const q = /[?&]rs60(?:=(\d))?/.exec(location.search); if (q) RS_ON60 = q[1] !== "0"; } catch (e) {} var RLH_ON58 = false;   /* RLH_ON58（12/2）：勇者の回復役も下がった位置から回復するか。入れると勇者が強くなりすぎるか比べる。?rlh58=1 で入る */
 try { const q = /[?&]rlh58(?:=(\d))?/.exec(location.search); if (q) RLH_ON58 = q[1] !== "0"; } catch (e) {}   /* RL_ON56：回復役の立ち位置・魔物の回復役（rtHealSpot56）。?rl56=0 で前のまま */
 try { const q = /[?&]rl56(?:=(\d))?/.exec(location.search); if (q) RL_ON56 = q[1] !== "0"; } catch (e) {}
@@ -14950,7 +14950,7 @@ function fpOpen30(){
   rooms.forEach(R => { R.sign = signCv(R); R.sx = 1.7; R.sz = R.ZS - 1.6; });
   // 主（プレイヤー）
   const r0 = (typeof roomSel === "number" && rooms[roomSel]) ? roomSel : 0, P = (window.__fpLast26 && window.__fpLast26.n === -n && roomSel === window.__fpLast26.sel) ? window.__fpLast26.P : { x: 0, y: rooms[r0].Y, z: rooms[r0].Z - 0.5, yaw: 0, pit: -0.18, eye: 3.3, seg: "r0" }; window.__fpLast26 = { n: -n, sel: roomSel, P }; const P_new30 = !P.set;   /* 前に歩いていた所から。選んだ部屋があればそこから */   /* 部屋の中ほどから。入口の穴の中から始まって、壁しか見えなかった */
-  if (!P.set) { P.set = 1; const A = []; if (A.length) {   /* 奥（次の部屋の方）を向いて始める */ const cx = A.reduce((s, a) => s + a.x, 0) / A.length, cz = A.reduce((s, a) => s + a.z, 0) / A.length - 3; P.yaw = Math.atan2(cx - P.x, -(cz)); } } window.__fp26 = { rebuild90: Rm => rebuild(Rm), cur90: () => curRoom, P, gl, TORCH, setCur: i => { curRoom = i; }, toScr91: (x, y, z) => { try { return toScr(x, y, z); } catch (e) { return null; } }, where: (x, z) => where(x, z), rooms, loadAll: () => rooms.forEach(loadRoom), go: i => { for (let k = Math.max(0, i - 1); k <= Math.min(rooms.length - 1, i + 1); k++) loadRoom(rooms[k]); curRoom = i; } }; if (P_new30 && window.__place30 && !rooms[r0].classic) { try { window.__place30({ P }, r0, rooms[r0]); } catch (e) {} }   /* 12/16 はじめて歩く画面を開いたときも、最初の広間の入り口から */
+  if (!P.set) { P.set = 1; const A = []; if (A.length) {   /* 奥（次の部屋の方）を向いて始める */ const cx = A.reduce((s, a) => s + a.x, 0) / A.length, cz = A.reduce((s, a) => s + a.z, 0) / A.length - 3; P.yaw = Math.atan2(cx - P.x, -(cz)); } } window.__fp26 = { rebuild90: Rm => rebuild(Rm), cur90: () => curRoom, P, gl, TORCH, setCur: i => { curRoom = i; }, toScr91: (x, y, z) => { try { return toScr(x, y, z); } catch (e) { return null; } }, fxs91: () => { try { return FXS; } catch (e) { return null; } }, where: (x, z) => where(x, z), rooms, loadAll: () => rooms.forEach(loadRoom), go: i => { for (let k = Math.max(0, i - 1); k <= Math.min(rooms.length - 1, i + 1); k++) loadRoom(rooms[k]); curRoom = i; } }; if (P_new30 && window.__place30 && !rooms[r0].classic) { try { window.__place30({ P }, r0, rooms[r0]); } catch (e) {} }   /* 12/16 はじめて歩く画面を開いたときも、最初の広間の入り口から */
   /* (x, zl) のまわり半径 rad に、高さ h の体が入るか */
   const gAt = (G, x, zl) => { const ix = Math.floor((x - G.x0) / G.c), iz = Math.floor((zl - G.z0) / G.c); return ix < 0 || iz < 0 || ix >= G.W || iz >= G.H ? -1 : iz * G.W + ix; };
   const gFree = (G, x, zl, rad, h) => { for (let k = 0; k < 9; k++) { const an = k * 0.785, rr = k === 8 ? 0 : rad, j = gAt(G, x + Math.cos(an) * rr, zl + Math.sin(an) * rr); if (j < 0 || G.fl[j] === 255 || G.cl[j] / 20 < h) return false; } return true; };
@@ -15768,7 +15768,7 @@ function fpOpen30(){
    ×0.55では、勇者が入口で負けて逃げかけた魔法使いのそばで、魔物が2秒以上の棒立ち（precheck の idle2s 0→3。追いかけない動きの弱さ。数値ではなく動きの側の問題）。
    → 1回目は×0.65・2回目×0.77・3回目×0.89、4回目から×1（後半は勇者が主に届いていないので、後半は弱くしない）。2回目の契約からは×1
    11/29 エージェントJ：×0.55・×0.7・×0.85 に。戦いに加わる魔物を近くの子だけにした（RTJ30）ので、入口で一度に囲まれなくなり、×0.65 のままだと
-   1日目のセーブ4で魔物5体が全部倒れ勇者は0人、セーブ0では主が倒れた（前は逆に、セーブ4で勇者2人が入口で全滅・魔物0体）。RTD30 を 0.55→1.0 にしたのは両方なので、勇者と魔物の傷の比はこれで決まる
+   1日目のセーブ4で魔物5体が全部倒れ勇者は0人、セーブ0ではコアが壊された（前は逆に、セーブ4で勇者2人が入口で全滅・魔物0体）。RTD30 を 0.55→1.0 にしたのは両方なので、勇者と魔物の傷の比はこれで決まる
    → RTD30=2.0 のあとで ×0.45（2回目・3回目は1へ近づける）。下の early30M（魔物の傷×1.2）と組で決めた。1日目（bot28_b 4・9、試練1）で×0.55・魔物×1.0 だと魔物5体中4〜5体が倒れた。
    ×0.4・魔物×1.3 で、勇者2人とも倒れ・魔物は5体中1〜4体。その間をとる。※セーブ0は2回目の契約なので、この倍率はかからない */
 function early30H() { try { const n = (S && S.raidNo) || 0, c = (S && S.contract && S.contract.lv) || 1; if (c <= 1 && !(typeof window !== "undefined" && window.__e30H) && typeof bal37early === "function") { const b = bal37early("eh", n); if (b != null) return b; }   /* BAL_ON37：難易度ごとの表（night30） */ const H =(typeof window !== "undefined" && window.__e30H) || 0.45; return c > 1 || n >= 3 ? 1 : [H, H + (1 - H) * 0.33, H + (1 - H) * 0.67][n]; } catch (e) { return 1; } }   /* window.__e30H＝1回目の倍率で試せる（sim30 の E30H=数。エージェントJ） */
@@ -16140,7 +16140,7 @@ const hm30 = (S, N, o, d, h) => { const p = N._rt30; N._rt30 = 1; try { hitMon5(
        その子は体の戦いに一切加われず、勇者は「となりに魔物」で夜明けまで待った（続けて遊んだときだけのにらみ合い。本人のスマホの12・15日目）。夜が入れ替わったら、ここで後片付けをする */
     if (NX_ON67 && on && NW30 && NW30.nid && NW30.nid !== N) { NW30 = null; window.__nx67 = (window.__nx67 || 0) + 1; try { homeMon30(); } catch (e) {} rooms.forEach(Rm => { Rm.acts = (Rm.acts || []).filter(a => !a.g30 && !a.hero); (Rm.acts || []).forEach(a => { a.hide = 0; if (AL_ON69 && a.m && !a.hero) a.al30 = 1; }); }); }
     /* DAY_ON85（12/6 本人「昼やのにバグってこの画面なった」1日目・上から見下ろす夜のカメラ・倒れた形のスケルトン）：夜の後片付けは NW30 があるときだけ走るので、
-       夜の途中で 3D を閉じて開き直した（主が倒れて最初からなど）ときは、夜のカメラと倒れた形が昼に残った。昼はいつでも、この2つを消す */
+       夜の途中で 3D を閉じて開き直した（コアが壊されて最初からなど）ときは、夜のカメラと倒れた形が昼に残った。昼はいつでも、この2つを消す */
     if (!on && DAY_ON85) { if (window.__ovh30 && window.__ovh30.free && !NW30) window.__ovh30 = null; rooms.forEach(Rm => (Rm.acts || []).forEach(a => { if (!a.hero && (a.bst === "down" || a.dn74)) { a.bst = null; a.dn74 = 0; a.bk = 0; a.al30 = 1; } })); }
     if (!on) { if (NW30) { /* 夜が明けたら、夜の前に立っていた所へ戻す（夜のカメラの位置のまま、壁の中から見ていた） */ if (NW30.p0) { Object.assign(P, NW30.p0); if (NW30.cr != null && rooms[NW30.cr]) curRoom = NW30.cr; } NW30 = null; try { homeMon30(); } catch (e) {} rooms.forEach(Rm => { if (Rm.acts) Rm.acts = Rm.acts.filter(a => !a.g30); }); if (window.__ovh30 && window.__ovh30.free) window.__ovh30 = null; rooms.forEach(Rm => { Rm.acts = (Rm.acts || []).filter(a => !a.hero); (Rm.acts || []).forEach(a => { a.hide = 0; if (AL_ON69 && a.m) a.al30 = 1; if (PZ_ON74) { a.y = 0; a.kb30 = null; a.kb = null; a.bst = null; a.dn74 = 0; } }); });   /* PZ_ON74：跳ねた高さのまま宙に浮いて朝を迎えていた */ wrap.querySelector(".nc30") && wrap.querySelector(".nc30").remove(); if (window.__fp30night) { window.__fp30night = 0; if (!(typeof REOPEN_ON46 !== "undefined" && REOPEN_ON46)) setTimeout(close, 300); } } return; }   /* REOPEN_ON46（P2 12/1）：朝に閉じると、main30 の見回りがすぐ開き直して、GL の作り直しで本人のパソコンで1.0〜1.1秒止まっていた。閉じずにそのまま昼の画面にする（魔物の入れかえ・層の変化は昼の見回り sig30／main30 が直す） */
     if (!NW30 && (RS_ON60 || !window.__nh53off)) rooms.forEach(R => (R.acts || []).forEach(a => { if (a.hero || !a.m) return; Object.assign(a, { rt: null, M30: null, bt: null, wq: [], wfx30: null, rt30: 0, bst: null, stag30: 0, frz40: 0, ch53: 0, stk53: 0, tg: null }); if (PZ_ON74) Object.assign(a, { y: 0, kb30: null, kb: null, lg: null }); if (AL_ON69) a.al30 = 1; }));   /* AL_ON69（12/2）：倒れて消えた魔物の透明度（al30＝0）が次の夜も残り、透明のまま戦いに加われなかった（本人「戦闘画面で敵出てこず」） */   /* NH_ON53（12/1）：魔物の体は日をまたいで残るので、前の夜の戦いの中身（a.rt の士気・隠れ・a.M30 の前の夜の魔物）を持ったまま次の夜に入っていた。読みこみ直すと消えるので、続けて遊んだときだけ戦わない子がいた。夜のはじめに捨てる */
@@ -16478,7 +16478,7 @@ setInterval(() => { try { const w = document.getElementById("fp26"); if (!w) ret
     watch: { _: ["異常なし", "…来ないな"], brave: ["かかってこい"] },
     rest:  { _: ["ふう…", "ひと休み"], hot: ["すぐ戻る！"], lazy: ["もう動けない…"], slime: ["ぷへ〜"], undead: ["…カタ"] },
     night: { _: ["夜はおれの時間", "夜は目がさえる"], undead: ["…夜だ"] },
-    ready: { _: ["今夜、来るぞ", "持ち場につけ", "来るなら来い"], hot: ["早く来い！"], lazy: ["…来るのか"], slime: ["ぷる…（構え）"], undead: ["…カタ（構え）"] },
+    ready: { _: ["今回、来るぞ", "持ち場につけ", "来るなら来い"], hot: ["早く来い！"], lazy: ["…来るのか"], slime: ["ぷる…（構え）"], undead: ["…カタ（構え）"] },
   };
   const voiceOf = m => { let f = null; try { f = MON[m.sp] && MON[m.sp].fam; } catch (e) {} return [m.quirk, f]; };   /* 性格を先に見る（同じ種族でも子ごとに言い方が変わる） */
   function lineOf(kind, m, salt) { const T = SAY[kind]; if (!T) return null; const [q, f] = voiceOf(m), L = (q && T[q] && hsh(salt * 5 + 1) < 0.6 ? T[q] : null) || (f && T[f] && hsh(salt * 5 + 2) < 0.7 ? T[f] : null) || T._; return L[Math.floor(hsh(salt * 7 + 3) * L.length)]; }
@@ -16563,7 +16563,7 @@ setInterval(() => { try { const w = document.getElementById("fp26"); if (!w) ret
   ACT.work = { score: (B, n) => B.job === "guard" || B.job === "hurt" ? -1 : 0.8 + B.tr.work - 0.75 * n.fat - 0.6 * Math.max(0, n.slp - 0.55) - 0.5 * Math.max(0, n.hun - 0.7),
     start: (R, a, B) => { B.st = { ph: "pick", t: 0, n: 0 }; },
     tick: (R, a, B, C, nv, H, dt) => (WORK[B.job] || WORK.guard)(R, a, B, C, nv, H, dt) };
-  /* 見回り：施設のない子（夜、一番前で戦う子）。広間をまわって、入口の方を見る */
+  /* 見回り：施設のない子（襲撃のとき一番前で戦う子）。広間をまわって、入口の方を見る */
   ACT.patrol = { score: (B, n) => B.job !== "guard" ? -1 : 0.55 + B.tr.patrol - 0.6 * n.fat - 0.4 * Math.max(0, n.slp - 0.6) - 0.5 * Math.max(0, n.hun - 0.7),
     start: (R, a, B) => { B.st = { ph: "pick", t: 0, n: 0 }; }, tick: (R, a, B, C, nv, H, dt) => WORK.guard(R, a, B, C, nv, H, dt) };
   /* 休む：自分の場所で一息（座る絵はないので、立ったまま広間の方を見る） */
@@ -16611,7 +16611,7 @@ setInterval(() => { try { const w = document.getElementById("fp26"); if (!w) ret
     tick: (R, a, B, C, nv, H, dt) => { const s = B.st; if (s.ph === "end") return "done"; if (s.ph === "go") { const r = goStep(R, a, B, nv, H, dt, s.x, s.z); if (r === "fail") return "done"; if (r !== "arrived") return; s.ph = "do"; s.r0 = a.r; }
       pose(a, "idle"); s.t += dt; turn(a, s.r0 + Math.sin(s.t * 1.3) * 0.9, dt, 3); if (s.t > s.dur) return "done"; } };   /* 立ち止まって、あたりを見まわす */
 
-  /* FORM_ON55（本人 12/1「今夜来るって分かってるのに毎回とぼとぼ歩いてる。戦闘前夜は隊列を組ましたい」）：
+  /* FORM_ON55（本人 12/1「今回来るって分かってるのに毎回とぼとぼ歩いてる。戦闘前夜は隊列を組ましたい」）：
      襲撃の日（daysToRaid9＝0）の昼は、けがの子をのぞいて全員が夜の持ち場（夜の計算と同じマス g30home）へ行き、入口の方を向いて構えて待つ。
      夜が始まった瞬間の体の位置が計算の位置とそろうので、にらみ合い（体が離れた所にいて戦いが始まらない）も起きにくくなる。?form55=0 で前のまま */
   const RAID55 = () => { try { return FORM_ON55 && typeof daysToRaid9 === "function" && S && !S.ended && daysToRaid9(S) === 0 && !(typeof N !== "undefined" && N); } catch (e) { return false; } };
@@ -16862,7 +16862,7 @@ function br37call(N0, m, G, ph, inHall, bd, onRoute, D, pc) {
   if (m.c37 != null && N0.t - m.c37 <= 2) { m.c37 = N0.t; return true; }   /* もう向かっている子は、途中でやめない */
   if (bd <= BR37.call) { m.c37 = N0.t; return true; }
   return false; }
-/* BAL_ON37（エージェントR 11/30）：むずかしいの釣り合い。遊ぶ人（Q）の通し：3日目は勇者2人が何もできずに全滅 → 6日目は勇者3人に魔物が全滅・主が瀕死 → 12日目に主が倒れて終わり。
+/* BAL_ON37（エージェントR 11/30）：むずかしいの釣り合い。遊ぶ人（Q）の通し：3日目は勇者2人が何もできずに全滅 → 6日目は勇者3人に魔物が全滅・主が瀕死 → 12日目にコアが壊されて終わり。
    bot（新しく始めて、昼はおまかせ・夜はリアルタイム）でも同じ崖が出た（1回目 勇者2/2倒れ・魔物0/6、2回目 勇者に魔物9/9倒され主が夜のあいだ0%）。
    ・fame：むずかしいの勇者の強さの倍率（DIFF15[1].fame。前は2.0）
    ・eh/em：序盤3回の傷の倍率（fp30 の early30H＝勇者が与える・early30M＝魔物が与える）を難易度ごとに。前はどの難易度も 勇者×0.45→0.63→0.82・魔物×1.2→1.12→1.06
@@ -16875,7 +16875,7 @@ const BAL37 = Object.assign({ fame: 1.5, eh: { 0: [0.75, 0.6, 0.65, 0.72, 0.8, 0
 var NAP_ON37 = (typeof window !== "undefined" && window.__nap37 != null) ? !!window.__nap37 : true;
 if (BAL_ON37) { try { DIFF15[1].fame = BAL37.fame; } catch (e) {} }
 /* NORM_ON48（エージェントBL 12/1）：ふつうの釣り合い。本人の目安「ふつうは大体クリアできる。むずかしいはちゃんとやらんと。試練からは引き継ぎがないと厳しい」。
-   はじめての人の流れ（first38、ふつう）を素直に遊ぶと（おまかせ・店で1体・掘る）、12日目（4回目、隊が3→4人に増える回）に勇者がだれも倒れずに主の間まで来て主が倒れた。
+   はじめての人の流れ（first38、ふつう）を素直に遊ぶと（おまかせ・店で1体・掘る）、12日目（4回目、隊が3→4人に増える回）に勇者がだれも倒れずに主の間まで来てコアが壊された。
    ・fame：ふつうの勇者の強さの倍率（DIFF15[0].fame。前は1）
    ・eh/em：ふつうの傷の倍率（BAL37 の表のふつうの段を置きかえる。eh＝勇者が魔物に与える・em＝魔物が勇者に与える。10回目＝30日目まで。ボスの来る5回目・10回目は勇者を弱め・魔物を強めに）
    ・pFrom/pDel：人数の増え方、wv：隊の強さの数え方、lhp：主の体力（下に説明）
@@ -17444,7 +17444,7 @@ function hxGhost30(S0, N0) { const F = typeof window !== "undefined" && window._
 /* ---------- 1手のまとめ ---------- */
 /* TR_ON63（12/2 本人「5層とかになったらどうするん？」→ b：夜明けで勇者が消えるのをやめる）：前の上限の手数（だいたい600手）をこえたら、
    主の部屋にいない勇者は疲れて「引き上げる」と決め、歩いて入口へ戻る（戻る途中も魔物に襲われる。持ち帰った魔石・宝箱はそのまま）。主の部屋で戦っている勇者は引き上げない。
-   夜の終わりは「全員が倒れた・逃げ切った・主が倒れた」。万一のための上限は前の2倍。?tr63=0 で前のまま（夜明けで消える） */
+   夜の終わりは「全員が倒れた・逃げ切った・コアが壊された」。万一のための上限は前の2倍。?tr63=0 で前のまま（夜明けで消える） */
 var TR_ON63 = true; try { const q = /[?&]tr63(?:=(\d))?/.exec(location.search); if (q) TR_ON63 = q[1] !== "0"; } catch (e) {}
 var LX_ON59 = true; try { const q = /[?&]lx59(?:=(\d))?/.exec(location.search); if (q) LX_ON59 = q[1] !== "0"; } catch (e) {}
 const HX30MAXT = typeof MAX_T5 !== "undefined" ? MAX_T5 : 600;   /* 夜の手数の上限（もとの値）。見た目を待った手のぶんだけ、その夜はのばす（待った手で時間切れになり、勇者が「逃げきった」あつかいにならないように） */
@@ -17460,7 +17460,7 @@ stepNight5 = (prev => function (S0, N0) {
   if (TR_ON63) try { const base = Math.round(MAX_T5 * (window.__tb63k || 1));   /* __tb63k：検査用（早く疲れさせる） */ N0.tb63 = base; MAX_T5 = Math.round(base * 2);   /* 万一のための上限だけ2倍で残す */
     if (N0.t >= base && !(N0.lord && N0.lord.down)) { const li = typeof lordIdx === "function" ? lordIdx(S0) : -1; let n = 0, L = null;
       N0.heroes.forEach(h => { if (h.boss || h.flee || !(h.st === "in" || h.st === "hold30" || h.st === "wait") || h.pos === li) return; h.flee = true; h.gr30 = 1; h.fl30 = true; h.stay30 = 0; if (!h.wy30) h.wy30 = "tired"; if (h.st === "wait") h.out63 = 1; n++;   /* out63：中に入る前に帰った子（逃げた・持ち逃げ・因縁に数えない。12/3 監査） */ if (!L && h.st !== "wait") L = h; });
-      if (n && !N0.tr63) { N0.tr63 = 1; if (L) { hxBub30(N0, L.id, "夜が明ける…今夜はここまでだ、引き上げるぞ", L.pos, "must"); try { say5(N0, L.name, "夜が明ける…今夜はここまでだ、引き上げるぞ", L.pos); } catch (e) {} } } } } catch (e) { console.warn("tr63", e); }   /* のばすのは多くて vwExt 手まで（エージェントG：上限なしだと、だれかが毎手どこかで待つ後半の夜は MAX_T5 が終わりなくのび、夜が3分をこえても終わらなかった） */
+      if (n && !N0.tr63) { N0.tr63 = 1; if (L) { hxBub30(N0, L.id, "夜が明ける…今回はここまでだ、引き上げるぞ", L.pos, "must"); try { say5(N0, L.name, "夜が明ける…今回はここまでだ、引き上げるぞ", L.pos); } catch (e) {} } } } } catch (e) { console.warn("tr63", e); }   /* のばすのは多くて vwExt 手まで（エージェントG：上限なしだと、だれかが毎手どこかで待つ後半の夜は MAX_T5 が終わりなくのび、夜が3分をこえても終わらなかった） */
   const gh = HX30.ghost ? hxGhost30(S0, N0) : []; gh.forEach(m => { m.down = true; m._h30 = 1; });
   let r; try { r = prev.apply(this, arguments); } finally { gh.forEach(m => { if (m._h30) { m.down = false; m._h30 = 0; } }); }
   if (X.st.vwait > vw0) X.vws = (X.vws || 0) + 1;
@@ -17474,12 +17474,12 @@ stepNight5 = (prev => function (S0, N0) {
 mid27 = (prev => function (S2, N2) { const st = N2 && N2.heroes ? N2.heroes.filter(h => h.stay30 && !h.flee && h.st === "in") : []; st.forEach(h => { h.flee = true; }); try { return prev.apply(this, arguments); } finally { st.forEach(h => { h.flee = false; }); } })(mid27);
 
 /* ---------- 11/30 エージェントT2：勇者が逃げ帰った「わけ」を、結果と朝の1枚に一言 ----------
-   Y2 のはじめての人・ふつうの通しで、9日目 0/3・12日目 0/4（全員に逃げられ💎204持ち逃げ）。前の1枚は🟠「8回中2回 主が倒れる」だったのに、
+   Y2 のはじめての人・ふつうの通しで、9日目 0/3・12日目 0/4（全員に逃げられ💎204持ち逃げ）。前の1枚は🟠「8回中2回 コアが壊れる」だったのに、
    主は無傷・魔物もほぼ無傷で、なぜ帰ったのかがどこにも出なかった。逃げる決まり（相談・恐怖・深手・盗み）はそのままで、逃げ出したときの理由に印（wy30）を付けるだけ。
    相談で決めたもの（勝てない・傷・仲間を失った・臆病・深手）は相談の所で付けた。ほかの道（魔物の恐怖 fx.scare、リアルタイムの「む、無理だ…」、宝箱、盗み、
-   臆病の深手）は、逃げ出した次の手でそのときの様子から付ける。最後まで逃げていない子（夜明け・主を倒したつもり）は夜の終わりに付ける */
+   臆病の深手）は、逃げ出した次の手でそのときの様子から付ける。最後まで逃げていない子（夜明け・コアを壊したつもり）は夜の終わりに付ける */
 const WHY30 = { thr: "😨 勝てないと見て引き返した", hp: "🩸 傷が深くて逃げた", lost: "💀 仲間を失って引き返した", coward: "🐔 臆病で逃げ出した", scare: "😱 こわくなって逃げた",
-  rob: "💰 魔石を盗んで満足して帰った", chest: "📦 宝箱を持って帰った", time: "🌅 夜が明けて帰った", tired: "🌅 夜が明けるので引き上げた", lord: "👑 主を倒したと思って帰った", etc: "🏃 引き返した" };
+  rob: "💰 魔石を盗んで満足して帰った", chest: "📦 宝箱を持って帰った", time: "🌅 夜が明けて帰った", tired: "🌅 夜が明けるので引き上げた", lord: "💎 コアを壊したと思って帰った", etc: "🏃 引き返した" };
 /* FEAR_ON40 のときは恐怖で逃げる子がいないので、残りは「etc」（相談の外で逃げた、ほかの理由。めったに出ない。出たら理由の付け忘れ） */
 function why30of(h) { if (h.loot) return "chest"; if (h.rob30) return "rob"; if (h.coward && h.hp < h.max * 0.25) return "coward"; if (h.hp < h.max * 0.35) return "hp"; return FEAR_ON40 ? "etc" : "scare"; }
 /* ---------- FEAR_ON40（エージェントF 11/30 夕）：恐怖は「逃げる」から「すくむ」へ ----------
@@ -17509,7 +17509,7 @@ stepNight5 = (prev => function (S0, N0) { const r = prev.apply(this, arguments);
       S0.esc30 = E.length ? { day: S0.day, n: S0.raidNo, c, by, calm: !ld && md === 0 && lh <= 0 && !N0.heroes.some(h => h.st === "dead") } : null; } } catch (e) { console.error(e); } return _er.apply(this, arguments); }; }
 /* 一言：多い理由から。だれとも戦わずに帰ったときは、予報（奥まで来たときの話）と食い違うので、そのことも */
 function escLine30(R) { if (!R || !R.c) return ""; const ks = Object.keys(R.c).sort((a, b) => R.c[b] - R.c[a]);
-  return `🏃 逃げたわけ：${ks.map(k => `${WHY30[k] || k}${R.c[k] > 1 ? `×${R.c[k]}` : ""}${k === "scare" && R.by && R.by.length ? `（${R.by.slice(0, 3).map(esc).join("・")}の😱恐怖）` : ""}`).join("・")}${R.calm ? `<br><small>戦う前に帰った（予報の「主が倒れる」は奥まで来たときの話）</small>` : ""}`; }
+  return `🏃 逃げたわけ：${ks.map(k => `${WHY30[k] || k}${R.c[k] > 1 ? `×${R.c[k]}` : ""}${k === "scare" && R.by && R.by.length ? `（${R.by.slice(0, 3).map(esc).join("・")}の😱恐怖）` : ""}`).join("・")}${R.calm ? `<br><small>戦う前に帰った（予報の「コアが壊される」は奥まで来たときの話）</small>` : ""}`; }
 resultStage15 = (prev => function (r) { let h = prev(r); try { const R = S.esc30; if (R && r.esc && !r.dawnOnly) { const t = `<div class="box bad esc30">${escLine30(R)}</div>`, k = h.indexOf('<div class="rs-grid">'); h = k >= 0 ? h.slice(0, k) + t + h.slice(k) : h + t; } } catch (e) { console.error(e); } return h; })(resultStage15);
 /* 朝の1枚（prep37 の recap37。このファイルより後で読まれるので、読み終わってから包む） */
 setTimeout(() => { try { if (typeof recap37 !== "function") return; recap37 = (prev => function (R) { let h = prev.apply(this, arguments); try { const E = S.esc30; if (R && R.esc && E) { const t = `<div class="hint esc30m">${escLine30(E)}</div>`, k = h.indexOf('<div class="p37f">'); h = k >= 0 ? h.slice(0, k) + t + h.slice(k) : h + t; } } catch (e) {} return h; })(recap37); } catch (e) {} }, 0);
@@ -17533,7 +17533,7 @@ djob27 = (prev => function (sp, evo) { const k = sp + "_" + evo; if (FPJOB27[k] 
 try { bat3dOn25 = false; } catch (e) {}
 { const _r = render; render = function () { _r.apply(this, arguments); try { if (N && !N.scout && !N.done && view === "night" && !document.getElementById("fp26") && N.fpo30 !== 1) { N.fpo30 = 1; setTimeout(() => { if (N && !N.done) fpOpen26(); }, 50); } } catch (e) {} }; }
 // 層を歩くぶん夜が長くなるので、1手を速く（×1：0.3秒→0.16秒、×3：0.13秒→0.06秒）
-tick = function () { clearTimeout(timer); if (!N) return; timer = setTimeout(() => { stepNight5(S, N); if (N.done) { render(); timer = setTimeout(() => { if (N && N.done) endRaid(); }, window.__oc73 ? (speed === 3 ? 1500 : 2200) : speed === 3 ? 500 : 900);   /* OC73（12/3 本人「決着の瞬間が結構わかりづらい」）：決着から結果まで0.5〜0.9秒しかなかった。決着の1行（全滅させた・逃げられた・主が倒れた）を見せる間をとる */ return; } if (Date.now() - touchT > 600) render(); else caveUpdate(); tick(); }, speed === 3 ? (window.__eng30 ? 160 : 60) : (window.__intro30 && performance.now() < window.__intro30 ? 1300 : window.__eng30 ? ENG30MS : 160)); };   /* 戦っている間は時間をゆっくりに（1回の戦いが1〜2秒で終わっていた） */
+tick = function () { clearTimeout(timer); if (!N) return; timer = setTimeout(() => { stepNight5(S, N); if (N.done) { render(); timer = setTimeout(() => { if (N && N.done) endRaid(); }, window.__oc73 ? (speed === 3 ? 1500 : 2200) : speed === 3 ? 500 : 900);   /* OC73（12/3 本人「決着の瞬間が結構わかりづらい」）：決着から結果まで0.5〜0.9秒しかなかった。決着の1行（全滅させた・逃げられた・コアが壊された）を見せる間をとる */ return; } if (Date.now() - touchT > 600) render(); else caveUpdate(); tick(); }, speed === 3 ? (window.__eng30 ? 160 : 60) : (window.__intro30 && performance.now() < window.__intro30 ? 1300 : window.__eng30 ? ENG30MS : 160)); };   /* 戦っている間は時間をゆっくりに（1回の戦いが1〜2秒で終わっていた） */
 /* ENG30MS：戦っている間の1手の長さ（ms）。window.__engMs30 で試せる（sim30 の ENGMS=数。エージェントJ） */
 var ENG30MS = (typeof window !== "undefined" && window.__engMs30) || (typeof BRAWL_ON37 !== "undefined" && BRAWL_ON37 ? 500 : 1000);   /* BRAWL_ON37（エージェントR 11/30）：0.5秒。リアルタイムが動いている間の殴り合いはリアルタイム側だけ（night30 の rtOn30）なので、1手を速くしても傷は変わらない。
    1秒だと、どこかで打ち合っている間は、ほかの所を歩く勇者・駆けつける魔物まで1マス1秒になり、後半（勇者9人・魔物39体）は1層30秒かかっていた */
@@ -17678,7 +17678,7 @@ setInterval(() => { const fp = document.getElementById("fp26"); if (!fp) return;
 { const st = document.createElement("style"); st.textContent = `#fp26 .dst30{position:absolute;left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%);z-index:30;display:flex;gap:10px;align-items:center;background:rgba(14,10,8,.7);border:1px solid #6a5444;border-radius:10px;padding:4px 12px;font-size:13px;white-space:nowrap;color:#f3e6cf}
 #fp26 .dst30 b{color:#ffd36a;padding:0;margin:0 1px;font-size:inherit}#fp26 .dst30 .r{color:#ff9a7a;font-weight:700}#fp26.night30 .dst30{display:none}`; document.head.appendChild(st); }
 setInterval(() => { try { const fp = document.getElementById("fp26"); if (!fp || typeof S === "undefined" || !S) return; let d = fp.querySelector(".dst30"); if (!d) { d = document.createElement("div"); d.className = "dst30"; fp.appendChild(d); }
-  const dr = daysToRaid9(S), CL = (S.contract && S.contract.days) || 30, t = `📅 <b>${S.day}</b>/${CL}日　${dr === 0 ? '<span class="r">⚔ 今夜 襲撃</span>' : `⚔ 襲撃まで<b>${dr}</b>日`}　💎 <b>${fmt8 ? fmt8(S.dp) : S.dp}</b>`; if (d.innerHTML !== t) d.innerHTML = t; } catch (e) {} }, 500);
+  const dr = daysToRaid9(S), CL = (S.contract && S.contract.days) || 30, t = `📅 <b>${S.day}</b>/${CL}日　${dr === 0 ? '<span class="r">⚔ 今回 襲撃</span>' : `⚔ 襲撃まで<b>${dr}</b>日`}　💎 <b>${fmt8 ? fmt8(S.dp) : S.dp}</b>`; if (d.innerHTML !== t) d.innerHTML = t; } catch (e) {} }, 500);
 /* 横持ち（縦持ちで回したときも）の小さい画面用に、大きすぎる所を締める（本人「左のUIとかデカく感じる」）
    ・育成／部屋の左の列：ボタンを縦に引きのばさない。細くして上に寄せ、「次の日へ」だけ下
    ・窓（店・配合・主など）：横に広く使う。店は魔物を横に並べる。見出しと余白を小さく */
@@ -17936,7 +17936,7 @@ function mp30(r, h) {
     const cells = [...grid.children], dpc = cells.find(c => /手に入れた/.test(c.textContent));
     let v = 0; if (dpc) { const b = dpc.querySelector("b"); v = +(b && b.dataset.v) || +String(b ? b.textContent : "").replace(/[^\d-]/g, "") || 0; }
     try { const G = S.gain23; if (G && G.n === S.raidNo) v = G.v; } catch (e) {}
-    let v0 = v, lb = "手に入れた"; try { const ex = (r.order && r.order.ok ? +r.order.reward || 0 : 0) + (+r.streakBonus || 0); if (ex > 0 && v0 > 0) { v = v0 + ex; lb = "今夜の合計"; } } catch (e) {}   /* 監査UI14：大きい「💎+47」の下に「指令 達成 💎+80」「連勝 +1」が別に出て、どれが合計か分からなかった。大きい数は合計、内わけは小さく */
+    let v0 = v, lb = "手に入れた"; try { const ex = (r.order && r.order.ok ? +r.order.reward || 0 : 0) + (+r.streakBonus || 0); if (ex > 0 && v0 > 0) { v = v0 + ex; lb = "今回の合計"; } } catch (e) {}   /* 監査UI14：大きい「💎+47」の下に「指令 達成 💎+80」「連勝 +1」が別に出て、どれが合計か分からなかった。大きい数は合計、内わけは小さく */
     const chips = (lb !== "手に入れた" ? `<div class="mpc30"><small>戦いで</small><b>💎+${fmt8(v0)}</b></div>` : "") + cells.filter(c => c !== dpc).map(c => { const b = c.querySelector("b"), s = c.querySelector("small"), i = c.querySelector("i"); return `<div class="mpc30 ${b && b.classList.contains("bad") ? "bad" : ""}"><small>${s ? s.innerHTML : ""}</small><b>${b ? b.innerHTML : ""}</b>${i ? `<i>${i.innerHTML}</i>` : ""}</div>`; }).join("");
     pages.push({ k: "dp", h: `<div class="mpd30"><div class="mpdl30">${lb}</div><div class="mpdv30" data-v="${v}">💎+${r.mp30cu === 1 ? fmt8(v) : 0}</div><div class="mpcs30">${chips}</div><div class="mpb30">${rest.map((e, i) => `<div class="mpbi30" style="animation-delay:${1.1 + i * 0.25}s">${e.outerHTML}</div>`).join("")}</div></div>` });
   } else if (rest.length) pages.push({ k: "dp", h: `<div class="mpd30"><div class="mpb30">${html(rest)}</div></div>` });
@@ -18057,7 +18057,7 @@ html.land30 .mph30{font-size:40px}
 .mp30.st .mpp30 *{animation:none!important}
 `; document.head.appendChild(st); }
 
-/* ================= 今夜の見せ場（E 11/29：本人「その夜に起きた見せ場を結果に」） =================
+/* ================= 今回の見せ場（E 11/29：本人「その夜に起きた見せ場を結果に」） =================
    fp30 の中で起きたこと（系統攻撃・勇者の技・打ち消し・壁に叩きつけ）は、外へ知らせる仕掛けがない。
    そこで fp30 が外に出している道具 window.__wz30.T（WZ30・WZH30 の本体）の関数を、外から包んで数える（fp30 は WZ30.strike(...) のように
    毎回その名前で呼ぶので、包んだものが呼ばれる）。歩く画面を開くたびに WZ30 が作り直されるので、新しいものが出たら包み直す。
@@ -18116,7 +18116,7 @@ window.__mise30 = { pick: () => mise30pick(MISE30.ev), ev: () => MISE30.ev, M: M
 /* 1枚目に足す。結果の画面は何度も描き直されるので、最初の1回で選んだものを stage に持たせる（そのあと次の夜の分と混ざらないよう空にする） */
 { const _mp = mp30; mp30 = function (r, h) { try { if (r && !r.mise30 && /raidban/.test(h || "")) { r.mise30 = mise30pick(MISE30.ev); MISE30.ev = []; MISE30.N = null; } } catch (e) { console.warn("mise30", e); }
     const o = _mp.apply(this, arguments); try { if (r && r.mise30 && r.mise30.length && (r.mp30 || 0) === 0 && o.indexOf('class="mpw30') >= 0) {
-      const box = `<div class="mise30"><div class="mst30">今夜の見せ場</div>${r.mise30.map((t, i) => `<div class="msi30" style="animation-delay:${1.3 + i * 0.3}s">${esc(t)}</div>`).join("")}</div>`;
+      const box = `<div class="mise30"><div class="mst30">今回の見せ場</div>${r.mise30.map((t, i) => `<div class="msi30" style="animation-delay:${1.3 + i * 0.3}s">${esc(t)}</div>`).join("")}</div>`;
       const j = o.indexOf('<div class="mpbar30">'); if (j > 0) return o.slice(0, j).replace(/<\/div>\s*$/, box + "</div>") + o.slice(j); } } catch (e) { console.warn("mise30", e); } return o; }; }
 { const st = document.createElement("style"); st.textContent = `
 .mise30{width:100%;max-width:560px;display:flex;flex-direction:column;align-items:center;gap:3px;margin-top:2px}
@@ -18219,7 +18219,7 @@ window.__mise30 = { pick: () => mise30pick(MISE30.ev), ev: () => MISE30.ev, M: M
        ・勇者が来る部屋どうしで、奥の強い子と手前の弱い子を入れかえ（入口で数を減らす）
      候補は強さの差が大きい順に試す。試算は夜2回（同じ並びなら毎回同じ結果になる種なので、少ない回数でもくらべられる）、最後に夜6回で前と後をくらべて、良くなったときだけ残す。
      持ち時間は約6秒。画面が固まらないよう少しずつ回す。
-     また「毎朝この方針で並べ直す」がオンだと、次の日へを押した朝に並べ直されて、戦いおまかせの並びが消えていた → その朝だけ並べ直さない */
+     また「襲撃のあとこの方針で並べ直す」がオンだと、次の日へを押した朝に並べ直されて、戦いおまかせの並びが消えていた → その朝だけ並べ直さない */
   const lossOf30 = d => d ? d.downs / d.n * (4000 + S.dp) + d.lossHP + d.md * 60 + d.esc * (30 + 0.05 * S.dp) + d.stolen : 0;   /* fix27 の score27 と同じ「守りの損」 */
   const batRun30 = n => { dng23 = { key: "", v: null }; const C = afc19(S), dl = C.daily; C.daily = false; try { const d = dngRun27({ morning: 1, n }); return { d, loss: lossOf30(d) }; } finally { C.daily = dl; } };   /* 試算の朝に並べ直されないように */
   function* batRunG30(n) { dng23 = { key: "", v: null }; const d = yield* dngGen27({ morning: 1, n, noDaily: 1, slice: SL27 }); return { d, loss: lossOf30(d) }; }   /* 区切って回す形（11/29 夕。fix27 の dngGen27） */
@@ -18263,14 +18263,14 @@ window.__mise30 = { pick: () => mise30pick(MISE30.ev), ev: () => MISE30.ev, M: M
   /* 結果の画面のひとこと（なぜこの並びか）。エージェントL：中身は下で決める */
   /* 本人「入口に戦う子0で本当にいいの？」（11/29）：本当の夜でくらべると、答えは勇者の強さしだい（late30 の15日目2つ）。
        ・入口で止められる強さなら、入口に戦う子を置くほうが良い（1：入口に集めた並び 倒れた魔物 平均8体・主は無事が多い ／ 入口0 13体・魔石144盗まれた）
-       ・入口で止めきれない強さなら、入口に集めると入口で負けたあと奥がばらばらで、主まで倒された（15：今の並び 18体全部・主が倒れた ／ 入口0 17体・主は無傷）
+       ・入口で止めきれない強さなら、入口に集めると入口で負けたあと奥がばらばらで、主まで倒された（15：今の並び 18体全部・コアが壊された ／ 入口0 17体・主は無傷）
      なので結果の画面に、試算の「どこまで来るか」から、その並びの考えを一言だけ出す */
   const why30 = (fin, keep, moved) => { try { const d = fin && fin.d; if (!d) return "";
     const g0 = S.mons.filter(m => m.home === 0 && !(m.rest > 0) && !(m.job19 === "mine" || m.job === "mine")).length, lt = Math.max(1, Math.round(d.left * 10));
     const t = d.deep < 0.8 ? (g0 ? "入口で止まる見込み。入口の戦う子が勝負" : "入口で止まる見込み")
       : g0 === 0 ? (d.lord ? "入口は通して奥で囲む形。それでも主まで届く見込み" : "入口は通して奥で囲む形：入口で止めきれない強さの勇者なので、主が守れる見込み（入口の掘る子は盗まれやすい）")
       : `勇者は${esc(roomTitle(S, Math.min(d.li, Math.round(d.deep))))}まで来る見込み`;
-    return `<div class="why30">💡 ${t}${d.lord && (d.n || 1) >= 3 ? `　主まで届く（主の体力 残り約${lt}割）` : ""}</div>`; } catch (e) { return ""; } };   /* 主の体力の割合は、夜3回以上の試算のときだけ（夜1回だと主が倒れる／倒れないの1回で1割と8割にゆれた：Q 11/30） */
+    return `<div class="why30">💡 ${t}${d.lord && (d.n || 1) >= 3 ? `　主まで届く（主の体力 残り約${lt}割）` : ""}</div>`; } catch (e) { return ""; } };   /* 主の体力の割合は、夜3回以上の試算のときだけ（夜1回だとコアが壊される／倒れないの1回で1割と8割にゆれた：Q 11/30） */
   window.why30 = why30;   /* ふつうのおまかせ（fix27 の smartAuto27）の結果にも同じ一言を出す */
   function battleAuto30(done, W) {   /* W：押した直後に出した札（fix27 の wait27）。あれば探すあいだはそこに数を書く */
     const prevH = new Map(S.mons.map(m => [m.id, m.home])), snap = S.mons.map(m => [m, m.home, m.job, m.job19, m.job19h]), restore = () => { snap.forEach(([m, h, j, j9, jh]) => { m.home = h; m.job = j; m.job19 = j9; m.job19h = jh; }); delete S.bat30; dng23 = { key: "", v: null }; };
@@ -18289,7 +18289,7 @@ window.__mise30 = { pick: () => mise30pick(MISE30.ev), ev: () => MISE30.ev, M: M
         && !(b.d && a0.d && b.d.esc > a0.d.esc + 0.5 && !(b.d.lossHP < a0.d.lossHP - 1) && !(b.d.downs < a0.d.downs));   /* 主が守れるようにならないのに、逃げる勇者を増やす並べ替えは出さない（Q：「逃げる勇者 5.0→7.0」を並べ替えたと出していた） */
       if (keep) { out.bp.forEach(([m, h, j9, jh]) => { m.home = h; m.job19 = j9; m.job19h = jh; }); dng23 = { key: "", v: null }; }
       const a1 = keep ? b : a0;
-      if (!keep) { restore(); if (fc0) dng23 = dk0; } else { window.__undo27 = restore; S.bat30 = S.day; }   /* この朝は「毎朝並べ直す」をしない（並びが消えないように）。変えなかったら予報はそのまま */
+      if (!keep) { restore(); if (fc0) dng23 = dk0; } else { window.__undo27 = restore; S.bat30 = S.day; }   /* この朝は「襲撃のあと並べ直す」をしない（並びが消えないように）。変えなかったら予報はそのまま */
       const fin = keep ? a1 : a0, moved = S.mons.filter(m => prevH.get(m.id) !== m.home), nm = i => i == null ? "控え" : roomTitle(S, i), lv = d => d ? `${DNG23[d.lv][0]}${DNG23[d.lv][1]}` : "—";
       const D0 = fc0 || a0.d, D1 = keep ? fin.d : D0;   /* 前：画面の予報（夜8回）があればそれ。後：変えたときは探した試算（夜1回）、変えなければ前と同じ */
       modal = () => `<div class="bat30m"><h2>⚔ 戦いおまかせ</h2><div class="hint">守りだけを見て${out.evals || 0}通り試した（稼ぎは見ていない）</div>${why30({ d: D1 }, keep, moved)}
@@ -18346,11 +18346,11 @@ window.__mise30 = { pick: () => mise30pick(MISE30.ev), ev: () => MISE30.ev, M: M
     ".pg20 .lane20": "子は役目ごとに並ぶ（⚔戦う・💎掘る・📚鍛える）。<br><b>子をタップ</b>で強さが出る。もう1体タップで入れかえ。",
     '.bar20 [data-a="pgback"]': "<b>◀ ダンジョン</b>で戻ろう。",
     '.nav [data-a="g20"]': "🧭<b>育成</b>：🪄おまかせで一発で並ぶ。<br><b>⚔戦いおまかせ</b>は守りだけ見て並べる。",
-    "#pn .daybox": "勇者は<b>何日かおき</b>に来る。<br>魔物は毎朝💎を食べるから、掘る子も大事。",
+    "#pn .daybox": "勇者は<b>何日かおき</b>に来る。<br>魔物は襲撃のあと💎を食べるから、掘る子も大事。",
     '.nav [data-a="nextday"]': "<b>次の日へ</b>を押してみて！",
     '.nav [data-a="shop"]': "🛒<b>店</b>で魔物と<b>宿舎</b>が手に入る。<br>宿舎を建てると、その種族が何日かおきにわく（1つ目はタダ）。",
     '.cbar [data-a="dig"]': "⛏<b>掘る</b>と層がふえる。<br>層は <b>🛡守り・⛏採掘・📚訓練</b> の3つの役目から選ぶ。",
-    '.nav [data-a="lord"]': "<b>30日</b>守れば契約達成。<br>主が倒れても<b>魂</b>が残って、次が強くなる。",
+    '.nav [data-a="lord"]': "<b>30日</b>守れば契約達成。<br>コアが壊されても<b>魂</b>が残って、次が強くなる。",
     '.top [data-a="tut"]': "おしまい！ 次は<b>歩く画面</b>だよ。<br>わからなくなったら <b>⋯ほか → ❓</b>",
   };
   TUT.forEach(st => { const k = st.sel || ""; if (T[k]) st.t = T[k]; });
@@ -18424,7 +18424,7 @@ window.__mise30 = { pick: () => mise30pick(MISE30.ev), ev: () => MISE30.ev, M: M
     "🏠 <b>宿舎</b>：店で建てる。その種族が何日かおきにわき、昼はそばでくつろぐ。1つ目はタダ",
     "📛 <b>名付け</b>：名前つきは倒れても死なず、休むだけ（控えなら倍の速さで治る）。雑兵は倒れると戻らない",
     "🗺 <b>配置</b>：部屋の画面から。赤＝前衛・青＝後衛・緑の点線＝宿舎の場所",
-    "🍖 <b>食費</b>：控えの子も入れて、毎朝みんなが💎を食べる。大食いの種族は1.5倍",
+    "🍖 <b>食費</b>：控えの子も入れて、襲撃のあとみんなが💎を食べる。大食いの種族は1.5倍",
     "👑 <b>30日</b>守れば契約達成。倒れても魂が残る",
   ];
   function helpCard() { const ov = document.createElement("div"); ov.className = "hp30e";
@@ -18556,28 +18556,28 @@ function tapClose30() { return !!(stage && ((stage.k === "evo" && stage.step >= 
 
 /* ================= prep37：歩く画面だけで遊ぶときの「襲撃の前の1枚」と「朝のふりかえり1枚」（エージェントT 11/29夜） =================
    Q のテストプレー：昼を歩く画面だけで遊ぶようになって（main30 で「🗺 見下ろしへ」を隠した）、2Dの画面にある
-   「危ない度（🔴 8回中7回 主が倒れる）」「🛡迎え撃つ準備」「主を鍛える」と、朝の「ふりかえり」（倒した・盗まれた・地図・次の勇者）が一度も目に入らない。
+   「危ない度（🔴 8回中7回 コアが壊れる）」「🛡迎え撃つ準備」「コアを固くする」と、朝の「ふりかえり」（倒した・盗まれた・地図・次の勇者）が一度も目に入らない。
    右下の「⚔ 迎え撃つ」は確認なしで夜が始まり、むずかしい6日目に🔴のまま壊滅しても気づけなかった。
    ・⚔迎え撃つを押したら、危ない度・準備4つ・主（回復・鍛える）・「迎え撃つ」を1枚に出す（横画面で1画面に収める。文字は少なく）
    ・襲撃の夜が明けて結果の画面を閉じ、歩く画面に戻ったら、ふりかえりを短く1枚：倒した・逃げた・盗まれた・地図・次の勇者
    中身の計算（危ない度 danger23・準備 prep23・回復 healBtns9・鍛える train）は2Dの画面と同じものを使う。押したときの処理も同じ（document で受けている） */
 var PREP_ON37 = true;   /* false：前のまま（⚔を押すとすぐ夜、朝は結果の画面だけ） */
-const PREPNM37 = { feast: ["ごちそう", "体力+20%"], arrow: ["矢", "狙う子+40%"], trap: ["罠", "威力+60%"], ward: ["結界", "主を守る"] };
+const PREPNM37 = { feast: ["ごちそう", "体力+20%"], arrow: ["矢", "狙う子+40%"], trap: ["罠", "威力+60%"], ward: ["結界", "コアを守る"] };
 function prepSheet37() {
   const fc = forecast9(S), n = fc.jobs.length + (fc.boss ? 1 : 0);
   let v = null; try { v = danger23(); } catch (e) { console.error(e); }
   const D = v ? DNG23[v.lv] : null;
-  const dl = v ? `<div class="p37d l${v.lv}"><b>${D[0]} ${D[1]}</b><span>${v.downs ? `${v.n || 8}回ためすと${v.downs}回 主が倒れる` : v.lord ? `${v.n || 8}回ためすと${v.lord}回 主が傷つく${v.left != null ? `（体力 残り約${Math.max(1, Math.round(v.left * 10))}割）` : ""}` : esc(v.why || D[2])}</span>${v.stale27 ? "<small>⏳ 計算しなおし中…</small>" : ""}</div>`
+  const dl = v ? `<div class="p37d l${v.lv}"><b>${D[0]} ${D[1]}</b><span>${v.downs ? `${v.n || 8}回ためすと${v.downs}回 コアが壊れる` : v.lord ? `${v.n || 8}回ためすと${v.lord}回 コアが傷つく${v.left != null ? `（体力 残り約${Math.max(1, Math.round(v.left * 10))}割）` : ""}` : esc(v.why || D[2])}</span>${v.stale27 ? "<small>⏳ 計算しなおし中…</small>" : ""}</div>`
     : `<div class="p37d"><b>⏳ 危ない度を計算中…</b></div>`;
   let adv = ""; try { if (v && !v.stale27 && v.lv >= 2) adv = advice23(v); } catch (e) {}   /* 「💡 ためしてみると：🔮結界→🟠」（危ないときだけ。裏で計算して、出たら描き直す） */
   const P = prepOf23(S);
   const pr = Object.keys(PREP23).map(k => { const d = PREP23[k], c = prepCost23(S, k), on = !!P[k], nm = PREPNM37[k] || [d[1], ""];
     return `<button class="${on ? "on" : ""}" data-a="prep23" data-v="${k}" ${!on && S.dp < c ? "disabled" : ""}><b>${d[0]}${nm[0]}</b><small>${nm[1]}</small><i>${on ? "✓ 準備した" : "💎" + fmt8(c)}</i></button>`; }).join("");
   const tc = train5Cost(S);
-  return `<div class="p37"><h2>⚔ 今夜 勇者${n}人${fc.boss ? '<span class="bad">＋名のある勇者</span>' : ""}<span class="p37dp">💎${fmt8(S.dp)}</span></h2>${dl}${adv ? `<div class="p37a">${adv}</div>` : ""}
+  return `<div class="p37"><h2>⚔ 勇者${n}人が来た${fc.boss ? '<span class="bad">＋名のある勇者</span>' : ""}<span class="p37dp">💎${fmt8(S.dp)}</span></h2>${dl}${adv ? `<div class="p37a">${adv}</div>` : ""}
     <div class="p37g">${pr}</div>
-    <div class="p37l"><span>👑 主 Lv${S.lord.lv}　体力 <b>${S.lord.hp}/${lordMax5(S)}</b>${(() => { const v = nlm79(); return v && v > lordMax5(S) ? `<small style="opacity:.8">（夜は勇者に合わせて ${v}）</small>` : ""; })()}</span>${healBtns9()}<button data-a="train" ${S.dp < tc ? "disabled" : ""}>⬆ 鍛える 💎${fmt8(tc)}</button></div>
-    <div class="p37f"><button data-a="close">やめる</button><button class="main" data-a="go37">⚔ 迎え撃つ</button></div></div>`;
+    <div class="p37l"><span>💎 コア Lv${S.lord.lv}　体力 <b>${S.lord.hp}/${lordMax5(S)}</b>${(() => { const v = nlm79(); return v && v > lordMax5(S) ? `<small style="opacity:.8">（襲撃中は勇者に合わせて ${v}）</small>` : ""; })()}</span>${healBtns9()}<button data-a="train" ${S.dp < tc ? "disabled" : ""}>⬆ コアを固くする 💎${fmt8(tc)}</button></div>
+    <div class="p37f"><button class="main" data-a="go37">⚔ 迎え撃つ</button></div></div>`;
 }
 /* 右下の「⚔ 迎え撃つ」（main30 の .dm30）を押したら、すぐ夜にせず上の1枚を出す。チュートリアル中はそのまま */
 document.addEventListener("click", ev => { if (!PREP_ON37) return; const b = ev.target.closest && ev.target.closest('#fp26 .dm30 [data-d="nextday"]'); if (!b || !S || N || modal) return;
@@ -19961,7 +19961,7 @@ var KEEPSC_ON39 = true;
   return v; }; }
 
 /* ---------- 転生の流れの窓：大事なボタンを窓の下に固定（エージェントV2 11/30・Y2 2時間目） ----------
-   主が倒れたあと「転生する」→「🏺1体だけ保管庫へ」で、「だれも残さない」・子を選んだ先の「この子を残す」・確かめの「だれも残さずに転生する」が
+   コアが壊されたあと「転生する」→「🏺1体だけ保管庫へ」で、「だれも残さない」・子を選んだ先の「この子を残す」・確かめの「だれも残さずに転生する」が
    一覧の下（縦を回した画面で 64〜195px、横 844×390 でも確かめは 315px）にあり、スクロールできない端末では先へ進めなかった（読みこみ直しても同じ所で詰む）。
    描いたあと、窓の中の「進むボタン」（と、その前の「本当に…？」の札）を1つの帯にまとめて、窓の下に貼りつける。「◀ 一覧にもどる」は上に貼りつける。
    スイッチ：FLOWBTN_ON39 */
@@ -19994,7 +19994,7 @@ try { const q = /[?&]lowres39(?:=(\d))?/.exec(location.search); if (q) LOWRES_ON
    本人 11/30 12:56「戦闘画面、文字量多い。せっかく3Dで色々作ったのに戦闘見えん。なんならほとんどいらんまである」。
    スクショでは、勇者の吹き出し（下がってろ！・加勢する！）と名札（ロイ・ドロ・エド…）が戦っている体の上に重なり、3Dの戦いがほとんど見えていなかった。
    すくなめ（既定）のとき、夜の3Dの上に重ねる文字をほぼ消す：
-   ・残す：上の小さい数（👤残り・⚔倒した・👑主の体力）、×1/×3/⏭/🎯、左の力の棒、小さい地図、⏩早送り中、傷の数字（小さく短く。fp30 の CLEAN39）
+   ・残す：上の小さい数（👤残り・⚔倒した・💎コアの体力）、×1/×3/⏭/🎯、左の力の棒、小さい地図、⏩早送り中、傷の数字（小さく短く。fp30 の CLEAN39）
    ・消す：吹き出し・名札（タップした子だけ2秒）・「撃破！」などの文字・看板と降り口の札（ここまで fp30 の描くところ）、
            左上の層の名前、はじめての夜の説明（help30）、「勇者が来た」の顔ぶれの一覧（見出しの1行だけ残す）、夜の見出し（banner19）
    ・大事な瞬間だけ、まん中に1行を1.6秒：勇者が主の間に入った・主が危ない（体力35%を切った）・勇者が逃げ帰る
@@ -20028,10 +20028,10 @@ body.cl39n .ban19{display:none!important}
   const Q = []; let busy = 0;
   let OC73 = true; try { const q = /[?&]oc73(?:=(\d))?/.exec(location.search); if (q) OC73 = q[1] !== "0"; } catch (e) {} try { window.__oc73 = OC73; } catch (e) {}
   const say = (txt, red, fin) => { Q.push({ txt, red, fin, t: performance.now() }); };
-  const pump = fp => { const t = performance.now(); if (t < busy) return; while (Q.length && t - Q[0].t > 3000 && !(OC73 && (Q[0].red || Q[0].fin))) Q.shift();   /* 12/3 監査：「主が危ない！」などの赤い知らせまで、3秒待つと捨てられ二度と出なかった。赤い知らせは捨てない */ const m = Q.shift(); if (!m) return;
+  const pump = fp => { const t = performance.now(); if (t < busy) return; while (Q.length && t - Q[0].t > 3000 && !(OC73 && (Q[0].red || Q[0].fin))) Q.shift();   /* 12/3 監査：「コアが危ない！」などの赤い知らせまで、3秒待つと捨てられ二度と出なかった。赤い知らせは捨てない */ const m = Q.shift(); if (!m) return;
     fp.querySelectorAll(".mo39").forEach(e => e.remove()); const d = document.createElement("div"); d.className = "mo39" + (m.red ? " r" : "") + (m.fin ? " fin" : ""); d.textContent = m.txt; fp.appendChild(d); setTimeout(() => d.remove(), m.fin ? 2600 : 1650); busy = t + 1700; };
   const oc73T = N => { const H = N.heroes, dead = H.filter(h => h.st === "dead").length, esc = H.filter(h => h.st === "escaped" && !h.out63).length, tir = H.filter(h => h.st === "escaped" && h.wy30 === "tired" && !h.out63).length;   /* 入口の外で引き上げた子（out63）は数えない。前は「🏃 0人に逃げられた」になりえた */
-    return N.lord && N.lord.down ? "💀 主が倒れた…" : N.lastStand23 ? "😱 主がぎりぎり生きのびた…" : esc === 0 && dead === H.length ? `⚔ 勇者${dead}人を全滅させた！` : tir === esc ? (dead ? `🌅 ${dead}人を倒し、夜明けまで守りきった` : "🌅 夜明けまで守りきった") : dead === 0 ? `🏃 勇者${esc}人に逃げられた` : `⚔ ${dead}人を倒した・🏃 ${esc}人に逃げられた`; };
+    return N.lord && N.lord.down ? "💀 コアが壊された…" : N.lastStand23 ? "😱 コアがぎりぎり持ちこたえた…" : esc === 0 && dead === H.length ? `⚔ 勇者${dead}人を全滅させた！` : tir === esc ? (dead ? `🌅 ${dead}人を倒し、夜明けまで守りきった` : "🌅 夜明けまで守りきった") : dead === 0 ? `🏃 勇者${esc}人に逃げられた` : `⚔ ${dead}人を倒した・🏃 ${esc}人に逃げられた`; };
   let n0 = null, seen = null, flee = null, fleeAt = 0, fleeN = [];
   setInterval(() => { try {
     const fp = document.getElementById("fp26"); const night = typeof N !== "undefined" && N && !N.scout && fp && fp.classList.contains("night30"); const on = !!(night && few());
@@ -20199,7 +20199,7 @@ let CAND41 = null;   /* 先回りの探しで試した並び：{ key（key27）,
   const merge41 = (a, b, nm) => { if (!a) return b; if (!b) return a; const n = a.n + b.n, w = (x, y) => (x * a.n + y * b.n) / n;
     const v = { n, li: a.li, downs: a.downs + b.downs, lord: a.lord + b.lord, deep: w(a.deep, b.deep), esc: w(a.esc, b.esc), md: w(a.md, b.md), left: w(a.left, b.left), minLeft: Math.min(a.minLeft, b.minLeft), stolen: w(a.stolen, b.stolen), lossHP: w(a.lossHP, b.lossHP) };
     v.lv = v.downs >= n * 0.5 ? 3 : v.downs >= 1 || v.left < 0.55 || v.md >= nm * 0.6 || v.esc >= 2 ? 2 : v.lord >= n * 0.25 || v.esc >= 0.6 || v.md >= Math.max(2, nm * 0.3) ? 1 : 0; return v; };
-  /* 守りの差が運の範囲か：やられる魔物・逃げる勇者・主の傷が、どれも小さい差 */
+  /* 守りの差が運の範囲か：やられる魔物・逃げる勇者・コアの傷が、どれも小さい差 */
   const same41 = rows => { if (rows.length < 2) return false; const nm = Math.max(1, S.mons.filter(m => m.home != null).length), lo = Math.min(...rows.map(o => o.d.n)), f = lo >= 4 ? 1 : lo >= 2 ? 1.3 : 1.8;
     const ds = rows.map(o => o.d), mx = g => Math.max(...ds.map(g)) - Math.min(...ds.map(g));
     return mx(d => d.md) <= Math.max(0.6, nm * 0.12) * f && mx(d => d.esc) <= 0.6 * f && mx(d => 1 - d.left) <= 0.12 * f && mx(d => d.downs / d.n) <= 0.13 * f; };
@@ -20216,7 +20216,7 @@ let CAND41 = null;   /* 先回りの探しで試した並び：{ key（key27）,
   function fallback41(mode) { try { if (mode === "bat") { const W = wait27("⚔ 戦いおまかせ", "勇者と戦わせてくらべています…"); BUSY27 = 1; battleAuto30w41(null, W); } else smartAuto27(); } catch (e) { console.error(e); modal = null; render(); } }
   let battleAuto30w41 = null;
 
-  /* 選んだ候補を、残りの持ち時間で夜を足して確かめる（夜1回の点は「主が倒れる／倒れない」の1回でゆれる）。結果は8秒以内に出す */
+  /* 選んだ候補を、残りの持ち時間で夜を足して確かめる（夜1回の点は「コアが壊される／倒れない」の1回でゆれる）。結果は8秒以内に出す */
   function verify41(mode, T0, W, fc0, end) {
     const C = CAND41; if (!C || !C.base || C.key !== key27() || !PRE27.done) { end(); return fallback41(mode); }
     const orig = snap41(), b30 = S.bat30, nm = Math.max(1, S.mons.filter(m => m.home != null).length), picks = pick41(C);
@@ -20258,7 +20258,7 @@ let CAND41 = null;   /* 先回りの探しで試した並び：{ key（key27）,
   function apply41(k, first) { const V = V41; if (!V) return; const o = V.rows.find(x => x.k === k); if (!o) return;
     load41(k === "now" ? V.orig : o.r.sn); V.sel = k;
     if (k === "now") { if (V.b30 === undefined) delete S.bat30; else S.bat30 = V.b30; window.__undo27 = null; }
-    else { S.bat30 = S.day; window.__undo27 = () => { load41(V.orig); if (V.b30 === undefined) delete S.bat30; else S.bat30 = V.b30; dng23 = { key: "", v: null }; }; }   /* この朝は「毎朝この方針で並べ直す」をしない（ui30 の nextDay） */
+    else { S.bat30 = S.day; window.__undo27 = () => { load41(V.orig); if (V.b30 === undefined) delete S.bat30; else S.bat30 = V.b30; dng23 = { key: "", v: null }; }; }   /* この朝は「襲撃のあとこの方針で並べ直す」をしない（ui30 の nextDay） */
     S.undo13 = V.orig.map(v => [v[0], v[1], v[2]]); dng23 = { key: "", v: null }; try { save(); } catch (e) {} }
   const lvI41 = d => DNG23[d.lv] ? DNG23[d.lv][0] : "—";
   const lord41 = d => d.downs ? `倒れる${d.downs}/${d.n}` : 1 - d.left >= 0.05 ? `−${Math.max(1, Math.round((1 - d.left) * 10))}割` : "無傷";
@@ -20268,7 +20268,7 @@ let CAND41 = null;   /* 先回りの探しで試した並び：{ key（key27）,
     const mv = sel.k === "now" ? "今の並びのまま" : sel.mv.length ? sel.mv.slice(0, 6).join("・") + (sel.mv.length > 6 ? ` ほか${sel.mv.length - 6}` : "") : "同じ";
     const fb = (() => { try { const b = typeof fillBoxT2 === "function" ? fillBoxT2(S) : ""; return b; } catch (e) { return ""; } })();
     return `<div class="cand41"><h2>${V.mode === "bat" ? "⚔ 戦いおまかせ" : "🪄 おまかせ"}<small>　押した行の並びになる</small></h2>
-      <div class="c41t"><div class="c41h"><span></span><span>予報</span><span>やられる<br>魔物</span><span>逃げる<br>勇者</span><span>主の傷</span><span>💎/日</span><span>動く</span></div>${tr}</div>
+      <div class="c41t"><div class="c41h"><span></span><span>予報</span><span>やられる<br>魔物</span><span>逃げる<br>勇者</span><span>コアの傷</span><span>💎/回</span><span>動く</span></div>${tr}</div>
       ${V.same ? `<div class="c41s">🎲 守りはほぼ同じ（ちがいは運の範囲）。💎で選んでよい</div>` : V.rows.length === 1 ? `<div class="c41s">ほかに${Math.max(0, V.ev - 1)}通り（掘る↔戦う・部屋の移動）を試したが、守りも💎も今より良い形はなかった</div>` : ""}
       <div class="c41m">${mv}${Math.min(...V.rows.map(o => o.d.n)) < 3 ? `<small class="hint">　（時間内に夜を${Math.min(...V.rows.map(o => o.d.n))}回しか試せていない行がある。数字はめやす）</small>` : ""}</div>${fb}
       <div class="mixbtn18">${V.rows.length > 1 ? `<button data-a="c41undo">↩ 今に戻して閉じる</button>` : ""}<button class="main" data-a="c41ok">OK</button></div></div>`; }
@@ -20302,13 +20302,13 @@ autoAll19 = (prev => function (S0) { const r = prev.apply(this, arguments); try 
 
 /* keep42：転生で消える物を先に言う（エージェントND 11/30）
    友達（チューリップ）「魔王引き継ぎできんの言っといてくれや、魔王最大強化してたのに」。
-   消えると書いてあったのは、主が倒れたあと（rebirthModal）と、保管庫に1体えらぶ画面（ux21：★5は持って帰れない）だけ。
+   消えると書いてあったのは、コアが壊されたあと（rebirthModal）と、保管庫に1体えらぶ画面（ux21：★5は持って帰れない）だけ。
    鍛えているあいだ（主の画面）と、自分で転生を押す確かめ（giveup）には書いていなかった。
    「魔王」は2つありうる：主（あなた＝魔王のかけら）の Lv と、★5の魔物「魔王」（maou・炎獄の魔王・終焉の魔王）。どちらも次の周には持っていけない
    （主は Lv1 から・★5 は保管庫に入れられない）。だから両方を、強くしている画面で1行ずつ言う。
    ・主の画面：⚠ 主（魔王）の強化は転生で消える ＋ 持っていける物を1行
    ・★5の子の画面：⚠ ★5はこの周回だけ（保管庫に入れられない）
-   ・転生の確かめ・主が倒れた画面：消える物（主の強化・★5）と持っていける物
+   ・転生の確かめ・コアが壊された画面：消える物（主の強化・★5）と持っていける物
    スイッチ：KEEP_ON42（?keep42=0 で前のまま） */
 var KEEP_ON42 = true;
 try { const q = /[?&]keep42(?:=(\d))?/.exec(location.search); if (q) KEEP_ON42 = q[1] !== "0"; } catch (e) {}
@@ -20790,7 +20790,7 @@ function fxKey50() { try { return [S.day, (S.meta && S.meta.runs) || 0, (S.contr
 })();
 
 /* cm50：T3（作者の目 12/1）の報告の直し（実装担当 CM 12/1）
-   1) 「主はぎりぎり生きのびた」のすぐあとに「主が倒れた…転生する」（2回とも）
+   1) 「コアはぎりぎり持ちこたえた」のすぐあとに「コアが壊された…転生する」（2回とも）
       元：fix23 の「ぎりぎり生きのびる」は stepNight5 の中で 主を体力1・勇者を逃がす・N.done=true にするが、
           そのすぐ外の night30 の包み（立ち止まり hold30 の子を "in" に戻す所）が「まだ中に勇者がいる」と見て N.done を false に戻していた。
           fix23 が逃がすのは st が in・wait の子だけで、そのとき hold30 だった子は残る → 夜が裏で続き、主（体力1）がもう一度倒れて本当に終わり。
@@ -20910,9 +20910,9 @@ try { const q = /[?&]cm50=(\d)/.exec(location.search); if (q) CM_ON50 = q[1] !==
 
 /* rp51：夜の途中で閉じて開き直すと、夜をまるごとやり直せた（T2 やりこみ勢 12/1：主11%・魔物18体倒れた → 主100%・全員元気）
    prep37 は「襲撃が始まった瞬間の S に戻して、同じ顔ぶれで最初から」。iPhone でタブが落ちたときのための作りだが、
-   「負けそうなら閉じる」でいくらでも引き直せるので、主が倒れる重みがなくなっていた。
+   「負けそうなら閉じる」でいくらでも引き直せるので、コアが壊される重みがなくなっていた。
    直し：夜のあいだ1秒ごとに「主の体力・魔物の体力と倒れたか・倒した勇者」を小さく保存しておき（localStorage の rp51）、
-         開き直して同じ襲撃が始まったら、それを上からかぶせる。主の傷・倒れた魔物はそのまま、倒した勇者は倒したまま（💎もそのぶん入る）。
+         開き直して同じ襲撃が始まったら、それを上からかぶせる。コアの傷・倒れた魔物はそのまま、倒した勇者は倒したまま（💎もそのぶん入る）。
          勇者の立ち位置は入口からになる（つづきの位置までは戻さない）。夜が終わったら（endRaid）消す。
    スイッチ：RP_ON51（false で前のまま。?rp51=0 で試せる） */
 var RP_ON51 = true;
@@ -20991,7 +20991,7 @@ if (FORMN_ON55) startRaid9 = (prev => function (S0) { const N0 = prev.apply(this
 if (FORMN_ON55 && typeof g30home === "function") g30home = (prev => function (S0, i) { const out = prev.apply(this, arguments);
   try { const G = g30(S0, i); if (!G) return out; const HL = g30halls(G), fh = HL[0] ? new Set(HL[0].cells.map(c => c[0] + "," + c[1])) : new Set(), fac = g30fac(S0, i);
     const work = m => { try { return fac && (FRM_ON70 ? ["snipe", "trapw", "cook"] : WORK12.concat(["snipe", "trapw", "cook"])).includes(fac) && jobOf12(S0, m) === fac; } catch (e) { return false; } };   /* FRM_ON70：夜も持ち場で働く子（狙撃・罠・料理）だけ外す。掘る・寝る・鍛える・見張りの子も夜は戦うので並べる */
-    const away = m => { if (!FRM_ON70) return false; try { if (typeof restLeft9 === "function" && restLeft9(S0, m) && !(typeof fullHeal7 === "function" && fullHeal7(S0, m.home))) return true; } catch (e) {} try { return (S0.guard30 || []).includes(m.id); } catch (e) { return false; } };   /* 12/3 監査：けがで休む子・近衛は今夜いないので、先頭に並べると穴があく。いない子は後ろのマスへ */
+    const away = m => { if (!FRM_ON70) return false; try { if (typeof restLeft9 === "function" && restLeft9(S0, m) && !(typeof fullHeal7 === "function" && fullHeal7(S0, m.home))) return true; } catch (e) {} try { return (S0.guard30 || []).includes(m.id); } catch (e) { return false; } };   /* 12/3 監査：けがで休む子・近衛は今回いないので、先頭に並べると穴があく。いない子は後ろのマスへ */
     const ms = S0.mons.filter(m => m.home === i && out[m.id] && !work(m)); if (ms.length < 2) return out;
     const back = m => { if (m.fr83) return m.fr83 === "back" ? 1 : 0;   /* 12/6 本人：前衛・後衛を自分で決められる（room83）。決めていなければ自動 */
       try { const b = body30({ sp: m.sp, role: m.role, s11: m.s11, job: m.job, ref: m, fx: m.fx }, false); let wk = ""; try { wk = FRM_ON70 ? wp30(m).k : ""; } catch (e) {} return b.ranged || b.heal || wk === "bow" || wk === "magic" ? 1 : 0; } catch (e) { return 0; } };
@@ -21068,14 +21068,14 @@ if (XPC_ON74 && typeof gainXp9 === "function") gainXp9 = (prev => function (S0, 
 if (HUNT_ON74 && typeof startNight8 === "function") startNight8 = (prev => function (S0) { const N0 = prev.apply(this, arguments);
   try { if (window.__sc74) return N0; if (!N0 || N0.scout || !N0.heroes || !N0.heroes.length) return N0; const F = (S0.mons || []).filter(m => m.home != null); if (!F.length) return N0;
     const H = N0.heroes.filter(h => !h.boss), hl = H.reduce((a, h) => a + (h.lv || 1), 0) / Math.max(1, H.length); const fc = S0.fc; if (!fc || !fc.hunt74) return N0;   /* うわさ（予報）が出た夜だけ来る。うわさと本番を一致させる（12/3 監査） */
-    const here = (N0.mons || []).filter(b => !b.down && b.ref).map(b => b.ref), top = here.find(m => m.id === fc.hunt74); if (!top) return N0;   /* 狙う子が今夜いなければ来ない */
+    const here = (N0.mons || []).filter(b => !b.down && b.ref).map(b => b.ref), top = here.find(m => m.id === fc.hunt74); if (!top) return N0;   /* 狙う子が今回いなければ来ない */
     const want = Math.min(12, Math.max(1, top.lv - 2 - Math.round(hl))), n = want >= 4 ? 2 : 1;
     let ta = 0, th = 0; try { const bm = (N0.mons || []).find(q => q.ref === top || (q.ref && q.ref.id === top.id)); ta = bm ? bm.atk : monAtk5(top); th = bm ? bm.max : monHp5(top); } catch (e) {} H.slice().sort((a, b) => (b.lv || 1) - (a.lv || 1)).slice(0, n).forEach((h, k) => { const k12 = Math.pow(1.12, want); h.lv = (h.lv || 1) + want; h.atk = Math.max(Math.round(h.atk * k12), Math.round(ta * HK74)); h.hp = h.max = Math.max(Math.round(h.max * k12), Math.round(th * HK74)); h.hunt74 = top.id;
       if (!S0.sim23 && k === 0) try { say5(N0, h.name, `${top.nick || "あの魔物"}を討ちに来た。噂どおりの強さか、確かめてやる！`, -1); } catch (e) {} });
     N0.hunt74 = { id: top.id, nick: top.nick, n, up: want }; } catch (e) { console.warn("hunt74", e); }
   return N0; })(startNight8);
 /* 予報に出す：昼のうちに「討伐の勇者が加わった」と分かるようにする（勇者の準備・うわさの知らせ fc.events に足す。同じ条件） */
-function away74(S0, m) { try { if (typeof restLeft9 === "function" && restLeft9(S0, m) && !(typeof fullHeal7 === "function" && fullHeal7(S0, m.home))) return true; } catch (e) {} try { if ((S0.guard30 || []).includes(m.id)) return true; } catch (e) {} return false; }   /* 今夜いない子（けがで休む・近衛） */
+function away74(S0, m) { try { if (typeof restLeft9 === "function" && restLeft9(S0, m) && !(typeof fullHeal7 === "function" && fullHeal7(S0, m.home))) return true; } catch (e) {} try { if ((S0.guard30 || []).includes(m.id)) return true; } catch (e) {} return false; }   /* 今回いない子（けがで休む・近衛） */
 function hunt74Top(S0, hl, F0) { try { const F = (F0 || (S0.mons || []).filter(m => m.home != null && !away74(S0, m))); if (!F.length) return null; const top = F.slice().sort((a, b) => b.lv - a.lv)[0], rest = F.filter(m => m !== top).map(m => m.lv).sort((a, b) => a - b), med = rest.length ? rest[rest.length >> 1] : 0;
   return top.lv >= hl + 4 && !(rest.length && top.lv < med * 1.8) ? top : null; } catch (e) { return null; } }
 if (HUNT_ON74 && typeof prepApply9 === "function") prepApply9 = (prev => function (S0, fc) { const had = fc && fc.prep9; const r = prev.apply(this, arguments);
@@ -21084,7 +21084,7 @@ if (HUNT_ON74 && typeof prepApply9 === "function") prepApply9 = (prev => functio
 /* 12/3 監査：夜明けの引き上げで、入口の外から入らずに帰った勇者（out63）まで「因縁の勇者」になり、次の夜「前は逃げたが…」と言っていた。数えない */
 if (typeof rivalsAfter9 === "function") rivalsAfter9 = (prev => function (S0, N0, out) { const tmp = (N0 && N0.heroes || []).filter(h => h.out63 && h.st === "escaped"); tmp.forEach(h => { h.st = "gone63"; }); try { return prev.apply(this, arguments); } finally { tmp.forEach(h => { h.st = "escaped"; }); } })(rivalsAfter9);
 
-/* 12/3 監査5：うわさは2Dの予報にしか出ず、歩く画面の「襲撃の前の1枚」では見えなかった。狙われる子が今夜いるときだけ、1枚の上に出す */
+/* 12/3 監査5：うわさは2Dの予報にしか出ず、歩く画面の「襲撃の前の1枚」では見えなかった。狙われる子が今回いるときだけ、1枚の上に出す */
 if (HUNT_ON74 && typeof prepSheet37 === "function") prepSheet37 = (prev => function () { let h = prev.apply(this, arguments);
   try { const fc = S.fc, m = fc && fc.hunt74 && (S.mons || []).find(x => x.id === fc.hunt74 && x.home != null && !away74(S, x));
     if (m) h = h.replace("</h2>", `</h2><div class="p37d l2" style="margin-top:4px"><b>🎯 うわさ</b><span>「${esc(monName5(m))}」を討ちに、腕利きの勇者がまじって来る</span></div>`); } catch (e) {}
@@ -21373,7 +21373,7 @@ monCard = (prev => function (id) { const h = prev.apply(this, arguments); try { 
     const btn = m.nm82 ? (nmOffAsk82 === m.id ? `<button class="bad21" data-a="y82off" data-v="${m.id}">本当に外す（Lv${m.lv}→${m.lv >= 5 ? 5 : 1}）</button>` : `<button data-a="y82offask" data-v="${m.id}">名を外す</button>`)
       : `<button ${u >= n ? "disabled" : ""} data-a="y82on" data-v="${m.id}">📛 名付ける（${u}/${n}）</button>`;
     const note = m.nm82 ? `倒れても死なない（次の襲撃が終わるまで休む。控えなら倍の速さで治る）・2段目の進化 Lv10` : `夜に倒れると戻らない・2段目の進化 Lv15`;
-    const add = `<div class="y82box">${tag}${btn}<div class="hint">${note}・食費 ${cost}DP/日</div></div>`;
+    const add = `<div class="y82box">${tag}${btn}<div class="hint">${note}・食費 ${cost}DP/回</div></div>`;
     let k = h.indexOf('<div class="aptl">'); if (k < 0) k = h.indexOf('<div class="pk"'); return k >= 0 ? h.slice(0, k) + add + h.slice(k) : h + add; } catch (e) { return h; } })(monCard);
 
 /* ---- 店：宿舎の棚 ---- */
@@ -21940,8 +21940,8 @@ digModal = (prev => function () { let h = prev.apply(this, arguments); if (!SET_
   h = h.replace("<h2>⛏ 大部屋を掘る", "<h2>⛏ 新しい層を掘る").replace("→ 定員と施設の枠が増える", "→ 定員が増える").replace("長いほど、勇者が部屋に着くまでに罠・狙撃を多く受ける", "長いほど、勇者が部屋に着くまでに罠を多く踏む"); } catch (e) {} return h; })(digModal);
 
 /* ---- 12/12 本人「目の前に置いておいたら、戦う前に消えた（別部屋におる）」 ----
-   原因：「🌅 毎朝おまかせ」が ON だと、⚔迎え撃つ（次の日へ）のたびに おまかせ が全員を並べ直していて、手で置いた子も動かしていた。
-   直し方：前の おまかせ のあとに手で動かした子は、毎朝のおまかせでは元の場所へ戻す（入らなければ、その部屋のほかの子と入れかえる）。
+   原因：「🌅 襲撃のあとおまかせ」が ON だと、⚔迎え撃つ（次の日へ）のたびに おまかせ が全員を並べ直していて、手で置いた子も動かしていた。
+   直し方：前の おまかせ のあとに手で動かした子は、襲撃のあとのおまかせでは元の場所へ戻す（入らなければ、その部屋のほかの子と入れかえる）。
    自分で「🪄おまかせ」を押した時は、今までどおり全員を並べ直す */
 let DAILY87 = false;
 nextDay = (prev => function () { DAILY87 = true; try { return prev.apply(this, arguments); } finally { DAILY87 = false; } })(nextDay);
@@ -22167,7 +22167,7 @@ document.addEventListener("click", ev => { try {
   if (el && el !== ov && !ov.contains(el)) el.click();
 } catch (e) {} }, true);
 // ================= 難しさの崖と予報（第6回：予報が悲観側に外れる／前ぶれなく🔴になる） =================
-// 予報は「朝の仕事（けがの回復・主の回復・経験・毎朝の並べ直し）」をすませた後の並びで試す。
+// 予報は「朝の仕事（けがの回復・主の回復・経験・襲撃のあとの並べ直し）」をすませた後の並びで試す。
 // 前は朝の仕事の前の、けがのまま・主の体力が減ったままで試していたので、悲観側に外れていた
 const HEAT27 = [0.12, 0.06, 0.02, 0], HEATCAP27 = 0.9;
 /* ---------- 見積もりの夜を、いまのリアルタイムの夜に合わせる（エージェントL 11/29） ----------
@@ -22181,7 +22181,7 @@ const HEAT27 = [0.12, 0.06, 0.02, 0], HEATCAP27 = 0.9;
 const rtOn27 = () => { try { return /\/(rtx?|aruji)\//.test(location.pathname) || /[?&]rt\b/.test(location.search) || localStorage.getItem("rt30") === "1"; } catch (e) { return false; } };
 /* 値の決め方：late30 の1・15（15日目）で6つの並び（今・おまかせ・入口0・入口に弱い子 ほか）を本当の夜で回し（1つの並びにつき1〜3夜）、
    倒れた魔物の数が合う倍率を探した（scratchpad/L/calib2.log）。倒れた魔物の数のずれの合計：h1・m1（前）37.2体 → h2・m0.6 6.2体。
-   h2・m0.6 だと、15の今の並び（本当は主が倒れた）は「主まで届いて大きく削られる」、入口0（本当は主は無傷）は「主は無傷」と、本当の夜と同じ向きになる */
+   h2・m0.6 だと、15の今の並び（本当はコアが壊された）は「主まで届いて大きく削られる」、入口0（本当は主は無傷）は「主は無傷」と、本当の夜と同じ向きになる */
 const RTK27 = (typeof window !== "undefined" && window.__rtk27) || { h: 2.0, m: 0.6 };
 /* 勇者の人数で倍率を変える：1日目（勇者2人・bot28_b の4・9）は、前の試算（倍率1）が本当の夜とよく合っていた（倒れた魔物 試算2.8〜3.6体／本当 平均2.8体、勇者は毎回全滅）。
    h2・m0.6 をそのままかけると「魔物5体全滅・主の間まで」と悲観に外れた。リアルタイムで勇者が強く出るのは、隊が大きくて回りこみ・とどめ・交代が効くとき。
@@ -22195,9 +22195,9 @@ const rtK27 = N2 => { const n = (N2 && N2.heroes && N2.heroes.length) || 0, t = 
 { const _hm = hitMon5; hitMon5 = function (S2, N2, m, d, h) { if (S && S.rtk27 && h && d > 0) d *= rtK27(N2).h * ((S.jit27 && S.jit27.h) || 1); return _hm.call(this, S2, N2, m, d, h); }; }
 { const _hh = hurtHero5; hurtHero5 = function (S2, N2, h, d, k) { if (S && S.rtk27 && d > 0 && S.jit27 && (!k || k === N2.lord || k.lord)) d = Math.round(d * S.jit27.l); if (S && S.rtk27 && k && k !== N2.lord && !k.lord && d > 0) d = Math.round(d * rtK27(N2).m * ((S.jit27 && S.jit27.m) || 1)); return _hh.call(this, S2, N2, h, d, k); }; }
 /* ---------- 試算の夜の「時間」を本当の夜に合わせる（エージェントFC 12/1 朝。スイッチ FC_ON49） ----------
-   後半（勇者6〜9人）で予報が「8回中8回 主が倒れる」なのに、本当の夜（sim30）は主が無傷の夜がまざる件。勝ち負けの倍率ではなく、夜の時間がずれていた。
+   後半（勇者6〜9人）で予報が「8回中8回 コアが壊れる」なのに、本当の夜（sim30）は主が無傷の夜がまざる件。勝ち負けの倍率ではなく、夜の時間がずれていた。
    本当の夜は手数の上限（MAX_T5＝600手＋のばしたぶんで約730手）で明けて終わる。リアルタイムの打ち合い・体の歩き・見た目待ちで手数を食うので、
-   late30 の9・17（25体）では、勇者が主の間に着くのは夜の9割をすぎてから（着いた手 約620〜700／上限 約730）。間に合えば主が倒れ、間に合わなければ主は無傷。
+   late30 の9・17（25体）では、勇者が主の間に着くのは夜の9割をすぎてから（着いた手 約620〜700／上限 約730）。間に合えばコアが壊され、間に合わなければ主は無傷。
    試算の夜（1手ずつ）は同じ道を約290手で歩ききって、上限600手のまだ半分で主の間に着くので、毎回 主まで行って倒していた。
    そこで試算の夜だけ、勇者が中にいるあいだ1手ごとに FC49.k 手ぶん時を進める（主の間に着く手が、夜の長さに対して本当の夜と同じ割合になるように）。
    勇者が途中で倒れる・逃げる夜（中盤）は上限まで行かないので、ほとんど変わらない。値の決め方と前後の表は scratchpad/FC/ */
@@ -22213,7 +22213,7 @@ const fcC49 = (N2, n, c) => { if (!FC_ON49 || n < 3 || !N2 || !N2.heroes) return
 { const _sn = stepNight5; stepNight5 = function (S2, N2) { try { if (FC_ON49 && S2 && S2.sim23 && S2.rtk27 && N2 && !N2.done && !N2.scout && N2.heroes.some(h => h.st === "in")) { N2.fc49 = (N2.fc49 || 0) + FC49().k * Math.pow((S2.jit27 && S2.jit27.h) || 1, -(FC49().kj ?? 0.3)) - 1; while (N2.fc49 >= 1) { N2.t++; N2.fc49--; } } } catch (e) {} return _sn.apply(this, arguments); }; }   /* 上限の判定は「N.t >= MAX_T5」なので、飛ばして進めても越えたところで明ける */
 /* ---------- 試算の夜に「その夜の運」を入れる（エージェントL 11/30 朝。スイッチ JIT27） ----------
    本当の夜（リアルタイム）は、同じ並び・同じ勇者でも、入口で勝って魔物3体で済む夜と、入口が崩れて18体倒れ主が残り1になる夜に分かれる（late30 の1、11/29）。
-   試算の夜は戦いの乱数だけがちがうので、8回ためしても8回とも同じ側に倒れ、「🔴 8回中8回 主が倒れる」と言い切っていた。
+   試算の夜は戦いの乱数だけがちがうので、8回ためしても8回とも同じ側に倒れ、「🔴 8回中8回 コアが壊れる」と言い切っていた。
    本当は勝つ夜（層142 むずかしい9日目：3/3倒して主 232/300）にも、準備を全部しても🔴のまま数字が動かなかった（Q）。
    そこで1回目（おまかせが探すときに使う夜）はそのままにして、2回目からは夜ごとに 勇者の傷・魔物の傷・主のまわりの傷を、ふだんの±25%ほどの幅でゆらす。
    どちらにも転びうる夜は「8回中3〜5回」のように割れて出て、準備の効き目も回数に出る */
@@ -22223,7 +22223,7 @@ const jit27 = (seed, t) => { if (!JIT27 || !t) return null; const r = rng23(seed
    本人「おまかせ押すとすぐ反応しなくなる」（層134）：試算の夜1回は、後半＋勇者が奥まで来る今の見積もりで、遅いスマホだと0.5〜1.5秒（CPU 4倍遅くした検査）。
    おまかせはそれを何十回、予報は8＋6回、続けて回していて、そのあいだ画面が止まっていた。
    dngGen27 は dngRun27 と同じ計算を、opt.slice ミリ秒ごとに区切って yield する（区切るたびに S・Math.random・UID5 を元に戻すので、そのあいだ画面は普通に動く）。
-   dngRun27 は今までどおり一気に回す（区切らない）。opt.noDaily：試算の朝に「毎朝並べ直す」をしない（写しの方で止める） */
+   dngRun27 は今までどおり一気に回す（区切らない）。opt.noDaily：試算の朝に「襲撃のあと並べ直す」をしない（写しの方で止める） */
 function* dngGen27(opt) {
   if (S && !S.raidSeed23) S.raidSeed23 = seed23(S);
   const S0 = S, base = JSON.stringify(S0), U0 = UID5, res = [], R0 = Math.random, seed0 = S0.raidSeed23 || (S0.seed || 1) * 31 + S0.day, n = opt.n || 8, sl = opt.slice || Infinity, now = () => performance.now();
@@ -22251,11 +22251,11 @@ function* dngGen27(opt) {
   const li = res[0].li, N = res.length, nm = Math.max(1, S.mons.filter(m => m.home != null).length);
   const v = { n: N, li, downs: res.filter(o => o.down).length, lord: res.filter(o => o.lordLoss > 0.05).length, deep: Math.round(res.reduce((a, o) => a + Math.min(o.deep, li), 0) / N * 10) / 10,
     esc: res.reduce((a, o) => a + o.esc, 0) / N, md: res.reduce((a, o) => a + o.md, 0) / N, left: res.reduce((a, o) => a + o.lordLeft, 0) / N, minLeft: Math.min(...res.map(o => o.lordLeft)), stolen: res.reduce((a, o) => a + o.stolen, 0) / N, lossHP: res.reduce((a, o) => a + o.lossHP, 0) / N };
-  /* 🔴 半分以上で主が倒れる／🟠 主が倒れることがある・主が大きく削られる・魔物が多く倒れる／🟡 主まで届く・逃げられる・魔物が倒れる／🟢 それ以外 */
+  /* 🔴 半分以上でコアが壊される／🟠 コアが壊されることがある・主が大きく削られる・魔物が多く倒れる／🟡 主まで届く・逃げられる・魔物が倒れる／🟢 それ以外 */
   v.lv = v.downs >= N * 0.5 ? 3 : v.downs >= 1 || v.left < 0.55 || v.md >= nm * 0.6 || v.esc >= 2 ? 2 : v.lord >= N * 0.25 || v.esc >= 0.6 || v.md >= Math.max(2, nm * 0.3) ? 1 : 0;
   const R = S.path[Math.min(li, Math.max(0, Math.round(v.deep)))];
   /* エージェントOM 11/30：8回中1回だけ主がかすった（残り9.9割）でも「主の体力が約10割まで減りそう」と出ていた（CMP の6日目）。主の話は4回に1回以上届くときだけ、言い方も「残り約○割」に */
-  v.why = v.lv === 0 ? "" : v.downs ? "主が倒れることがある" : v.lord >= N * 0.25 && v.left < 0.95 ? `主の間まで来て、主の体力が残り約${Math.max(1, Math.round(v.left * 10))}割まで減りそう` : v.esc >= 0.6 ? `平均${v.esc.toFixed(1)}人に逃げられそう` : v.md >= 2 ? `魔物が${Math.round(v.md)}体ほどやられそう` : `${R ? roomTitle(S, S.path.indexOf(R)) : "奥"}まで来られそう`;
+  v.why = v.lv === 0 ? "" : v.downs ? "コアが壊されることがある" : v.lord >= N * 0.25 && v.left < 0.95 ? `主の間まで来て、主の体力が残り約${Math.max(1, Math.round(v.left * 10))}割まで減りそう` : v.esc >= 0.6 ? `平均${v.esc.toFixed(1)}人に逃げられそう` : v.md >= 2 ? `魔物が${Math.round(v.md)}体ほどやられそう` : `${R ? roomTitle(S, S.path.indexOf(R)) : "奥"}まで来られそう`;
   return v;
 }
 function dngRun27(opt) { const g = dngGen27(opt); let r; do { r = g.next(); } while (!r.done); return r.value; }   /* 一気に回す（今までどおり） */
@@ -22270,7 +22270,7 @@ function wait27(title, tx) { const ov = document.createElement("div"); ov.classN
   ov.querySelector(".w27x").addEventListener("click", e => { e.stopPropagation(); e.preventDefault(); W.cancelled = true; W.close(); }, true); return W; }
 function runSliced27(gen, ms, done, fail) { let dead = false; const tick = () => { if (dead) return; if (typeof N !== "undefined" && N && !N.scout) return setTimeout(tick, 500);   /* 夜のあいだは回さない（夜の画面の邪魔をしない） */ if (BUSY27) return setTimeout(tick, 200); const t0 = performance.now(); try { while (performance.now() - t0 < ms) { const r = gen.next(); if (r.done) { dead = true; return done && done(r.value); } } } catch (e) { dead = true; console.error(e); return fail && fail(e); } setTimeout(tick, 0); }; setTimeout(tick, 0); return { stop() { if (dead) return; dead = true; try { gen.return(); } catch (e) {} } }; }
 const dngKey27 = () => JSON.stringify([S.prep23 || {}, S.heat23 || 0, S.day, S.lord && S.lord.hp, S.path.length, S.path.map(r => facsOf12(r).join()), S.mons.map(m => [m.id, m.home, m.job, m.job19, m.rest, m.lv, m.evos, m.hp, (m.sk || []).length]), (() => { try { return [lordMax5(S), lordAtk5(S), JSON.stringify(S.lord || 0), JSON.stringify((S.meta && S.meta.book) || 0), (S.meta && S.meta.k25 && S.meta.k25.got || []).length, JSON.stringify(S.fc && S.fc.heroes ? S.fc.heroes.map(h => [h.job, h.lv]) : 0)]; } catch (e) { return 0; } })()]);
-/* おまかせ（ふつう・戦い）で並べた朝は「毎朝この方針で並べ直す」が止まる（S.bat30。ui30 の nextDay）。予報もその形で試す。
+/* おまかせ（ふつう・戦い）で並べた朝は「襲撃のあとこの方針で並べ直す」が止まる（S.bat30。ui30 の nextDay）。予報もその形で試す。
    前は予報だけ並べ直したあとの並びで試していて、おまかせの「守りの損」と画面の予報が食い違っていた（エージェントH 11/29） */
 const dngDaily27 = f => S && S.bat30 === S.day ? noDaily27(f) : f();
 function dngNext27(v) {
@@ -22293,7 +22293,7 @@ danger23 = function () {
   const key = dngKey27();
   if (dng23.key === key) return dng23.v;
   if (!DJ27 || DJ27.key !== key) { if (DJ27) DJ27.stop(); const nd = !!(S && S.bat30 === S.day), j = DJ27 = { key, stop() {} };
-    /* 今夜の予報（夜8回）が出たら、つぎの襲撃の目安（夜6回）を待たずに先に見せる（エージェントT 11/29夜：準備を買っても危ない度がなかなか変わらず、
+    /* 今回の予報（夜8回）が出たら、つぎの襲撃の目安（夜6回）を待たずに先に見せる（エージェントT 11/29夜：準備を買っても危ない度がなかなか変わらず、
        「計算しなおし中」のまま、と Q。後半は2つ合わせて夜14回ぶん待っていた）。つぎの襲撃の目安は、出たら v.next に入って描き直される */
     const g = (function* () { const v = yield* dngGen27({ morning: 1, n: 8, noDaily: nd, slice: SL27 });
       try { if (v && S && DJ27 === j && dngKey27() === key) { LASTV27 = v; dng23 = { key, v }; j.early = 1; if (!N && !(typeof stage !== "undefined" && stage)) { CV.sig = ""; render(); } } } catch (e) { console.error(e); }
@@ -22438,7 +22438,7 @@ document.addEventListener("click", ev => { const b = ev.target.closest && ev.tar
 // ================= おまかせ（試算で一番よい並びを探す） =================
 // 点数はすべて💎に換算して足す：
 //   稼ぎ＝次の襲撃までの日数 ×（1日に掘れる💎 ＋ 1日に上がるLv × そのLvを特訓で買う値段）
-//   守り＝次の襲撃を試した平均で「主が倒れる確率×(4000＋いまの💎)＋主の体力の減り（1体力＝💎1で回復）＋倒れる魔物×60＋逃げられる勇者×(30＋💎の5%)＋盗まれる💎」
+//   守り＝次の襲撃を試した平均で「コアが壊される確率×(4000＋いまの💎)＋主の体力の減り（1体力＝💎1で回復）＋倒れる魔物×60＋逃げられる勇者×(30＋💎の5%)＋盗まれる💎」
 //   点数＝稼ぎ − 守りの損
 // 今までのおまかせの並びを出発点に、「空いている部屋へ移す」「2体を入れかえる」を全部ためして、点数が上がる手を順に採る
 const lvPrice27 = lv => 10 * lv + 3 * lv * lv;
@@ -22448,7 +22448,7 @@ function econ27() { const S0 = S, R0 = Math.random, U0 = UID5; let out = { dp: 0
     S.mons.forEach(m => { const b = before.get(m.id), a = m.lv + (m.exp || 0) / Math.max(1, expNext5(m)), g = Math.max(0, a - b); out.lv += g; out.val += g * lvPrice27(Math.floor(b)); });
   } catch (e) { console.error(e); } finally { S = S0; Math.random = R0; UID5 = U0; }
   return out; }
-/* score27G：score27 を区切って回す形（エージェントL 11/29 夕）。nd：試算の朝に毎朝の並べ直しをしない。sl：区切りのミリ秒 */
+/* score27G：score27 を区切って回す形（エージェントL 11/29 夕）。nd：試算の朝に襲撃のあとの並べ直しをしない。sl：区切りのミリ秒 */
 const SL27 = 25;
 function* score27G(n, dd, nd, sl) { const d = dd || (yield* dngGen27({ morning: 1, n: n || 4, noDaily: nd, slice: sl || SL27 })); if (sl !== Infinity) yield; return score27(n, d || 0); }
 function score27(n, dd) { const d = dd === 0 ? null : dd || dngRun27({ morning: 1, n: n || 4 }), e = econ27(), H = Math.max(1, (daysToRaid9(S) ?? 2) + 1);
@@ -22480,7 +22480,7 @@ function* optSteps27(out) { const dens = S.path.map((r, i) => r && r.kind === "d
    上の optSteps27 は「空いた部屋へ移す・2体を入れかえる」を全部ためす。子が30体前後になると1周の候補が700通りをこえ、
    1回の試算（夜3回）も0.3〜0.5秒かかるので、持ち時間のうちに1通りも終わらず「動かして試せる並びがなかった」で何もしなかった（後半のセーブで全部）。
    そこで候補を、試算せずに見積もれる2つのものさしで先にしぼり、1周14通りまでだけ本当に試す：
-     ・稼ぎの見積もり：その子がその部屋で1日に掘る💎・もらう経験（jobGain9。部屋の画面の「💎+○/日」と同じ式）を、score27 と同じく💎に換算
+     ・稼ぎの見積もり：その子がその部屋で1日に掘る💎・もらう経験（jobGain9。部屋の画面の「💎+○/回」と同じ式）を、score27 と同じく💎に換算
      ・守りの見積もり：勇者が来る部屋（前の試算で勇者が届いた深さまで）にいる強さ（power13）の増え減り。戦いおまかせ（ui30）と同じ考え
    稼ぎの良い手7つ（守りを減らさないものを先に）と、守りの良い手7つを試す。試算は夜1回（並びが同じなら毎回同じ結果になる種なので、少ない回数でもくらべられる）。
    最後のくらべ（前と後の夜6回・keep27）は今までどおり。出発点は「いまの並び」と「方針どおりに並べ直した並び」を1回ずつ試して良いほうから */
@@ -22498,7 +22498,7 @@ function shapes27(S2, dens) { const mv = m => !m.job && !(m.rest > 0), P = m => 
     ["主の手前", () => { const T = D[0]; if (T == null) return false; let n = 0, g = 0; while (g++ < 12) { const w = inR(T).filter(mv).sort((a, b) => P(a) - P(b))[0], s = S2.mons.filter(m => mv(m) && m.home !== T && (m.home == null || dens.includes(m.home)) && !mine(m) && m.job19 !== "teach").sort((a, b) => P(b) - P(a))[0];
       if (!s) break; if (fit(s, T)) { put(s, T); n++; continue; } if (!w || P(s) <= P(w) * 1.05 || !swapOk31(S2, s, w)) break; const h = s.home; put(s, T); put(w, h); n++; } return n > 0; }]]; }
 const BIG27 = S2 => { const n = S2.mons.filter(m => !m.job && !(m.rest > 0)).length; return n * (n - 1) / 2 > 36; };   /* 動かせる子が9体より多いと、全部ためす探し方は持ち時間に入らない */
-/* 試算の朝に「毎朝並べ直す」で並びが上書きされないように（上書きされると、どの並びも同じ結果になってくらべられない。戦いおまかせと同じ） */
+/* 試算の朝に「襲撃のあと並べ直す」で並びが上書きされないように（上書きされると、どの並びも同じ結果になってくらべられない。戦いおまかせと同じ） */
 const noDaily27 = f => { const C = afc19(S), dl = C.daily; C.daily = false; try { return f(); } finally { C.daily = dl; } };
 /* 試した並びのうち一番良かったもの（エージェントL 11/29 夕）。持ち時間で探すのを途中で止めても、そこまでの一番を出す。
    REC27 は探す人（先回り PRE27）が置く。sc0：最初に試した並び（＝押す前の並び、夜1回・同じ種なので、あとの並びとそのままくらべられる） */
@@ -22575,7 +22575,7 @@ function preStep27(slice, fg) { try {
        試算は区切って回るので、1回の preStep27 は slice ミリ秒＋1区切り（25ms）ほどで返る */
     if (PRE27.phase === 0) { PRE27.rec = {}; PRE27.gen = optMulti27(PRE27.out); PRE27.phase = 1; }
     else if (PRE27.phase === 1) { REC27 = PRE27.rec; try { do { if (PRE27.gen.next().done) { PRE27.phase = fg ? 2 : 3; break; } } while (performance.now() - t0 < slice); } finally { REC27 = null; } }   /* 少なくとも1歩は進める */
-    /* phase 3：押される前（裏で先回り）に探し終わったときだけ、前と後を夜3回でたしかめなおす（夜1回の点だけだと「主が倒れる／倒れない」の1回でゆれる）。
+    /* phase 3：押される前（裏で先回り）に探し終わったときだけ、前と後を夜3回でたしかめなおす（夜1回の点だけだと「コアが壊される／倒れない」の1回でゆれる）。
        押されて急いでいるとき（fg）は、たしかめずに夜1回の点で仕上げる */
     else if (PRE27.phase === 3) { const R = PRE27.rec || {}; if (!R.bp || !R.p0 || R.bs === R.sc0) PRE27.phase = 2; else {
       if (!PRE27.cg) PRE27.cg = (function* () { plLoad27(R.p0); const a = yield* score27G(3, null, 1); plLoad27(R.bp); const b = yield* score27G(3, null, 1); return [a, b]; })();
@@ -22615,7 +22615,7 @@ function smartAuto27() {
   /* 並びだけでなく、仕事の希望・部屋の方針もまとめて覚えておく（前は「悪くなったら戻す」で部屋だけ戻り、方針や仕事は変わったまま→全部の値が下がっていた） */
   const snap = { m: S.mons.map(m => [m, m.home, m.job, m.job19, m.job19h]), p: S.path.map(r => [r, r && r.pol]) }, restore = () => { snap.m.forEach(([m, h, j, j9, jh]) => { m.home = h; m.job = j; m.job19 = j9; m.job19h = jh; }); snap.p.forEach(([r, p]) => { if (r) r.pol = p; }); dng23 = { key: "", v: null }; };
   const dk0 = dng23;   /* 変えなかったときは予報を計算しなおさない（後半は予報1回が夜14回ぶんで、押したあと数秒止まっていた） */
-  /* 11/30 エージェントL（Q：おまかせは「主の体力 残り約1割」、直後の戦いおまかせは同じ並びで「残り約8割」）：探す試算は夜1回で、主が倒れる／倒れないの1回で大きくゆれる。
+  /* 11/30 エージェントL（Q：おまかせは「主の体力 残り約1割」、直後の戦いおまかせは同じ並びで「残り約8割」）：探す試算は夜1回で、コアが壊される／倒れないの1回で大きくゆれる。
      画面に出す「次の襲撃」「主の体力」は、押す前の並びなら画面の予報（夜8回）を使う。ふつう・戦いのどちらで押しても同じ数になる */
   const fc0 = dk0 && dk0.v && !dk0.v.stale27 && dk0.key === dngKey27() ? dk0.v : null;
   let sc0, sc1, r; const pre = PRE27.done && PRE27.res && PRE27.key === key27() ? PRE27 : null;
@@ -22625,14 +22625,14 @@ function smartAuto27() {
   if (!keep) { restore(); dng23 = dk0; } else { const b30 = S.bat30; window.__undo27 = () => { restore(); if (b30 === undefined) delete S.bat30; else S.bat30 = b30; }; S.bat30 = S.day;
     /* 予報は、いま試した夜6回（同じ種・並べ直しなし）をそのまま使う。後半は予報の計算（夜14回）だけで押したあと3〜7秒止まっていた。
        「つぎの襲撃」の目安は、結果を閉じて指がはなれているときに足す */
-    dng23 = { key: "", v: null }; }   /* 予報は、画面の予報（danger23）が区切って計算しなおす（11/29 夕。前はここで夜1回の結果を予報にして、あとで「つぎの襲撃」の夜6回を一気に回していた）。この朝は「毎朝この方針で並べ直す」をしない（ui30 の nextDay が見る） */
+    dng23 = { key: "", v: null }; }   /* 予報は、画面の予報（danger23）が区切って計算しなおす（11/29 夕。前はここで夜1回の結果を予報にして、あとで「つぎの襲撃」の夜6回を一気に回していた）。この朝は「襲撃のあとこの方針で並べ直す」をしない（ui30 の nextDay が見る） */
   try { window.__auto27 = { evals: r.evals, rounds: r.rounds, fast: r.fast || 0, start: r.start || 0, cand: r.cand, moves: r.moves || 0, keep, loss0: Math.round(sc0.loss || 0), loss1: Math.round(sc1.loss || 0), tot0: Math.round(sc0.total), tot1: Math.round(sc1.total), ms: pre ? Math.round(performance.now() - (pre.t0 || 0)) : 0 }; } catch (e) {}
   const fin = keep ? sc1 : sc0, moved = S.mons.filter(m => prevH.get(m.id) !== m.home);
   const nm = i => i == null ? "控え" : roomTitle(S, i), lvTag = d => d ? `${DNG23[d.lv][0]}${DNG23[d.lv][1]}` : "—";
   const pinN = S.mons.filter(m => m.job && m.job !== "bed21").length, zzN = S.mons.filter(m => m.rest > 0).length;
   const D0 = fc0 || (sc0 && sc0.d), D1 = keep ? fin.d : D0;   /* 前：予報（夜8回）があればそれ。後：変えたときは探した試算、変えなければ前と同じ */
   modal = () => `<div class="bat30m"><h2>🪄 おまかせ</h2>${typeof window.why30 === "function" ? window.why30({ d: D1 }, keep, moved) : ""}<div class="hint">${(r.evals || 0) <= 1 ? `動かして試せる並びがなかった。${pinN ? `📌固定の子が${pinN}体（手で役目を決めた子は動かさない。外すと任せられる）` : ""}${zzN ? `${pinN ? "・" : ""}休み中が${zzN}体` : ""}${!pinN && !zzN ? "いまの並びより良くなる動かし方が見つからなかった" : ""}` : `守り（次の襲撃を試す）・稼ぎ・育ちを💎に換算して、${r.evals}通りの並びを試した`}</div>
-    <div class="rs-grid bt30g"><div><small>次の襲撃</small><b>${lvTag(D0)} → ${lvTag(D1)}</b></div><div><small>💎/日（上の数字）</small><b>${(v => (v[0] < 0 ? "" : "+") + v[0] + " → " + (v[1] < 0 ? "" : "+") + v[1])((i1 => [Math.round(i1 - (fin.e.dp - sc0.e.dp)), Math.round(i1)])(income15(S)))}</b></div><div><small>育ち Lv/日</small><b>${sc0.e.lv.toFixed(1)} → ${fin.e.lv.toFixed(1)}</b></div><div><small>守りの損（💎）</small><b>${Math.round(sc0.loss || 0)} → ${Math.round(fin.loss || 0)}</b></div></div>
+    <div class="rs-grid bt30g"><div><small>次の襲撃</small><b>${lvTag(D0)} → ${lvTag(D1)}</b></div><div><small>💎/日（上の数字）</small><b>${(v => (v[0] < 0 ? "" : "+") + v[0] + " → " + (v[1] < 0 ? "" : "+") + v[1])((i1 => [Math.round(i1 - (fin.e.dp - sc0.e.dp)), Math.round(i1)])(income15(S)))}</b></div><div><small>育ち Lv/回</small><b>${sc0.e.lv.toFixed(1)} → ${fin.e.lv.toFixed(1)}</b></div><div><small>守りの損（💎）</small><b>${Math.round(sc0.loss || 0)} → ${Math.round(fin.loss || 0)}</b></div></div>
     ${moved.length ? `<div class="lab2">並べ替えた（${moved.length}体）<small>　気に入らなければ ↩ 戻す</small></div><div class="mv30">` + moved.map(m => `<div class="hint">${esc(m.nick)}：${esc(nm(prevH.get(m.id)))} → <b>${esc(nm(m.home))}</b></div>`).join("") + `</div>` : `<div class="box">いまの並びがいちばん${zzN || pinN ? `<br><small class="hint">${zzN ? `💤休み中の${zzN}体は動かさない（治れば並べ直せる）` : ""}${zzN && pinN ? "・" : ""}${pinN ? `📌固定の${pinN}体は動かさない` : ""}</small>` : ""}</div>`}
     ${fin.guardEmpty ? `<div class="hint">🛡 守る部屋は空のまま：ためした中では、手前の部屋に集めたほうが守りの損が少なかった（奥に少しだけ置くと、ひとりずつ倒されやすい）</div>` : ""}
     <div class="mixbtn18">${moved.length ? `<button data-a="undo13">↩ 戻す</button>` : ""}<button class="main" data-a="close">OK</button></div></div>`;
@@ -22835,7 +22835,7 @@ const TK28 = {
     idle: ["{me}、今日も持ち場は守っておりますぞ", "勇者などいつでも来いという気分です", "この迷宮は、自分が守ります", "背中は任せてください、{me}"],
     hurt: ["かすり傷です…と言いたいところですが、少し休ませてください", "この傷は、次の勇者に倍にして返します", "{me}…面目ない。すぐ戻ります"],
     hungry: ["腹が減っては戦ができぬ、と申します…💎が足りておりません", "{me}、食事が少なく力が出ません。💎を稼がねば"],
-    raid0: ["今夜ですな。腕が鳴ります！", "勇者が来ると聞いて、眠れませんでした", "{me}は奥でどっしり構えていてください"],
+    raid0: ["今回ですな。腕が鳴ります！", "勇者が来ると聞いて、眠れませんでした", "{me}は奥でどっしり構えていてください"],
     raid1: ["明日の夜は襲撃。剣を研いでおきます", "あと一日。並びを見直すなら今のうちですぞ"],
     mine: ["掘るのも鍛錬のうちです", "つるはしも剣も、振れば強くなる", "今日は良い石が出ました"],
     train: ["一太刀でも多く振る。それが勇者に勝つ近道です", "相手が強いほど燃えます", "訓練の相手がもっと欲しいところです"],
@@ -22853,7 +22853,7 @@ const TK28 = {
     idle: ["主さま。今日も変わりなしです", "ここは、ゆっくり、しっかり守ります", "壁みたいに立っていれば、勇者は通れません", "…（うなずいている）"],
     hurt: ["ちょっと、効きました…", "これくらいなら、一日寝れば治ります", "痛いけど、大丈夫…たぶん"],
     hungry: ["…お腹が鳴ってます", "ごはん、少ないです。💎が足りないのかも"],
-    raid0: ["今夜。ここで止めます", "どっしり構えます"],
+    raid0: ["今回。ここで止めます", "どっしり構えます"],
     raid1: ["明日ですね。…ちゃんと寝ておきます", "あした来るなら、きょうは休む"],
     mine: ["こつこつ掘るの、好きです", "重い石も運べます", "掘った分だけ、💎になります"],
     train: ["ゆっくりでも、強くなります", "受けるのは得意です"],
@@ -22871,7 +22871,7 @@ const TK28 = {
     idle: ["主！ なんか用？ 早く早く", "じっとしてるの苦手なんだよね", "次は何する？ もう決まった？", "勇者まだ？ 待ちくたびれた！"],
     hurt: ["いってて…先に突っこみすぎた", "休むのヒマ！ でも動けない…", "次はもっと速く避けるから！"],
     hungry: ["腹へった！ ごはんまだ？", "💎が足りないって、ごはん減ってるじゃん！"],
-    raid0: ["今夜！ 今夜だよね！ 一番に殴るのはオレ！", "早く夜にならないかな！"],
+    raid0: ["今回！ 今回だよね！ 一番に殴るのはオレ！", "早く夜にならないかな！"],
     raid1: ["明日の夜！ 待ちきれない！", "あと一日とか長すぎ！"],
     mine: ["掘るの速さなら負けない！", "ほら、もう一山掘った！", "つるはし振るの楽しい！"],
     train: ["打ち合い！ もう一本！", "相手が遅すぎてつまんない！"],
@@ -22889,7 +22889,7 @@ const TK28 = {
     idle: ["主さま〜、今日はいいことありそう", "なんだか運が向いてる気がします♪", "えへへ、呼びました？", "今日の占い、大吉でした〜"],
     hurt: ["いたた…でも死ななかったからラッキー♪", "けがしちゃいました。運がよければすぐ治ります", "包帯、かわいく巻いてもらいました"],
     hungry: ["おなかすきました〜。💎、どこかに落ちてないかな", "ごはん少なめ…ツイてないです"],
-    raid0: ["今夜ですね〜。お宝持ってる勇者が来ますように♪", "勝ったら宝箱、いいのが出る気がします！"],
+    raid0: ["今回ですね〜。お宝持ってる勇者が来ますように♪", "勝ったら宝箱、いいのが出る気がします！"],
     raid1: ["明日の夜は襲撃〜。いい勇者が来ますように", "あした、運試しですね！"],
     mine: ["ここ掘ったら、いい石が出そうな予感♪", "あっ、光るの出た！ …ただの石でした", "掘れば掘るほど運がたまる気がします"],
     train: ["当たればラッキー、当たらなくてもラッキー♪", "練習でも、まぐれ勝ちしました！"],
@@ -22907,7 +22907,7 @@ const TK28 = {
     idle: ["ふぁ…あるじ〜、なに〜？", "きょうも、のんびりいこ〜", "…ねむい", "あと五分…いや、あと一日…"],
     hurt: ["いたいから、ねる…", "けがしたし、きょうはお休みってことで", "治るまで、ずっと寝てていい…？"],
     hungry: ["おなかすいて、ねむれない…", "ごはん、すくな〜い…💎たりてない〜？"],
-    raid0: ["え〜今夜〜？ …まあ、がんばる", "勇者、こなくていいのに〜"],
+    raid0: ["え〜今回〜？ …まあ、がんばる", "勇者、こなくていいのに〜"],
     raid1: ["あした襲撃かぁ…じゃあ、きょうは寝とく", "あしたのぶんまで、いま休んどく〜"],
     mine: ["ほる…ほる…ほ…zzz", "掘るの、ゆっくりでいい？", "石、おもい〜"],
     train: ["訓練〜？ 見てるだけでいい？", "一回振ったら、休憩〜"],
@@ -22925,7 +22925,7 @@ const TK28 = {
     idle: ["主ぃ！ 燃えてるか！ オレは燃えてる！", "勇者どもをぶっ飛ばしてぇ！", "今日も全力だ！", "体があっつい！"],
     hurt: ["くそっ…まだ燃え足りねぇのに！", "この傷は勲章だ！ …いてぇ", "次は倍返しだ！ 倍返し！"],
     hungry: ["腹へった！ 力が出ねぇ！ 💎稼ごうぜ主ぃ！", "メシが足りねぇと、燃料切れだ！"],
-    raid0: ["今夜だな！ 血がたぎる！", "勇者ども、全員まとめてかかってこい！"],
+    raid0: ["今回だな！ 血がたぎる！", "勇者ども、全員まとめてかかってこい！"],
     raid1: ["明日だ！ 今から燃えてきた！", "あと一日！ 拳を温めとく！"],
     mine: ["うおおお！ 掘る！ 掘りまくる！", "岩を砕くのも、修行だ！", "汗かいた分だけ💎になる！"],
     train: ["もう一本！ もう一本だ！", "訓練で手加減なんかしねぇ！", "相手が倒れるまでやるぞ！"],
@@ -22983,7 +22983,7 @@ const TKICON28 = { hurt: "🩹", hungry: "🍖", raid0: "⚔️", raid1: "⚔️
 // ---------- 2) 種族の話（一族ごと＋目立つ種族は専用） ----------
 const TKFAM28 = {
   slime: ["体がぷるぷるするのは、元気なしるし", "床のしめりけで、だれが通ったか分かる", "分かれても、また一つにもどれる", "溶かしたものの味は、だいたい覚えてる"],
-  demon: ["爪は毎朝みがいてる", "人間の村の話？ 子どものころ、よくおどかしに行った", "火の匂いを嗅ぐと、故郷を思い出す", "悪魔にも、礼儀ってもんがある"],
+  demon: ["爪は襲撃のあとみがいてる", "人間の村の話？ 子どものころ、よくおどかしに行った", "火の匂いを嗅ぐと、故郷を思い出す", "悪魔にも、礼儀ってもんがある"],
   beast: ["鼻がきくから、勇者が来る前に分かる", "くんくん…この部屋、だれかの匂いがする", "群れでいると、強くなった気がする", "なわばりの印、つけておいた"],
   undead: ["もう死んでるから、死ぬのは怖くない", "昔のことは、ほとんど覚えていない", "夜は、体が軽くなる", "骨が鳴るのは、寒いからじゃない"],
   nature: ["胞子をまくと、部屋がちょっと明るくなる", "ここの土、栄養があって好き", "糸を張るのは、待つのが好きだから", "根っこは、迷宮のずっと下まで伸びてる"],
@@ -23127,8 +23127,8 @@ function resume28() { try { resume28.t = Date.now();
     else if (R) delete S.scoutRun28; } catch (e) { console.error(e); }
   return r; }; }
 
-// 主の体力：毎朝すこし自然に戻る（瀕死のあと3日たっても戻らず、そのまま負けた）。💎で全部戻す手はそのまま
-/* 毎朝の回復は logic9/12 で 10%→20% に（⏩で日を飛ばしても効くように） */
+// 主の体力：襲撃のあとすこし自然に戻る（瀕死のあと3日たっても戻らず、そのまま負けた）。💎で全部戻す手はそのまま
+/* 襲撃のあとの回復は logic9/12 で 10%→20% に（⏩で日を飛ばしても効くように） */
 // 守る部屋がないまま危なくなったら、大きく案内（⏩で飛ばす人が、守る部屋が要ることに気づけず詰んだ）
 { const _rb = raidBox; raidBox = function () { let h = _rb.apply(this, arguments); try { const v = dng23.v; const hasG = S.path.some((r, i) => typeof purpose19 === "function" && purpose19(S, i) === "guard");
   if (h && v && v.lv >= 2 && !hasG && S.path.length < MAX_PATH) h += `<div class="note20 bad" style="margin-top:6px">🛡 守る部屋がない。<b>⛏ 部屋を掘る（💎${fmt8(digCost7(S))}）</b>で「守る」部屋を作ると、勇者を手前で止めやすくなる</div>`; } catch (e) {} return h; }; }
@@ -23347,7 +23347,7 @@ overlay25 = (prev => function (now) { prev.apply(this, arguments);
    スイッチ：window.__ar91（aruji のページだけ） */
 var AR91_ON = typeof window !== "undefined" && !!window.__ar91;
 if (AR91_ON) (() => {
-const VER = "ar91 21";
+const VER = "ar91 23";
 const DAY = 90, FIRST_RAID = 300, RAID_GAP = 220;
 const A = () => { const a = S.ar91s = S.ar91s || {}; a.t = a.t || 0; a.dayT = a.dayT || 0; if (a.next == null) a.next = FIRST_RAID; a.ore = a.ore || { fe: 0, ag: 0, gem: 0 }; a.pick = a.pick || 0; a.up = a.up || 0; a.raids = a.raids || 0; a.mined = a.mined || 0; a.tut = a.tut || 0; a.v = a.v || {}; return a; };
 const say = t => { try { window.toast(t); } catch (e) {} };
@@ -23528,7 +23528,7 @@ function fly(type, delay, from) { setTimeout(() => { const tgt = HUD.querySelect
 /* 上の時計 */
 let hudKey = "";
 function hud() {
-  let show = false; try { show = !!S && S.ar91 && !title && !N && !modal && !!document.getElementById("fp26") && !document.querySelector(".fs38"); } catch (e) {}
+  let show = false; try { show = !!S && S.ar91 && !title && !N && !modal && !!document.getElementById("fp26") && !document.querySelector(".fs38") && ![...document.querySelectorAll(".top")].some(e => e.offsetParent && e.querySelector(".dpv")); } catch (e) {}   /* 2Dの部屋の画面（上に📅・💎の帯がある）では出さない（重なっていた） */
   HUD.hidden = !show; if (!show) return; const a = A();
   const left = Math.max(0, Math.ceil(a.next - a.t)), mm = Math.floor(left / 60), ss = String(left % 60).padStart(2, "0"), ph = clamp(1 - left / (a.raids ? RAID_GAP : FIRST_RAID), 0, 1);
   const h = `<span>${pend ? '<span class="r">⚔ 勇者が来た</span>' : `⏳ 勇者まで <b>${mm}:${ss}</b> <i class="bar"><i style="width:${Math.round(ph * 100)}%"></i></i>`}</span><button data-k="call" class="${pend ? "" : "y"}">⚔ 呼ぶ</button><span>💎 <b>${typeof fmt8 === "function" ? fmt8(S.dp) : S.dp}</b></span>${a.rate91 ? `<span class="au" title="魔物が自動で掘る速さ">⛏自動 +${Math.round(a.rate91)}/分</span>` : ""}<span class="o"><span data-o="fe" style="color:${VEIN.fe.c}">◆${a.ore.fe}</span><span data-o="ag" style="color:${VEIN.ag.c}">◆${a.ore.ag}</span><span data-o="gem" style="color:${VEIN.gem.c}">◆${a.ore.gem}</span></span><button data-k="smith">🔨 鍛冶</button>`;
@@ -23630,7 +23630,8 @@ function sparkFx(o) { const Rm = BT.Rm, w = BTD; if (!Rm || !w) return; const c 
 function knock(o, k) { const me = BT.me, t = performance.now(), dx = o.x - me.x, dz = o.z - me.z, L = Math.hypot(dx, dz) || 1; o.kb = { t0: t, dx: dx / L, dz: dz / L, k: k || 0.5 }; o.fl = t + 220; }
 /* 当てた手ごたえ：数字は殴った勇者の頭の上に。2秒以内に続けて当てると「○ HIT」。倒したら「撃破！」 */
 function wPop(o, tx, cls, y) { const p = typeof scrOf === "function" ? scrOf(o.x, o.z, y ?? (o.h3d || 1.8) + 0.3) : null; if (!p) { flt(tx, -30, cls); return; } const d = document.createElement("div"); d.className = "ar91pop wp91 " + (cls || ""); d.textContent = tx; d.style.left = (p[0] + rnd(-12, 12)) + "px"; d.style.top = p[1] + "px"; BTD.appendChild(d); setTimeout(() => d.remove(), 1300); }
-function hitHero(o, d) { const big9 = d > meAtk() * 1.3; knock(o, big9 ? 0.9 : 0.5); sparkFx(o); const hp0 = o.h ? o.h.hp : 0; try { hurtHero5(S, N, o.h, Math.round(d), null); } catch (e) {} wPop(o, Math.round(d), big9 ? "big" : ""); try { noise16(0, 0.08, 0.14, 900); } catch (e) {} shake(big9 ? 6 : 4);
+function hitStop(ms) { try { const X = F26().fxs91(); if (X) X.hs = Math.max(X.hs || 0, performance.now() + ms); } catch (e) {} }   /* ヒットストップ：rt版のしくみ（当たった瞬間、世界の時間を一瞬ほぼ止める） */
+function hitHero(o, d) { const big9 = d > meAtk() * 1.3; hitStop(big9 ? 90 : 55); knock(o, big9 ? 0.9 : 0.5); sparkFx(o); const hp0 = o.h ? o.h.hp : 0; try { hurtHero5(S, N, o.h, Math.round(d), null); } catch (e) {} wPop(o, Math.round(d), big9 ? "big" : ""); try { noise16(0, 0.08, 0.14, 900); } catch (e) {} shake(big9 ? 6 : 4);
   const t = performance.now(); BT.combo = t - (BT.comboT || 0) < 2000 ? (BT.combo || 0) + 1 : 1; BT.comboT = t; if (BT.combo >= 2) { const c = BTD.querySelector(".cb91"); c.innerHTML = `<b>${BT.combo}</b> HIT`; c.classList.remove("on"); void c.offsetWidth; c.classList.add("on"); }
   if (hp0 > 0 && o.h && o.h.hp <= 0) { wPop(o, "撃破！", "kill", (o.h3d || 1.8) + 0.9); flash(0.35); shake(9); BT.kills = (BT.kills || 0) + 1; try { [392, 523, 659].forEach((f, i) => tone16(f, i * 0.06, 0.18, "square", 0.05)); } catch (e) {} } }
 function sweep() { if (!BT.on || BT.down || BT.q > 0) return; BT.q = 6; swing(null, 0.3); BT.me.sp91 = performance.now(); const L = heroesNear(3.4); L.forEach(o => hitHero(o, meAtk() * 1.7)); flash(0.25); try { [330, 440].forEach((f, i) => tone16(f, i * 0.05, 0.15, "sawtooth", 0.05)); } catch (e) {} if (!L.length) flt("空ぶり", -10, ""); }
@@ -23656,7 +23657,7 @@ window.__join91 = (a, Hs, Rm) => { try { return Hs.some(h => Math.hypot(h.x - a.
 /* 👁 よその戦いを見る：右上の小さい地図をタップすると、そこにいる勇者を6秒映す（主はその場に立ったまま）。チップをタップすると主に戻る */
 const PEEK = mk("button", "ar91pk", "👁 よそを見ている（タップで主へ）"); PEEK.hidden = true;
 const MAPHIT = document.createElement("div"); MAPHIT.className = "mh91"; BTD.appendChild(MAPHIT);   /* 地図の上に重ねる透明の板（rt版の画面は自分の指の扱いで地図へのタップを止めるので、こちらの層で受ける） */
-{ const st = document.createElement("style"); st.textContent = `#ar91pk{position:fixed;left:50%;bottom:max(70px,calc(env(safe-area-inset-bottom) + 60px));transform:translateX(-50%);z-index:7996;background:rgba(20,14,30,.88);color:#e8dcff;border:1px solid #8a6ad8;border-radius:16px;padding:7px 14px;font:700 13px system-ui,"Hiragino Sans",sans-serif}#ar91pk[hidden]{display:none}#ar91bt .mh91{position:absolute;pointer-events:auto;touch-action:none;border-radius:10px}#fp26 .f26map.pk91{pointer-events:auto!important;cursor:pointer;outline:2px solid rgba(180,150,255,.7);width:110px!important;height:125px!important}`; document.head.appendChild(st); }
+{ const st = document.createElement("style"); st.textContent = `#ar91pk{position:fixed;left:50%;bottom:max(70px,calc(env(safe-area-inset-bottom) + 60px));transform:translateX(-50%);z-index:7996;background:rgba(20,14,30,.88);color:#e8dcff;border:1px solid #8a6ad8;border-radius:16px;padding:7px 14px;font:700 13px system-ui,"Hiragino Sans",sans-serif}#ar91pk[hidden]{display:none}.nc30 [data-n="skip"],.nc30 [data-n="f"],.nctl19 [data-a="skip"],#fp26 .nc30 [data-n="skip"]{display:none!important}#ar91bt .mh91{position:absolute;pointer-events:auto;touch-action:none;border-radius:10px}#fp26 .f26map.pk91{pointer-events:auto!important;cursor:pointer;outline:2px solid rgba(180,150,255,.7);width:110px!important;height:125px!important}`; document.head.appendChild(st); }
 PEEK.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); BT.peek = null; PEEK.hidden = true; });
 /* 戦いのあいだの地図の縮尺：迷宮の部屋ぜんぶが入る大きさ */
 window.__map91 = (MW, MH) => { if (!BT.on) return null; const F = F26(); if (!F || !F.rooms) return null; let z0 = 1e9, z1 = -1e9; F.rooms.forEach(R => { z0 = Math.min(z0, R.Z + (R.ZE ?? -60)); z1 = Math.max(z1, R.Z + (R.ZS ?? 2)); }); const xw = 50, zh = z1 - z0 + 6; return { sc: Math.min(MW / xw, MH / zh), x: 0, z: (z0 + z1) / 2 }; };
@@ -23667,6 +23668,9 @@ function mapTap(e) { if (!BT.on) return; e.preventDefault(); e.stopPropagation()
   BT.peek = { ...best, until: performance.now() + 6000 }; PEEK.hidden = false; }
 MAPHIT.addEventListener("pointerdown", mapTap);
 function mapHook() { const mc = document.querySelector("#fp26 .f26map"); if (!mc) return; if (BT.on) { let ox = 0, oy = 0, el = mc; while (el) { ox += el.offsetLeft; oy += el.offsetTop; el = el.offsetParent; } const fp = document.getElementById("fp26"); if (fp && getComputedStyle(fp).position === "fixed" && mc.offsetParent === fp) { ox = mc.offsetLeft + fp.offsetLeft; oy = mc.offsetTop + fp.offsetTop; } Object.assign(MAPHIT.style, { left: ox + "px", top: oy + "px", width: mc.offsetWidth + "px", height: mc.offsetHeight + "px" }); } if (BT.on && !mc.pk91) { mc.pk91 = 1; mc.wh91 = [mc.width, mc.height]; mc.width = 220; mc.height = 250; mc.classList.add("pk91"); } if (!BT.on && mc.pk91) { mc.pk91 = 0; if (mc.wh91) { mc.width = mc.wh91[0]; mc.height = mc.wh91[1]; } mc.classList.remove("pk91"); } }
+/* 👑 主の画面のいちばん上：プレイヤーの主（戦う体）。下はコア（rt版の「主」の数字はコアのもの） */
+window.__lordCard91 = () => { try { const g = gear(), a = A(); return `<div class="card"><div class="big" style="font-size:64px;line-height:100px;width:100px;text-align:center">👑</div><div><b>主（あなた）</b>　主の力 Lv${a.up}<br>体力 ${meMax()}・攻撃 ${meAtk()}<br>🗡 ${WPN[g.w].n}（攻撃×${WPN[g.w].m}）<br>🛡 ${ARM[g.a].n}（受ける傷×${ARM[g.a].d}）<div class="hint">勇者が来たら主の間で戦う。⚔攻撃・🌀薙ぎ・💨突進（よけられる）・🔱闇の槍。倒れても12秒で起き上がる（そのあいだコアは守りなし）。武器・防具・主の力は🔨鍛冶屋で</div><button id="ar91smb" style="margin-top:4px">🔨 鍛冶屋をひらく</button></div></div>`; } catch (e) { return ""; } };
+document.addEventListener("click", e => { if (e.target && e.target.id === "ar91smb") { e.stopPropagation(); try { modal = null; render(); } catch (er) {} openSmith(); } }, true);
 function btEnd() { BT.peek = null; PEEK.hidden = true; if (BT.Rm && BT.me) BT.Rm.acts = (BT.Rm.acts || []).filter(a => a !== BT.me); BT.on = false; BT.me = null; BTD.hidden = true; mapHook(); skFrame(0); }
 function btFrame(dt) { if (!BT.on) return; const me = BT.me, Rm = BT.Rm, O = window.__ovh30; if (!me || !Rm) return;
   BT.q = Math.max(0, BT.q - dt); BT.atkCd -= dt; BT.hurtT -= dt;
@@ -23674,7 +23678,8 @@ function btFrame(dt) { if (!BT.on) return; const me = BT.me, Rm = BT.Rm, O = win
   else {
     let mx = BT.sx, my = BT.sy; if (KEY.KeyA || KEY.ArrowLeft) mx -= 1; if (KEY.KeyD || KEY.ArrowRight) mx += 1; if (KEY.KeyW || KEY.ArrowUp) my -= 1; if (KEY.KeyS || KEY.ArrowDown) my += 1;
     const ml = Math.hypot(mx, my), yaw = (O && O.yaw) || Math.PI;
-    if (ml > 0.15) { const s = Math.min(1, ml) * 5.5 * dt, fx = Math.sin(yaw), fz = -Math.cos(yaw), rx = -fz, rz = fx; const dx = (-my / ml * fx + mx / ml * rx) * s, dz = (-my / ml * fz + mx / ml * rz) * s;
+    let ff9 = 1; try { const X = F26().fxs91(); if (X && X.ff30) ff9 = 1.8; } catch (e) {}   /* 勇者が歩くだけの間の早送り（×1.8）は主の足にもかける（主だけ遅く見えた） */
+    if (ml > 0.15) { const s = Math.min(1, ml) * 5.5 * dt * ff9, fx = Math.sin(yaw), fz = -Math.cos(yaw), rx = -fz, rz = fx; const dx = (-my / ml * fx + mx / ml * rx) * s, dz = (-my / ml * fz + mx / ml * rz) * s;
       const x0 = me.x, z0 = me.z; if (walkable(Rm, me.x + dx * 3, me.z)) me.x += dx; if (walkable(Rm, me.x, me.z + dz * 3)) me.z += dz; const mv = Math.hypot(me.x - x0, me.z - z0); me.dist = (me.dist || 0) + mv; if (!(me.sl91 > performance.now())) me.r = Math.atan2(dx, dz); me.walking = mv > 0.001; }
     else me.walking = false;
     /* 歩きの絵は歩いた距離（dist）でコマが進む（前は dist を足しておらず、すべるだけだった） */
@@ -23770,7 +23775,7 @@ function loop(now) {
     if (S.first38 && S.first38.sum && !S.first38.done) { S.first38.done = 1; }
     try { const F = F26(); if (F && F.rooms) F.rooms.forEach(Rm => (Rm.acts || []).forEach(x => { if (x.lord && !x.hide) x.hide = 1; })); } catch (e) {}
     if (N && N.lord && !N.ar91c) { N.ar91c = 1; N.lord.atk = 0; }   /* rt版の案内（魔物に話しかける…）は使わない */
-    if (rtIdle() && !pend && SM.hidden && DG.hidden) { autoMine(dt); a.t += dt; a.dayT += dt; if (a.dayT >= DAY) { a.dayT = 0; rtNextDay(); } if (a.t >= a.next) startRaid(); }
+    if (rtIdle() && !pend && SM.hidden && DG.hidden) { autoMine(dt); a.t += dt; if (a.t >= a.next) startRaid(); }   /* 12/30：1日＝襲撃1回（日にちだけ90秒ごとに進んで、店・ごはん・回復の「毎朝」が襲撃と関係なく回っていた） */
     if (pend) { if (pend.st === 1 && N) pend.st = 2; else if (pend.st === 2 && !N && view === "day") afterRaid(); else if (pend.st === 1 && !N && rtIdle()) { pend.idle += dt; if (pend.idle > 4) { pend.idle = 0; rtNextDay(1); } if (pend && S.day > pend.day) afterRaid(); } }
     hitCd -= dt; if (hold && hitCd <= 0 && !HIT.hidden) { hit(); hitCd = Math.max(hitCd, 0.3); }
     uiT += dt; if (uiT > 0.12) { uiT = 0; hud(); const T = rtIdle() && SM.hidden && DG.hidden ? veinTarget() : null; HIT.hidden = !T; if (T) { const s = veinState(T.key); HIT.className = s.back ? "no" : ""; const hh = s.back ? `<b>⛏</b>回復 ${Math.ceil(s.back - a.t)}秒` : `<b>⛏</b>鉱脈を叩く`; if (HIT.innerHTML !== hh) HIT.innerHTML = hh; }
